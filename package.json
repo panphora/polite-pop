@@ -1,0 +1,13 @@
+{
+  "name": "polite-pop",
+  "version": "1.0.0",
+  "description": "Polite Pop",
+  "scripts": {
+    "watch": "esbuild src/polite-pop.js --servedir=www --bundle --format=iife --target=es5 --outfile=www/polite-pop.js",
+    "build": "esbuild src/polite-pop.js --bundle --format=iife --target=es5 --outfile=dist/polite-pop.js"
+  },
+  "author": "David Miranda",
+  "dependencies": {
+    "esbuild": "^0.14.38"
+  }
+}
