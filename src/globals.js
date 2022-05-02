@@ -1,5 +1,3 @@
-var globals = {
+export var data = {
   wasMainPopPopped: false
 };
-
-export default globals;
