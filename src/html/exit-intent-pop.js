@@ -1,4 +1,4 @@
-export function html () {
+export function html (exitIntentPopHtml) {
   return `<div class="polite-pop polite-pop__pop polite-pop__pop--exit-intent polite-pop__pop--right">
   <div class="polite-pop__pop-hedgie-row">
     <img
@@ -11,7 +11,7 @@ export function html () {
     />
   </div>
   <div class="polite-pop__pop-bubble">
-    <div class="polite-pop__pop-bubble-text">Want to hear about the next awesome thing I’m working on?</div>
+    <div class="polite-pop__pop-bubble-text">${exitIntentPopHtml}</div>
     <div class="polite-pop__pop-bubble-buttons">
       <button
         class="polite-pop__pop-bubble-button polite-pop__pop-bubble-button--sure"

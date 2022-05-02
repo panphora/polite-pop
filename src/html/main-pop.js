@@ -1,4 +1,4 @@
-export function html () {
+export function html (politePopHtml) {
   return `<div class="polite-pop polite-pop__pop polite-pop__pop--main">
   <div class="polite-pop__pop-hedgie-row">
     <img
@@ -19,7 +19,7 @@ export function html () {
     />
   </div>
   <div class="polite-pop__pop-bubble">
-    <div class="polite-pop__pop-bubble-text">Hey, I've been cooking up something cool. Want to get a peek?</div>
+    <div class="polite-pop__pop-bubble-text">${politePopHtml}</div>
     <div class="polite-pop__pop-bubble-buttons">
       <button
         class="polite-pop__pop-bubble-button polite-pop__pop-bubble-button--sure"

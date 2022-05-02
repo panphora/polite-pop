@@ -12,7 +12,9 @@ var modalCss = require("./css/modal");
 var popCss = require("./css/pop");
 
 window.PolitePop = function (options) {
-  objectUtils.extend({
+  var politePopOptions = {};
+
+  objectUtils.extend(politePopOptions, {
     animal: "hedgehog", // more coming soon!
     politePopEnabled: true,
     politePopHtml: "Hey, I've been cooking up something cool. Want to get a peek?",
@@ -34,6 +36,23 @@ window.PolitePop = function (options) {
   }, options)
 
   var politePopFullCss = "<style class='polite-pop-css'>" + politePopSharedCss.css + circularProgressCss.css + modalCss.css + popCss.css + "</style>";
-  var politePopFullHtml = circularProgressHtml.html() + modalHtml.html() + exitIntentPopHtml.html() + mainPolitePopHtml.html();
+  var politePopFullHtml = 
+    circularProgressHtml.html() 
+    + modalHtml.html(politePopOptions.modalHtml) 
+    + exitIntentPopHtml.html(politePopOptions.exitIntentPopHtml) 
+    + mainPolitePopHtml.html(politePopOptions.politePopHtml);
+    
   document.body.insertAdjacentHTML("beforeend", politePopFullCss + politePopFullHtml);
 }
+
+
+
+
+
+
+
+
+
+
+
+

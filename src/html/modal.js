@@ -1,4 +1,4 @@
-export function html () {
+export function html (modalHtml) {
   return `<div class="polite-pop polite-pop__modal" id="polite-modal" aria-hidden="true">
   <div class="polite-pop__modal-overlay" tabindex="-1" data-micromodal-close>
     <div class="polite-pop__modal-container" role="dialog" aria-modal="true">
@@ -10,14 +10,7 @@ export function html () {
           <img src="images/close.svg">
         </button>
         <div class="polite-pop__modal-text">
-          <p>Go beyond social newsfeeds and explore the wild, undiscovered web.</p>
-          <p>Join my weekly newsletter where you’ll see:</p>
-          <ul>
-            <li>Evolving ideas in techno-spirituality</li>
-            <li>Life-affirming art that will help you grow</li>
-            <li>New ways of communicating on the web</li>
-          </ul>
-          <p>My mission is to make the web more fun<i>!</i> 🤪</p>
+          ${modalHtml}
         </div>
         <form class="polite-pop__modal-form">
           <div class="polite-pop__modal-inputs">
