@@ -1,5 +1,5 @@
-var utilsClasses = require("./utils-classes");
-var globals = require("./globals");
+var utilsClasses = require("./classes");
+var globals = require("../globals");
 var mainPopElem = document.querySelector(".polite-pop__pop--main");
 var exitIntentPopElem = document.querySelector(".polite-pop__pop--exit-intent.polite-pop__pop--right");
 
