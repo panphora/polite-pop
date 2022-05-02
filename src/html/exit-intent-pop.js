@@ -3,11 +3,11 @@ export function html (exitIntentPopHtml) {
   <div class="polite-pop__pop-hedgie-row">
     <img
       class="polite-pop__pop-hedgie polite-pop__pop-hedgie--plz-wait"
-      src="images/hedgie/plz-wait-left-handed.png"
+      src="https://cdn.politepop.com/v1.0.0-beta/images/hedgie/plz-wait-left-handed.png"
     />
     <img
       class="polite-pop__pop-hedgie polite-pop__pop-hedgie--got-bored"
-      src="images/hedgie/got-bored-left-handed.png"
+      src="https://cdn.politepop.com/v1.0.0-beta/images/hedgie/got-bored-left-handed.png"
     />
   </div>
   <div class="polite-pop__pop-bubble">

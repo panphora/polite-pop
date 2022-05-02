@@ -4,7 +4,7 @@
   "description": "Polite Pop",
   "scripts": {
     "watch": "esbuild src/polite-pop.js --servedir=www --bundle --format=iife --target=es5 --outfile=www/polite-pop.js",
-    "build": "esbuild src/polite-pop.js --bundle --format=iife --target=es5 --minify --outfile=dist/polite-pop.js"
+    "build": "esbuild src/polite-pop.js --bundle --format=iife --target=es5 --minify --outfile=v1.0.0-beta/polite-pop.js"
   },
   "author": "David Miranda",
   "dependencies": {

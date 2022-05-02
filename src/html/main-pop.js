@@ -3,19 +3,19 @@ export function html (politePopHtml) {
   <div class="polite-pop__pop-hedgie-row">
     <img
       class="polite-pop__pop-hedgie polite-pop__pop-hedgie--i-be-rolling"
-      src="images/hedgie/i-be-rolling.png"
+      src="https://cdn.politepop.com/v1.0.0-beta/images/hedgie/i-be-rolling.png"
     />
     <img
       class="polite-pop__pop-hedgie polite-pop__pop-hedgie--hey-whats-that"
-      src="images/hedgie/hey-whats-that.png"
+      src="https://cdn.politepop.com/v1.0.0-beta/images/hedgie/hey-whats-that.png"
     />
     <img
       class="polite-pop__pop-hedgie polite-pop__pop-hedgie--hi-there-waving-up"
-      src="images/hedgie/hi-there-waving-up.png"
+      src="https://cdn.politepop.com/v1.0.0-beta/images/hedgie/hi-there-waving-up.png"
     />
     <img
       class="polite-pop__pop-hedgie polite-pop__pop-hedgie--hi-there-waving-down"
-      src="images/hedgie/hi-there-waving-down.png"
+      src="https://cdn.politepop.com/v1.0.0-beta/images/hedgie/hi-there-waving-down.png"
     />
   </div>
   <div class="polite-pop__pop-bubble">

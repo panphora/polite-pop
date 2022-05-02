@@ -1,5 +1,5 @@
 var showHideUtils = require("./utils/show-hide");
-var objectUtils = require("./utils/extend");
+var objectUtils = require("./utils/object");
 
 var circularProgressHtml = require("./html/circular-progress");
 var modalHtml = require("./html/modal");
@@ -41,7 +41,7 @@ window.PolitePop = function (options) {
     + modalHtml.html(politePopOptions.modalHtml) 
     + exitIntentPopHtml.html(politePopOptions.exitIntentPopHtml) 
     + mainPolitePopHtml.html(politePopOptions.politePopHtml);
-    
+
   document.body.insertAdjacentHTML("beforeend", politePopFullCss + politePopFullHtml);
 }
 
