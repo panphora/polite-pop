@@ -1,4 +1,5 @@
-export var html = `<div class="polite-pop polite-pop__pop polite-pop__pop--main">
+export function html () {
+  return `<div class="polite-pop polite-pop__pop polite-pop__pop--main">
   <div class="polite-pop__pop-hedgie-row">
     <img
       class="polite-pop__pop-hedgie polite-pop__pop-hedgie--i-be-rolling"
@@ -29,3 +30,4 @@ export var html = `<div class="polite-pop polite-pop__pop polite-pop__pop--main"
     </div>
   </div>
 </div>`;
+}

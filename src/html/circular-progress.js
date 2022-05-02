@@ -1,4 +1,5 @@
-export var html = `<div class="circular-progress">
+export function html () {
+  return `<div class="circular-progress">
   <div class="circular-progress__note">
     <div class="circular-progress__note-heading"><i>Start scrolling!</i></div>
     <div class="circular-progress__note-text">Polite Pop will open when:</div>
@@ -63,3 +64,4 @@ export var html = `<div class="circular-progress">
   <div class="circular-progress__exit-intent-note"><span class="circular-progress__exit-intent-note-heading">EXIT INTENT ACTIVATED</span> Move your mouse to the tab bar to see the exit-intent behavior.</div>
   <div class="circular-progress__pop-disabled-note"><span class="circular-progress__pop-disabled-note-heading">NO MORE POPS!</span> Since you've already seen a pop, no more will appear.</div>
 </div>`;
+}
