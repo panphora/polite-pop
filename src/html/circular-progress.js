@@ -1,4 +1,4 @@
-export function html () {
+export default function html (politePopScrollPercentage, politePopTimeInSeconds) {
   return `<div class="circular-progress">
   <div class="circular-progress__note">
     <div class="circular-progress__note-heading"><i>Start scrolling!</i></div>
@@ -29,7 +29,7 @@ export function html () {
       </div>
       <div class="circular-progress__label-container">
         <div class="circular-progress__label">scroll:</div>
-        <div class="circular-progress__label-note">60% of page</div>
+        <div class="circular-progress__label-note">${politePopScrollPercentage}% of page</div>
       </div>
     </div>
     <div class="circular-progress__circle circular-progress__circle--timing">
@@ -51,12 +51,12 @@ export function html () {
       </svg>
       <div class="circular-progress__text-container">
         <div class="circular-progress__text">
-          <span class="circular-progress__text-inner">8</span><span class="circular-progress__text-percent">s</span>
+          <span class="circular-progress__text-inner">${politePopTimeInSeconds}</span><span class="circular-progress__text-percent">s</span>
         </div>
       </div>
       <div class="circular-progress__label-container">
         <div class="circular-progress__label">time:</div>
-        <div class="circular-progress__label-note">15s on page</div>
+        <div class="circular-progress__label-note">${politePopTimeInSeconds}s on page</div>
       </div>
     </div>
   </div>

@@ -1,20 +1,30 @@
-var showHideUtils = require("./utils/show-hide");
-var objectUtils = require("./utils/object");
+import {
+  showMainPop,
+  hideMainPop,
+  showExitIntentPop,
+  hideExitIntentPop,
+  showExitIntentNote,
+  hideExitIntentNote,
+  showPopDisabledNote,
+  hidePopDisabledNote,
+  hidePopDescriptionNote
+} from "./utils/show-hide";
 
-var circularProgressHtml = require("./html/circular-progress");
-var modalHtml = require("./html/modal");
-var exitIntentPopHtml = require("./html/exit-intent-pop");
-var mainPolitePopHtml = require("./html/main-pop");
+import circularProgressHtml from "./html/circular-progress";
+import modalHtml from "./html/modal";
+import exitIntentPopHtml from "./html/exit-intent-pop";
+import mainPolitePopHtml from "./html/main-pop";
 
-var politePopSharedCss = require("./css/polite-pop-shared");
-var circularProgressCss = require("./css/circular-progress");
-var modalCss = require("./css/modal");
-var popCss = require("./css/pop");
+import politePopSharedCss from "./css/polite-pop-shared";
+import circularProgressCss from "./css/circular-progress";
+import modalCss from "./css/modal";
+import popCss from "./css/pop";
 
 window.PolitePop = function (options) {
-  var politePopOptions = {};
+  let politePopOptions = {};
 
-  objectUtils.extend(politePopOptions, {
+  Object.assign(politePopOptions, {
+    showDemoStats: false,
     animal: "hedgehog", // more coming soon!
     politePopEnabled: true,
     politePopHtml: "Hey, I've been cooking up something cool. Want to get a peek?",
@@ -35,12 +45,12 @@ window.PolitePop = function (options) {
     daysToWaitBeforeDisplayingAgain: 3
   }, options)
 
-  var politePopFullCss = "<style class='polite-pop-css'>" + politePopSharedCss.css + circularProgressCss.css + modalCss.css + popCss.css + "</style>";
+  var politePopFullCss = "<style class='polite-pop-css'>" + politePopSharedCss + circularProgressCss + modalCss + popCss + "</style>";
   var politePopFullHtml = 
-    circularProgressHtml.html() 
-    + modalHtml.html(politePopOptions.modalHtml) 
-    + exitIntentPopHtml.html(politePopOptions.exitIntentPopHtml) 
-    + mainPolitePopHtml.html(politePopOptions.politePopHtml);
+    circularProgressHtml(politePopOptions.politePopScrollPercentage, politePopOptions.politePopTimeInSeconds) 
+    + modalHtml(politePopOptions.modalHtml) 
+    + exitIntentPopHtml(politePopOptions.exitIntentPopHtml) 
+    + mainPolitePopHtml(politePopOptions.politePopHtml);
 
   document.body.insertAdjacentHTML("beforeend", politePopFullCss + politePopFullHtml);
 }

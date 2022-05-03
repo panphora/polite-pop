@@ -1,4 +1,4 @@
-export var css = `.polite-pop {
+export default `.polite-pop {
   line-height: 1.44;
   font-family: -apple-system, BlinkMacSystemFont, avenir next, avenir, segoe ui, helvetica neue, helvetica, Ubuntu, roboto, noto, arial, sans-serif;
 }

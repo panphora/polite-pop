@@ -1,18 +1,17 @@
-var utilsClasses = require("./classes");
 var globals = require("../globals");
 var mainPopElem = document.querySelector(".polite-pop__pop--main");
 var exitIntentPopElem = document.querySelector(".polite-pop__pop--exit-intent.polite-pop__pop--right");
 
 export function showMainPop () {
   globals.data.wasMainPopPopped = true;
-  utilsClasses.addClass(mainPopElem, "animate");
+  mainPopElem.classList.add("animate");
   hidePopDescriptionNote();
   hideExitIntentNote();
   showPopDisabledNote();
 }
 
 export function hideMainPop () {
-  utilsClasses.removeClass(mainPopElem, "animate");
+  mainPopElem.classList.remove("animate");
   hidePopDescriptionNote();
   hideExitIntentNote();
   showPopDisabledNote();
@@ -20,14 +19,14 @@ export function hideMainPop () {
 
 export function showExitIntentPop () {
   globals.data.wasExitIntentPopPopped = true;
-  utilsClasses.addClass(exitIntentPopElem, "animate");
+  exitIntentPopElem.classList.add("animate");
   hidePopDescriptionNote();
   hideExitIntentNote();
   showPopDisabledNote();
 }
 
 export function hideExitIntentPop () {
-  utilsClasses.removeClass(exitIntentPopElem, "animate");
+  exitIntentPopElem.classList.remove("animate");
   hidePopDescriptionNote();
   hideExitIntentNote();
   showPopDisabledNote();
@@ -38,7 +37,7 @@ export function showExitIntentNote () {
 }
 
 export function hideExitIntentNote () {
-  document.querySelector(".circular-progress__exit-intent-note").style.display = "block";
+  document.querySelector(".circular-progress__exit-intent-note").style.display = "none";
 }
 
 export function showPopDisabledNote () {

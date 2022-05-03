@@ -1,4 +1,4 @@
-export var css = `.polite-pop__modal, .polite-pop__modal * {
+export default `.polite-pop__modal, .polite-pop__modal * {
   box-sizing: border-box;
   margin: 0;
   padding: 0;

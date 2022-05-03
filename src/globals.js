@@ -1,3 +1,3 @@
-export var data = {
+export default {
   wasMainPopPopped: false
 };

@@ -1,4 +1,4 @@
-export function html (exitIntentPopHtml) {
+export default function html (exitIntentPopHtml) {
   return `<div class="polite-pop polite-pop__pop polite-pop__pop--exit-intent polite-pop__pop--right">
   <div class="polite-pop__pop-hedgie-row">
     <img

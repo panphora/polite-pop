@@ -1,4 +1,4 @@
-export function html (modalHtml) {
+export default function html (modalHtml) {
   return `<div class="polite-pop polite-pop__modal" id="polite-modal" aria-hidden="true">
   <div class="polite-pop__modal-overlay" tabindex="-1" data-micromodal-close>
     <div class="polite-pop__modal-container" role="dialog" aria-modal="true">

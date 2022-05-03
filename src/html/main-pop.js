@@ -1,4 +1,4 @@
-export function html (politePopHtml) {
+export default function html (politePopHtml) {
   return `<div class="polite-pop polite-pop__pop polite-pop__pop--main">
   <div class="polite-pop__pop-hedgie-row">
     <img

@@ -1,4 +1,4 @@
-export var css = `.polite-pop__pop {
+export default `.polite-pop__pop {
   position: fixed;
   left: 0;
   width: 360px;
