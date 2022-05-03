@@ -1,67 +1,70 @@
 export default function html (politePopScrollPercentage, politePopTimeInSeconds) {
   return `<div class="circular-progress">
-  <div class="circular-progress__note">
-    <div class="circular-progress__note-heading"><i>Start scrolling!</i></div>
-    <div class="circular-progress__note-text">Polite Pop will open when:</div>
-  </div>
-  <div class="circular-progress__circles-container">
-    <div class="circular-progress__circle circular-progress__circle--scroll">
-      <svg class="circular-progress__circle-svg" style="transform: rotate(90deg)" height="100%" viewBox="0 0 110 110" width="100%" style="overflow: visible;">
-        <!-- gray dashed -->
-        <circle cx="50%" cy="50%" fill="none" stroke-width="20" r="40" stroke="#334D80" stroke-dasharray="1.4137,1.4137"></circle>
-        <!-- green solid -->
-        <circle class="circular-progress__progress-bar" cx="50%" cy="50%" fill="none" stroke-width="20" r="40" stroke="#77D845" style="stroke-dashoffset: 251.3274; stroke-dasharray: 251.3274;"></circle>
-        <!-- inner black stroke -->
-        <circle class="circular-progress__progress-border" cx="50%" cy="50%" fill="none" stroke-width="1" r="27.5" stroke="#6591E7"></circle>
-        <!-- outer black stroke -->
-        <circle class="circular-progress__progress-border" cx="50%" cy="50%" fill="none" stroke-width="1" r="52.5" stroke="#6591E7"></circle>
-        <g class="circular-progress__success" style="display:none;">
-          <!-- inner solid green success -->
-          <circle cx="50%" cy="50%" fill="#62CF2A" r="50"></circle>
-          <!-- checkmark line -->
-          <polyline points="52 74, 65 60, 40 36" stroke="#fff" fill="none" stroke-width="10" />
-        </g>
-      </svg>
-      <div class="circular-progress__text-container">
-        <div class="circular-progress__text">
-          <span class="circular-progress__text-inner">0</span><span class="circular-progress__text-percent">%</span>
-        </div>
-      </div>
-      <div class="circular-progress__label-container">
-        <div class="circular-progress__label">scroll:</div>
-        <div class="circular-progress__label-note">${politePopScrollPercentage}% of page</div>
-      </div>
+  <div class="circular-progress__main-container">
+    <div class="circular-progress__note">
+      <div class="circular-progress__note-heading"><i>Start scrolling!</i></div>
+      <div class="circular-progress__note-text">Polite Pop will open when:</div>
     </div>
-    <div class="circular-progress__circle circular-progress__circle--timing">
-      <svg class="circular-progress__circle-svg" style="transform: rotate(90deg)" height="100%" viewBox="0 0 110 110" width="100%" style="overflow: visible;">
-        <!-- gray dashed -->
-        <circle cx="50%" cy="50%" fill="none" stroke-width="20" r="40" stroke="#334D80" stroke-dasharray="1.4137,1.4137"></circle>
-        <!-- green solid -->
-        <circle class="circular-progress__progress-bar" cx="50%" cy="50%" fill="none" stroke-width="20" r="40" stroke="#77D845" style="stroke-dashoffset: 251.3274; stroke-dasharray: 251.3274;"></circle>
-        <!-- inner black stroke -->
-        <circle class="circular-progress__progress-border" cx="50%" cy="50%" fill="none" stroke-width="1" r="27.5" stroke="#6591E7"></circle>
-        <!-- outer black stroke -->
-        <circle class="circular-progress__progress-border" cx="50%" cy="50%" fill="none" stroke-width="1" r="52.5" stroke="#6591E7"></circle>
-        <g class="circular-progress__success" style="display:none;">
-          <!-- inner solid green success -->
-          <circle cx="50%" cy="50%" fill="#62CF2A" r="50"></circle>
-          <!-- checkmark line -->
-          <polyline points="52 74, 65 60, 40 36" stroke="#fff" fill="none" stroke-width="10" />
-        </g>
-      </svg>
-      <div class="circular-progress__text-container">
-        <div class="circular-progress__text">
-          <span class="circular-progress__text-inner">${politePopTimeInSeconds}</span><span class="circular-progress__text-percent">s</span>
+    <div class="circular-progress__circles-container">
+      <div class="circular-progress__circle circular-progress__circle--scroll">
+        <svg class="circular-progress__circle-svg" style="transform: rotate(90deg)" height="100%" viewBox="0 0 110 110" width="100%" style="overflow: visible;">
+          <!-- gray dashed -->
+          <circle cx="50%" cy="50%" fill="none" stroke-width="20" r="40" stroke="#334D80" stroke-dasharray="1.4137,1.4137"></circle>
+          <!-- green solid -->
+          <circle class="circular-progress__progress-bar" cx="50%" cy="50%" fill="none" stroke-width="20" r="40" stroke="#77D845" style="stroke-dashoffset: 251.3274; stroke-dasharray: 251.3274;"></circle>
+          <!-- inner black stroke -->
+          <circle class="circular-progress__progress-border" cx="50%" cy="50%" fill="none" stroke-width="1" r="27.5" stroke="#6591E7"></circle>
+          <!-- outer black stroke -->
+          <circle class="circular-progress__progress-border" cx="50%" cy="50%" fill="none" stroke-width="1" r="52.5" stroke="#6591E7"></circle>
+          <g class="circular-progress__success" style="display:none;">
+            <!-- inner solid green success -->
+            <circle cx="50%" cy="50%" fill="#62CF2A" r="50"></circle>
+            <!-- checkmark line -->
+            <polyline points="52 74, 65 60, 40 36" stroke="#fff" fill="none" stroke-width="10" />
+          </g>
+        </svg>
+        <div class="circular-progress__text-container">
+          <div class="circular-progress__text">
+            <span class="circular-progress__text-inner">0</span><span class="circular-progress__text-percent">%</span>
+          </div>
+        </div>
+        <div class="circular-progress__label-container">
+          <div class="circular-progress__label">scroll:</div>
+          <div class="circular-progress__label-note">${politePopScrollPercentage}% of page</div>
         </div>
       </div>
-      <div class="circular-progress__label-container">
-        <div class="circular-progress__label">time:</div>
-        <div class="circular-progress__label-note">${politePopTimeInSeconds}s on page</div>
+      <div class="circular-progress__circle circular-progress__circle--timing">
+        <svg class="circular-progress__circle-svg" style="transform: rotate(90deg)" height="100%" viewBox="0 0 110 110" width="100%" style="overflow: visible;">
+          <!-- gray dashed -->
+          <circle cx="50%" cy="50%" fill="none" stroke-width="20" r="40" stroke="#334D80" stroke-dasharray="1.4137,1.4137"></circle>
+          <!-- green solid -->
+          <circle class="circular-progress__progress-bar" cx="50%" cy="50%" fill="none" stroke-width="20" r="40" stroke="#77D845" style="stroke-dashoffset: 251.3274; stroke-dasharray: 251.3274;"></circle>
+          <!-- inner black stroke -->
+          <circle class="circular-progress__progress-border" cx="50%" cy="50%" fill="none" stroke-width="1" r="27.5" stroke="#6591E7"></circle>
+          <!-- outer black stroke -->
+          <circle class="circular-progress__progress-border" cx="50%" cy="50%" fill="none" stroke-width="1" r="52.5" stroke="#6591E7"></circle>
+          <g class="circular-progress__success" style="display:none;">
+            <!-- inner solid green success -->
+            <circle cx="50%" cy="50%" fill="#62CF2A" r="50"></circle>
+            <!-- checkmark line -->
+            <polyline points="52 74, 65 60, 40 36" stroke="#fff" fill="none" stroke-width="10" />
+          </g>
+        </svg>
+        <div class="circular-progress__text-container">
+          <div class="circular-progress__text">
+            <span class="circular-progress__text-inner">${politePopTimeInSeconds}</span><span class="circular-progress__text-percent">s</span>
+          </div>
+        </div>
+        <div class="circular-progress__label-container">
+          <div class="circular-progress__label">time:</div>
+          <div class="circular-progress__label-note">${politePopTimeInSeconds}s on page</div>
+        </div>
       </div>
     </div>
   </div>
   <div class="circular-progress__pop-description-note"><span class="circular-progress__pop-description-note-heading">GET POLITE POP TO POP!</span> Get the scroll and time progress bars to completion!</div>
   <div class="circular-progress__exit-intent-note"><span class="circular-progress__exit-intent-note-heading">EXIT INTENT ACTIVATED</span> Move your mouse to the tab bar to see the exit-intent pop.</div>
+  <div class="circular-progress__pop-popped-note"><span class="circular-progress__pop-popped-note-heading">YOU GOT POLITE POP TO POP!</span> You've experienced the magic of Polite Pop!</div>
   <div class="circular-progress__pop-disabled-note"><span class="circular-progress__pop-disabled-note-heading">NO MORE POPS!</span> Since you've already seen a pop, no more will appear.</div>
 </div>`;
 }

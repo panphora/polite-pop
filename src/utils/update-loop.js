@@ -3,8 +3,7 @@ import initCircularProgress from "./circular-progress";
 import {
   showMainPop,
   showExitIntentPop,
-  showExitIntentNote,
-  hidePopDescriptionNote
+  showExitIntentNote
 } from "./show-hide";
 import onExitIntent from "./exit-intent";
 
