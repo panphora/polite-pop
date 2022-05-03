@@ -17,9 +17,13 @@ export default function updateLoop ({totalActiveSecondsOnPage, scrollPercentage}
 }
 
 let secondsRequired = 15;
-let setTimingProgress = initCircularProgress(document.querySelector(".circular-progress__circle--timing"));
 let timingPercentageProgress = 0;
+let setTimingProgress;
 function updateTimingProgress (totalActiveSecondsOnPage = 0) {
+  if (!setTimingProgress) {
+    setTimingProgress = initCircularProgress(document.querySelector(".circular-progress__circle--timing"))
+  }
+
   timingPercentageProgress = Math.min(1, totalActiveSecondsOnPage / secondsRequired) * 100;
   let secondsProgress = Math.round(Math.max(0, secondsRequired - totalActiveSecondsOnPage));
   setTimingProgress(timingPercentageProgress, secondsProgress);
@@ -32,8 +36,12 @@ function updateTimingProgress (totalActiveSecondsOnPage = 0) {
 }
 
 
-let setScrollProgress = initCircularProgress(document.querySelector(".circular-progress__circle--scroll"));
+let setScrollProgress;
 function updateScrollPercentage (scrollPercentage = 0) {
+  if (!setScrollProgress) {
+    setScrollProgress = initCircularProgress(document.querySelector(".circular-progress__circle--scroll"));
+  }
+
   if (scrollPercentage === 100) {
     globals.scrollRequirementMet = true;
   } else {

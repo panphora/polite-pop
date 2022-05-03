@@ -8,6 +8,8 @@ import circularProgressCss from "./css/circular-progress";
 import modalCss from "./css/modal";
 import popCss from "./css/pop";
 
+import domReady from "./utils/dom-ready";
+
 import initWatchTiming from "./core/watch-timing";
 import initWatchClickPopButtons from "./core/watch-click-pop-buttons";
 import initWatchScroll from "./core/watch-scroll";
@@ -17,6 +19,7 @@ window.PolitePop = function (options) {
   let politePopOptions = {};
 
   Object.assign(politePopOptions, {
+    debug: false,
     showDemoStats: false,
     animal: "hedgehog", // more coming soon!
     politePopEnabled: true,
@@ -40,6 +43,9 @@ window.PolitePop = function (options) {
 
   let isMobile = window.matchMedia('(max-width: 1000px)').matches;
   if (isMobile) {
+    if (politePopOptions.debug) {
+      console.warn("is mobile");
+    }
     return;
   }
 
@@ -50,7 +56,7 @@ window.PolitePop = function (options) {
     + exitIntentPopHtml(politePopOptions.exitIntentPopHtml) 
     + mainPolitePopHtml(politePopOptions.politePopHtml);
 
-  window.addEventListener('DOMContentLoaded', (event) => {
+  domReady(() => {
     document.body.insertAdjacentHTML("beforeend", politePopFullCss + politePopFullHtml);
 
     initWatchTiming();

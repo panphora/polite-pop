@@ -1,5 +1,6 @@
 import globals from "../globals";
 import updateLoop from "../utils/update-loop";
+import throttle from "../utils/throttle";
 
 /* 
 
