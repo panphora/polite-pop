@@ -23,6 +23,11 @@ export function updateTimingProgress ({totalActiveSecondsOnPage = 0, politePopTi
     globals.timingRequirementMet = true;
   }
 
+  console.log(totalActiveSecondsOnPage, exitIntentPopTimeInSecondsRequired);
+  if (totalActiveSecondsOnPage >= exitIntentPopTimeInSecondsRequired) {
+    globals.exitIntentTimingRequirementMet = true;
+  }
+
   popThePopIfRequirementsMet();
 }
 
@@ -44,13 +49,13 @@ export function updateScrollPercentage (scrollPercentage = 0) {
   popThePopIfRequirementsMet();
 }
 
-let timingRequirementForExitIntentMet = false;
+
 onExitIntent(function () {
   if (globals.wasMainPopPopped || globals.wasExitIntentPopPopped) {
     return;
   }
 
-  if (timingRequirementForExitIntentMet) {
+  if (globals.exitIntentTimingRequirementMet) {
     showExitIntentPop();
   }
 });
@@ -63,9 +68,7 @@ function popThePopIfRequirementsMet () {
 
   if (globals.scrollRequirementMet && globals.timingRequirementMet) {
     showMainPop();
-  } else if (timingPercentageProgress > 66) {
-    // exit intent
-    timingRequirementForExitIntentMet = true;
+  } else if (globals.exitIntentTimingRequirementMet) {
     showExitIntentNote();
   }
 }

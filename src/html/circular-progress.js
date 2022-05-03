@@ -60,8 +60,8 @@ export default function html (politePopScrollPercentage, politePopTimeInSeconds)
       </div>
     </div>
   </div>
-  <div class="circular-progress__pop-description-note"><span class="circular-progress__pop-description-note-heading">GET POLITE POP TO POP</span> Try to fill the scroll and time circles all the way up.</div>
-  <div class="circular-progress__exit-intent-note"><span class="circular-progress__exit-intent-note-heading">EXIT INTENT ACTIVATED</span> Move your mouse to the tab bar to see the exit-intent behavior.</div>
+  <div class="circular-progress__pop-description-note"><span class="circular-progress__pop-description-note-heading">GET POLITE POP TO POP!</span> Get the scroll and time progress bars to completion!</div>
+  <div class="circular-progress__exit-intent-note"><span class="circular-progress__exit-intent-note-heading">EXIT INTENT ACTIVATED</span> Move your mouse to the tab bar to see the exit-intent pop.</div>
   <div class="circular-progress__pop-disabled-note"><span class="circular-progress__pop-disabled-note-heading">NO MORE POPS!</span> Since you've already seen a pop, no more will appear.</div>
 </div>`;
 }
