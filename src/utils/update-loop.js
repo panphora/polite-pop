@@ -8,18 +8,10 @@ import {
 } from "./show-hide";
 import onExitIntent from "./exit-intent";
 
-export default function updateLoop ({totalActiveSecondsOnPage, scrollPercentage}) {
-  if (totalActiveSecondsOnPage) {
-    updateTimingProgress(totalActiveSecondsOnPage);
-  } else if (scrollPercentage) {
-    updateScrollPercentage(scrollPercentage);
-  }
-}
-
 let secondsRequired = 15;
 let timingPercentageProgress = 0;
 let setTimingProgress;
-function updateTimingProgress (totalActiveSecondsOnPage = 0) {
+export function updateTimingProgress (totalActiveSecondsOnPage = 0) {
   if (!setTimingProgress) {
     setTimingProgress = initCircularProgress(document.querySelector(".circular-progress__circle--timing"))
   }
@@ -37,10 +29,12 @@ function updateTimingProgress (totalActiveSecondsOnPage = 0) {
 
 
 let setScrollProgress;
-function updateScrollPercentage (scrollPercentage = 0) {
+export function updateScrollPercentage (scrollPercentage = 0) {
   if (!setScrollProgress) {
     setScrollProgress = initCircularProgress(document.querySelector(".circular-progress__circle--scroll"));
   }
+
+  setScrollProgress(scrollPercentage);
 
   if (scrollPercentage === 100) {
     globals.scrollRequirementMet = true;

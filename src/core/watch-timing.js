@@ -1,5 +1,5 @@
 import globals from "../globals";
-import updateLoop from "../utils/update-loop";
+import {updateTimingProgress} from "../utils/update-loop";
 import throttle from "../utils/throttle";
 
 /* 
@@ -32,7 +32,7 @@ export default function init () {
         let secondsSincePageLastActive = (new Date().getTime() - lastPageActiveTime) / 1000;
         totalActiveSecondsOnPage += secondsSincePageLastActive;
 
-        updateLoop({totalActiveSecondsOnPage});
+        updateTimingProgress(totalActiveSecondsOnPage);
       }
 
       lastPageActiveTime = new Date().getTime();
