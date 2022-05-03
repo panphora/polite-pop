@@ -1,4 +1,4 @@
-export default function html (exitIntentPopHtml) {
+export default function html ({exitIntentPopHtml, exitIntentPopYesText, exitIntentPopNoText}) {
   return `<div class="polite-pop polite-pop__pop polite-pop__pop--exit-intent polite-pop__pop--right">
   <div class="polite-pop__pop-hedgie-row">
     <img
@@ -15,10 +15,10 @@ export default function html (exitIntentPopHtml) {
     <div class="polite-pop__pop-bubble-buttons">
       <button
         class="polite-pop__pop-bubble-button polite-pop__pop-bubble-button--sure"
-      >Yeah sure!</button>
+      >${exitIntentPopYesText}</button>
       <button
         class="polite-pop__pop-bubble-button polite-pop__pop-bubble-button--nope"
-      >No thanks</button>
+      >${exitIntentPopNoText}</button>
     </div>
   </div>
 </div>`;

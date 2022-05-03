@@ -1,4 +1,4 @@
-export default function html (modalHtml) {
+export default function html ({modalHtml, modalSubscribeButtonText}) {
   return `<div class="polite-pop polite-pop__modal" id="polite-modal" aria-hidden="true">
   <div class="polite-pop__modal-overlay" tabindex="-1" data-micromodal-close>
     <div class="polite-pop__modal-container" role="dialog" aria-modal="true">
@@ -22,7 +22,7 @@ export default function html (modalHtml) {
             </div>
           </div>
           <div class="polite-pop__modal-button-container">
-            <button class="polite-pop__modal-button">Subscribe</button>
+            <button class="polite-pop__modal-button">${modalSubscribeButtonText}</button>
           </div>
         </form>
       </div>

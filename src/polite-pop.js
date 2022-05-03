@@ -52,9 +52,9 @@ window.PolitePop = function (options) {
   let politePopFullCss = "<style class='polite-pop-css'>" + politePopSharedCss + circularProgressCss + modalCss + popCss + "</style>";
   let politePopFullHtml = 
     circularProgressHtml(politePopOptions.politePopScrollPercentageRequired, politePopOptions.politePopTimeInSecondsRequired) 
-    + modalHtml(politePopOptions.modalHtml) 
-    + exitIntentPopHtml(politePopOptions.exitIntentPopHtml) 
-    + mainPolitePopHtml(politePopOptions.politePopHtml);
+    + modalHtml(politePopOptions) 
+    + exitIntentPopHtml(politePopOptions) 
+    + mainPolitePopHtml(politePopOptions);
 
   domReady(() => {
     document.body.insertAdjacentHTML("beforeend", politePopFullCss + politePopFullHtml);

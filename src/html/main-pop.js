@@ -1,4 +1,4 @@
-export default function html (politePopHtml) {
+export default function html ({politePopHtml, politePopYesText, politePopNoText}) {
   return `<div class="polite-pop polite-pop__pop polite-pop__pop--main">
   <div class="polite-pop__pop-hedgie-row">
     <img
@@ -23,10 +23,10 @@ export default function html (politePopHtml) {
     <div class="polite-pop__pop-bubble-buttons">
       <button
         class="polite-pop__pop-bubble-button polite-pop__pop-bubble-button--sure"
-      >Yeah sure!</button>
+      >${politePopYesText}</button>
       <button
         class="polite-pop__pop-bubble-button polite-pop__pop-bubble-button--nope"
-      >No thanks</button>
+      >${politePopNoText}</button>
     </div>
   </div>
 </div>`;
