@@ -22,6 +22,7 @@ export default `.polite-pop__modal, .polite-pop__modal * {
 
 .polite-pop__modal-overlay {
   position: fixed;
+  z-index: 9999;
   top: 0;
   left: 0;
   right: 0;
@@ -72,6 +73,20 @@ export default `.polite-pop__modal, .polite-pop__modal * {
   background-color: #fff;
   border-radius: 999px;
   box-shadow: 0 2px 3px rgba(5, 21, 66, .5);
+}
+
+.polite-pop__modal .polite-pop__modal-close::before, .polite-pop__modal .polite-pop__modal-close::after {
+  position: absolute;
+  height: 55%;
+  width: 3px;
+  background-color: #1b2644;
+  content: "";
+  transform: rotate(-45deg);
+  border-radius: 1px;
+}
+
+.polite-pop__modal .polite-pop__modal-close::after {
+  transform: rotate(45deg);
 }
 
 .polite-pop__modal .polite-pop__modal-close:hover {

@@ -8,16 +8,15 @@ import {
 } from "./show-hide";
 import onExitIntent from "./exit-intent";
 
-let secondsRequired = 15;
 let timingPercentageProgress = 0;
 let setTimingProgress;
-export function updateTimingProgress (totalActiveSecondsOnPage = 0) {
+export function updateTimingProgress ({totalActiveSecondsOnPage = 0, politePopTimeInSecondsRequired, exitIntentPopTimeInSecondsRequired}) {
   if (!setTimingProgress) {
     setTimingProgress = initCircularProgress(document.querySelector(".circular-progress__circle--timing"))
   }
 
-  timingPercentageProgress = Math.min(1, totalActiveSecondsOnPage / secondsRequired) * 100;
-  let secondsProgress = Math.round(Math.max(0, secondsRequired - totalActiveSecondsOnPage));
+  timingPercentageProgress = Math.min(1, totalActiveSecondsOnPage / politePopTimeInSecondsRequired) * 100;
+  let secondsProgress = Math.round(Math.max(0, politePopTimeInSecondsRequired - totalActiveSecondsOnPage));
   setTimingProgress(timingPercentageProgress, secondsProgress);
 
   if (timingPercentageProgress === 100) {    

@@ -21,7 +21,7 @@ set page to not active when
 
 */
 
-export default function init () {
+export default function init ({politePopTimeInSecondsRequired, exitIntentPopTimeInSecondsRequired}) {
   let isPageActive = true;
   let lastPageActiveTime = new Date().getTime();
   let totalActiveSecondsOnPage = 0;
@@ -32,7 +32,7 @@ export default function init () {
         let secondsSincePageLastActive = (new Date().getTime() - lastPageActiveTime) / 1000;
         totalActiveSecondsOnPage += secondsSincePageLastActive;
 
-        updateTimingProgress(totalActiveSecondsOnPage);
+        updateTimingProgress({totalActiveSecondsOnPage, politePopTimeInSecondsRequired, exitIntentPopTimeInSecondsRequired});
       }
 
       lastPageActiveTime = new Date().getTime();

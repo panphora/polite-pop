@@ -6,9 +6,7 @@ export default function html (modalHtml) {
         <img src="https://cdn.politepop.com/v1.0.0-beta/images/hedgie/hug.png">
       </div>
       <div class="polite-pop__modal-content">
-        <button class="polite-pop__modal-close" aria-label="Close modal" data-micromodal-close>
-          <img src="images/close.svg">
-        </button>
+        <button class="polite-pop__modal-close" aria-label="Close modal" data-micromodal-close></button>
         <div class="polite-pop__modal-text">
           ${modalHtml}
         </div>

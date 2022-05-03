@@ -23,11 +23,15 @@ export default `.polite-pop__pop {
 
 .polite-pop__pop-hedgie {
   position: absolute;
-  bottom: 9px;
+  bottom: 2px;
   right: 10px;
   width: 64px;
   height: 64px;
   will-change: transform, opacity;
+}
+
+.polite-pop__pop--exit-intent .polite-pop__pop-hedgie {
+  bottom: 4px;
 }
 
 .polite-pop__pop-hedgie--i-be-rolling {

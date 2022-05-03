@@ -59,9 +59,9 @@ window.PolitePop = function (options) {
   domReady(() => {
     document.body.insertAdjacentHTML("beforeend", politePopFullCss + politePopFullHtml);
 
-    initWatchTiming();
+    initWatchTiming(politePopOptions);
     initWatchClickPopButtons();
-    initWatchScroll();
+    initWatchScroll(politePopOptions);
     initWatchSubmitModalForm();
   });
 }
