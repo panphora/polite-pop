@@ -1,8 +1,8 @@
 let globals = require("../globals");
-let mainPopElem = document.querySelector(".polite-pop__pop--main");
-let exitIntentPopElem = document.querySelector(".polite-pop__pop--exit-intent.polite-pop__pop--right");
 
 export function showMainPop () {
+  let mainPopElem = document.querySelector(".polite-pop__pop--main");
+
   globals.wasMainPopPopped = true;
   mainPopElem.classList.add("animate");
   hidePopDescriptionNote();
@@ -11,6 +11,8 @@ export function showMainPop () {
 }
 
 export function hideMainPop () {
+  let mainPopElem = document.querySelector(".polite-pop__pop--main");
+
   mainPopElem.classList.remove("animate");
   hidePopDescriptionNote();
   hideExitIntentNote();
@@ -18,6 +20,8 @@ export function hideMainPop () {
 }
 
 export function showExitIntentPop () {
+  let exitIntentPopElem = document.querySelector(".polite-pop__pop--exit-intent.polite-pop__pop--right");
+
   globals.wasExitIntentPopPopped = true;
   exitIntentPopElem.classList.add("animate");
   hidePopDescriptionNote();
@@ -26,6 +30,8 @@ export function showExitIntentPop () {
 }
 
 export function hideExitIntentPop () {
+  let exitIntentPopElem = document.querySelector(".polite-pop__pop--exit-intent.polite-pop__pop--right");
+
   exitIntentPopElem.classList.remove("animate");
   hidePopDescriptionNote();
   hideExitIntentNote();
