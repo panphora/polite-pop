@@ -1,4 +1,4 @@
-let globals = require("../globals");
+import globals from "../globals";
 
 export function showMainPop () {
   let mainPopElem = document.querySelector(".polite-pop__pop--main");

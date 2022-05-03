@@ -51,7 +51,7 @@ window.PolitePop = function (options) {
 
   let politePopFullCss = "<style class='polite-pop-css'>" + politePopSharedCss + circularProgressCss + modalCss + popCss + "</style>";
   let politePopFullHtml = 
-    circularProgressHtml(politePopOptions.politePopScrollPercentage, politePopOptions.politePopTimeInSeconds) 
+    circularProgressHtml(politePopOptions.politePopScrollPercentageRequired, politePopOptions.politePopTimeInSecondsRequired) 
     + modalHtml(politePopOptions.modalHtml) 
     + exitIntentPopHtml(politePopOptions.exitIntentPopHtml) 
     + mainPolitePopHtml(politePopOptions.politePopHtml);
