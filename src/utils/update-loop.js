@@ -23,7 +23,6 @@ export function updateTimingProgress ({totalActiveSecondsOnPage = 0, politePopTi
     globals.timingRequirementMet = true;
   }
 
-  console.log(totalActiveSecondsOnPage, exitIntentPopTimeInSecondsRequired);
   if (totalActiveSecondsOnPage >= exitIntentPopTimeInSecondsRequired) {
     globals.exitIntentTimingRequirementMet = true;
   }

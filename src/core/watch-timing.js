@@ -40,7 +40,7 @@ export default function init ({politePopTimeInSecondsRequired, exitIntentPopTime
       lastPageActiveTime = null;
     }
 
-    if (globals.scrollRequirementMet && globals.timingRequirementMet) {
+    if (globals.timingRequirementMet) {
       clearInterval(updateTimingIntervalTimer);
     }
   }, 200);
