@@ -1,3 +1,4 @@
+import globals from "../globals";
 import updateLoop from "./update-loop";
 
 /* 
@@ -36,6 +37,10 @@ export default function initTimingWatch () {
       lastPageActiveTime = new Date().getTime();
     } else {
       lastPageActiveTime = null;
+    }
+
+    if (globals.scrollRequirementMet && globals.timingRequirementMet) {
+      clearInterval(updateTimingIntervalTimer);
     }
   }, 200);
 

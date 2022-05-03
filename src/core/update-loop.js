@@ -1,3 +1,4 @@
+import globals from "../globals";
 import initCircularProgress from "./circular-progress";
 import {
   showMainPop,
@@ -24,7 +25,7 @@ function updateTimingProgress (totalActiveSecondsOnPage = 0) {
   setTimingProgress(timingPercentageProgress, secondsProgress);
 
   if (timingPercentageProgress === 100) {    
-    timingRequirementMet = true;
+    globals.timingRequirementMet = true;
   }
 
   popThePopIfRequirementsMet();
@@ -32,12 +33,11 @@ function updateTimingProgress (totalActiveSecondsOnPage = 0) {
 
 
 let setScrollProgress = initCircularProgress(document.querySelector(".circular-progress__circle--scroll"));
-let scrollRequirementMet = false;
 function updateScrollPercentage (scrollPercentage = 0) {
   if (scrollPercentage === 100) {
-    scrollRequirementMet = true;
+    globals.scrollRequirementMet = true;
   } else {
-    scrollRequirementMet = false;
+    globals.scrollRequirementMet = false;
   }
 
   popThePopIfRequirementsMet();
@@ -45,7 +45,7 @@ function updateScrollPercentage (scrollPercentage = 0) {
 
 let timingRequirementForExitIntentMet = false;
 onExitIntent(function () {
-  if (wasMainPopPopped || wasExitIntentPopPopped) {
+  if (globals.wasMainPopPopped || globals.wasExitIntentPopPopped) {
     return;
   }
 
@@ -56,16 +56,12 @@ onExitIntent(function () {
 
 
 function popThePopIfRequirementsMet () {
-  if (wasMainPopPopped || wasExitIntentPopPopped) {
+  if (globals.wasMainPopPopped || globals.wasExitIntentPopPopped) {
     return;
   }
 
-  if (scrollRequirementMet && timingRequirementMet) {
+  if (globals.scrollRequirementMet && globals.timingRequirementMet) {
     showMainPop();
-
-    // prevent main pop from popping up again
-    clearInterval(intervalTimer);
-    window.removeEventListener("scroll", getCurrentScrollPercentageThrottled);
   } else if (timingPercentageProgress > 66) {
     // exit intent
     timingRequirementForExitIntentMet = true;

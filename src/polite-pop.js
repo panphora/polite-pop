@@ -33,6 +33,11 @@ window.PolitePop = function (options) {
     daysToWaitBeforeDisplayingAgain: 3
   }, options)
 
+  let isMobile = window.matchMedia('(max-width: 1000px)').matches;
+  if (isMobile) {
+    return;
+  }
+
   let politePopFullCss = "<style class='polite-pop-css'>" + politePopSharedCss + circularProgressCss + modalCss + popCss + "</style>";
   let politePopFullHtml = 
     circularProgressHtml(politePopOptions.politePopScrollPercentage, politePopOptions.politePopTimeInSeconds) 

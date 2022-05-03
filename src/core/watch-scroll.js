@@ -1,3 +1,4 @@
+import globals from "../globals";
 import updateLoop from "./update-loop";
 
 function getCurrentScrollPercentage () {
@@ -19,6 +20,10 @@ let getCurrentScrollPercentageThrottled = throttle(function () {
   // get percentage scrolled out of 60% of the page
   let scrollPercentage = Math.min(100, Math.round(getCurrentScrollPercentage() / 60 * 100));
   updateLoop({scrollPercentage});
+
+  if (globals.scrollRequirementMet && globals.timingRequirementMet) {
+    window.removeEventListener("scroll", getCurrentScrollPercentageThrottled);
+  }
 }, 50);
 
 

@@ -1,3 +1,4 @@
+import MicroModal from 'micromodal';
 import {
   hideMainPop,
   hideExitIntentPop
