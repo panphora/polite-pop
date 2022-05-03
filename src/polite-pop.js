@@ -44,7 +44,7 @@ window.PolitePop = function (options) {
   let isMobile = window.matchMedia('(max-width: 1000px)').matches;
   if (isMobile) {
     if (politePopOptions.debug) {
-      console.warn("is mobile");
+      console.warn("Polite Pop not supported on mobile (yet!)");
     }
     return;
   }
