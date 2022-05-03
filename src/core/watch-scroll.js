@@ -1,33 +1,34 @@
 import globals from "../globals";
-import updateLoop from "./update-loop";
+import updateLoop from "../utils/update-loop";
 
-function getCurrentScrollPercentage () {
-  let scrollTop = window.scrollY;
-  let docHeight = document.body.offsetHeight;
-  let winHeight = window.innerHeight;
-  let pageBelowViewport = docHeight - scrollTop - winHeight;
-  let scrollPercent = scrollTop / (scrollTop + pageBelowViewport);
-  let scrollPercentRounded = Math.round(scrollPercent * 100);
+export default function init () {
+  function getCurrentScrollPercentage () {
+    let scrollTop = window.scrollY;
+    let docHeight = document.body.offsetHeight;
+    let winHeight = window.innerHeight;
+    let pageBelowViewport = docHeight - scrollTop - winHeight;
+    let scrollPercent = scrollTop / (scrollTop + pageBelowViewport);
+    let scrollPercentRounded = Math.round(scrollPercent * 100);
 
-  if (isNaN(scrollPercentRounded)) {
-    return 100;
-  } else {
-    return scrollPercentRounded;
+    if (isNaN(scrollPercentRounded)) {
+      return 100;
+    } else {
+      return scrollPercentRounded;
+    }
   }
+
+  let getCurrentScrollPercentageThrottled = throttle(function () {
+    // get percentage scrolled out of 60% of the page
+    let scrollPercentage = Math.min(100, Math.round(getCurrentScrollPercentage() / 60 * 100));
+    updateLoop({scrollPercentage});
+
+    if (globals.scrollRequirementMet && globals.timingRequirementMet) {
+      window.removeEventListener("scroll", getCurrentScrollPercentageThrottled);
+    }
+  }, 50);
+
+
+  window.addEventListener("scroll", getCurrentScrollPercentageThrottled);
+  getCurrentScrollPercentageThrottled();
 }
-
-let getCurrentScrollPercentageThrottled = throttle(function () {
-  // get percentage scrolled out of 60% of the page
-  let scrollPercentage = Math.min(100, Math.round(getCurrentScrollPercentage() / 60 * 100));
-  updateLoop({scrollPercentage});
-
-  if (globals.scrollRequirementMet && globals.timingRequirementMet) {
-    window.removeEventListener("scroll", getCurrentScrollPercentageThrottled);
-  }
-}, 50);
-
-
-window.addEventListener("scroll", getCurrentScrollPercentageThrottled);
-getCurrentScrollPercentageThrottled();
-
 

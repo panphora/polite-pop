@@ -1,7 +1,7 @@
 import MicroModal from 'micromodal';
 import crostini from "crostini";
 
-export default init () {
+export default function init () {
   document.querySelector(".polite-pop__modal-form").addEventListener("submit", function (event) {
     event.preventDefault();
     MicroModal.close("polite-modal");

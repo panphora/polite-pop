@@ -8,6 +8,11 @@ import circularProgressCss from "./css/circular-progress";
 import modalCss from "./css/modal";
 import popCss from "./css/pop";
 
+import initWatchTiming from "./core/watch-timing";
+import initWatchClickPopButtons from "./core/watch-click-pop-buttons";
+import initWatchScroll from "./core/watch-scroll";
+import initWatchSubmitModalForm from "./core/watch-submit-modal-form";
+
 window.PolitePop = function (options) {
   let politePopOptions = {};
 
@@ -47,6 +52,11 @@ window.PolitePop = function (options) {
 
   window.addEventListener('DOMContentLoaded', (event) => {
     document.body.insertAdjacentHTML("beforeend", politePopFullCss + politePopFullHtml);
+
+    initWatchTiming();
+    initWatchClickPopButtons();
+    initWatchScroll();
+    initWatchSubmitModalForm();
   });
 }
 

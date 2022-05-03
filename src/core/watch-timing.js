@@ -1,5 +1,5 @@
 import globals from "../globals";
-import updateLoop from "./update-loop";
+import updateLoop from "../utils/update-loop";
 
 /* 
 
@@ -20,7 +20,7 @@ set page to not active when
 
 */
 
-export default function initTimingWatch () {
+export default function init () {
   let isPageActive = true;
   let lastPageActiveTime = new Date().getTime();
   let totalActiveSecondsOnPage = 0;
@@ -100,7 +100,6 @@ export default function initTimingWatch () {
   document.addEventListener("keyup", userEventThrottled());
   window.addEventListener("scroll", userEventThrottled());
 }
-
 
 
 

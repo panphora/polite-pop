@@ -5,10 +5,10 @@ import {
   showExitIntentPop,
   showExitIntentNote,
   hidePopDescriptionNote
-} from "./utils/show-hide";
-import onExitIntent from "./utils/exit-intent";
+} from "./show-hide";
+import onExitIntent from "./exit-intent";
 
-export default updateLoop ({totalActiveSecondsOnPage, scrollPercentage}) {
+export default function updateLoop ({totalActiveSecondsOnPage, scrollPercentage}) {
   if (totalActiveSecondsOnPage) {
     updateTimingProgress(totalActiveSecondsOnPage);
   } else if (scrollPercentage) {
