@@ -134,11 +134,19 @@ export default `.circular-progress {
   top: -1px;
   font-weight: bold; 
   font-size: 15px; 
-  color: #FA5ACD;
+  color: #FA75D5;
 }
 
 .circular-progress__pop-disabled-note-heading, .circular-progress__pop-popped-note-heading {
   color: #7CED41;
+}
+
+.circular-progress__mini-text {
+  padding: 1px 3px 2px;
+  background-color: #314670; 
+  font-size: 15px;
+  font-weight: bold;
+  border-radius: 3px;
 }`;
 
 
