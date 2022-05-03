@@ -9,7 +9,7 @@
   - Addresses Firefox bugs with INPUT and SELECT elements
 */
 
-export function callback (exitIntentCallback) {
+export default function (exitIntentCallback) {
   function onMouseOut(event) {
     let mouseNearTopOfPage = event.clientY < 20;
     let mouseDidntEnterAnotherElement = event.relatedTarget === null;

@@ -1,9 +1,9 @@
-var globals = require("../globals");
-var mainPopElem = document.querySelector(".polite-pop__pop--main");
-var exitIntentPopElem = document.querySelector(".polite-pop__pop--exit-intent.polite-pop__pop--right");
+let globals = require("../globals");
+let mainPopElem = document.querySelector(".polite-pop__pop--main");
+let exitIntentPopElem = document.querySelector(".polite-pop__pop--exit-intent.polite-pop__pop--right");
 
 export function showMainPop () {
-  globals.data.wasMainPopPopped = true;
+  globals.wasMainPopPopped = true;
   mainPopElem.classList.add("animate");
   hidePopDescriptionNote();
   hideExitIntentNote();
@@ -18,7 +18,7 @@ export function hideMainPop () {
 }
 
 export function showExitIntentPop () {
-  globals.data.wasExitIntentPopPopped = true;
+  globals.wasExitIntentPopPopped = true;
   exitIntentPopElem.classList.add("animate");
   hidePopDescriptionNote();
   hideExitIntentNote();
@@ -33,6 +33,7 @@ export function hideExitIntentPop () {
 }
 
 export function showExitIntentNote () {
+  hidePopDescriptionNote();
   document.querySelector(".circular-progress__exit-intent-note").style.display = "block";
 }
 

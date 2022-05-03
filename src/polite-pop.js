@@ -1,15 +1,3 @@
-import {
-  showMainPop,
-  hideMainPop,
-  showExitIntentPop,
-  hideExitIntentPop,
-  showExitIntentNote,
-  hideExitIntentNote,
-  showPopDisabledNote,
-  hidePopDisabledNote,
-  hidePopDescriptionNote
-} from "./utils/show-hide";
-
 import circularProgressHtml from "./html/circular-progress";
 import modalHtml from "./html/modal";
 import exitIntentPopHtml from "./html/exit-intent-pop";
@@ -45,14 +33,16 @@ window.PolitePop = function (options) {
     daysToWaitBeforeDisplayingAgain: 3
   }, options)
 
-  var politePopFullCss = "<style class='polite-pop-css'>" + politePopSharedCss + circularProgressCss + modalCss + popCss + "</style>";
-  var politePopFullHtml = 
+  let politePopFullCss = "<style class='polite-pop-css'>" + politePopSharedCss + circularProgressCss + modalCss + popCss + "</style>";
+  let politePopFullHtml = 
     circularProgressHtml(politePopOptions.politePopScrollPercentage, politePopOptions.politePopTimeInSeconds) 
     + modalHtml(politePopOptions.modalHtml) 
     + exitIntentPopHtml(politePopOptions.exitIntentPopHtml) 
     + mainPolitePopHtml(politePopOptions.politePopHtml);
 
-  document.body.insertAdjacentHTML("beforeend", politePopFullCss + politePopFullHtml);
+  window.addEventListener('DOMContentLoaded', (event) => {
+    document.body.insertAdjacentHTML("beforeend", politePopFullCss + politePopFullHtml);
+  });
 }
 
 

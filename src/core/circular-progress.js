@@ -1,4 +1,4 @@
-export function init (progressElem) {
+export default function init (progressElem) {
   let progressElemSvg = progressElem.querySelector(".circular-progress__circle-svg");
   let progressBar = progressElem.querySelector(".circular-progress__progress-bar");
   let successElem = progressElem.querySelector(".circular-progress__success");

@@ -8,6 +8,8 @@
   },
   "author": "David Miranda",
   "dependencies": {
-    "esbuild": "^0.14.38"
+    "crostini": "^1.4.0",
+    "esbuild": "^0.14.38",
+    "micromodal": "^0.4.10"
   }
 }
