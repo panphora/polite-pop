@@ -11,23 +11,18 @@ body {
 }
 
 .container {
-  position: relative;
-  max-width: 900px;
-  margin: 0 auto;
-  background-color: #121B2D;
-}
-
-.container {
   position: static;
-  max-width: 790px;
+  margin: 0 auto;
+  max-width: 680px;
   height: auto;
   padding: 6.5rem 3rem;
   line-height: 1.44;
-  font-size: 24px;
+  font-size: 22px;
   font-family: Iowan Old Style, Apple Garamond, Baskerville, Times New Roman, Droid Serif, Times, Source Serif Pro, serif, Apple Color Emoji, Segoe UI Emoji, Segoe UI Symbol;
   color: #fff;
   font-weight: 600;
   text-shadow: 1px 1px 1px rgba(0,0,0,.75);
+  background-color: #121B2D;
 }
 
 .container h1, .container h2, .container h3 {
