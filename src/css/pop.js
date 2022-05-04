@@ -68,7 +68,7 @@ export default `.polite-pop__pop {
 
 
 .polite-pop__pop-bubble {
-  padding: 1.5rem 1.75rem 1.25rem 1.75rem;
+  padding: 1.5rem 1.75rem .85rem 1.75rem;
   background-color: #fff;
   border-radius: 20px;
   /* https://shadows.brumm.af/ */
@@ -93,7 +93,7 @@ export default `.polite-pop__pop {
 .polite-pop__pop .polite-pop__pop-bubble-button {
   display: inline-block;
   padding: 14px 17px;
-  border-radius: 6px;
+  border-radius: 16px;
   font-weight: bold;
   font-size: 16px;
 }
