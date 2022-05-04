@@ -1,7 +1,7 @@
 export default function html (politePopScrollPercentage, politePopTimeInSeconds) {
   return `<div class="circular-progress">
   <div class="circular-progress__heading">
-    <img src="https://cdn.politepop.com/v1.0.0-beta/images/demo-logo.png?v=5">
+    <img src="https://cdn.politepop.com/v1.0.0-beta/images/demo-logo.png?v=7">
   </div>
   <div class="circular-progress__main-container">
     <div class="circular-progress__note">
