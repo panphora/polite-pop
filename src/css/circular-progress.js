@@ -134,7 +134,7 @@ export default `.circular-progress {
   top: -1px;
   font-weight: bold; 
   font-size: 15px; 
-  color: #FA75D5;
+  color: #ff4ecf;
 }
 
 .circular-progress__pop-disabled-note-heading, .circular-progress__pop-popped-note-heading {
