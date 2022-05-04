@@ -21,6 +21,10 @@ export default `.circular-progress {
     0px 0px 80px rgba(0, 0, 0, 0.07);
 }
 
+.circular-progress__heading {
+  
+}
+
 .circular-progress__note {
   font-weight: bold;
 }
