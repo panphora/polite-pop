@@ -23,7 +23,7 @@ export default `.circular-progress {
 
 .circular-progress__heading {
   margin-bottom: .75rem;
-  padding: .75rem 1.25rem .5rem;
+  padding: .75rem 1.35rem .5rem;
   font-size: 19px;
   border: 1px solid rgba(255,255,255,.14);
   color: #fff;
