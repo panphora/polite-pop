@@ -36,6 +36,13 @@ export default function init () {
       hideExitIntentPop();
     });
   });
+
+  document.addEventListener('keydown', event => {
+    if (event.key === "Escape") {
+      hideMainPop();
+      hideExitIntentPop();
+    }
+  });
 }
 
 

@@ -11,7 +11,7 @@ import popCss from "./css/pop";
 import domReady from "./utils/dom-ready";
 
 import initWatchTiming from "./core/watch-timing";
-import initWatchClickPopButtons from "./core/watch-click-pop-buttons";
+import initWatchClickPopButtons from "./core/watch-pop-events";
 import initWatchScroll from "./core/watch-scroll";
 import initWatchSubmitModalForm from "./core/watch-submit-modal-form";
 
