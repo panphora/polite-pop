@@ -1,7 +1,9 @@
 export default function html (politePopScrollPercentage, politePopTimeInSeconds) {
   return `<div class="circular-progress">
+  <div class="circular-progress__heading">
+    <img src="https://cdn.politepop.com/v1.0.0-beta/images/demo-logo.png">
+  </div>
   <div class="circular-progress__main-container">
-    <div class="circular-progress__heading"><img src="https://cdn.politepop.com/v1.0.0-beta/images/demo-logo.png"></div>
     <div class="circular-progress__note">
       <div class="circular-progress__note-heading"><i>Start scrolling!</i></div>
       <div class="circular-progress__note-text">Polite Pop will open when:</div>

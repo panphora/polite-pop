@@ -22,7 +22,23 @@ export default `.circular-progress {
 }
 
 .circular-progress__heading {
-  
+  margin-bottom: .75rem;
+  padding: .75rem 1.25rem .5rem;
+  font-size: 19px;
+  border: 1px solid rgba(255,255,255,.14);
+  color: #fff;
+  background-color: #121B2D;
+  border-radius: 16px;
+  box-shadow:
+    0px 0px 2.7px rgba(0, 0, 0, 0.022),
+    0px 0px 6.9px rgba(0, 0, 0, 0.031),
+    0px 0px 14.2px rgba(0, 0, 0, 0.039),
+    0px 0px 29.2px rgba(0, 0, 0, 0.048),
+    0px 0px 80px rgba(0, 0, 0, 0.07);
+}
+
+.circular-progress__heading img {
+  max-width: 100%;
 }
 
 .circular-progress__note {
