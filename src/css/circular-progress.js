@@ -167,6 +167,53 @@ export default `.circular-progress {
   font-size: 15px;
   font-weight: bold;
   border-radius: 3px;
+}
+
+.circular-progress button {
+  border: none;
+  margin: 0;
+  padding: 0;
+  width: auto;
+  overflow: visible;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  line-height: normal;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  cursor: pointer;
+}
+
+.circular-progress button::-moz-focus-inner {
+  border: 0;
+  padding: 0;
+}
+
+.circular-progress .reset-demo-button {
+  position: relative;
+  display: inline-block;
+  margin-top: 10px;
+  margin-bottom: 4px;
+  padding: 5px 12px 7px 28px;
+  line-height: 1;
+  font-size: 15px;
+  font-weight: bold;
+  color: #fff;
+  background-color: #1a73e8;
+  background: linear-gradient(180deg, #2e81ed, #0c66dc);
+  box-shadow: 1px 1px 3px rgb(0 0 0 / 40%);
+  border-radius: 5px;
+}
+
+.circular-progress .reset-demo-button:hover {
+  background-color: #185abc;
+  background: linear-gradient(180deg, #1353B1, #0C48A0);
+}
+
+.circular-progress .reset-demo-button svg {
+  position: absolute;
+  top: 3px;
+  left: 6px;
 }`;
 
 
