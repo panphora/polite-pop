@@ -16,6 +16,23 @@ import initWatchScroll from "./core/watch-scroll";
 import initWatchSubmitModalForm from "./core/watch-submit-modal-form";
 
 window.PolitePop = function (options) {
+  let isMobile = window.matchMedia('(max-width: 1000px)').matches;
+  if (isMobile) {
+    if (politePopOptions.debug) {
+      console.warn("Polite Pop not supported on mobile (yet!)");
+    }
+    return;
+  }
+
+  let isOldBrowser = !Array.from;
+  if (isOldBrowser) {
+    if (politePopOptions.debug) {
+      console.warn("Polite Pop not supported on older browsers");
+    }
+    return;
+  }
+
+
   let politePopOptions = {};
 
   Object.assign(politePopOptions, {
@@ -39,15 +56,7 @@ window.PolitePop = function (options) {
     modalHtml: "<p>Go beyond social newsfeeds and explore the wild, undiscovered web.</p><p>Join my weekly newsletter where you’ll see:</p><ul><li>Evolving ideas in techno-spirituality</li><li>Life-affirming art that will help you grow</li><li>New ways of communicating on the web</li></ul><p>My mission is to make the web more fun<i>!</i> 🤪</p>",
     modalSubscribeButtonText: "Subscribe",
     daysToWaitBeforeDisplayingAgain: 3
-  }, options)
-
-  let isMobile = window.matchMedia('(max-width: 1000px)').matches;
-  if (isMobile) {
-    if (politePopOptions.debug) {
-      console.warn("Polite Pop not supported on mobile (yet!)");
-    }
-    return;
-  }
+  }, options);
 
   let politePopFullCss = "<style class='polite-pop-css'>" + politePopSharedCss + circularProgressCss + modalCss + popCss + "</style>";
   let politePopFullHtml = 
