@@ -222,7 +222,6 @@ export default `.polite-pop__modal, .polite-pop__modal * {
   background-color: #fcd34d;
   color: #552409;
   text-shadow: none;
-  border: 2px solid #4e4013;
   margin-top: 18px;
   border-radius: 12px;
   padding: 6px 8px;
