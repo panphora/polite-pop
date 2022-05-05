@@ -8,7 +8,10 @@ import circularProgressCss from "./css/circular-progress";
 import modalCss from "./css/modal";
 import popCss from "./css/pop";
 
+import globals from "globals";
+
 import domReady from "./utils/dom-ready";
+import {hidePopDescriptionNote, showPopPoppedNotes} from "./utils/show-hide";
 
 import initWatchTiming from "./core/watch-timing";
 import initWatchClickPopButtons from "./core/watch-pop-events";
@@ -57,6 +60,31 @@ window.PolitePop = function (options) {
     modalSubscribeButtonText: "Subscribe",
     daysToWaitBeforeDisplayingAgain: 3
   }, options);
+
+  let politePopLastSeenString = localStorage.getItem("POLITE_POP_LAST_SEEN_DATE");
+  if (politePopLastSeenString) {
+    let politePopLastSeenMs = parseInt(politePopLastSeenString);
+    let dayMs = 86400000;
+    let wasPolitePopSeenRecently = Date.now() - politePopLastSeenMs < (dayMs * politePopOptions.daysToWaitBeforeDisplayingAgain);
+    if (wasPolitePopSeenRecently) {
+      let css = "<style class='polite-pop-css'>" + circularProgressCss + "</style>";
+      let html = circularProgressHtml(politePopOptions.politePopScrollPercentageRequired, politePopOptions.politePopTimeInSecondsRequired);
+      document.body.insertAdjacentHTML("beforeend", css + html);
+      hidePopDescriptionNote();
+      showPopPoppedNotes();
+
+      document.querySelector(".circular-progress .reset-demo-button").addEventListener("click", function (event) {
+        localStorage.removeItem("POLITE_POP_LAST_SEEN_DATE");
+        window.location.reload();
+      });
+
+      if (politePopOptions.debug) {
+        console.warn("Polite Pop won't display for " + politePopOptions.daysToWaitBeforeDisplayingAgain + "more days");
+      }
+      return;
+    }
+  }
+
 
   let politePopFullCss = "<style class='polite-pop-css'>" + politePopSharedCss + circularProgressCss + modalCss + popCss + "</style>";
   let politePopFullHtml = 

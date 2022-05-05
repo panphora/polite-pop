@@ -6,8 +6,10 @@ export function showMainPop () {
   globals.wasMainPopPopped = true;
   mainPopElem.classList.add("animate");
   hideExitIntentNote();
-hidePopDescriptionNote();
+  hidePopDescriptionNote();
   showPopPoppedNotes();
+
+  localStorage.setItem("POLITE_POP_LAST_SEEN_DATE", Date.now());
 }
 
 export function hideMainPop () {
@@ -27,6 +29,8 @@ export function showExitIntentPop () {
   hideExitIntentNote();
   hidePopDescriptionNote();
   showPopPoppedNotes();
+
+  localStorage.setItem("POLITE_POP_LAST_SEEN_DATE", Date.now());
 }
 
 export function hideExitIntentPop () {

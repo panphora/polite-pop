@@ -3,6 +3,7 @@ import {
   hideMainPop,
   hideExitIntentPop
 } from "../utils/show-hide";
+import globals from "../globals";
 
 export default function init () {
   let modalOptions = {
@@ -37,11 +38,25 @@ export default function init () {
     });
   });
 
+  // hide pops on ESC
   document.addEventListener('keydown', event => {
     if (event.key === "Escape") {
       hideMainPop();
       hideExitIntentPop();
     }
+  });
+
+  // if pop is seen in a different tab, don't pop one up in this tab too
+  window.addEventListener('storage', (e) => {
+    if (e.key === "POLITE_POP_LAST_SEEN_DATE" && window.PolitePop) {
+      globals.wasMainPopPopped = true;
+      globals.wasExitIntentPopPopped = true;
+    }
+  });
+
+  document.querySelector(".circular-progress .reset-demo-button").addEventListener("click", function (event) {
+    localStorage.removeItem("POLITE_POP_LAST_SEEN_DATE");
+    window.location.reload();
   });
 }
 
