@@ -216,6 +216,18 @@ export default `.polite-pop__modal, .polite-pop__modal * {
 @keyframes modalSlideIn {
   from { transform: translateY(15%); }
   to { transform: translateY(0); }
+}
+
+.polite-pop__modal-form-submission-note {
+  background-color: #fcd34d;
+  color: #552409;
+  text-shadow: none;
+  border: 2px solid #4e4013;
+  margin-top: 18px;
+  border-radius: 12px;
+  padding: 6px 8px;
+  font-size: 17px;
+  text-align: center;
 }`;
 
 
