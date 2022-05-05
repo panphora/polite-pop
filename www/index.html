@@ -8,7 +8,6 @@
     <link rel="stylesheet" type="text/css" href="demo.css" />
   </head>
   <body>
-    <div style="position: absolute; width: 100%; background-color: #000; height: 100px; text-align: center; line-height: 100px;"><button class="start-demo-button"><svg xmlns="http://www.w3.org/2000/svg" height="20" width="20" fill="none" viewBox="0 0 24 24" stroke="#ffffff" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" /></svg>Start Demo</button></div>
     <div class="container">
       <h2 style="margin-bottom: 3px; color: #98BBFF;"><i>Polite Pop Demo!</i></h2>
       <h1 style="margin-top: 0;">Marketing a Product with $0 Budget</h1>
@@ -163,21 +162,11 @@
     <!-- <script src="https://cdn.politepop.com/v1.0.0-beta/polite-pop.js"></script> -->
     <script src="polite-pop.js"></script>
     <script>
-      document.querySelector(".start-demo-button").addEventListener("click", event => {
-
-        document.querySelector(".start-demo-button").parentElement.classList.add("top-bar--slide-out");
-
-        setTimeout(() => {
-
-          var myPolitePop = PolitePop({
-            debug: true,
-            politePopHtml: "Hey, I've been cooking up something cool. Want to get a peek?",
-            exitIntentPopHtml: "Want to hear about the next awesome thing I’m working on?",
-            modalHtml: "<p>Go beyond social newsfeeds and explore the wild, undiscovered web.</p><p>Join my weekly newsletter where you’ll see:</p><ul><li>Evolving ideas in techno-spirituality</li><li>Life-affirming art that will help you grow</li><li>New ways of communicating on the web</li></ul><p>My mission is to make the web more fun<i>!</i> 🤪</p>"
-          });
-
-        }, 600);
-
+      var myPolitePop = PolitePop({
+        debug: true,
+        politePopHtml: "Hey, I've been cooking up something cool. Want to get a peek?",
+        exitIntentPopHtml: "Want to hear about the next awesome thing I’m working on?",
+        modalHtml: "<p>Go beyond social newsfeeds and explore the wild, undiscovered web.</p><p>Join my weekly newsletter where you’ll see:</p><ul><li>Evolving ideas in techno-spirituality</li><li>Life-affirming art that will help you grow</li><li>New ways of communicating on the web</li></ul><p>My mission is to make the web more fun<i>!</i> 🤪</p>"
       });
     </script>
   </body>
