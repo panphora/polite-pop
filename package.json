@@ -3,9 +3,9 @@
   "version": "1.0.0",
   "description": "Polite Pop",
   "scripts": {
-    "watch": "esbuild src/polite-pop.js --servedir=www --bundle --format=iife --target=edge79,chrome58,firefox57,ios11 --outfile=www/polite-pop.js",
+    "watch": "esbuild src/polite-pop.js --servedir=demo --bundle --format=iife --target=edge79,chrome58,firefox57,ios11 --outfile=demo/polite-pop.js",
     "build-dist": "esbuild src/polite-pop.js --bundle --format=iife --target=edge79,chrome58,firefox57,ios11 --minify --outfile=TEMP-DIST.js && cat LICENSE TEMP-DIST.js > v1.0.0-beta/polite-pop.js",
-    "build-demo": "esbuild src/polite-pop.js --bundle --format=iife --target=edge79,chrome58,firefox57,ios11 --minify --outfile=TEMP-WWW.js && cat LICENSE TEMP-WWW.js > www/polite-pop.js",
+    "build-demo": "esbuild src/polite-pop.js --bundle --format=iife --target=edge79,chrome58,firefox57,ios11 --minify --outfile=TEMP-DEMO.js && cat LICENSE TEMP-DEMO.js > demo/polite-pop.js",
     "build": "npm run build-dist && npm run build-demo"
   },
   "author": "David Miranda",
