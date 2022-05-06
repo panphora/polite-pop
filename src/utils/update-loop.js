@@ -3,7 +3,8 @@ import initCircularProgress from "./circular-progress";
 import {
   showMainPop,
   showExitIntentPop,
-  showExitIntentNote
+  showExitIntentNote,
+  hidePopExitDescriptionNote
 } from "./show-hide";
 import onExitIntent from "./exit-intent";
 
@@ -67,6 +68,7 @@ function popThePopIfRequirementsMet () {
   if (globals.scrollRequirementMet && globals.timingRequirementMet) {
     showMainPop();
   } else if (globals.exitIntentTimingRequirementMet) {
+    hidePopExitDescriptionNote();
     showExitIntentNote();
   }
 }

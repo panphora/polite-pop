@@ -48,6 +48,10 @@ export function hidePopDescriptionNote () {
   document.querySelector(".circular-progress__pop-description-note").style.display = "none";
 }
 
+export function hidePopExitDescriptionNote () {
+  document.querySelector(".circular-progress__pop-exit-description-note").style.display = "none";
+}
+
 export function showExitIntentNote () {
   document.querySelector(".circular-progress__exit-intent-note").style.display = "block";
 }

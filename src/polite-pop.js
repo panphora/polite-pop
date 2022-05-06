@@ -11,7 +11,11 @@ import popCss from "./css/pop";
 import globals from "globals";
 
 import domReady from "./utils/dom-ready";
-import {hidePopDescriptionNote, showPopPoppedNotes} from "./utils/show-hide";
+import {
+  hidePopDescriptionNote, 
+  hidePopExitDescriptionNote, 
+  showPopPoppedNotes
+} from "./utils/show-hide";
 
 import initWatchTiming from "./core/watch-timing";
 import initWatchClickPopButtons from "./core/watch-pop-events";
@@ -71,6 +75,7 @@ window.PolitePop = function (options) {
       let html = circularProgressHtml(politePopOptions.politePopScrollPercentageRequired, politePopOptions.politePopTimeInSecondsRequired);
       document.body.insertAdjacentHTML("beforeend", css + html);
       hidePopDescriptionNote();
+      hidePopExitDescriptionNote();
       showPopPoppedNotes();
 
       document.querySelector(".circular-progress .reset-demo-button").addEventListener("click", function (event) {

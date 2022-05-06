@@ -128,7 +128,11 @@ export default `.circular-progress {
   font-size: 17px;
 }
 
-.circular-progress__pop-description-note, .circular-progress__exit-intent-note, .circular-progress__pop-disabled-note, .circular-progress__pop-popped-note {
+.circular-progress__pop-description-note,
+.circular-progress__pop-exit-description-note,
+.circular-progress__exit-intent-note,
+.circular-progress__pop-disabled-note,
+.circular-progress__pop-popped-note {
   display: none;
   margin-bottom: .75rem;
   padding: .75rem 1rem;
@@ -145,20 +149,29 @@ export default `.circular-progress {
     0px 0px 80px rgba(0, 0, 0, 0.07);
 }
 
-.circular-progress__pop-description-note {
+.circular-progress__pop-description-note, .circular-progress__pop-exit-description-note {
   display: block;
 }
 
-.circular-progress__pop-description-note-heading, .circular-progress__exit-intent-note-heading, .circular-progress__pop-disabled-note-heading, .circular-progress__pop-popped-note-heading {
+.circular-progress__pop-description-note-heading,
+.circular-progress__pop-exit-description-note-heading,
+.circular-progress__exit-intent-note-heading,
+.circular-progress__pop-disabled-note-heading,
+.circular-progress__pop-popped-note-heading {
   position: relative;
   top: -1px;
   font-weight: bold; 
   font-size: 15px; 
-  color: #ff4ecf;
+  color: #ff4ecf; /* purplish pink */
 }
 
-.circular-progress__pop-disabled-note-heading, .circular-progress__pop-popped-note-heading {
-  color: #7CED41;
+.circular-progress__pop-disabled-note-heading,
+.circular-progress__pop-popped-note-heading {
+  color: #7CED41; /* green */
+}
+
+.circular-progress__exit-intent-note-heading {
+  color: #fcd34d;
 }
 
 .circular-progress__mini-text {
@@ -168,6 +181,8 @@ export default `.circular-progress {
   font-weight: bold;
   border-radius: 3px;
 }
+
+/* --- */
 
 .circular-progress button {
   border: none;
