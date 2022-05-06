@@ -1,12 +1,12 @@
 import MicroModal from 'micromodal';
 import crostini from "crostini";
 
-export default function init () {
+export default function init ({modalFormSubmittedSuccessMessage}) {
   document.querySelector(".polite-pop__modal-form").addEventListener("submit", function (event) {
     event.preventDefault();
     MicroModal.close("polite-modal");
 
-    crostini("Successfully signed up! 🎉", { 
+    crostini(modalFormSubmittedSuccessMessage, { 
       slideInFromTop: true,
       backgroundColor: "#4f46e5",
       textColor: "#fff",

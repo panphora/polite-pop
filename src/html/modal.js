@@ -13,11 +13,11 @@ export default function html ({modalHtml, modalSubscribeButtonText}) {
         <form class="polite-pop__modal-form">
           <div class="polite-pop__modal-inputs">
             <div class="polite-pop__modal-input-container polite-pop__modal-input-container--name">
-              <input id="polite-pop--first-name" class="polite-pop__modal-input" type="text" placeholder="First name" spellcheck="false">
+              <input id="polite-pop--first-name" class="polite-pop__modal-input" type="text" placeholder="First name" spellcheck="false" required>
               <label for="polite-pop--first-name" class="polite-pop__modal-input-label">First name</label>
             </div>
             <div class="polite-pop__modal-input-container polite-pop__modal-input-container--email">
-              <input id="polite-pop--email" class="polite-pop__modal-input" type="email" placeholder="Email">
+              <input id="polite-pop--email" class="polite-pop__modal-input" type="email" placeholder="Email" required>
               <label for="polite-pop--email" class="polite-pop__modal-input-label">Email</label>
             </div>
           </div>

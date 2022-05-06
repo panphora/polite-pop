@@ -106,7 +106,7 @@ window.PolitePop = function (options) {
     initWatchTiming(politePopOptions);
     initWatchClickPopButtons();
     initWatchScroll(politePopOptions);
-    initWatchSubmitModalForm();
+    initWatchSubmitModalForm(politePopOptions);
   });
 }
 
