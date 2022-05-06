@@ -22,10 +22,10 @@ import initWatchClickPopButtons from "./core/watch-pop-events";
 import initWatchScroll from "./core/watch-scroll";
 import initWatchSubmitModalForm from "./core/watch-submit-modal-form";
 
-window.PolitePop = function (options) {
+window.PolitePop = function (options = {}) {
   let isMobile = window.matchMedia('(max-width: 1000px)').matches;
   if (isMobile) {
-    if (politePopOptions.debug) {
+    if (options.debug) {
       console.warn("Polite Pop not supported on mobile (yet!)");
     }
     return;
@@ -33,7 +33,7 @@ window.PolitePop = function (options) {
 
   let isOldBrowser = !Array.from;
   if (isOldBrowser) {
-    if (politePopOptions.debug) {
+    if (options.debug) {
       console.warn("Polite Pop not supported on older browsers");
     }
     return;
