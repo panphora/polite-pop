@@ -32,12 +32,12 @@ export function updateTimingProgress ({totalActiveSecondsOnPage = 0, politePopTi
 
 
 let setScrollProgress;
-export function updateScrollPercentage (scrollPercentage = 0) {
+export function updateScrollPercentage ({scrollPercentage = 0, scrollPercentageText = 0}) {
   if (!setScrollProgress) {
     setScrollProgress = initCircularProgress(document.querySelector(".circular-progress__circle--scroll"));
   }
 
-  setScrollProgress(scrollPercentage);
+  setScrollProgress(scrollPercentage, scrollPercentageText);
 
   if (scrollPercentage === 100) {
     globals.scrollRequirementMet = true;

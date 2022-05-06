@@ -2,7 +2,7 @@ import globals from "../globals";
 import {updateScrollPercentage} from "../utils/update-loop";
 import throttle from "../utils/throttle";
 
-export default function init () {
+export default function init ({politePopScrollPercentageRequired}) {
   function getCurrentScrollPercentage () {
     let scrollTop = window.scrollY;
     let docHeight = document.body.offsetHeight;
@@ -19,9 +19,9 @@ export default function init () {
   }
 
   let getCurrentScrollPercentageThrottled = throttle(function () {
-    // get percentage scrolled out of 60% of the page
-    let scrollPercentage = Math.min(100, Math.round(getCurrentScrollPercentage() / 60 * 100));
-    updateScrollPercentage(scrollPercentage);
+    let scrollPercentage = Math.min(100, Math.round((getCurrentScrollPercentage() / politePopScrollPercentageRequired) * 100));
+    let scrollPercentageText = Math.round(getCurrentScrollPercentage());
+    updateScrollPercentage({scrollPercentage, scrollPercentageText});
 
     if (globals.scrollRequirementMet && globals.timingRequirementMet) {
       window.removeEventListener("scroll", getCurrentScrollPercentageThrottled);

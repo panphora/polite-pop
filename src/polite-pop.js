@@ -74,6 +74,7 @@ window.PolitePop = function (options) {
       let css = "<style class='polite-pop-css'>" + circularProgressCss + "</style>";
       let html = circularProgressHtml(politePopOptions.politePopScrollPercentageRequired, politePopOptions.politePopTimeInSecondsRequired);
       document.body.insertAdjacentHTML("beforeend", css + html);
+      document.querySelector(".circular-progress__main-container").style.display = "none";
       hidePopDescriptionNote();
       hidePopExitDescriptionNote();
       showPopPoppedNotes();

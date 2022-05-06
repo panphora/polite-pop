@@ -7,6 +7,7 @@ export function showMainPop () {
   mainPopElem.classList.add("animate");
   hideExitIntentNote();
   hidePopDescriptionNote();
+  hidePopExitDescriptionNote();
   showPopPoppedNotes();
 
   localStorage.setItem("POLITE_POP_LAST_SEEN_DATE", Date.now());
@@ -18,6 +19,7 @@ export function hideMainPop () {
   mainPopElem.classList.remove("animate");
   hideExitIntentNote();
   hidePopDescriptionNote();
+  hidePopExitDescriptionNote();
   showPopPoppedNotes();
 }
 
@@ -28,6 +30,7 @@ export function showExitIntentPop () {
   exitIntentPopElem.classList.add("animate");
   hideExitIntentNote();
   hidePopDescriptionNote();
+  hidePopExitDescriptionNote();
   showPopPoppedNotes();
 
   localStorage.setItem("POLITE_POP_LAST_SEEN_DATE", Date.now());
@@ -39,6 +42,7 @@ export function hideExitIntentPop () {
   exitIntentPopElem.classList.remove("animate");
   hideExitIntentNote();
   hidePopDescriptionNote();
+  hidePopExitDescriptionNote();
   showPopPoppedNotes();
 }
 
