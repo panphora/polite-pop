@@ -44,7 +44,7 @@ window.PolitePop = function (options) {
 
   Object.assign(politePopOptions, {
     debug: false,
-    showDemoStats: false,
+    showDemoStats: false, // not supported (yet)
     animal: "hedgehog", // more coming soon!
     politePopEnabled: true, // not supported (yet!)
     politePopHtml: "Hey, I've been cooking up something cool. Want to get a peek?",
@@ -62,6 +62,7 @@ window.PolitePop = function (options) {
     exitIntentPopTimeInSecondsRequired: 10,
     modalHtml: "<p>Go beyond social newsfeeds and explore the wild, undiscovered web.</p><p>Join my weekly newsletter where you’ll see:</p><ul><li>Evolving ideas in techno-spirituality</li><li>Life-affirming art that will help you grow</li><li>New ways of communicating on the web</li></ul><p>My mission is to make the web more fun<i>!</i> 🤪</p>",
     modalSubscribeButtonText: "Subscribe",
+    modalFormSubmittedSuccessMessage: "Successfully signed up! 🎉",
     daysToWaitBeforeDisplayingAgain: 3
   }, options);
 
