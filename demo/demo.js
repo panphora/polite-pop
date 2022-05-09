@@ -30,6 +30,15 @@ var setScrollProgress = initCircularProgress(document.querySelector(".circular-p
 eventEmitter.on("PolitePop: timingProgress", setTimingProgress);
 eventEmitter.on("PolitePop: scrollProgress", setScrollProgress);
 
+// progress listeners
+eventEmitter.on("PolitePop: Popped!", function () {
+  popPoppedNotes();
+});
+eventEmitter.on("PolitePop: exitIntentRequirementsMet", function () {
+  hidePopExitDescriptionNote();
+  showExitIntentNote();
+});
+
 // wasPolitePopSeenRecently
 eventEmitter.on("PolitePop: wasPolitePopSeenRecently", wasPolitePopSeenRecently => {
   if (wasPolitePopSeenRecently) {
@@ -62,8 +71,7 @@ document.addEventListener('keydown', event => {
     arrowKeysPressed += event.key;
 
     if (arrowKeysPressed === "ArrowLeftArrowRightArrowLeftArrowRight") {
-      globals.timingRequirementMet = true;
-      globals.exitIntentTimingRequirementMet = true;
+      eventEmitter.emit("PolitePop: skipTimingRequirements");
     }
   } else {
     arrowKeysPressed = "";
@@ -91,6 +99,13 @@ function hideExitIntentNote () {
 function showPopPoppedNotes () {
   document.querySelector(".circular-progress__pop-popped-note").style.display = "block";
   document.querySelector(".circular-progress__pop-disabled-note").style.display = "block";
+}
+
+function popPoppedNotes () {
+  hideExitIntentNote();
+  hidePopDescriptionNote();
+  hidePopExitDescriptionNote();
+  showPopPoppedNotes();
 }
 
 function initCircularProgress (progressElem) {

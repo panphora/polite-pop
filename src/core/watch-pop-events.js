@@ -3,6 +3,7 @@ import {
   hideMainPop,
   hideExitIntentPop
 } from "../utils/show-hide";
+import eventEmitter from "../utils/event-emitter";
 import globals from "../globals";
 
 export default function init () {
@@ -52,6 +53,11 @@ export default function init () {
       globals.wasMainPopPopped = true;
       globals.wasExitIntentPopPopped = true;
     }
+  });
+
+  eventEmitter.on("PolitePop: skipTimingRequirements", () => {
+    globals.timingRequirementMet = true;
+    globals.exitIntentTimingRequirementMet = true;
   });
 }
 

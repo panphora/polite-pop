@@ -1,9 +1,7 @@
 import globals from "../globals";
 import {
   showMainPop,
-  showExitIntentPop,
-  showExitIntentNote,
-  hidePopExitDescriptionNote
+  showExitIntentPop
 } from "./show-hide";
 import onExitIntent from "./exit-intent";
 import eventEmitter from "./event-emitter";
@@ -59,8 +57,7 @@ function popThePopIfRequirementsMet () {
   if (globals.scrollRequirementMet && globals.timingRequirementMet) {
     showMainPop();
   } else if (globals.exitIntentTimingRequirementMet) {
-    hidePopExitDescriptionNote();
-    showExitIntentNote();
+    eventEmitter.emit("PolitePop: exitIntentRequirementsMet");
   }
 }
 
