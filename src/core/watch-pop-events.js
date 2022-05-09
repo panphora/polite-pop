@@ -53,27 +53,6 @@ export default function init () {
       globals.wasExitIntentPopPopped = true;
     }
   });
-
-  // for demo only
-  document.querySelector(".circular-progress .reset-demo-button").addEventListener("click", function (event) {
-    localStorage.removeItem("POLITE_POP_LAST_SEEN_DATE");
-    window.location.reload();
-  });
-
-  // for demo only
-  let arrowKeysPressed = "";
-  document.addEventListener('keydown', event => {
-    if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
-      arrowKeysPressed += event.key;
-
-      if (arrowKeysPressed === "ArrowLeftArrowRightArrowLeftArrowRight") {
-        globals.timingRequirementMet = true;
-        globals.exitIntentTimingRequirementMet = true;
-      }
-    } else {
-      arrowKeysPressed = "";
-    }
-  });
 }
 
 

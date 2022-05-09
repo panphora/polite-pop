@@ -1,5 +1,4 @@
 import globals from "../globals";
-import initCircularProgress from "./circular-progress";
 import {
   showMainPop,
   showExitIntentPop,
@@ -7,17 +6,14 @@ import {
   hidePopExitDescriptionNote
 } from "./show-hide";
 import onExitIntent from "./exit-intent";
+import eventEmitter from "./event-emitter";
 
 let timingPercentageProgress = 0;
-let setTimingProgress;
 export function updateTimingProgress ({totalActiveSecondsOnPage = 0, politePopTimeInSecondsRequired, exitIntentPopTimeInSecondsRequired}) {
-  if (!setTimingProgress) {
-    setTimingProgress = initCircularProgress(document.querySelector(".circular-progress__circle--timing"))
-  }
-
   timingPercentageProgress = Math.min(1, totalActiveSecondsOnPage / politePopTimeInSecondsRequired) * 100;
   let secondsProgress = Math.round(Math.max(0, politePopTimeInSecondsRequired - totalActiveSecondsOnPage));
-  setTimingProgress(timingPercentageProgress, secondsProgress);
+
+  eventEmitter.emit("PolitePop: timingProgress", {percentageNum: timingPercentageProgress, text: secondsProgress});
 
   if (timingPercentageProgress === 100) {    
     globals.timingRequirementMet = true;
@@ -31,13 +27,8 @@ export function updateTimingProgress ({totalActiveSecondsOnPage = 0, politePopTi
 }
 
 
-let setScrollProgress;
 export function updateScrollPercentage ({scrollPercentage = 0, scrollPercentageText = 0}) {
-  if (!setScrollProgress) {
-    setScrollProgress = initCircularProgress(document.querySelector(".circular-progress__circle--scroll"));
-  }
-
-  setScrollProgress(scrollPercentage, scrollPercentageText);
+  eventEmitter.emit("PolitePop: scrollProgress", {percentageNum: scrollPercentage, text: scrollPercentageText});
 
   if (scrollPercentage === 100) {
     globals.scrollRequirementMet = true;

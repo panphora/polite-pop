@@ -1,10 +1,8 @@
-import circularProgressHtml from "./html/circular-progress";
 import modalHtml from "./html/modal";
 import exitIntentPopHtml from "./html/exit-intent-pop";
 import mainPolitePopHtml from "./html/main-pop";
 
 import politePopSharedCss from "./css/polite-pop-shared";
-import circularProgressCss from "./css/circular-progress";
 import modalCss from "./css/modal";
 import popCss from "./css/pop";
 
@@ -26,7 +24,7 @@ import initWatchSubmitModalForm from "./core/watch-submit-modal-form";
 window.PolitePop = function (options = {}) {
   let isMobile = window.matchMedia('(max-width: 1000px)').matches;
   if (isMobile) {
-    eventEmitter.emit("politePopEvents", {isMobile});
+    eventEmitter.emit("PolitePop: isMobile", isMobile);
 
     if (options.debug) {
       console.warn("Polite Pop not supported on mobile (yet!)");
@@ -36,7 +34,7 @@ window.PolitePop = function (options = {}) {
 
   let isOldBrowser = !Array.from;
   if (isOldBrowser) {
-    eventEmitter.emit("politePopEvents", {isOldBrowser});
+    eventEmitter.emit("PolitePop: isOldBrowser", isOldBrowser);
 
     if (options.debug) {
       console.warn("Polite Pop not supported on older browsers");
@@ -77,7 +75,7 @@ window.PolitePop = function (options = {}) {
     let dayMs = 86400000;
     let wasPolitePopSeenRecently = Date.now() - politePopLastSeenMs < (dayMs * politePopOptions.daysToWaitBeforeDisplayingAgain);
     if (wasPolitePopSeenRecently) {
-      eventEmitter.emit("politePopEvents", {wasPolitePopSeenRecently});
+      eventEmitter.emit("PolitePop: wasPolitePopSeenRecently", wasPolitePopSeenRecently);
 
       if (politePopOptions.debug) {
         console.warn("Polite Pop won't display for " + politePopOptions.daysToWaitBeforeDisplayingAgain + "more days");

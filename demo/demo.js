@@ -1,7 +1,10 @@
+var setTimingProgress = initCircularProgress(document.querySelector(".circular-progress__circle--timing"));
+var setScrollProgress = initCircularProgress(document.querySelector(".circular-progress__circle--scroll"));
+
+// event emitter
 if (!window._globalEventEmitter) {
   window._globalEventEmitter = {};
 }
-
 var eventEmitter = {
   on(namespace, callback) {
     if (window._globalEventEmitter[namespace]) {
@@ -23,8 +26,8 @@ document.body.insertAdjacentHTML("beforeend", circularProgressHtml({
   politePopTimeInSecondsRequired: 10
 }));
 
-eventEmitter.on("politePopEvents", (data) => {
-  if (data.wasPolitePopSeenRecently) {
+eventEmitter.on("PolitePop: wasPolitePopSeenRecently", wasPolitePopSeenRecently => {
+  if (wasPolitePopSeenRecently) {
     // hide main progress bar
     document.querySelector(".circular-progress__main-container").style.display = "none";
 
@@ -40,6 +43,32 @@ eventEmitter.on("politePopEvents", (data) => {
     });
   }
 });
+
+eventEmitter.on("PolitePop: timingProgress", setTimingProgress);
+eventEmitter.on("PolitePop: scrollProgress", setScrollProgress);
+
+// for demo only
+document.querySelector(".circular-progress .reset-demo-button").addEventListener("click", function (event) {
+  localStorage.removeItem("POLITE_POP_LAST_SEEN_DATE");
+  window.location.reload();
+});
+
+// for demo only
+let arrowKeysPressed = "";
+document.addEventListener('keydown', event => {
+  if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+    arrowKeysPressed += event.key;
+
+    if (arrowKeysPressed === "ArrowLeftArrowRightArrowLeftArrowRight") {
+      globals.timingRequirementMet = true;
+      globals.exitIntentTimingRequirementMet = true;
+    }
+  } else {
+    arrowKeysPressed = "";
+  }
+});
+
+
 
 function hidePopDescriptionNote () {
   document.querySelector(".circular-progress__pop-description-note").style.display = "none";
@@ -60,6 +89,42 @@ function hideExitIntentNote () {
 function showPopPoppedNotes () {
   document.querySelector(".circular-progress__pop-popped-note").style.display = "block";
   document.querySelector(".circular-progress__pop-disabled-note").style.display = "block";
+}
+
+function initCircularProgress (progressElem) {
+  let progressElemSvg = progressElem.querySelector(".circular-progress__circle-svg");
+  let progressBar = progressElem.querySelector(".circular-progress__progress-bar");
+  let successElem = progressElem.querySelector(".circular-progress__success");
+  let progressTextContainer = progressElem.querySelector(".circular-progress__text-container");
+  let progressTextInner = progressElem.querySelector(".circular-progress__text-inner");
+
+  let circumference = 251.3274;
+  function setProgress ({percentageNum = 0, text} = {}) {
+    text = typeof text === "undefined" ? percentageNum : text;
+    let percentageCircumferenceIncrement = circumference / 100;
+    let dashOffset = circumference - (percentageNum * percentageCircumferenceIncrement);
+
+    if (percentageNum !== 100) {
+      progressBar.style.strokeDashoffset = dashOffset;
+      progressTextInner.innerText = text;
+
+      // reset complete status if percentageNum recedes from 100
+      if (progressElem.classList.contains("circular-progress__circle--complete")) {
+        progressTextContainer.style.display = "";
+        successElem.style.display = "none";
+        progressElem.classList.remove("circular-progress__circle--complete");
+      }
+    }
+
+    if (percentageNum === 100) {
+      progressBar.style.strokeDashoffset = 0;
+      progressTextContainer.style.display = "none";
+      successElem.style.display = "";
+      progressElem.classList.add("circular-progress__circle--complete");
+    }
+  }
+
+  return setProgress;
 }
 
 function circularProgressHtml ({politePopScrollPercentageRequired, politePopTimeInSecondsRequired}) {
