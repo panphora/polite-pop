@@ -62,7 +62,7 @@ function showPopPoppedNotes () {
   document.querySelector(".circular-progress__pop-disabled-note").style.display = "block";
 }
 
-function circularProgressHtml (politePopScrollPercentage, politePopTimeInSeconds) {
+function circularProgressHtml ({politePopScrollPercentageRequired, politePopTimeInSecondsRequired}) {
   return `<div class="circular-progress">
   <div class="circular-progress__heading">
     <img src="https://cdn.politepop.com/v1.0.0-beta/images/demo-logo.png?v=11">
@@ -97,7 +97,7 @@ function circularProgressHtml (politePopScrollPercentage, politePopTimeInSeconds
         </div>
         <div class="circular-progress__label-container">
           <div class="circular-progress__label">scroll:</div>
-          <div class="circular-progress__label-note">${politePopScrollPercentage}% of page</div>
+          <div class="circular-progress__label-note">${politePopScrollPercentageRequired}% of page</div>
         </div>
       </div>
       <div class="circular-progress__circle circular-progress__circle--timing">
@@ -119,12 +119,12 @@ function circularProgressHtml (politePopScrollPercentage, politePopTimeInSeconds
         </svg>
         <div class="circular-progress__text-container">
           <div class="circular-progress__text">
-            <span class="circular-progress__text-inner">${politePopTimeInSeconds}</span><span class="circular-progress__text-percent">s</span>
+            <span class="circular-progress__text-inner">${politePopTimeInSecondsRequired}</span><span class="circular-progress__text-percent">s</span>
           </div>
         </div>
         <div class="circular-progress__label-container">
           <div class="circular-progress__label">time:</div>
-          <div class="circular-progress__label-note">${politePopTimeInSeconds}s on page</div>
+          <div class="circular-progress__label-note">${politePopTimeInSecondsRequired}s on page</div>
         </div>
       </div>
     </div>
