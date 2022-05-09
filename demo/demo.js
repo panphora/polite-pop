@@ -1,5 +1,14 @@
+// insert html into DOM
+document.body.insertAdjacentHTML("beforeend", circularProgressHtml({
+  politePopScrollPercentageRequired: 50,
+  politePopTimeInSecondsRequired: 10
+}));
+
+// circular progress listeners
 var setTimingProgress = initCircularProgress(document.querySelector(".circular-progress__circle--timing"));
 var setScrollProgress = initCircularProgress(document.querySelector(".circular-progress__circle--scroll"));
+eventEmitter.on("PolitePop: timingProgress", setTimingProgress);
+eventEmitter.on("PolitePop: scrollProgress", setScrollProgress);
 
 // event emitter
 if (!window._globalEventEmitter) {
@@ -21,11 +30,7 @@ var eventEmitter = {
   }
 }
 
-document.body.insertAdjacentHTML("beforeend", circularProgressHtml({
-  politePopScrollPercentageRequired: 50,
-  politePopTimeInSecondsRequired: 10
-}));
-
+// wasPolitePopSeenRecently
 eventEmitter.on("PolitePop: wasPolitePopSeenRecently", wasPolitePopSeenRecently => {
   if (wasPolitePopSeenRecently) {
     // hide main progress bar
@@ -44,16 +49,13 @@ eventEmitter.on("PolitePop: wasPolitePopSeenRecently", wasPolitePopSeenRecently 
   }
 });
 
-eventEmitter.on("PolitePop: timingProgress", setTimingProgress);
-eventEmitter.on("PolitePop: scrollProgress", setScrollProgress);
-
-// for demo only
+// reset demo button
 document.querySelector(".circular-progress .reset-demo-button").addEventListener("click", function (event) {
   localStorage.removeItem("POLITE_POP_LAST_SEEN_DATE");
   window.location.reload();
 });
 
-// for demo only
+// short-circuit timing requirements by pressing ⬅️➡️⬅️➡️
 let arrowKeysPressed = "";
 document.addEventListener('keydown', event => {
   if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
