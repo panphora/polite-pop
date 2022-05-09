@@ -4,12 +4,6 @@ document.body.insertAdjacentHTML("beforeend", circularProgressHtml({
   politePopTimeInSecondsRequired: 10
 }));
 
-// circular progress listeners
-var setTimingProgress = initCircularProgress(document.querySelector(".circular-progress__circle--timing"));
-var setScrollProgress = initCircularProgress(document.querySelector(".circular-progress__circle--scroll"));
-eventEmitter.on("PolitePop: timingProgress", setTimingProgress);
-eventEmitter.on("PolitePop: scrollProgress", setScrollProgress);
-
 // event emitter
 if (!window._globalEventEmitter) {
   window._globalEventEmitter = {};
@@ -29,6 +23,12 @@ var eventEmitter = {
     }
   }
 }
+
+// circular progress listeners
+var setTimingProgress = initCircularProgress(document.querySelector(".circular-progress__circle--timing"));
+var setScrollProgress = initCircularProgress(document.querySelector(".circular-progress__circle--scroll"));
+eventEmitter.on("PolitePop: timingProgress", setTimingProgress);
+eventEmitter.on("PolitePop: scrollProgress", setScrollProgress);
 
 // wasPolitePopSeenRecently
 eventEmitter.on("PolitePop: wasPolitePopSeenRecently", wasPolitePopSeenRecently => {
