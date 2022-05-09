@@ -10,11 +10,6 @@ import globals from "globals";
 
 import domReady from "./utils/dom-ready";
 import eventEmitter from "./utils/event-emitter";
-import {
-  hidePopDescriptionNote, 
-  hidePopExitDescriptionNote, 
-  showPopPoppedNotes
-} from "./utils/show-hide";
 
 import initWatchTiming from "./core/watch-timing";
 import initWatchClickPopButtons from "./core/watch-pop-events";
