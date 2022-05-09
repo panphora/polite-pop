@@ -11,6 +11,7 @@ import popCss from "./css/pop";
 import globals from "globals";
 
 import domReady from "./utils/dom-ready";
+import eventEmitter from "./utils/event-emitter";
 import {
   hidePopDescriptionNote, 
   hidePopExitDescriptionNote, 
@@ -25,6 +26,8 @@ import initWatchSubmitModalForm from "./core/watch-submit-modal-form";
 window.PolitePop = function (options = {}) {
   let isMobile = window.matchMedia('(max-width: 1000px)').matches;
   if (isMobile) {
+    eventEmitter.emit("politePopEvents", {isMobile});
+
     if (options.debug) {
       console.warn("Polite Pop not supported on mobile (yet!)");
     }
@@ -33,6 +36,8 @@ window.PolitePop = function (options = {}) {
 
   let isOldBrowser = !Array.from;
   if (isOldBrowser) {
+    eventEmitter.emit("politePopEvents", {isOldBrowser});
+
     if (options.debug) {
       console.warn("Polite Pop not supported on older browsers");
     }
@@ -72,18 +77,7 @@ window.PolitePop = function (options = {}) {
     let dayMs = 86400000;
     let wasPolitePopSeenRecently = Date.now() - politePopLastSeenMs < (dayMs * politePopOptions.daysToWaitBeforeDisplayingAgain);
     if (wasPolitePopSeenRecently) {
-      let css = "<style class='polite-pop-css'>" + circularProgressCss + "</style>";
-      let html = circularProgressHtml(politePopOptions.politePopScrollPercentageRequired, politePopOptions.politePopTimeInSecondsRequired);
-      document.body.insertAdjacentHTML("beforeend", css + html);
-      document.querySelector(".circular-progress__main-container").style.display = "none";
-      hidePopDescriptionNote();
-      hidePopExitDescriptionNote();
-      showPopPoppedNotes();
-
-      document.querySelector(".circular-progress .reset-demo-button").addEventListener("click", function (event) {
-        localStorage.removeItem("POLITE_POP_LAST_SEEN_DATE");
-        window.location.reload();
-      });
+      eventEmitter.emit("politePopEvents", {wasPolitePopSeenRecently});
 
       if (politePopOptions.debug) {
         console.warn("Polite Pop won't display for " + politePopOptions.daysToWaitBeforeDisplayingAgain + "more days");
@@ -93,10 +87,9 @@ window.PolitePop = function (options = {}) {
   }
 
 
-  let politePopFullCss = "<style class='polite-pop-css'>" + politePopSharedCss + circularProgressCss + modalCss + popCss + "</style>";
+  let politePopFullCss = "<style class='polite-pop-css'>" + politePopSharedCss + modalCss + popCss + "</style>";
   let politePopFullHtml = 
-    circularProgressHtml(politePopOptions.politePopScrollPercentageRequired, politePopOptions.politePopTimeInSecondsRequired) 
-    + modalHtml(politePopOptions) 
+    modalHtml(politePopOptions) 
     + exitIntentPopHtml(politePopOptions) 
     + mainPolitePopHtml(politePopOptions);
 
