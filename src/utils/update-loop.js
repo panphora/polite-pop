@@ -25,13 +25,21 @@ export function updateTimingProgress ({totalActiveSecondsOnPage = 0, politePopTi
 }
 
 
-export function updateScrollPercentage ({scrollPercentage = 0, scrollPercentageText = 0}) {
-  eventEmitter.emit("PolitePop: scrollProgress", {percentageNum: scrollPercentage, text: scrollPercentageText});
+export function updateScrollPercentage ({scrollPercentageRelativeToRequirement = 0, currentScrollPercentageRounded = 0, politePopScrollPercentageRequired, exitIntentPopScrollPercentageRequired}) {
+  eventEmitter.emit("PolitePop: scrollProgress", {percentageNum: scrollPercentageRelativeToRequirement, text: currentScrollPercentageRounded});
 
-  if (scrollPercentage === 100) {
+  if (currentScrollPercentageRounded >= politePopScrollPercentageRequired) {
     globals.scrollRequirementMet = true;
-  } else {
+  } else if (!globals.timingRequirementMet) {
+    // can only undo scroll reqs being met if timing reqs haven't been met
     globals.scrollRequirementMet = false;
+  }
+
+  if (currentScrollPercentageRounded >= exitIntentPopScrollPercentageRequired) {
+    globals.exitIntentScrollRequirementMet = true;
+  } else if (!globals.exitIntentTimingRequirementMet) {
+    // can only undo scroll reqs being met if timing reqs haven't been met
+    globals.exitIntentScrollRequirementMet = false;
   }
 
   popThePopIfRequirementsMet();
@@ -43,7 +51,7 @@ onExitIntent(function () {
     return;
   }
 
-  if (globals.exitIntentTimingRequirementMet) {
+  if (globals.exitIntentTimingRequirementMet && globals.exitIntentScrollRequirementMet) {
     showExitIntentPop();
   }
 });
@@ -56,7 +64,7 @@ function popThePopIfRequirementsMet () {
 
   if (globals.scrollRequirementMet && globals.timingRequirementMet) {
     showMainPop();
-  } else if (globals.exitIntentTimingRequirementMet) {
+  } else if (globals.exitIntentTimingRequirementMet && globals.exitIntentScrollRequirementMet) {
     eventEmitter.emit("PolitePop: exitIntentRequirementsMet");
   }
 }

@@ -17,16 +17,6 @@ import initWatchScroll from "./core/watch-scroll";
 import initWatchSubmitModalForm from "./core/watch-submit-modal-form";
 
 window.PolitePop = function (options = {}) {
-  let isMobile = window.matchMedia('(max-width: 1000px)').matches;
-  if (isMobile) {
-    eventEmitter.emit("PolitePop: isMobile", isMobile);
-
-    if (options.debug) {
-      console.warn("Polite Pop not supported on mobile (yet!)");
-    }
-    return;
-  }
-
   let isOldBrowser = !Array.from;
   if (isOldBrowser) {
     eventEmitter.emit("PolitePop: isOldBrowser", isOldBrowser);
@@ -73,7 +63,7 @@ window.PolitePop = function (options = {}) {
       eventEmitter.emit("PolitePop: wasPolitePopSeenRecently", wasPolitePopSeenRecently);
 
       if (politePopOptions.debug) {
-        console.warn("Polite Pop won't display for " + politePopOptions.daysToWaitBeforeDisplayingAgain + "more days");
+        console.warn("Polite Pop won't display for " + politePopOptions.daysToWaitBeforeDisplayingAgain + " more days");
       }
       return;
     }
