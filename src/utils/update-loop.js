@@ -5,6 +5,7 @@ import {
 } from "./show-hide";
 import onExitIntent from "./exit-intent";
 import eventEmitter from "./event-emitter";
+import isMobile from "./is-mobile";
 
 let timingPercentageProgress = 0;
 export function updateTimingProgress ({totalActiveSecondsOnPage = 0, politePopTimeInSecondsRequired, exitIntentPopTimeInSecondsRequired}) {
@@ -21,7 +22,7 @@ export function updateTimingProgress ({totalActiveSecondsOnPage = 0, politePopTi
     globals.exitIntentTimingRequirementMet = true;
   }
 
-  popThePopIfRequirementsMet();
+  popMainPopIfRequirementsMet();
 }
 
 
@@ -42,12 +43,12 @@ export function updateScrollPercentage ({scrollPercentageRelativeToRequirement =
     globals.exitIntentScrollRequirementMet = false;
   }
 
-  popThePopIfRequirementsMet();
+  popMainPopIfRequirementsMet();
 }
 
 
 onExitIntent(function () {
-  if (globals.wasMainPopPopped || globals.wasExitIntentPopPopped) {
+  if (isMobile || globals.wasMainPopPopped || globals.wasExitIntentPopPopped) {
     return;
   }
 
@@ -57,8 +58,8 @@ onExitIntent(function () {
 });
 
 
-function popThePopIfRequirementsMet () {
-  if (globals.wasMainPopPopped || globals.wasExitIntentPopPopped) {
+function popMainPopIfRequirementsMet () {
+  if (isMobile || globals.wasMainPopPopped || globals.wasExitIntentPopPopped) {
     return;
   }
 
@@ -68,7 +69,6 @@ function popThePopIfRequirementsMet () {
     eventEmitter.emit("PolitePop: exitIntentRequirementsMet");
   }
 }
-
 
 
 
