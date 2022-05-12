@@ -3,13 +3,16 @@
   "version": "1.0.0",
   "description": "Polite Pop",
   "scripts": {
-    "watch": "esbuild src/polite-pop.js --servedir=demo --bundle --format=iife --target=edge79,chrome58,firefox57,ios11 --outfile=demo/polite-pop.js",
-    "build": "esbuild src/polite-pop.js --bundle --format=iife --target=edge79,chrome58,firefox57,ios11 --minify --outfile=TEMP-DIST.js && cat LICENSE TEMP-DIST.js > v1.0.0-beta/polite-pop.js && cp v1.0.0-beta/polite-pop.js demo/polite-pop.js && cp v1.0.0-beta/polite-pop.js configurator/polite-pop.js"
+    "server": "http-server ./ -p 8000",
+    "watch-build": "esbuild src/polite-pop.js --watch --bundle --format=iife --target=edge79,chrome58,firefox57,ios11 --outfile=v1.0.0-beta/polite-pop.js",
+    "watch": "npm run server && npm run watch-build",
+    "build": "esbuild src/polite-pop.js --bundle --format=iife --target=edge79,chrome58,firefox57,ios11 --minify --outfile=TEMP-DIST.js && cat LICENSE TEMP-DIST.js > v1.0.0-beta/polite-pop.js"
   },
   "author": "David Miranda",
   "dependencies": {
     "crostini": "^1.4.0",
     "esbuild": "^0.14.38",
+    "http-server": "^14.1.0",
     "micromodal": "^0.4.10"
   }
 }
