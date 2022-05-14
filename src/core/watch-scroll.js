@@ -2,7 +2,7 @@ import globals from "../globals";
 import {updateScrollPercentage} from "../utils/update-loop";
 import throttle from "../utils/throttle";
 
-export default function init ({politePopScrollPercentageRequired, exitIntentPopScrollPercentageRequired}) {
+export default function init ({politePopScrollPercentageRequired, exitIntentPopScrollPercentageRequired, minScrollDistanceInPixelsRequired}) {
   function getCurrentScrollPercentage () {
     let scrollTop = window.scrollY;
     let docHeight = document.body.offsetHeight;
@@ -23,7 +23,13 @@ export default function init ({politePopScrollPercentageRequired, exitIntentPopS
     let scrollPercentageRelativeToRequirement = Math.min(100, Math.round((getCurrentScrollPercentage() / politePopScrollPercentageRequired) * 100));
     // this shows the % text inside the progress bar
     let currentScrollPercentageRounded = Math.round(getCurrentScrollPercentage());
-    updateScrollPercentage({scrollPercentageRelativeToRequirement, currentScrollPercentageRounded, politePopScrollPercentageRequired, exitIntentPopScrollPercentageRequired});
+    updateScrollPercentage({
+      scrollPercentageRelativeToRequirement, 
+      currentScrollPercentageRounded, 
+      politePopScrollPercentageRequired, 
+      exitIntentPopScrollPercentageRequired, 
+      minScrollDistanceInPixelsRequired
+    });
 
     if (globals.scrollRequirementMet && globals.timingRequirementMet) {
       window.removeEventListener("scroll", getCurrentScrollPercentageThrottled);

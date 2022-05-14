@@ -25,17 +25,27 @@ export function updateTimingProgress ({totalActiveSecondsOnPage = 0, politePopTi
 }
 
 
-export function updateScrollPercentage ({scrollPercentageRelativeToRequirement = 0, currentScrollPercentageRounded = 0, politePopScrollPercentageRequired, exitIntentPopScrollPercentageRequired}) {
+export function updateScrollPercentage ({
+  scrollPercentageRelativeToRequirement = 0, 
+  currentScrollPercentageRounded = 0, 
+  politePopScrollPercentageRequired, 
+  exitIntentPopScrollPercentageRequired, 
+  minScrollDistanceInPixelsRequired
+}) {
   eventEmitter.emit("PolitePop: scrollProgress", {percentageNum: scrollPercentageRelativeToRequirement, text: currentScrollPercentageRounded});
 
-  if (currentScrollPercentageRounded >= politePopScrollPercentageRequired) {
+  let isScrollDistanceInPixelsRequirementMet = window.scrollY >= minScrollDistanceInPixelsRequired;
+
+  let isMainScrollRequirementMet = currentScrollPercentageRounded >= politePopScrollPercentageRequired;
+  if (isMainScrollRequirementMet && isScrollDistanceInPixelsRequirementMet) {
     globals.scrollRequirementMet = true;
   } else if (!globals.timingRequirementMet) {
     // can only undo scroll reqs being met if timing reqs haven't been met
     globals.scrollRequirementMet = false;
   }
 
-  if (currentScrollPercentageRounded >= exitIntentPopScrollPercentageRequired) {
+  let isExitIntentScrollRequirementMet = currentScrollPercentageRounded >= exitIntentPopScrollPercentageRequired;
+  if (isExitIntentScrollRequirementMet && isScrollDistanceInPixelsRequirementMet) {
     globals.exitIntentScrollRequirementMet = true;
   } else if (!globals.exitIntentTimingRequirementMet) {
     // can only undo scroll reqs being met if timing reqs haven't been met
