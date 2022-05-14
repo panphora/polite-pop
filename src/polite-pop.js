@@ -10,6 +10,7 @@ import globals from "globals";
 
 import domReady from "./utils/dom-ready";
 import eventEmitter from "./utils/event-emitter";
+import isBelowMinScreenWidth from "./utils/is-below-min-screen-width";
 
 import initWatchTiming from "./core/watch-timing";
 import initWatchClickPopButtons from "./core/watch-pop-events";
@@ -51,7 +52,9 @@ window.PolitePop = function (options = {}) {
     modalHtml: "<p>Go beyond social newsfeeds and explore the wild, undiscovered web.</p><p>Join my weekly newsletter where you’ll see:</p><ul><li>Evolving ideas in techno-spirituality</li><li>Life-affirming art that will help you grow</li><li>New ways of communicating on the web</li></ul><p>My mission is to make the web more fun<i>!</i> 🤪</p>",
     modalSubscribeButtonText: "Subscribe",
     modalFormSubmittedSuccessMessage: "Success! You're signed up! 🎉",
-    daysToWaitBeforeDisplayingAgain: 3
+    daysToWaitBeforeDisplayingAgain: 3,
+    minScreenWidthInPixelsRequired: 1000,
+    minScrollDistanceInPixelsRequired: 500
   }, options);
 
   let politePopLastSeenString = localStorage.getItem("POLITE_POP_LAST_SEEN_DATE");
@@ -67,6 +70,16 @@ window.PolitePop = function (options = {}) {
       }
       return;
     }
+  }
+
+  if (isBelowMinScreenWidth(politePopOptions)) {
+    eventEmitter.emit("PolitePop: isBelowMinScreenWidth");
+
+    if (politePopOptions.debug) {
+      console.warn("Polite Pop won't display because screen width is below " + politePopOptions.minScreenWidthInPixelsRequired + "px");
+    }
+
+    return;
   }
 
 

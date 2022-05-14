@@ -5,7 +5,6 @@ import {
 } from "./show-hide";
 import onExitIntent from "./exit-intent";
 import eventEmitter from "./event-emitter";
-import isMobile from "./is-mobile";
 
 let timingPercentageProgress = 0;
 export function updateTimingProgress ({totalActiveSecondsOnPage = 0, politePopTimeInSecondsRequired, exitIntentPopTimeInSecondsRequired}) {
@@ -48,7 +47,7 @@ export function updateScrollPercentage ({scrollPercentageRelativeToRequirement =
 
 
 onExitIntent(function () {
-  if (isMobile || globals.wasMainPopPopped || globals.wasExitIntentPopPopped) {
+  if (globals.wasMainPopPopped || globals.wasExitIntentPopPopped) {
     return;
   }
 
@@ -59,7 +58,7 @@ onExitIntent(function () {
 
 
 function popMainPopIfRequirementsMet () {
-  if (isMobile || globals.wasMainPopPopped || globals.wasExitIntentPopPopped) {
+  if (globals.wasMainPopPopped || globals.wasExitIntentPopPopped) {
     return;
   }
 

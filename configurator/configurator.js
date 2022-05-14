@@ -1,3 +1,18 @@
+var quillMainPop = new Quill('#quill--main-pop', {
+  theme: 'snow'
+});
+var quillExitIntent = new Quill('#quill--exit-intent', {
+  theme: 'snow'
+});
+var quillModal = new Quill('#quill--modal', {
+  theme: 'snow'
+});
+
+quillMainPop.on('text-change', function(delta, oldDelta, source) {
+  let html = quillMainPop.root.innerHTML;
+  console.log(delta, oldDelta, source);
+})
+
 // event emitter
 if (!window._globalEventEmitter) {
   window._globalEventEmitter = {};

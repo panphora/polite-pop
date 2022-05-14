@@ -86,6 +86,10 @@ export default `.polite-pop__pop {
   margin-bottom: 1rem;
 }
 
+.polite-pop__pop-bubble-text p + p {
+  margin-top: .75em;
+}
+
 .polite-pop__pop-bubble-buttons {
   margin-left: -1rem;
 }
