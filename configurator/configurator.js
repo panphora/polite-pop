@@ -1,0 +1,63 @@
+// event emitter
+if (!window._globalEventEmitter) {
+  window._globalEventEmitter = {};
+}
+var eventEmitter = {
+  on(namespace, callback) {
+    if (window._globalEventEmitter[namespace]) {
+      window._globalEventEmitter[namespace].push(callback);
+    } else {
+      window._globalEventEmitter[namespace] = [callback];
+    }
+  },
+  emit(namespace, ...args) {
+    let callbacks = window._globalEventEmitter[namespace];
+    if (callbacks) {
+      callbacks.forEach(callback => callback(...args));
+    }
+  }
+}
+
+eventEmitter.on("PolitePop: rendered", () => {
+  // main pop (preview)
+  let mainPopElem = document.querySelector(".polite-pop__pop--main");
+  let mainPopElemTargetContainer = document.querySelector(".configurator__item--main-pop");
+  let mainPopElemClone = mainPopElem.cloneNode(true);
+  mainPopElemTargetContainer.append(mainPopElemClone);
+
+  // exit intent pop (preview)
+  let exitIntentPopElem = document.querySelector(".polite-pop__pop--exit-intent");
+  let exitIntentPopElemTargetContainer = document.querySelector(".configurator__item--exit-intent");
+  let exitIntentPopElemClone = exitIntentPopElem.cloneNode(true);
+  exitIntentPopElemTargetContainer.append(exitIntentPopElemClone);
+
+  // modal (preview)
+  let modalElem = document.querySelector(".polite-pop__modal");
+  let modalElemTargetContainer = document.querySelector(".configurator__item--modal");
+  let modalElemClone = modalElem.cloneNode(true);
+  modalElemClone.removeAttribute("id");
+  modalElemTargetContainer.append(modalElemClone);
+
+  // prevent form submit
+  document.querySelectorAll(".polite-pop__modal-form").forEach(formElem => {
+    formElem.addEventListener("submit", event => {
+      event.preventDefault();
+    });
+  })
+});
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

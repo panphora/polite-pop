@@ -83,6 +83,8 @@ window.PolitePop = function (options = {}) {
     initWatchClickPopButtons();
     initWatchScroll(politePopOptions);
     initWatchSubmitModalForm(politePopOptions);
+
+    eventEmitter.emit("PolitePop: rendered");
   });
 }
 

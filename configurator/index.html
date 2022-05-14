@@ -6,18 +6,62 @@
     <title>Polite Pop - Configurator</title>
     <link rel="icon" href="https://fav.farm/💌" />
     <link rel="stylesheet" type="text/css" href="/configurator/configurator.css?v=15" />
-    
+    <link href="https://cdn.quilljs.com/1.3.6/quill.snow.css" rel="stylesheet">
   </head>
   <body>
-    <div class="prose">
-      <h1>Configurator!</h1>
-      <div>Welcome to Polite Pop's configurator!</div>
+    <div class="configurator">
+      <br><br><br>
+      <div style="opacity: .55;">POLITE POP</div>
+      <h1 style="margin-top: 0;">Configurator!</h1>
+      <div>Change all of Polite Pop's settings to your liking</div><br><br><br>
+      <h2><span style="display: block; font-size: 16px; opacity: .55;">Config:</span> Main Pop</h2>
+      <div class="configurator__item configurator__item--main-pop"></div>
+      <div id="editor-1">
+        <p>Hello World!</p>
+        <p>Some initial <strong>bold</strong> text</p>
+        <p><br></p>
+      </div>
+      <input type="text"><br>
+      <input type="text"><br><br><br><br>
+      <h2><span style="display: block; font-size: 16px; opacity: .55;">Config:</span> Exit-Intent Pop</h2>
+      <div class="configurator__item configurator__item--exit-intent"></div>
+      <div id="editor-2">
+        <p>Hello World!</p>
+        <p>Some initial <strong>bold</strong> text</p>
+        <p><br></p>
+      </div>
+      <input type="text"><br>
+      <input type="text"><br><br><br><br>
+      <h2><span style="display: block; font-size: 16px; opacity: .55;">Config:</span> Modal</h2>
+      <div class="configurator__item configurator__item--modal"></div>
+      <div id="editor-3">
+        <p>Hello World!</p>
+        <p>Some initial <strong>bold</strong> text</p>
+        <p><br></p>
+      </div>
+      <input type="text"><br><br><br><br>
+      <h2>Add Polite Pop to your website!</h2>
+      <h4>Copy and paste this code before the closing &lt;/body> tag</h4>
+      <textarea></textarea>
     </div>
     <!-- <script src="https://cdn.politepop.com/v1.0.0-beta/polite-pop.js"></script> -->
+    <script src="/configurator/quill.min.js"></script>
+    <script>
+      var quill = new Quill('#editor-1', {
+        theme: 'snow'
+      });
+      var quill = new Quill('#editor-2', {
+        theme: 'snow'
+      });
+      var quill = new Quill('#editor-3', {
+        theme: 'snow'
+      });
+    </script>
     <script src="/v1.0.0-beta/polite-pop.js?v=15"></script>
     <script>
       var myPolitePop = PolitePop({
         debug: true,
+        daysToWaitBeforeDisplayingAgain: 0,
         politePopScrollPercentageRequired: 50,
         politePopTimeInSecondsRequired: 10,
         exitIntentPopScrollPercentageRequired: 0,
@@ -27,5 +71,6 @@
         modalHtml: "<p>Go beyond social newsfeeds and explore the wild, undiscovered web.</p><p>Join my weekly newsletter where you’ll see:</p><ul><li>Evolving ideas in techno-spirituality</li><li>Life-affirming art that will help you grow</li><li>New ways of communicating on the web</li></ul><p>My mission is to make the web more fun<i>!</i> 🤪</p>"
       });
     </script>
+    <script src="/configurator/configurator.js"></script>
   </body>
 </html>
