@@ -7,46 +7,102 @@ body {
   margin: 0 auto;
 }
 
+.configurator__item-edit {
+  margin-bottom: 3.5rem;
+  padding: 2.25rem 1.75rem;
+  color: #fff;
+  background-color: #0F172A;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+/* override quill styles */
+.ql-container {
+  font-size: 16px;
+  color: #111827;
+}
+.ql-toolbar.ql-snow {
+  padding: 5px;
+  border-width: 0;
+  border-bottom: 1px solid #cbd5e1;
+  border-radius: 5px 5px 0 0;
+  background-color: #fff;
+}
+.ql-container.ql-snow {
+  border-width: 0;
+  border-radius: 0 0 5px 5px;
+  background-color: #fff;
+}
+.ql-editor {
+  padding: 16px 22px;
+}
+
+
+
+
+/* override polite pop modal and pop styles */
 .polite-pop, .polite-pop * {
   animation: none !important;
 }
-
 .configurator__item--main-pop, .configurator__item--exit-intent {
   padding: 3.5rem 3.5rem 5rem 3.5rem;
-  background: rgba(0,0,0,0.9);
+  background: #1C2B4F;
 }
-
 .configurator__item--exit-intent {
   padding-top: 7.5rem;
 }
-
 .configurator__item > .polite-pop {
   display: block;
   position: static;
   transform: none;
 }
-
 .configurator__item > .polite-pop .polite-pop__pop-hedgie {
   display: none;
 }
-
 .configurator__item > .polite-pop .polite-pop__pop-hedgie--hi-there-waving-up, 
 .configurator__item > .polite-pop .polite-pop__pop-hedgie--plz-wait {
   display: block;
   opacity: 1;
   transform: rotate(-0deg);
 }
-
 .configurator__item > .polite-pop__pop--exit-intent .polite-pop__pop-hedgie-row {
   transform: translate(0px, 0px);
 }
-
 .configurator .polite-pop__modal-overlay {
   position: static;
   padding-top: 3rem;
-  background: rgba(0,0,0,0.9);
+  background: #1C2B4F;
 }
-
 .configurator .polite-pop__modal-form-submission-note {
   display: none;
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
