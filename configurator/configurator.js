@@ -1,17 +1,6 @@
-var quillMainPop = new Quill('#quill--main-pop', {
-  theme: 'snow'
-});
-var quillExitIntent = new Quill('#quill--exit-intent', {
-  theme: 'snow'
-});
-var quillModal = new Quill('#quill--modal', {
-  theme: 'snow'
-});
-
-quillMainPop.on('text-change', function(delta, oldDelta, source) {
-  let html = quillMainPop.root.innerHTML;
-  console.log(delta, oldDelta, source);
-})
+let quillOptions = {
+  theme: "snow"
+};
 
 // event emitter
 if (!window._globalEventEmitter) {
@@ -34,20 +23,21 @@ var eventEmitter = {
 }
 
 eventEmitter.on("PolitePop: rendered", () => {
-  // main pop (preview)
   let mainPopElem = document.querySelector(".polite-pop__pop--main");
+  let exitIntentPopElem = document.querySelector(".polite-pop__pop--exit-intent");
+  let modalElem = document.querySelector(".polite-pop__modal");
+
+  // main pop (preview)
   let mainPopElemTargetContainer = document.querySelector(".configurator__item--main-pop");
   let mainPopElemClone = mainPopElem.cloneNode(true);
   mainPopElemTargetContainer.append(mainPopElemClone);
 
   // exit intent pop (preview)
-  let exitIntentPopElem = document.querySelector(".polite-pop__pop--exit-intent");
   let exitIntentPopElemTargetContainer = document.querySelector(".configurator__item--exit-intent");
   let exitIntentPopElemClone = exitIntentPopElem.cloneNode(true);
   exitIntentPopElemTargetContainer.append(exitIntentPopElemClone);
 
   // modal (preview)
-  let modalElem = document.querySelector(".polite-pop__modal");
   let modalElemTargetContainer = document.querySelector(".configurator__item--modal");
   let modalElemClone = modalElem.cloneNode(true);
   modalElemClone.removeAttribute("id");
@@ -58,7 +48,23 @@ eventEmitter.on("PolitePop: rendered", () => {
     formElem.addEventListener("submit", event => {
       event.preventDefault();
     });
-  })
+  });
+
+
+  // quill content
+  [
+    [mainPopElemClone, "#quill--main"], 
+    [exitIntentPopElemClone, "#quill--exit"], 
+    [modalElemClone, "#quill--modal"]
+  ].forEach(([el, id]) => {
+    let textElem = el.querySelector(".polite-pop__pop-bubble-text") || el.querySelector(".polite-pop__modal-text");
+    let quill = new Quill(id, quillOptions);
+    quill.on("text-change", (delta, oldDelta, source) => {
+      let html = quill.root.innerHTML;
+      textElem.innerHTML = html;
+    });
+  });
+
 });
 
 

@@ -1,3 +1,6 @@
+/* CSS WAS MODIFIED */
+/* SEARCH FOR: MODIFIED */
+
 /*!
  * Quill Editor v1.3.6
  * https://quilljs.com/
@@ -7,7 +10,7 @@
 .ql-container {
   box-sizing: border-box;
   font-family: Helvetica, Arial, sans-serif;
-  font-size: 13px;
+  font-size: 16px; /* MODIFIED */
   height: 100%;
   margin: 0px;
   position: relative;
