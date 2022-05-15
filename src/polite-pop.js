@@ -33,8 +33,7 @@ window.PolitePop = function (options = {}) {
 
   Object.assign(politePopOptions, {
     debug: false,
-    showDemoStats: false, // not supported (yet)
-    animal: "hedgehog", // more coming soon!
+    character: "hedgehog", // more coming soon!
     politePopEnabled: true, // not supported (yet!)
     politePopHtml: "Hey, I've been cooking up something cool. Want to get a peek?",
     politePopYesText: "Yeah sure!",
