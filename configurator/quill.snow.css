@@ -10,7 +10,7 @@
 .ql-container {
   box-sizing: border-box;
   font-family: Helvetica, Arial, sans-serif;
-  font-size: 16px; /* MODIFIED */
+  font-size: 13px;
   height: 100%;
   margin: 0px;
   position: relative;
@@ -946,3 +946,35 @@
 .ql-container.ql-snow {
   border: 1px solid #ccc;
 }
+
+
+
+/* MODIFIED */
+.ql-container {
+  font-size: 16px;
+}
+.ql-toolbar.ql-snow {
+  padding: 3px;
+  border: 1px solid #cbd5e1;
+  border-radius: 5px 5px 0 0;
+}
+.ql-container.ql-snow {
+  border: 1px solid #cbd5e1;
+  border-radius: 0 0 5px 5px;
+}
+.ql-editor {
+  padding: 16px 22px;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+

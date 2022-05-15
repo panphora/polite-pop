@@ -1,5 +1,15 @@
 let quillOptions = {
-  theme: "snow"
+  theme: "snow",
+  modules: {
+    "toolbar": [
+      [ "bold", "italic" ],
+      [{ "list": "ordered" }, { "list": "bullet"}],
+      [ "link", "image" ],
+      [{ "header": "1" }, { "header": "2" } ],
+      [{ "color": [] }, { "background": [] }],
+      [ "clean" ]
+    ]
+  }
 };
 
 // event emitter
