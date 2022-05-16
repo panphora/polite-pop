@@ -88,15 +88,42 @@
       <input class="configurator__item-input" type="text" placeholder="form action">
       <br><br><br><br>
       <h2 class="configurator__item-heading">More options</h2>
-      <p>polite pop scroll percentage required</p>
-      <p>polite pop time in seconds required</p>
-      <p>exit intent pop scroll percentage required</p>
-      <p>exit intent pop time in seconds required</p>
-      <p>modal form submitted success message</p>
-      <p>days to wait before displaying again</p>
-      <p>min screen width in pixels required</p>
-      <p>min scroll distance in pixels required</p>
-      <br><br><br><br>
+      <div class="configurator__item-container">
+        <div class="configurator__item-edit-container">
+          <div class="configurator__item-editor">
+            <div class="configurator__item-editor-heading">signup form submitted success message</div>
+            <input class="configurator__item-input" type="text" value="Success! You're signed up! 🎉">
+          </div>
+          <div class="configurator__item-editor">
+            <div class="configurator__item-editor-heading">main pop: scroll percentage required</div>
+            <input class="configurator__item-input" type="text" value="50">
+          </div>
+          <div class="configurator__item-editor">
+            <div class="configurator__item-editor-heading">main pop: time in seconds required</div>
+            <input class="configurator__item-input" type="text" value="10">
+          </div>
+          <div class="configurator__item-editor">
+            <div class="configurator__item-editor-heading">exit intent pop: scroll percentage required</div>
+            <input class="configurator__item-input" type="text" value="0">
+          </div>
+          <div class="configurator__item-editor">
+            <div class="configurator__item-editor-heading">exit intent pop: time in seconds required</div>
+            <input class="configurator__item-input" type="text" value="10">
+          </div>
+          <div class="configurator__item-editor">
+            <div class="configurator__item-editor-heading">days to wait before displaying again</div>
+            <input class="configurator__item-input" type="text" value="3">
+          </div>
+          <div class="configurator__item-editor">
+            <div class="configurator__item-editor-heading">min screen width in pixels required</div>
+            <input class="configurator__item-input" type="text" value="1000">
+          </div>
+          <div class="configurator__item-editor">
+            <div class="configurator__item-editor-heading">min scroll distance in pixels required</div>
+            <input class="configurator__item-input" type="text" value="500">
+          </div>
+        </div>
+      </div>
       <h2 class="configurator__item-heading">Add Polite Pop to your website!</h2>
       <h4>Copy and paste this code before the closing &lt;/body> tag on your site</h4>
 <pre><code class="javascript copy-code-source">PolitePop({
