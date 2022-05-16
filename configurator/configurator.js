@@ -77,9 +77,11 @@ eventEmitter.on("PolitePop: rendered", () => {
     let quillElem = containerElem.querySelector(".quill-editor");
     let textElem = el.querySelector(".polite-pop__pop-bubble-text") || el.querySelector(".polite-pop__modal-text");
     let quill = new Quill(quillElem, quillOptions);
+    containerElem.quill = quill;
     quill.on("text-change", (delta, oldDelta, source) => {
       let html = quill.root.innerHTML;
       textElem.innerHTML = html;
+      console.log(generateCode());
     });
   });
 
@@ -91,16 +93,42 @@ eventEmitter.on("PolitePop: rendered", () => {
 
     configInputElem.addEventListener("input", event => {
       targetElem.innerText = configInputElem.value;
+      console.log(generateCode());
     });
   });
 
-  console.log(123, myPolitePop.defaultOptions);
-
 });
 
-
 function generateCode () {
+  let politePopScript = `<script src="https://cdn.politepop.com/v1.0.0-beta/polite-pop.js"></script>`;
+  let stringifiedJson = JSON.stringify(getGeneratedOptions(), null, 2);
+  let stringifiedJsonWithoutQuotes = stringifiedJson.replace(/"([^"]+)":/g, '$1:');
+  let politePopOptions = `PolitePop(` + stringifiedJsonWithoutQuotes + "});";
+  return politePopScript + "\n\n" + politePopOptions;
+}
 
+function getGeneratedOptions () {
+  let generatedOptions = {};
+  document.querySelectorAll("[data-polite-pop-option]").forEach(politePopOptionElem => {
+    let value;
+    let optionName = politePopOptionElem.getAttribute("data-polite-pop-option");
+    if (politePopOptionElem.classList.contains("quill-editor")) {
+      let containerElem = politePopOptionElem.closest(".configurator__item-container");
+      let quill = containerElem.quill;
+      value = quill.root.innerHTML;
+    } else if (politePopOptionElem.getAttribute("pattern") === "[0-9]+") {
+      value = parseInt(politePopOptionElem.value);
+    } else {
+      value = politePopOptionElem.value;
+    }
+
+    let isChangedFromDefault = myPolitePop.defaultOptions[optionName] !== value;
+    
+    if (isChangedFromDefault) {
+      generatedOptions[optionName] = value;
+    }
+  });
+  return generatedOptions;
 }
 
 

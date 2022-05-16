@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Delight your readers with Polite Pop - Configurator</title>
+    <title>Delight readers with Polite Pop - Configurator</title>
     <link rel="icon" href="https://fav.farm/💌" />
     <link href="/configurator/quill.snow.css" rel="stylesheet">
     <link rel="stylesheet" type="text/css" href="/configurator/dracula.css" />
@@ -96,31 +96,31 @@
           </div>
           <div class="configurator__item-editor">
             <div class="configurator__item-editor-heading">main pop: scroll percentage required</div>
-            <input class="configurator__item-input" type="text" value="50" data-polite-pop-option="politePopScrollPercentageRequired">
+            <input class="configurator__item-input" type="text" value="50" data-polite-pop-option="politePopScrollPercentageRequired" pattern="[0-9]+" onblur="if (!this.checkValidity()) {this.reportValidity()};" oninvalid="this.setCustomValidity('Please enter a number');" oninput="this.setCustomValidity('');">
           </div>
           <div class="configurator__item-editor">
             <div class="configurator__item-editor-heading">main pop: time in seconds required</div>
-            <input class="configurator__item-input" type="text" value="10" data-polite-pop-option="politePopTimeInSecondsRequired">
+            <input class="configurator__item-input" type="text" value="10" data-polite-pop-option="politePopTimeInSecondsRequired" pattern="[0-9]+" onblur="if (!this.checkValidity()) {this.reportValidity()};" oninvalid="this.setCustomValidity('Please enter a number');" oninput="this.setCustomValidity('');">
           </div>
           <div class="configurator__item-editor">
             <div class="configurator__item-editor-heading">exit intent pop: scroll percentage required</div>
-            <input class="configurator__item-input" type="text" value="0" data-polite-pop-option="exitIntentPopScrollPercentageRequired">
+            <input class="configurator__item-input" type="text" value="0" data-polite-pop-option="exitIntentPopScrollPercentageRequired" pattern="[0-9]+" onblur="if (!this.checkValidity()) {this.reportValidity()};" oninvalid="this.setCustomValidity('Please enter a number');" oninput="this.setCustomValidity('');">
           </div>
           <div class="configurator__item-editor">
             <div class="configurator__item-editor-heading">exit intent pop: time in seconds required</div>
-            <input class="configurator__item-input" type="text" value="10" data-polite-pop-option="exitIntentPopTimeInSecondsRequired">
+            <input class="configurator__item-input" type="text" value="10" data-polite-pop-option="exitIntentPopTimeInSecondsRequired" pattern="[0-9]+" onblur="if (!this.checkValidity()) {this.reportValidity()};" oninvalid="this.setCustomValidity('Please enter a number');" oninput="this.setCustomValidity('');">
           </div>
           <div class="configurator__item-editor">
             <div class="configurator__item-editor-heading">days to wait before displaying again</div>
-            <input class="configurator__item-input" type="text" value="3" data-polite-pop-option="daysToWaitBeforeDisplayingAgain">
+            <input class="configurator__item-input" type="text" value="3" data-polite-pop-option="daysToWaitBeforeDisplayingAgain" pattern="[0-9]+" onblur="if (!this.checkValidity()) {this.reportValidity()};" oninvalid="this.setCustomValidity('Please enter a number');" oninput="this.setCustomValidity('');">
           </div>
           <div class="configurator__item-editor">
             <div class="configurator__item-editor-heading">min screen width in pixels required</div>
-            <input class="configurator__item-input" type="text" value="1000" data-polite-pop-option="minScreenWidthInPixelsRequired">
+            <input class="configurator__item-input" type="text" value="1000" data-polite-pop-option="minScreenWidthInPixelsRequired" pattern="[0-9]+" onblur="if (!this.checkValidity()) {this.reportValidity()};" oninvalid="this.setCustomValidity('Please enter a number');" oninput="this.setCustomValidity('');">
           </div>
           <div class="configurator__item-editor">
             <div class="configurator__item-editor-heading">min scroll distance in pixels required</div>
-            <input class="configurator__item-input" type="text" value="500" data-polite-pop-option="minScrollDistanceInPixelsRequired">
+            <input class="configurator__item-input" type="text" value="500" data-polite-pop-option="minScrollDistanceInPixelsRequired" pattern="[0-9]+" onblur="if (!this.checkValidity()) {this.reportValidity()};" oninvalid="this.setCustomValidity('Please enter a number');" oninput="this.setCustomValidity('');">
           </div>
         </div>
       </div>
