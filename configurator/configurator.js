@@ -1,11 +1,7 @@
-var escapeHtmlTextarea = document.createElement('textarea');
-function escapeHTML(html) {
-  escapeHtmlTextarea.textContent = html;
-  return escapeHtmlTextarea.innerHTML;
-}
-function unescapeHTML(html) {
-  escapeHtmlTextarea.innerHTML = html;
-  return escapeHtmlTextarea.textContent;
+let copyTextSource = document.querySelector(".copy-code-source");
+
+function escapeHTML (str) {
+  return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;') ;
 }
 
 let quillOptions = {
@@ -81,7 +77,7 @@ eventEmitter.on("PolitePop: rendered", () => {
     quill.on("text-change", (delta, oldDelta, source) => {
       let html = quill.root.innerHTML;
       textElem.innerHTML = html;
-      console.log(generateCode());
+      generateAndInsertCode();
     });
   });
 
@@ -93,18 +89,30 @@ eventEmitter.on("PolitePop: rendered", () => {
 
     configInputElem.addEventListener("input", event => {
       targetElem.innerText = configInputElem.value;
-      console.log(generateCode());
+      generateAndInsertCode();
     });
   });
 
 });
 
+function generateAndInsertCode () {
+  let copyableCode = generateCode();
+  let copyableCodeHtmlEscaped = escapeHTML(copyableCode);
+  console.log(1, copyableCodeHtmlEscaped);
+  copyTextSource.innerHTML = copyableCode;
+  console.log(2, copyTextSource.innerHTML);
+  hljs.highlightElement(copyTextSource);
+}
+
 function generateCode () {
-  let politePopScript = `<script src="https://cdn.politepop.com/v1.0.0-beta/polite-pop.js"></script>`;
-  let stringifiedJson = JSON.stringify(getGeneratedOptions(), null, 2);
-  let stringifiedJsonWithoutQuotes = stringifiedJson.replace(/"([^"]+)":/g, '$1:');
-  let politePopOptions = `PolitePop(` + stringifiedJsonWithoutQuotes + "});";
-  return politePopScript + "\n\n" + politePopOptions;
+  let politePopScript = `&lt;script src="https://cdn.politepop.com/v1.0.0-beta/polite-pop.js"&gt;&lt;/script&gt;`;
+
+  let optionsJson = JSON.stringify(getGeneratedOptions(), null, 2);
+  let optionsNoQuotes = optionsJson.replace(/"([^"]+)":/g, '$1:');
+  let inlineOptions = indentString(`PolitePop(${optionsNoQuotes});`);
+
+  let scriptWithInline = `&lt;script&gt;\n${inlineOptions}\n&lt;/script&gt;`;
+  return politePopScript + "\n" + scriptWithInline;
 }
 
 function getGeneratedOptions () {
@@ -131,10 +139,13 @@ function getGeneratedOptions () {
   return generatedOptions;
 }
 
+function indentString (str, count = 2, indent = ' ') {
+  return str.replace(/^/gm, indent.repeat(count));
+}
+
 
 // syntax highlighting and copy to clipboard
-hljs.highlightAll();
-let copyTextSource = document.querySelector(".copy-code-source");
+hljs.highlightElement(copyTextSource);
 document.querySelector(".copy-code").addEventListener("click", () => {
   copyToClipboard(copyTextSource.textContent, () => {
     myPolitePop.crostini("Copied code! 🎉", { 
