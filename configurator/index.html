@@ -3,9 +3,10 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Polite Pop - Configurator</title>
+    <title>Delight your readers with Polite Pop - Configurator</title>
     <link rel="icon" href="https://fav.farm/💌" />
     <link href="/configurator/quill.snow.css" rel="stylesheet">
+    <link rel="stylesheet" type="text/css" href="/configurator/dracula.css" />
     <link rel="stylesheet" type="text/css" href="/configurator/configurator.css?v=15" />
   </head>
   <body>
@@ -96,8 +97,21 @@
       <p>min scroll distance in pixels required</p>
       <br><br><br><br>
       <h2 class="configurator__item-heading">Add Polite Pop to your website!</h2>
-      <h4>Copy and paste this code before the closing &lt;/body> tag</h4>
-      <textarea></textarea>
+      <h4>Copy and paste this code before the closing &lt;/body> tag on your site</h4>
+<pre><code class="javascript copy-code-source">PolitePop({
+  debug: true,
+  daysToWaitBeforeDisplayingAgain: 0,
+  politePopScrollPercentageRequired: 50,
+  politePopTimeInSecondsRequired: 10,
+  exitIntentPopScrollPercentageRequired: 0,
+  exitIntentPopTimeInSecondsRequired: 10,
+  minScreenWidthInPixelsRequired: 0,
+  politePopHtml: "Hey, I've been cooking up something cool. Want to get a peek?",
+  exitIntentPopHtml: "Want to hear about the next awesome thing I’m working on?",
+  modalHtml: "&lt;p&gt;Go beyond social newsfeeds and explore the wild, undiscovered web.&lt;/p&gt;&lt;p&gt;Join my weekly newsletter where you’ll see:&lt;/p&gt;&lt;ul&gt;&lt;li&gt;Evolving ideas in techno-spirituality&lt;/li&gt;&lt;li&gt;Life-affirming art that will help you grow&lt;/li&gt;&lt;li&gt;New ways of communicating on the web&lt;/li&gt;&lt;/ul&gt;&lt;p&gt;My mission is to make the web more fun&lt;i&gt;!&lt;/i&gt; 🤪&lt;/p&gt;"
+});
+</code></pre>
+    <button class="copy-code">Copy code</button>
     </div>
     <!-- <script src="https://cdn.politepop.com/v1.0.0-beta/polite-pop.js"></script> -->
     <script src="/configurator/quill.min.js"></script>
@@ -116,6 +130,7 @@
         modalHtml: "<p>Go beyond social newsfeeds and explore the wild, undiscovered web.</p><p>Join my weekly newsletter where you’ll see:</p><ul><li>Evolving ideas in techno-spirituality</li><li>Life-affirming art that will help you grow</li><li>New ways of communicating on the web</li></ul><p>My mission is to make the web more fun<i>!</i> 🤪</p>"
       });
     </script>
+    <script src="//cdnjs.cloudflare.com/ajax/libs/highlight.js/11.5.1/highlight.min.js"></script>
     <script src="/configurator/configurator.js"></script>
   </body>
 </html>

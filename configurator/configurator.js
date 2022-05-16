@@ -1,3 +1,13 @@
+var escapeHtmlTextarea = document.createElement('textarea');
+function escapeHTML(html) {
+  escapeHtmlTextarea.textContent = html;
+  return escapeHtmlTextarea.innerHTML;
+}
+function unescapeHTML(html) {
+  escapeHtmlTextarea.innerHTML = html;
+  return escapeHtmlTextarea.textContent;
+}
+
 let quillOptions = {
   theme: "snow",
   modules: {
@@ -76,6 +86,46 @@ eventEmitter.on("PolitePop: rendered", () => {
 });
 
 
+// syntax highlighting
+hljs.highlightAll();
+let copyTextSource = document.querySelector(".copy-code-source");
+document.querySelector(".copy-code").addEventListener("click", () => {
+  copyToClipboard(copyTextSource.textContent);
+});
+
+function copyToClipboard (str) {
+  // Create a <textarea> element
+  const el = document.createElement('textarea');
+  // Set its value to the string that you want copied
+  el.value = str;
+  // Make it readonly to be tamper-proof
+  el.setAttribute('readonly', '');
+  el.style.position = 'absolute';
+  // Move outside the screen to make it invisible
+  el.style.left = '-9999px';
+  // Append the <textarea> element to the HTML document
+  document.body.appendChild(el);
+  const selected =
+    // Check if there is any content selected previously
+    document.getSelection().rangeCount > 0
+      // Store selection if found
+      ? document.getSelection().getRangeAt(0)     
+      // Mark as false to know no selection existed before
+      : false;
+  // Select the <textarea> content
+  el.select();
+  // Copy - only works as a result of a user action (e.g. click events)
+  document.execCommand('copy');
+  // Remove the <textarea> element
+  document.body.removeChild(el);
+  // If a selection existed before copying
+  if (selected) {
+    // Unselect everything on the HTML document
+    document.getSelection().removeAllRanges();
+    // Restore the original selection
+    document.getSelection().addRange(selected);
+  }
+};
 
 
 
