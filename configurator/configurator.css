@@ -63,11 +63,11 @@ img {
   background-color: #274dba;
 }
 
-.configurator__item--main-pop, .configurator__item--exit-intent {
+[data-polite-pop-configurable="main-pop"], [data-polite-pop-configurable="exit-intent"] {
   padding: 3.5rem 3.5rem 5rem 3.5rem;
 }
 
-.configurator__item--exit-intent {
+[data-polite-pop-configurable="exit-intent"] {
   padding-top: 7.5rem;
 }
 
@@ -82,7 +82,7 @@ img {
 }
 
 .configurator__item-editor-heading {
-  margin-bottom: 5px;
+  margin-bottom: 6px;
   text-transform: uppercase;
   font-size: 14px;
   font-weight: bold;
@@ -98,6 +98,12 @@ img {
   font-size: 16px;
   border: none;
   border-radius: 5px;
+  box-shadow: 0px 0px 0.8px rgb(0, 0, 0, .02),
+              0px 0px 2px rgb(0, 0, 0, .03),
+              0px 0px 3.8px rgb(0, 0, 0, .04),
+              0px 0px 6.7px rgb(0, 0, 0, .04),
+              0px 0px 12.5px rgb(0, 0, 0, .05),
+              0px 0px 30px rgb(0, 0, 0, .07);
 }
 
 
@@ -122,11 +128,23 @@ img {
   border-bottom: 1px solid #cbd5e1;
   border-radius: 5px 5px 0 0;
   background-color: #fff;
+  box-shadow: 0px 0px 0.8px rgb(0, 0, 0, .02),
+              0px 0px 2px rgb(0, 0, 0, .03),
+              0px 0px 3.8px rgb(0, 0, 0, .04),
+              0px 0px 6.7px rgb(0, 0, 0, .04),
+              0px 0px 12.5px rgb(0, 0, 0, .05),
+              0px 0px 30px rgb(0, 0, 0, .07);
 }
 .ql-container.ql-snow {
   border-width: 0;
   border-radius: 0 0 5px 5px;
   background-color: #fff;
+  box-shadow: 0px 0px 0.8px rgb(0, 0, 0, .02),
+              0px 0px 2px rgb(0, 0, 0, .03),
+              0px 0px 3.8px rgb(0, 0, 0, .04),
+              0px 0px 6.7px rgb(0, 0, 0, .04),
+              0px 0px 12.5px rgb(0, 0, 0, .05),
+              0px 0px 30px rgb(0, 0, 0, .07);
 }
 .ql-editor {
   padding: 16px 22px;

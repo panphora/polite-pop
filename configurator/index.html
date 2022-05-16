@@ -17,40 +17,67 @@
       <div class="page-note">
         <span class="page-note__heading">Configure Polite Pop</span> Then add it to your website by copying the code!
       </div>
+
       <h2 class="configurator__item-heading">Main Pop</h2>
       <div class="configurator__item-container">
-        <div class="configurator__item configurator__item--main-pop"></div>
+        <div class="configurator__item" data-polite-pop-configurable="main-pop"></div>
         <div class="configurator__item-edit-container">
           <div class="configurator__item-editor">
             <div class="configurator__item-editor-heading">Pop text</div>
-            <div id="quill--main">
+            <div class="quill-editor">
               <p>Hey, I've been cooking up something cool. Want to get a peek?</p>
             </div>
           </div>
           <div class="configurator__item-editor">
-            <div class="configurator__item-editor-heading">Yes text</div>
+            <div class="configurator__item-editor-heading">Yes button text</div>
             <input class="configurator__item-input" type="text" value="Yeah sure!">
           </div>
           <div class="configurator__item-editor">
-            <div class="configurator__item-editor-heading">No text</div>
+            <div class="configurator__item-editor-heading">No button text</div>
             <input class="configurator__item-input" type="text" value="No thanks">
           </div>
         </div>
       </div>
+
       <h2 class="configurator__item-heading">Exit-Intent Pop</h2>
-      <div class="configurator__item configurator__item--exit-intent"></div>
-      <div id="quill--exit">
-        <p>Want to hear about the next awesome thing I’m working on?</p>
+      <div class="configurator__item-container">
+        <div class="configurator__item" data-polite-pop-configurable="exit-intent"></div>
+        <div class="configurator__item-edit-container">
+          <div class="configurator__item-editor">
+            <div class="configurator__item-editor-heading">Pop text</div>
+            <div class="quill-editor">
+              <p>Want to hear about the next awesome thing I’m working on?</p>
+            </div>
+          </div>
+          <div class="configurator__item-editor">
+            <div class="configurator__item-editor-heading">Yes button text</div>
+            <input class="configurator__item-input" type="text" value="Yeah sure!">
+          </div>
+          <div class="configurator__item-editor">
+            <div class="configurator__item-editor-heading">No button text</div>
+            <input class="configurator__item-input" type="text" value="No thanks">
+          </div>
+        </div>
       </div>
-      <input class="configurator__item-input" type="text"><br>
-      <input class="configurator__item-input" type="text"><br><br><br><br>
+
       <h2 class="configurator__item-heading">Modal</h2>
-      <div class="configurator__item configurator__item--modal"></div>
-      <div id="quill--modal">
-        <p>Go beyond social newsfeeds and explore the wild, undiscovered web.</p><p>Join my weekly newsletter where you’ll see:</p><ul><li>Evolving ideas in techno-spirituality</li><li>Life-affirming art that will help you grow</li><li>New ways of communicating on the web</li></ul><p>My mission is to make the web more fun<i>!</i> 🤪</p>
+      <div class="configurator__item-container">
+        <div class="configurator__item" data-polite-pop-configurable="modal"></div>
+        <div class="configurator__item-edit-container">
+          <div class="configurator__item-editor">
+            <div class="configurator__item-editor-heading">Modal text</div>
+            <div class="quill-editor">
+              <p>Go beyond social newsfeeds and explore the wild, undiscovered web.</p><p>Join my weekly newsletter where you’ll see:</p><ul><li>Evolving ideas in techno-spirituality</li><li>Life-affirming art that will help you grow</li><li>New ways of communicating on the web</li></ul><p>My mission is to make the web more fun<i>!</i> 🤪</p>
+            </div>
+          </div>
+          <div class="configurator__item-editor">
+            <div class="configurator__item-editor-heading">Subscribe button text</div>
+            <input class="configurator__item-input" type="text" value="Yeah sure!">
+          </div>
+        </div>
       </div>
-      <input class="configurator__item-input" type="text">
-      <br><br><br><br>
+
+
       <h2 class="configurator__item-heading">Important: Mailchimp or ConvertKit?</h2>
       <select>
         <option>ConvertKit</option>

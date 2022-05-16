@@ -38,17 +38,17 @@ eventEmitter.on("PolitePop: rendered", () => {
   let modalElem = document.querySelector(".polite-pop__modal");
 
   // main pop (preview)
-  let mainPopElemTargetContainer = document.querySelector(".configurator__item--main-pop");
+  let mainPopElemTargetContainer = document.querySelector('[data-polite-pop-configurable="main-pop"]');
   let mainPopElemClone = mainPopElem.cloneNode(true);
   mainPopElemTargetContainer.append(mainPopElemClone);
 
   // exit intent pop (preview)
-  let exitIntentPopElemTargetContainer = document.querySelector(".configurator__item--exit-intent");
+  let exitIntentPopElemTargetContainer = document.querySelector('[data-polite-pop-configurable="exit-intent"]');
   let exitIntentPopElemClone = exitIntentPopElem.cloneNode(true);
   exitIntentPopElemTargetContainer.append(exitIntentPopElemClone);
 
   // modal (preview)
-  let modalElemTargetContainer = document.querySelector(".configurator__item--modal");
+  let modalElemTargetContainer = document.querySelector('[data-polite-pop-configurable="modal"]');
   let modalElemClone = modalElem.cloneNode(true);
   modalElemClone.removeAttribute("id");
   modalElemTargetContainer.append(modalElemClone);
@@ -62,13 +62,11 @@ eventEmitter.on("PolitePop: rendered", () => {
 
 
   // quill content
-  [
-    [mainPopElemClone, "#quill--main"], 
-    [exitIntentPopElemClone, "#quill--exit"], 
-    [modalElemClone, "#quill--modal"]
-  ].forEach(([el, id]) => {
+  [mainPopElemClone, exitIntentPopElemClone, modalElemClone].forEach(el => {
+    let containerElem = el.closest(".configurator__item-container");
+    let quillElem = containerElem.querySelector(".quill-editor");
     let textElem = el.querySelector(".polite-pop__pop-bubble-text") || el.querySelector(".polite-pop__modal-text");
-    let quill = new Quill(id, quillOptions);
+    let quill = new Quill(quillElem, quillOptions);
     quill.on("text-change", (delta, oldDelta, source) => {
       let html = quill.root.innerHTML;
       textElem.innerHTML = html;
