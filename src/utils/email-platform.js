@@ -1,3 +1,5 @@
+import toastNotification from "./toast-notification";
+
 let emailPlatforms = [
   {
     urlIncludes: ".convertkit.com/forms",

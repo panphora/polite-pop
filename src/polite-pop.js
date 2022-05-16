@@ -51,13 +51,11 @@ window.PolitePop = function (options = {}) {
     modalSubscribeButtonText: "Subscribe",
     signupFormAction: "",
     newEmailSignup: ({wasSuccessful, email, firstName}) => {
-      toastNotification(politePopOptions.newEmailSignupSuccessMessage);
-
       if (politePopOptions.debug) {
         console.log(`${firstName} signed up with email ${email}`);
       }
     },
-    newEmailSignupSuccessMessage: "Success! You're signed up! 🎉",
+    newEmailSignupSuccessMessage: "Success! You signed up! 🎉",
     newEmailSignupErrorMessage: "Error. Signup failed.",
     daysToWaitBeforeDisplayingAgain: 3,
     minScreenWidthInPixelsRequired: 1000,

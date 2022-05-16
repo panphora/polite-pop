@@ -138,7 +138,7 @@ function getGeneratedOptions () {
       let containerElem = politePopOptionElem.closest(".configurator__item-container");
       let quill = containerElem.quill;
       value = quill.root.innerHTML;
-    } else if (politePopOptionElem.getAttribute("pattern") === "[0-9]+") {
+    } else if (politePopOptionElem.hasAttribute("pattern")) {
       value = parseInt(politePopOptionElem.value);
     } else {
       value = politePopOptionElem.value;

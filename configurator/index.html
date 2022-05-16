@@ -95,7 +95,7 @@
         <div class="configurator__item-edit-container">
           <div class="configurator__item-editor">
             <div class="configurator__item-editor-heading">signup form: success message</div>
-            <input class="configurator__item-input" type="text" value="Success! You're signed up! 🎉" data-polite-pop-option="newEmailSignupSuccessMessage">
+            <input class="configurator__item-input" type="text" value="Success! You signed up! 🎉" data-polite-pop-option="newEmailSignupSuccessMessage">
           </div>
           <div class="configurator__item-editor">
             <div class="configurator__item-editor-heading">signup form: error message</div>
@@ -103,7 +103,7 @@
           </div>
           <div class="configurator__item-editor">
             <div class="configurator__item-editor-heading">main pop: scroll percentage required</div>
-            <input class="configurator__item-input" type="text" value="50" data-polite-pop-option="politePopScrollPercentageRequired" pattern="[0-9]+" onblur="if (!this.checkValidity()) {this.reportValidity()};" oninvalid="this.setCustomValidity('Please enter a number');" oninput="this.setCustomValidity('');">
+            <input class="configurator__item-input" type="text" value="50" data-polite-pop-option="politePopScrollPercentageRequired" pattern="[0-9]|([1-9][0-9])|100" onblur="if (!this.checkValidity()) {this.reportValidity()};" oninvalid="this.setCustomValidity('Please enter a number 1-100');" oninput="this.setCustomValidity('');">
           </div>
           <div class="configurator__item-editor">
             <div class="configurator__item-editor-heading">main pop: time in seconds required</div>
@@ -111,7 +111,7 @@
           </div>
           <div class="configurator__item-editor">
             <div class="configurator__item-editor-heading">exit intent pop: scroll percentage required</div>
-            <input class="configurator__item-input" type="text" value="0" data-polite-pop-option="exitIntentPopScrollPercentageRequired" pattern="[0-9]+" onblur="if (!this.checkValidity()) {this.reportValidity()};" oninvalid="this.setCustomValidity('Please enter a number');" oninput="this.setCustomValidity('');">
+            <input class="configurator__item-input" type="text" value="0" data-polite-pop-option="exitIntentPopScrollPercentageRequired" pattern="[0-9]|([1-9][0-9])|100" onblur="if (!this.checkValidity()) {this.reportValidity()};" oninvalid="this.setCustomValidity('Please enter a number 1-100');" oninput="this.setCustomValidity('');">
           </div>
           <div class="configurator__item-editor">
             <div class="configurator__item-editor-heading">exit intent pop: time in seconds required</div>
