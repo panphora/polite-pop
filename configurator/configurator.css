@@ -4,9 +4,9 @@
 
 body {
   font-family: -apple-system, BlinkMacSystemFont, avenir next, avenir, segoe ui, helvetica neue, helvetica, Ubuntu, roboto, noto, arial, sans-serif;
-  padding: 1.5rem;
   color: #fff;
   background-color: #0F172A;
+  padding-bottom: 12rem;
 }
 
 img {

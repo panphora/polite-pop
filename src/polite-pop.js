@@ -1,3 +1,5 @@
+import crostini from "crostini";
+
 import modalHtml from "./html/modal";
 import exitIntentPopHtml from "./html/exit-intent-pop";
 import mainPolitePopHtml from "./html/main-pop";
@@ -98,6 +100,10 @@ window.PolitePop = function (options = {}) {
 
     eventEmitter.emit("PolitePop: rendered");
   });
+
+  return {
+    crostini
+  };
 }
 
 

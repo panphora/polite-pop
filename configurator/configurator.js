@@ -90,10 +90,17 @@ eventEmitter.on("PolitePop: rendered", () => {
 hljs.highlightAll();
 let copyTextSource = document.querySelector(".copy-code-source");
 document.querySelector(".copy-code").addEventListener("click", () => {
-  copyToClipboard(copyTextSource.textContent);
+  copyToClipboard(copyTextSource.textContent, () => {
+    myPolitePop.crostini("Copied code! 🎉", { 
+      slideInFromTop: true,
+      backgroundColor: "#4f46e5",
+      textColor: "#fff",
+      customCss: "border: 3px solid #fff; border-radius: 8px;"
+    });
+  });
 });
 
-function copyToClipboard (str) {
+function copyToClipboard (str, callback) {
   // Create a <textarea> element
   const el = document.createElement('textarea');
   // Set its value to the string that you want copied
@@ -124,6 +131,10 @@ function copyToClipboard (str) {
     document.getSelection().removeAllRanges();
     // Restore the original selection
     document.getSelection().addRange(selected);
+  }
+
+  if (callback) {
+    callback();
   }
 };
 

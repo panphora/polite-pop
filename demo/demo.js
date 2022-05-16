@@ -62,7 +62,7 @@ eventEmitter.on("PolitePop: wasPolitePopSeenRecently", wasPolitePopSeenRecently 
     showPopPoppedNotes();
 
     // restart button
-    document.querySelector(".circular-progress .reset-demo-button").addEventListener("click", function (event) {
+    document.querySelector(".circular-progress .ocean-wave-button--restart-demo").addEventListener("click", function (event) {
       localStorage.removeItem("POLITE_POP_LAST_SEEN_DATE");
       window.location.reload();
     });
@@ -70,7 +70,7 @@ eventEmitter.on("PolitePop: wasPolitePopSeenRecently", wasPolitePopSeenRecently 
 });
 
 // reset demo button
-document.querySelector(".circular-progress .reset-demo-button").addEventListener("click", function (event) {
+document.querySelector(".circular-progress .ocean-wave-button--restart-demo").addEventListener("click", function (event) {
   localStorage.removeItem("POLITE_POP_LAST_SEEN_DATE");
   window.location.reload();
 });
@@ -230,7 +230,7 @@ function circularProgressHtml ({politePopScrollPercentageRequired, politePopTime
   <div class="circular-progress__pop-exit-description-note"><span class="circular-progress__pop-exit-description-note-heading"><span style="color: #6b94e5;">(BONUS)</span> EXIT INTENT POP</span> Fill up just the <b class="circular-progress__mini-text">time</b> progress bar to activate the exit intent pop</div>
   <div class="circular-progress__exit-intent-note"><span class="circular-progress__exit-intent-note-heading">EXIT INTENT ACTIVATED</span> Move your mouse to the tab bar to see the exit-intent pop!</div>
   <div class="circular-progress__pop-popped-note"><span class="circular-progress__pop-popped-note-heading">YOU GOT POLITE POP TO POP!</span> You've experienced the magic of Polite Pop!</div>
-  <div class="circular-progress__pop-disabled-note"><span class="circular-progress__pop-disabled-note-heading">NO MORE POPS!</span> Since you've already seen a pop, no more will appear for 3 days. <button class="reset-demo-button"><svg xmlns="http://www.w3.org/2000/svg" height="20" width="20" fill="none" viewBox="0 0 24 24" stroke="#ffffff" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" /></svg>RESTART DEMO</button></div>
+  <div class="circular-progress__pop-disabled-note"><span class="circular-progress__pop-disabled-note-heading">NO MORE POPS!</span> Since you've already seen a pop, no more will appear for 3 days. <button class="ocean-wave-button ocean-wave-button--restart-demo"><svg xmlns="http://www.w3.org/2000/svg" height="20" width="20" fill="none" viewBox="0 0 24 24" stroke="#ffffff" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" /></svg>RESTART DEMO</button></div>
   <div class="circular-progress__no-mobile-support-note"><span class="circular-progress__no-mobile-support-note-heading">NO POPS ON MOBILE</span> Polite Pop doesn't activate on mobile because of the limited space.</div>
 </div>`;
 }
