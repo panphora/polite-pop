@@ -26,17 +26,17 @@
         <div class="configurator__item-edit-container">
           <div class="configurator__item-editor">
             <div class="configurator__item-editor-heading">Pop text</div>
-            <div class="quill-editor">
+            <div class="quill-editor" data-polite-pop-option="politePopHtml">
               <p>Hey, I've been cooking up something cool. Want to get a peek?</p>
             </div>
           </div>
           <div class="configurator__item-editor">
             <div class="configurator__item-editor-heading">Yes button text</div>
-            <input class="configurator__item-input" type="text" value="Yeah sure!" data-polite-pop-edit-target=".configurator .polite-pop__pop--main .polite-pop__pop-bubble-button--sure">
+            <input class="configurator__item-input" type="text" value="Yeah sure!" data-polite-pop-option="politePopYesText" data-polite-pop-edit-target=".configurator .polite-pop__pop--main .polite-pop__pop-bubble-button--sure">
           </div>
           <div class="configurator__item-editor">
             <div class="configurator__item-editor-heading">No button text</div>
-            <input class="configurator__item-input" type="text" value="No thanks" data-polite-pop-edit-target=".configurator .polite-pop__pop--main .polite-pop__pop-bubble-button--nope">
+            <input class="configurator__item-input" type="text" value="No thanks" data-polite-pop-option="politePopNoText" data-polite-pop-edit-target=".configurator .polite-pop__pop--main .polite-pop__pop-bubble-button--nope">
           </div>
         </div>
       </div>
@@ -47,17 +47,17 @@
         <div class="configurator__item-edit-container">
           <div class="configurator__item-editor">
             <div class="configurator__item-editor-heading">Pop text</div>
-            <div class="quill-editor">
+            <div class="quill-editor" data-polite-pop-option="exitIntentPopHtml">
               <p>Want to hear about the next awesome thing I’m working on?</p>
             </div>
           </div>
           <div class="configurator__item-editor">
             <div class="configurator__item-editor-heading">Yes button text</div>
-            <input class="configurator__item-input" type="text" value="Yeah sure!" data-polite-pop-edit-target=".configurator .polite-pop__pop--exit-intent .polite-pop__pop-bubble-button--sure">
+            <input class="configurator__item-input" type="text" value="Yeah sure!" data-polite-pop-option="exitIntentPopYesText" data-polite-pop-edit-target=".configurator .polite-pop__pop--exit-intent .polite-pop__pop-bubble-button--sure">
           </div>
           <div class="configurator__item-editor">
             <div class="configurator__item-editor-heading">No button text</div>
-            <input class="configurator__item-input" type="text" value="No thanks" data-polite-pop-edit-target=".configurator .polite-pop__pop--exit-intent .polite-pop__pop-bubble-button--nope">
+            <input class="configurator__item-input" type="text" value="No thanks" data-polite-pop-option="exitIntentPopNoText" data-polite-pop-edit-target=".configurator .polite-pop__pop--exit-intent .polite-pop__pop-bubble-button--nope">
           </div>
         </div>
       </div>
@@ -68,13 +68,13 @@
         <div class="configurator__item-edit-container">
           <div class="configurator__item-editor">
             <div class="configurator__item-editor-heading">Modal text</div>
-            <div class="quill-editor">
+            <div class="quill-editor" data-polite-pop-option="modalHtml">
               <p>Go beyond social newsfeeds and explore the wild, undiscovered web.</p><p>Join my weekly newsletter where you’ll see:</p><ul><li>Evolving ideas in techno-spirituality</li><li>Life-affirming art that will help you grow</li><li>New ways of communicating on the web</li></ul><p>My mission is to make the web more fun<i>!</i> 🤪</p>
             </div>
           </div>
           <div class="configurator__item-editor">
             <div class="configurator__item-editor-heading">Subscribe button text</div>
-            <input class="configurator__item-input" type="text" value="Subscribe" data-polite-pop-edit-target=".configurator .polite-pop__modal .polite-pop__modal-button">
+            <input class="configurator__item-input" type="text" value="Subscribe" data-polite-pop-option="modalSubscribeButtonText" data-polite-pop-edit-target=".configurator .polite-pop__modal .polite-pop__modal-button">
           </div>
         </div>
       </div>
@@ -92,35 +92,35 @@
         <div class="configurator__item-edit-container">
           <div class="configurator__item-editor">
             <div class="configurator__item-editor-heading">signup form submitted success message</div>
-            <input class="configurator__item-input" type="text" value="Success! You're signed up! 🎉">
+            <input class="configurator__item-input" type="text" value="Success! You're signed up! 🎉" data-polite-pop-option="newEmailSignupSuccessMessage">
           </div>
           <div class="configurator__item-editor">
             <div class="configurator__item-editor-heading">main pop: scroll percentage required</div>
-            <input class="configurator__item-input" type="text" value="50">
+            <input class="configurator__item-input" type="text" value="50" data-polite-pop-option="politePopScrollPercentageRequired">
           </div>
           <div class="configurator__item-editor">
             <div class="configurator__item-editor-heading">main pop: time in seconds required</div>
-            <input class="configurator__item-input" type="text" value="10">
+            <input class="configurator__item-input" type="text" value="10" data-polite-pop-option="politePopTimeInSecondsRequired">
           </div>
           <div class="configurator__item-editor">
             <div class="configurator__item-editor-heading">exit intent pop: scroll percentage required</div>
-            <input class="configurator__item-input" type="text" value="0">
+            <input class="configurator__item-input" type="text" value="0" data-polite-pop-option="exitIntentPopScrollPercentageRequired">
           </div>
           <div class="configurator__item-editor">
             <div class="configurator__item-editor-heading">exit intent pop: time in seconds required</div>
-            <input class="configurator__item-input" type="text" value="10">
+            <input class="configurator__item-input" type="text" value="10" data-polite-pop-option="exitIntentPopTimeInSecondsRequired">
           </div>
           <div class="configurator__item-editor">
             <div class="configurator__item-editor-heading">days to wait before displaying again</div>
-            <input class="configurator__item-input" type="text" value="3">
+            <input class="configurator__item-input" type="text" value="3" data-polite-pop-option="daysToWaitBeforeDisplayingAgain">
           </div>
           <div class="configurator__item-editor">
             <div class="configurator__item-editor-heading">min screen width in pixels required</div>
-            <input class="configurator__item-input" type="text" value="1000">
+            <input class="configurator__item-input" type="text" value="1000" data-polite-pop-option="minScreenWidthInPixelsRequired">
           </div>
           <div class="configurator__item-editor">
             <div class="configurator__item-editor-heading">min scroll distance in pixels required</div>
-            <input class="configurator__item-input" type="text" value="500">
+            <input class="configurator__item-input" type="text" value="500" data-polite-pop-option="minScrollDistanceInPixelsRequired">
           </div>
         </div>
       </div>

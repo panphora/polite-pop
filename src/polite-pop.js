@@ -32,8 +32,7 @@ window.PolitePop = function (options = {}) {
 
 
   let politePopOptions = {};
-
-  Object.assign(politePopOptions, {
+  let defaultOptions = {
     debug: false,
     character: "hedgehog", // more coming soon!
     politePopEnabled: true, // not supported (yet!)
@@ -52,11 +51,18 @@ window.PolitePop = function (options = {}) {
     exitIntentPopTimeInSecondsRequired: 10,
     modalHtml: "<p>Go beyond social newsfeeds and explore the wild, undiscovered web.</p><p>Join my weekly newsletter where you’ll see:</p><ul><li>Evolving ideas in techno-spirituality</li><li>Life-affirming art that will help you grow</li><li>New ways of communicating on the web</li></ul><p>My mission is to make the web more fun<i>!</i> 🤪</p>",
     modalSubscribeButtonText: "Subscribe",
-    modalFormSubmittedSuccessMessage: "Success! You're signed up! 🎉",
+    newEmailSignup: ({email, name}) => {
+      if (politePopOptions.debug) {
+        console.log(`${name} signed up with email ${email}`);
+      }
+    },
+    newEmailSignupSuccessMessage: "Success! You're signed up! 🎉",
     daysToWaitBeforeDisplayingAgain: 3,
     minScreenWidthInPixelsRequired: 1000,
     minScrollDistanceInPixelsRequired: 500
-  }, options);
+  };
+
+  Object.assign(politePopOptions, defaultOptions, options);
 
   let politePopLastSeenString = localStorage.getItem("POLITE_POP_LAST_SEEN_DATE");
   if (politePopLastSeenString) {
@@ -102,7 +108,8 @@ window.PolitePop = function (options = {}) {
   });
 
   return {
-    crostini
+    crostini,
+    defaultOptions
   };
 }
 

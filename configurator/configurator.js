@@ -94,7 +94,14 @@ eventEmitter.on("PolitePop: rendered", () => {
     });
   });
 
+  console.log(123, myPolitePop.defaultOptions);
+
 });
+
+
+function generateCode () {
+
+}
 
 
 // syntax highlighting and copy to clipboard
