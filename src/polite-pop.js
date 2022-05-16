@@ -1,5 +1,3 @@
-import crostini from "crostini";
-
 import modalHtml from "./html/modal";
 import exitIntentPopHtml from "./html/exit-intent-pop";
 import mainPolitePopHtml from "./html/main-pop";
@@ -13,6 +11,7 @@ import globals from "globals";
 import domReady from "./utils/dom-ready";
 import eventEmitter from "./utils/event-emitter";
 import isBelowMinScreenWidth from "./utils/is-below-min-screen-width";
+import toastNotification from "./utils/toast-notification";
 
 import initWatchTiming from "./core/watch-timing";
 import initWatchClickPopButtons from "./core/watch-pop-events";
@@ -29,7 +28,6 @@ window.PolitePop = function (options = {}) {
     }
     return;
   }
-
 
   let politePopOptions = {};
   let defaultOptions = {
@@ -52,6 +50,8 @@ window.PolitePop = function (options = {}) {
     modalHtml: "<p>Go beyond social newsfeeds and explore the wild, undiscovered web.</p><p>Join my weekly newsletter where you’ll see:</p><ul><li>Evolving ideas in techno-spirituality</li><li>Life-affirming art that will help you grow</li><li>New ways of communicating on the web</li></ul><p>My mission is to make the web more fun<em>!</em> 🤪</p>",
     modalSubscribeButtonText: "Subscribe",
     newEmailSignup: ({email, name}) => {
+      toastNotification(politePopOptions.newEmailSignupSuccessMessage);
+
       if (politePopOptions.debug) {
         console.log(`${name} signed up with email ${email}`);
       }
@@ -108,7 +108,7 @@ window.PolitePop = function (options = {}) {
   });
 
   return {
-    crostini,
+    toastNotification,
     defaultOptions
   };
 }
