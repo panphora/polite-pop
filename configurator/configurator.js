@@ -68,7 +68,8 @@ eventEmitter.on("PolitePop: rendered", () => {
   });
 
 
-  // quill content
+  // set quill content on polite pop
+  // also generate code whenever it changes
   [mainPopElemClone, exitIntentPopElemClone, modalElemClone].forEach(el => {
     let containerElem = el.closest(".configurator__item-container");
     let quillElem = containerElem.querySelector(".quill-editor");
@@ -82,14 +83,17 @@ eventEmitter.on("PolitePop: rendered", () => {
     });
   });
 
-
-
-  document.querySelectorAll("[data-polite-pop-edit-target]").forEach(configInputElem => {
-    let selectorForTargetElem = configInputElem.getAttribute("data-polite-pop-edit-target");
-    let targetElem = document.querySelector(selectorForTargetElem);
-
+  // set other content on polite pop
+  // and generate code
+  document.querySelectorAll("[data-polite-pop-option]").forEach(configInputElem => {
     configInputElem.addEventListener("input", event => {
-      targetElem.innerText = configInputElem.value;
+      // check if it edits on-screen polite pop content
+      if (configInputElem.hasAttribute("[data-polite-pop-edit-target]")) {
+        let selectorForTargetElem = configInputElem.getAttribute("data-polite-pop-edit-target");
+        let targetElem = document.querySelector(selectorForTargetElem);
+        targetElem.innerText = configInputElem.value;
+      }
+
       generateAndInsertCode();
     });
   });
