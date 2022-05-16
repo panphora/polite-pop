@@ -83,10 +83,21 @@ eventEmitter.on("PolitePop: rendered", () => {
     });
   });
 
+
+
+  document.querySelectorAll("[data-polite-pop-edit-target]").forEach(configInputElem => {
+    let selectorForTargetElem = configInputElem.getAttribute("data-polite-pop-edit-target");
+    let targetElem = document.querySelector(selectorForTargetElem);
+
+    configInputElem.addEventListener("input", event => {
+      targetElem.innerText = configInputElem.value;
+    });
+  });
+
 });
 
 
-// syntax highlighting
+// syntax highlighting and copy to clipboard
 hljs.highlightAll();
 let copyTextSource = document.querySelector(".copy-code-source");
 document.querySelector(".copy-code").addEventListener("click", () => {
@@ -99,7 +110,6 @@ document.querySelector(".copy-code").addEventListener("click", () => {
     });
   });
 });
-
 function copyToClipboard (str, callback) {
   // Create a <textarea> element
   const el = document.createElement('textarea');
