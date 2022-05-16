@@ -17,7 +17,7 @@ export default function sendToEmailPlatform ({
   firstName, 
   email
 }) {
-  let subscribeFunction = getSubscribeFunction();
+  let subscribeFunction = getSubscribeFunction(signupFormAction);
   if (subscribeFunction) {
     subscribeFunction({
       firstName, 
@@ -25,9 +25,19 @@ export default function sendToEmailPlatform ({
       signupFormAction, 
       onSuccess: () => {
         toastNotification(newEmailSignupSuccessMessage);
+        newEmailSignup({
+          firstName,
+          email,
+          wasSuccessful: true
+        });
       }, 
       onError: () => {
         toastNotification(newEmailSignupErrorMessage, {backgroundColor: "#c41f33"});
+        newEmailSignup({
+          firstName,
+          email,
+          wasSuccessful: false
+        });
       }
     });
   }

@@ -15,7 +15,7 @@ export default function init ({
     let firstName = formElem.querySelector("#polite-pop--first-name").value;
     let email = formElem.querySelector("#polite-pop--email").value;
 
-    if (typeof signupFormAction === "string") {
+    if (typeof signupFormAction === "string" && signupFormAction.length > 4) {
       sendToEmailPlatform({
         signupFormAction,
         newEmailSignup,
@@ -25,7 +25,7 @@ export default function init ({
         email
       });
     } else {
-      newEmailSignup({firstName, email, wasSuccess: false});
+      newEmailSignup({firstName, email, wasSuccessful: false});
     }
   });
 }
