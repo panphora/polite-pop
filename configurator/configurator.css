@@ -59,8 +59,8 @@ img {
               0px 0px 80px rgba(0, 0, 0, .07);
 }
 
-.configurator__item {
-  background-color: #274dba;
+.configurator__item, .polite-pop__modal-overlay {
+  background-color: #274dba !important;
 }
 
 [data-polite-pop-configurable="main-pop"], [data-polite-pop-configurable="exit-intent"] {
@@ -177,7 +177,6 @@ img {
 .configurator .polite-pop__modal-overlay {
   position: static;
   padding-top: 3rem;
-  background: #1C2B4F;
 }
 .configurator .polite-pop__modal-form-submission-note {
   display: none;
