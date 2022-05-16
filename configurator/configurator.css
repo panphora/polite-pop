@@ -1,17 +1,103 @@
+* {
+  box-sizing: border-box;
+}
+
 body {
   font-family: -apple-system, BlinkMacSystemFont, avenir next, avenir, segoe ui, helvetica neue, helvetica, Ubuntu, roboto, noto, arial, sans-serif;
+  padding: 1.5rem;
+  color: #fff;
+  background-color: #0F172A;
+}
+
+img {
+  max-width: 100%;
+}
+
+.page-heading, .page-note {
+  width: 360px;
+  margin-bottom: 0.75rem;
+  padding: 0.75rem 1.35rem 0.5rem;
+  font-size: 19px;
+  border: 1px solid rgba(255,255,255,.14);
+  color: #fff;
+  background-color: #121B2D;
+  border-radius: 16px;
+  box-shadow: 0px 0px 2.7px rgba(0, 0, 0, .02),
+              0px 0px 6.9px rgba(0, 0, 0, .03),
+              0px 0px 14.2px rgba(0, 0, 0, .04),
+              0px 0px 29.2px rgba(0, 0, 0, .05),
+              0px 0px 80px rgba(0, 0, 0, .07);
+}
+
+.page-note {
+  margin-bottom: 4rem;
+  padding: 0.75rem 1rem;
+}
+
+.page-note__heading {
+  position: relative;
+  top: -1px;
+  font-weight: bold;
+  font-size: 15px;
+  text-transform: uppercase;
+  color: #7CED41;
 }
 
 .configurator {
-  max-width: 800px;
+  max-width: 700px;
   margin: 0 auto;
 }
 
-.configurator__item-edit {
-  margin-bottom: 3.5rem;
+.configurator__item-container {
+  overflow: hidden;
+  margin-bottom: 4rem;
+  border-radius: 13px;
+  box-shadow: 0px 0px 2.7px rgba(0, 0, 0, .02),
+              0px 0px 6.9px rgba(0, 0, 0, .03),
+              0px 0px 14.2px rgba(0, 0, 0, .04),
+              0px 0px 29.2px rgba(0, 0, 0, .05),
+              0px 0px 80px rgba(0, 0, 0, .07);
+}
+
+.configurator__item {
+  background-color: #274dba;
+}
+
+.configurator__item--main-pop, .configurator__item--exit-intent {
+  padding: 3.5rem 3.5rem 5rem 3.5rem;
+}
+
+.configurator__item--exit-intent {
+  padding-top: 7.5rem;
+}
+
+.configurator__item-edit-container {
   padding: 2.25rem 1.75rem;
   color: #fff;
-  background-color: #0F172A;
+  background-color: #1d2741;
+}
+
+.configurator__item-edit-container > .configurator__item-editor + .configurator__item-editor {
+  margin-top: 1.5rem;
+}
+
+.configurator__item-editor-heading {
+  margin-bottom: 5px;
+  text-transform: uppercase;
+  font-size: 14px;
+  font-weight: bold;
+}
+
+.configurator__item-heading {
+  margin: 0 0 .5em 0;
+}
+
+.configurator__item-input {
+  width: 100%;
+  padding: 16px 22px;
+  font-size: 16px;
+  border: none;
+  border-radius: 5px;
 }
 
 
@@ -52,13 +138,6 @@ body {
 /* override polite pop modal and pop styles */
 .polite-pop, .polite-pop * {
   animation: none !important;
-}
-.configurator__item--main-pop, .configurator__item--exit-intent {
-  padding: 3.5rem 3.5rem 5rem 3.5rem;
-  background: #1C2B4F;
-}
-.configurator__item--exit-intent {
-  padding-top: 7.5rem;
 }
 .configurator__item > .polite-pop {
   display: block;

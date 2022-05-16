@@ -5,7 +5,7 @@
 
 body {
   font-family: -apple-system, BlinkMacSystemFont, avenir next, avenir, segoe ui, helvetica neue, helvetica, Ubuntu, roboto, noto, arial, sans-serif;
-  background-color: #121B2D;
+  background-color: #0F172A;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -22,7 +22,6 @@ body {
   color: #fff;
   font-weight: 600;
   text-shadow: 1px 1px 1px rgba(0,0,0,.75);
-  background-color: #121B2D;
 }
 
 .container h1, .container h2, .container h3 {

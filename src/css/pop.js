@@ -4,6 +4,7 @@ export default `.polite-pop__pop {
   width: 360px;
   transform: translateX(-380px);
   z-index: 1000;
+  color: #111827;
   font-size: 18px;
   will-change: transform, opacity;
 }
