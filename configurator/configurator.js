@@ -1,7 +1,8 @@
 let copyTextSource = document.querySelector(".copy-code-source");
+let generatedOptions = {};
 
 function escapeHTML (str) {
-  return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;') ;
+  return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 }
 
 let quillOptions = {
@@ -98,10 +99,18 @@ eventEmitter.on("PolitePop: rendered", () => {
 function generateAndInsertCode () {
   let copyableCode = generateCode();
   let copyableCodeHtmlEscaped = escapeHTML(copyableCode);
-  console.log(1, copyableCodeHtmlEscaped);
   copyTextSource.innerHTML = copyableCode;
-  console.log(2, copyTextSource.innerHTML);
-  hljs.highlightElement(copyTextSource);
+  Prism.highlightElement(copyTextSource);
+
+  // hack to properly escape string values inside PolitePop options
+  // because innerHTML was causing them to be rendered (even though they were in a string)
+  copyTextSource.querySelectorAll(".token.string").forEach(el => {
+    let propName = el.innerText.replace(/"/g, "");
+    if (typeof generatedOptions[propName] === "string") {
+      el.innerHTML = '`' + escapeHTML(generatedOptions[propName]) + '`';
+    }
+  });
+
 }
 
 function generateCode () {
@@ -116,7 +125,8 @@ function generateCode () {
 }
 
 function getGeneratedOptions () {
-  let generatedOptions = {};
+  let placeHolderOptions = {};
+
   document.querySelectorAll("[data-polite-pop-option]").forEach(politePopOptionElem => {
     let value;
     let optionName = politePopOptionElem.getAttribute("data-polite-pop-option");
@@ -133,10 +143,12 @@ function getGeneratedOptions () {
     let isChangedFromDefault = myPolitePop.defaultOptions[optionName] !== value;
     
     if (isChangedFromDefault) {
+      placeHolderOptions[optionName] = typeof value === "number" ? value : optionName;
       generatedOptions[optionName] = value;
     }
   });
-  return generatedOptions;
+
+  return placeHolderOptions;
 }
 
 function indentString (str, count = 2, indent = ' ') {
@@ -144,8 +156,7 @@ function indentString (str, count = 2, indent = ' ') {
 }
 
 
-// syntax highlighting and copy to clipboard
-hljs.highlightElement(copyTextSource);
+// copy to clipboard
 document.querySelector(".copy-code").addEventListener("click", () => {
   copyToClipboard(copyTextSource.textContent, () => {
     myPolitePop.crostini("Copied code! 🎉", { 
