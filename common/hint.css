@@ -36,3 +36,9 @@
   -moz-transform: translateX(-50%) translateY(-5px);
   transform: translateX(-50%) translateY(-5px);
 }
+
+.hint--top-right.hint--top:hover:after {
+  -webkit-transform: translateX(0%) translateY(-5px);
+  -moz-transform: translateX(0%) translateY(-5px);
+  transform: translateX(0%) translateY(-5px);
+}
