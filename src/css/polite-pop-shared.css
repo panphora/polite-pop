@@ -1,4 +1,4 @@
-export default `.polite-pop {
+.polite-pop {
   line-height: 1.44;
   font-family: -apple-system, BlinkMacSystemFont, avenir next, avenir, segoe ui, helvetica neue, helvetica, Ubuntu, roboto, noto, arial, sans-serif;
 }
@@ -31,7 +31,7 @@ export default `.polite-pop {
 .polite-pop button::-moz-focus-inner {
   border: 0;
   padding: 0;
-}`;
+}
 
 
 

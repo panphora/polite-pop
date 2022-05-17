@@ -118,6 +118,7 @@ function generateAndInsertCode () {
 }
 
 function generateCode () {
+  let politePopStylesheet = `&lt;link rel="stylesheet" type="text/css" href="https://cdn.politepop.com/v1.2.4-beta/polite-pop.css"&gt;`;
   let politePopScript = `&lt;script src="https://cdn.politepop.com/v1.2.4-beta/polite-pop.js"&gt;&lt;/script&gt;`;
 
   let optionsJson = JSON.stringify(getGeneratedOptions(), null, 2);
@@ -125,7 +126,7 @@ function generateCode () {
   let inlineOptions = indentString(`PolitePop(${optionsNoQuotes});`);
 
   let scriptWithInline = `&lt;script&gt;\n${inlineOptions}\n&lt;/script&gt;`;
-  return politePopScript + "\n" + scriptWithInline;
+  return politePopStylesheet + "\n" + politePopScript + "\n" + scriptWithInline;
 }
 
 function getGeneratedOptions () {

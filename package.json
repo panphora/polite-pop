@@ -3,14 +3,18 @@
   "version": "1.0.0",
   "description": "Polite Pop",
   "scripts": {
+    "concat-css": "cat src/css/polite-pop-shared.css src/css/pop.css src/css/modal.css > TEMP-DIST.css",
+    "minify-css": "csso TEMP-DIST.css --output v1.2.4-beta/polite-pop.css",
+    "build-css": "npm run concat-css && npm run minify-css",
     "server": "http-server ./ -p 8000",
     "watch-build": "esbuild src/polite-pop.js --watch --bundle --format=iife --target=edge79,chrome58,firefox57,ios11 --outfile=v1.2.4-beta/polite-pop.js",
     "watch": "npm run server && npm run watch-build",
-    "build": "esbuild src/polite-pop.js --bundle --format=iife --target=edge79,chrome58,firefox57,ios11 --minify --outfile=TEMP-DIST.js && cat LICENSE TEMP-DIST.js > v1.2.4-beta/polite-pop.js"
+    "build": "esbuild src/polite-pop.js --bundle --format=iife --target=edge79,chrome58,firefox57,ios11 --minify --outfile=TEMP-DIST.js && cat LICENSE TEMP-DIST.js > v1.2.4-beta/polite-pop.js && npm run build-css"
   },
   "author": "David Miranda",
   "dependencies": {
     "crostini": "^1.4.0",
+    "csso-cli": "^3.0.0",
     "esbuild": "^0.14.38",
     "http-server": "^14.1.0",
     "micromodal": "^0.4.10"

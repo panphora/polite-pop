@@ -1,4 +1,4 @@
-export default `.polite-pop__modal, .polite-pop__modal * {
+.polite-pop__modal, .polite-pop__modal * {
   box-sizing: border-box;
   margin: 0;
   padding: 0;
@@ -227,7 +227,7 @@ export default `.polite-pop__modal, .polite-pop__modal * {
   padding: 6px 8px;
   font-size: 17px;
   text-align: center;
-}`;
+}
 
 
 
