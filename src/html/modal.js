@@ -24,7 +24,6 @@ export default function html ({modalHtml, modalSubscribeButtonText}) {
           <div class="polite-pop__modal-button-container">
             <button class="polite-pop__modal-button">${modalSubscribeButtonText}</button>
           </div>
-          <div class="polite-pop__modal-form-submission-note">This form won't subscribe you to anything</div>
         </form>
       </div>
       <div class="polite-pop__modal-empty-space"></div>

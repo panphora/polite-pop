@@ -35,6 +35,10 @@ eventEmitter.on("PolitePop: isBelowMinScreenWidth", () => {
   showNoMobileSupportNote();
 });
 
+eventEmitter.on("PolitePop: rendered", () => {
+  document.querySelector(".polite-pop__modal-form").insertAdjacentHTML("beforeend", `<div class="polite-pop__modal-form-submission-note">This form won't subscribe you to anything</div>`);
+});
+
 // circular progress listeners
 var setTimingProgress = initCircularProgress(document.querySelector(".circular-progress__circle--timing"));
 var setScrollProgress = initCircularProgress(document.querySelector(".circular-progress__circle--scroll"));

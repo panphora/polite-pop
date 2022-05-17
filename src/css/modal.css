@@ -1,15 +1,8 @@
 .polite-pop__modal, .polite-pop__modal * {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
-  line-height: 1.44;
   font-size: 21px;
-  font-family: -apple-system, BlinkMacSystemFont, avenir next, avenir, segoe ui, helvetica neue, helvetica, Ubuntu, roboto, noto, arial, sans-serif;
   font-weight: 500;
   color: #fff;
   text-shadow: 0 1px 1px rgba(5, 21, 66, .75);
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
 }
 
 .polite-pop__modal {
@@ -217,20 +210,6 @@
   from { transform: translateY(15%); }
   to { transform: translateY(0); }
 }
-
-.polite-pop__modal-form-submission-note {
-  background-color: #fcd34d;
-  color: #552409;
-  text-shadow: none;
-  margin-top: 18px;
-  border-radius: 12px;
-  padding: 6px 8px;
-  font-size: 17px;
-  text-align: center;
-}
-
-
-
 
 
 
