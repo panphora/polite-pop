@@ -8,6 +8,7 @@
     <link href="/configurator/quill.snow.css" rel="stylesheet">
     <link rel="stylesheet" type="text/css" href="/configurator/dracula-prism.min.css" />
     <link rel="stylesheet" type="text/css" href="/common/common.css?v=15" />
+    <link rel="stylesheet" type="text/css" href="/common/hint.css" />
     <link rel="stylesheet" type="text/css" href="/configurator/configurator.css?v=15" />
   </head>
   <body>
@@ -85,7 +86,7 @@
         <div class="configurator__item-edit-container">
           <div class="configurator__item-editor">
             <div class="configurator__item-editor-heading">form action</div>
-            <input class="configurator__item-input" type="text" placeholder="https://example.com/forms/example">
+            <input class="configurator__item-input" type="text" placeholder="https://example.com/forms/example" data-polite-pop-option="signupFormAction">
           </div>
         </div>
       </div>
@@ -94,11 +95,11 @@
       <div class="configurator__item-container">
         <div class="configurator__item-edit-container">
           <div class="configurator__item-editor">
-            <div class="configurator__item-editor-heading">signup form: success message</div>
+            <div class="configurator__item-editor-heading">signup form: success message<span class="icon hint--top hint--no-animate hint--no-arrow hint--rounded" aria-label="Success message shown after a user signs up through the modal">i</span></div>
             <input class="configurator__item-input" type="text" value="Success! You signed up! 🎉" data-polite-pop-option="newEmailSignupSuccessMessage">
           </div>
           <div class="configurator__item-editor">
-            <div class="configurator__item-editor-heading">signup form: error message</div>
+            <div class="configurator__item-editor-heading">signup form: error message<span class="icon hint--top hint--no-animate hint--no-arrow hint--rounded hint--large" aria-label="Error message shown if a user can't sign up due to an error">i</span></div>
             <input class="configurator__item-input" type="text" value="Error. Signup failed." data-polite-pop-option="newEmailSignupErrorMessage">
           </div>
           <div class="configurator__item-editor">
@@ -133,7 +134,7 @@
       </div>
 
       <h2 class="configurator__item-heading">Add Polite Pop to your website!</h2>
-      <h4 style="color: #98BBFF;">Copy and paste this code before the closing <span style="padding: 1px 3px 2px; background-color: #314670; font-size: 15px; color: #d9e3f8; font-weight: bold; font-family: Menlo, Consolas, Monaco, Liberation Mono, Lucida Console, monospace; border-radius: 3px;">&lt;/body&gt;</span> tag on your site</h4>
+      <h4 style="color: #98BBFF;">Copy and paste this code before the closing <span style="padding: 1px 3px 2px; background-color: #233056; font-size: 15px; color: #d9e3f8; font-weight: bold; font-family: Menlo, Consolas, Monaco, Liberation Mono, Lucida Console, monospace; border-radius: 3px;">&lt;/body&gt;</span> tag on your site! 🚀</h4>
 <pre><code class="language-html copy-code-source">&lt;script src="https://cdn.politepop.com/v1.0.0-beta/polite-pop.js"&gt;&lt;/script&gt;
 &lt;script&gt;
   PolitePop();
