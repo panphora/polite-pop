@@ -7,7 +7,8 @@ export default function init ({
   exitIntentPopScrollPercentageRequired, 
   minScrollDistanceInPixelsRequired,
   onScrollProgress,
-  onExitIntentRequirementsMet
+  onExitIntentRequirementsMet,
+  onPopped
 }) {
   function getCurrentScrollPercentage () {
     let scrollTop = window.scrollY;
@@ -36,7 +37,8 @@ export default function init ({
       scrollPercentageRelativeToRequirement, 
       currentScrollPercentageRounded,
       onScrollProgress,
-      onExitIntentRequirementsMet
+      onExitIntentRequirementsMet,
+      onPopped
     });
 
     if (globalVariables.scrollRequirementMet && globalVariables.timingRequirementMet) {

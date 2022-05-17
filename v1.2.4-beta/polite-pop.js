@@ -748,7 +748,8 @@
     exitIntentPopScrollPercentageRequired,
     minScrollDistanceInPixelsRequired,
     onScrollProgress,
-    onExitIntentRequirementsMet
+    onExitIntentRequirementsMet,
+    onPopped
   }) {
     function getCurrentScrollPercentage() {
       let scrollTop = window.scrollY;
@@ -773,7 +774,8 @@
         scrollPercentageRelativeToRequirement,
         currentScrollPercentageRounded,
         onScrollProgress,
-        onExitIntentRequirementsMet
+        onExitIntentRequirementsMet,
+        onPopped
       });
       if (global_variables_default.scrollRequirementMet && global_variables_default.timingRequirementMet) {
         window.removeEventListener("scroll", getCurrentScrollPercentageThrottled);
@@ -897,6 +899,7 @@
           email
         });
       } else {
+        toastNotification(newEmailSignupSuccessMessage);
         onNewEmailSignup({ firstName, email, wasSuccessful: false });
       }
     });

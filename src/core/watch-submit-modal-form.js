@@ -1,5 +1,6 @@
 import MicroModal from 'micromodal';
 import sendToEmailPlatform from '../utils/email-platform';
+import toastNotification from "../utils/toast-notification";
 
 export default function init ({
   signupFormAction,
@@ -25,6 +26,7 @@ export default function init ({
         email
       });
     } else {
+      toastNotification(newEmailSignupSuccessMessage);
       onNewEmailSignup({firstName, email, wasSuccessful: false});
     }
   });

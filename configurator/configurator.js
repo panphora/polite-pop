@@ -5,7 +5,18 @@ function escapeHTML (str) {
   return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 }
 
-let quillOptions = {
+let quillOptionsPops = {
+  theme: "snow",
+  modules: {
+    "toolbar": [
+      [ "bold", "italic" ],
+      [{ "color": [] }, { "background": [] }],
+      [ "clean" ]
+    ]
+  }
+};
+
+let quillOptionsModal = {
   theme: "snow",
   modules: {
     "toolbar": [
@@ -64,6 +75,7 @@ PolitePop({
       let containerElem = el.closest(".configurator__item-container");
       let quillElem = containerElem.querySelector(".quill-editor");
       let textElem = el.querySelector(".polite-pop__pop-bubble-text") || el.querySelector(".polite-pop__modal-text");
+      let quillOptions = el.querySelector(".polite-pop__pop-bubble-text") ? quillOptionsPops : quillOptionsModal;
       let quill = new Quill(quillElem, quillOptions);
       containerElem.quill = quill;
       quill.on("text-change", (delta, oldDelta, source) => {
@@ -136,7 +148,7 @@ function getGeneratedOptions () {
       value = politePopOptionElem.value;
     }
 
-    let isChangedFromDefault = myPolitePop.defaultOptions[optionName] !== value;
+    let isChangedFromDefault = PolitePop.defaultOptions[optionName] !== value;
     
     if (isChangedFromDefault) {
       placeHolderOptions[optionName] = typeof value === "number" ? value : optionName;
@@ -155,7 +167,7 @@ function indentString (str, count = 2, indent = ' ') {
 // copy to clipboard
 document.querySelector(".copy-code").addEventListener("click", () => {
   copyToClipboard(copyTextSource.textContent, () => {
-    myPolitePop.toastNotification("Copied code! 🎉");
+    PolitePop.toastNotification("Copied code! 🎉");
   });
 });
 function copyToClipboard (str, callback) {
