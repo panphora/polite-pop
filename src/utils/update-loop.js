@@ -1,27 +1,29 @@
-import globals from "../globals";
-import {
-  showMainPop,
-  showExitIntentPop
-} from "./show-hide";
-import onExitIntent from "./exit-intent";
-import eventEmitter from "./event-emitter";
+import globalVariables from "../global-variables";
+import { showMainPop } from "./show-hide";
 
 let timingPercentageProgress = 0;
-export function updateTimingProgress ({totalActiveSecondsOnPage = 0, politePopTimeInSecondsRequired, exitIntentPopTimeInSecondsRequired}) {
+export function updateTimingProgress ({
+  totalActiveSecondsOnPage = 0, 
+  politePopTimeInSecondsRequired, 
+  exitIntentPopTimeInSecondsRequired, 
+  onTimingProgress,
+  onExitIntentRequirementsMet,
+  onPopped
+}) {
   timingPercentageProgress = Math.min(1, totalActiveSecondsOnPage / politePopTimeInSecondsRequired) * 100;
   let secondsProgress = Math.round(Math.max(0, politePopTimeInSecondsRequired - totalActiveSecondsOnPage));
 
-  eventEmitter.emit("PolitePop: timingProgress", {percentageNum: timingPercentageProgress, text: secondsProgress});
+  onTimingProgress({percentageNum: timingPercentageProgress, text: secondsProgress});
 
   if (timingPercentageProgress === 100) {    
-    globals.timingRequirementMet = true;
+    globalVariables.timingRequirementMet = true;
   }
 
   if (totalActiveSecondsOnPage >= exitIntentPopTimeInSecondsRequired) {
-    globals.exitIntentTimingRequirementMet = true;
+    globalVariables.exitIntentTimingRequirementMet = true;
   }
 
-  popMainPopIfRequirementsMet();
+  popMainPopIfRequirementsMet({onPopped, onExitIntentRequirementsMet});
 }
 
 
@@ -30,52 +32,44 @@ export function updateScrollPercentage ({
   currentScrollPercentageRounded = 0, 
   politePopScrollPercentageRequired, 
   exitIntentPopScrollPercentageRequired, 
-  minScrollDistanceInPixelsRequired
+  minScrollDistanceInPixelsRequired,
+  onScrollProgress,
+  onExitIntentRequirementsMet,
+  onPopped
 }) {
-  eventEmitter.emit("PolitePop: scrollProgress", {percentageNum: scrollPercentageRelativeToRequirement, text: currentScrollPercentageRounded});
+  onScrollProgress({percentageNum: scrollPercentageRelativeToRequirement, text: currentScrollPercentageRounded});
 
   let isScrollDistanceInPixelsRequirementMet = window.scrollY >= minScrollDistanceInPixelsRequired;
 
   let isMainScrollRequirementMet = currentScrollPercentageRounded >= politePopScrollPercentageRequired;
   if (isMainScrollRequirementMet && isScrollDistanceInPixelsRequirementMet) {
-    globals.scrollRequirementMet = true;
-  } else if (!globals.timingRequirementMet) {
+    globalVariables.scrollRequirementMet = true;
+  } else if (!globalVariables.timingRequirementMet) {
     // can only undo scroll reqs being met if timing reqs haven't been met
-    globals.scrollRequirementMet = false;
+    globalVariables.scrollRequirementMet = false;
   }
 
   let isExitIntentScrollRequirementMet = currentScrollPercentageRounded >= exitIntentPopScrollPercentageRequired;
   if (isExitIntentScrollRequirementMet && isScrollDistanceInPixelsRequirementMet) {
-    globals.exitIntentScrollRequirementMet = true;
-  } else if (!globals.exitIntentTimingRequirementMet) {
+    globalVariables.exitIntentScrollRequirementMet = true;
+  } else if (!globalVariables.exitIntentTimingRequirementMet) {
     // can only undo scroll reqs being met if timing reqs haven't been met
-    globals.exitIntentScrollRequirementMet = false;
+    globalVariables.exitIntentScrollRequirementMet = false;
   }
 
-  popMainPopIfRequirementsMet();
+  popMainPopIfRequirementsMet({onPopped, onExitIntentRequirementsMet});
 }
 
 
-onExitIntent(function () {
-  if (globals.wasMainPopPopped || globals.wasExitIntentPopPopped) {
+function popMainPopIfRequirementsMet ({onPopped, onExitIntentRequirementsMet}) {
+  if (globalVariables.wasMainPopPopped || globalVariables.wasExitIntentPopPopped) {
     return;
   }
 
-  if (globals.exitIntentTimingRequirementMet && globals.exitIntentScrollRequirementMet) {
-    showExitIntentPop();
-  }
-});
-
-
-function popMainPopIfRequirementsMet () {
-  if (globals.wasMainPopPopped || globals.wasExitIntentPopPopped) {
-    return;
-  }
-
-  if (globals.scrollRequirementMet && globals.timingRequirementMet) {
-    showMainPop();
-  } else if (globals.exitIntentTimingRequirementMet && globals.exitIntentScrollRequirementMet) {
-    eventEmitter.emit("PolitePop: exitIntentRequirementsMet");
+  if (globalVariables.scrollRequirementMet && globalVariables.timingRequirementMet) {
+    showMainPop({onPopped});
+  } else if (globalVariables.exitIntentTimingRequirementMet && globalVariables.exitIntentScrollRequirementMet) {
+    onExitIntentRequirementsMet();
   }
 }
 

@@ -9,1602 +9,6 @@
  * v1.2.4-beta
  *******************************************************!*/
  (() => {
-  var __create = Object.create;
-  var __defProp = Object.defineProperty;
-  var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
-  var __getOwnPropNames = Object.getOwnPropertyNames;
-  var __getProtoOf = Object.getPrototypeOf;
-  var __hasOwnProp = Object.prototype.hasOwnProperty;
-  var __commonJS = (cb, mod) => function __require() {
-    return mod || (0, cb[__getOwnPropNames(cb)[0]])((mod = { exports: {} }).exports, mod), mod.exports;
-  };
-  var __copyProps = (to, from, except, desc) => {
-    if (from && typeof from === "object" || typeof from === "function") {
-      for (let key of __getOwnPropNames(from))
-        if (!__hasOwnProp.call(to, key) && key !== except)
-          __defProp(to, key, { get: () => from[key], enumerable: !(desc = __getOwnPropDesc(from, key)) || desc.enumerable });
-    }
-    return to;
-  };
-  var __toESM = (mod, isNodeMode, target) => (target = mod != null ? __create(__getProtoOf(mod)) : {}, __copyProps(isNodeMode || !mod || !mod.__esModule ? __defProp(target, "default", { value: mod, enumerable: true }) : target, mod));
-
-  // node_modules/globals/globals.json
-  var require_globals = __commonJS({
-    "node_modules/globals/globals.json"(exports, module) {
-      module.exports = {
-        builtin: {
-          Array: false,
-          ArrayBuffer: false,
-          Atomics: false,
-          BigInt: false,
-          BigInt64Array: false,
-          BigUint64Array: false,
-          Boolean: false,
-          constructor: false,
-          DataView: false,
-          Date: false,
-          decodeURI: false,
-          decodeURIComponent: false,
-          encodeURI: false,
-          encodeURIComponent: false,
-          Error: false,
-          escape: false,
-          eval: false,
-          EvalError: false,
-          Float32Array: false,
-          Float64Array: false,
-          Function: false,
-          globalThis: false,
-          hasOwnProperty: false,
-          Infinity: false,
-          Int16Array: false,
-          Int32Array: false,
-          Int8Array: false,
-          isFinite: false,
-          isNaN: false,
-          isPrototypeOf: false,
-          JSON: false,
-          Map: false,
-          Math: false,
-          NaN: false,
-          Number: false,
-          Object: false,
-          parseFloat: false,
-          parseInt: false,
-          Promise: false,
-          propertyIsEnumerable: false,
-          Proxy: false,
-          RangeError: false,
-          ReferenceError: false,
-          Reflect: false,
-          RegExp: false,
-          Set: false,
-          SharedArrayBuffer: false,
-          String: false,
-          Symbol: false,
-          SyntaxError: false,
-          toLocaleString: false,
-          toString: false,
-          TypeError: false,
-          Uint16Array: false,
-          Uint32Array: false,
-          Uint8Array: false,
-          Uint8ClampedArray: false,
-          undefined: false,
-          unescape: false,
-          URIError: false,
-          valueOf: false,
-          WeakMap: false,
-          WeakSet: false
-        },
-        es5: {
-          Array: false,
-          Boolean: false,
-          constructor: false,
-          Date: false,
-          decodeURI: false,
-          decodeURIComponent: false,
-          encodeURI: false,
-          encodeURIComponent: false,
-          Error: false,
-          escape: false,
-          eval: false,
-          EvalError: false,
-          Function: false,
-          hasOwnProperty: false,
-          Infinity: false,
-          isFinite: false,
-          isNaN: false,
-          isPrototypeOf: false,
-          JSON: false,
-          Math: false,
-          NaN: false,
-          Number: false,
-          Object: false,
-          parseFloat: false,
-          parseInt: false,
-          propertyIsEnumerable: false,
-          RangeError: false,
-          ReferenceError: false,
-          RegExp: false,
-          String: false,
-          SyntaxError: false,
-          toLocaleString: false,
-          toString: false,
-          TypeError: false,
-          undefined: false,
-          unescape: false,
-          URIError: false,
-          valueOf: false
-        },
-        es2015: {
-          Array: false,
-          ArrayBuffer: false,
-          Boolean: false,
-          constructor: false,
-          DataView: false,
-          Date: false,
-          decodeURI: false,
-          decodeURIComponent: false,
-          encodeURI: false,
-          encodeURIComponent: false,
-          Error: false,
-          escape: false,
-          eval: false,
-          EvalError: false,
-          Float32Array: false,
-          Float64Array: false,
-          Function: false,
-          hasOwnProperty: false,
-          Infinity: false,
-          Int16Array: false,
-          Int32Array: false,
-          Int8Array: false,
-          isFinite: false,
-          isNaN: false,
-          isPrototypeOf: false,
-          JSON: false,
-          Map: false,
-          Math: false,
-          NaN: false,
-          Number: false,
-          Object: false,
-          parseFloat: false,
-          parseInt: false,
-          Promise: false,
-          propertyIsEnumerable: false,
-          Proxy: false,
-          RangeError: false,
-          ReferenceError: false,
-          Reflect: false,
-          RegExp: false,
-          Set: false,
-          String: false,
-          Symbol: false,
-          SyntaxError: false,
-          toLocaleString: false,
-          toString: false,
-          TypeError: false,
-          Uint16Array: false,
-          Uint32Array: false,
-          Uint8Array: false,
-          Uint8ClampedArray: false,
-          undefined: false,
-          unescape: false,
-          URIError: false,
-          valueOf: false,
-          WeakMap: false,
-          WeakSet: false
-        },
-        es2017: {
-          Array: false,
-          ArrayBuffer: false,
-          Atomics: false,
-          Boolean: false,
-          constructor: false,
-          DataView: false,
-          Date: false,
-          decodeURI: false,
-          decodeURIComponent: false,
-          encodeURI: false,
-          encodeURIComponent: false,
-          Error: false,
-          escape: false,
-          eval: false,
-          EvalError: false,
-          Float32Array: false,
-          Float64Array: false,
-          Function: false,
-          hasOwnProperty: false,
-          Infinity: false,
-          Int16Array: false,
-          Int32Array: false,
-          Int8Array: false,
-          isFinite: false,
-          isNaN: false,
-          isPrototypeOf: false,
-          JSON: false,
-          Map: false,
-          Math: false,
-          NaN: false,
-          Number: false,
-          Object: false,
-          parseFloat: false,
-          parseInt: false,
-          Promise: false,
-          propertyIsEnumerable: false,
-          Proxy: false,
-          RangeError: false,
-          ReferenceError: false,
-          Reflect: false,
-          RegExp: false,
-          Set: false,
-          SharedArrayBuffer: false,
-          String: false,
-          Symbol: false,
-          SyntaxError: false,
-          toLocaleString: false,
-          toString: false,
-          TypeError: false,
-          Uint16Array: false,
-          Uint32Array: false,
-          Uint8Array: false,
-          Uint8ClampedArray: false,
-          undefined: false,
-          unescape: false,
-          URIError: false,
-          valueOf: false,
-          WeakMap: false,
-          WeakSet: false
-        },
-        browser: {
-          AbortController: false,
-          AbortSignal: false,
-          addEventListener: false,
-          alert: false,
-          AnalyserNode: false,
-          Animation: false,
-          AnimationEffectReadOnly: false,
-          AnimationEffectTiming: false,
-          AnimationEffectTimingReadOnly: false,
-          AnimationEvent: false,
-          AnimationPlaybackEvent: false,
-          AnimationTimeline: false,
-          applicationCache: false,
-          ApplicationCache: false,
-          ApplicationCacheErrorEvent: false,
-          atob: false,
-          Attr: false,
-          Audio: false,
-          AudioBuffer: false,
-          AudioBufferSourceNode: false,
-          AudioContext: false,
-          AudioDestinationNode: false,
-          AudioListener: false,
-          AudioNode: false,
-          AudioParam: false,
-          AudioProcessingEvent: false,
-          AudioScheduledSourceNode: false,
-          "AudioWorkletGlobalScope ": false,
-          AudioWorkletNode: false,
-          AudioWorkletProcessor: false,
-          BarProp: false,
-          BaseAudioContext: false,
-          BatteryManager: false,
-          BeforeUnloadEvent: false,
-          BiquadFilterNode: false,
-          Blob: false,
-          BlobEvent: false,
-          blur: false,
-          BroadcastChannel: false,
-          btoa: false,
-          BudgetService: false,
-          ByteLengthQueuingStrategy: false,
-          Cache: false,
-          caches: false,
-          CacheStorage: false,
-          cancelAnimationFrame: false,
-          cancelIdleCallback: false,
-          CanvasCaptureMediaStreamTrack: false,
-          CanvasGradient: false,
-          CanvasPattern: false,
-          CanvasRenderingContext2D: false,
-          ChannelMergerNode: false,
-          ChannelSplitterNode: false,
-          CharacterData: false,
-          clearInterval: false,
-          clearTimeout: false,
-          clientInformation: false,
-          ClipboardEvent: false,
-          close: false,
-          closed: false,
-          CloseEvent: false,
-          Comment: false,
-          CompositionEvent: false,
-          confirm: false,
-          console: false,
-          ConstantSourceNode: false,
-          ConvolverNode: false,
-          CountQueuingStrategy: false,
-          createImageBitmap: false,
-          Credential: false,
-          CredentialsContainer: false,
-          crypto: false,
-          Crypto: false,
-          CryptoKey: false,
-          CSS: false,
-          CSSConditionRule: false,
-          CSSFontFaceRule: false,
-          CSSGroupingRule: false,
-          CSSImportRule: false,
-          CSSKeyframeRule: false,
-          CSSKeyframesRule: false,
-          CSSMediaRule: false,
-          CSSNamespaceRule: false,
-          CSSPageRule: false,
-          CSSRule: false,
-          CSSRuleList: false,
-          CSSStyleDeclaration: false,
-          CSSStyleRule: false,
-          CSSStyleSheet: false,
-          CSSSupportsRule: false,
-          CustomElementRegistry: false,
-          customElements: false,
-          CustomEvent: false,
-          DataTransfer: false,
-          DataTransferItem: false,
-          DataTransferItemList: false,
-          defaultstatus: false,
-          defaultStatus: false,
-          DelayNode: false,
-          DeviceMotionEvent: false,
-          DeviceOrientationEvent: false,
-          devicePixelRatio: false,
-          dispatchEvent: false,
-          document: false,
-          Document: false,
-          DocumentFragment: false,
-          DocumentType: false,
-          DOMError: false,
-          DOMException: false,
-          DOMImplementation: false,
-          DOMMatrix: false,
-          DOMMatrixReadOnly: false,
-          DOMParser: false,
-          DOMPoint: false,
-          DOMPointReadOnly: false,
-          DOMQuad: false,
-          DOMRect: false,
-          DOMRectReadOnly: false,
-          DOMStringList: false,
-          DOMStringMap: false,
-          DOMTokenList: false,
-          DragEvent: false,
-          DynamicsCompressorNode: false,
-          Element: false,
-          ErrorEvent: false,
-          event: false,
-          Event: false,
-          EventSource: false,
-          EventTarget: false,
-          external: false,
-          fetch: false,
-          File: false,
-          FileList: false,
-          FileReader: false,
-          find: false,
-          focus: false,
-          FocusEvent: false,
-          FontFace: false,
-          FontFaceSetLoadEvent: false,
-          FormData: false,
-          frameElement: false,
-          frames: false,
-          GainNode: false,
-          Gamepad: false,
-          GamepadButton: false,
-          GamepadEvent: false,
-          getComputedStyle: false,
-          getSelection: false,
-          HashChangeEvent: false,
-          Headers: false,
-          history: false,
-          History: false,
-          HTMLAllCollection: false,
-          HTMLAnchorElement: false,
-          HTMLAreaElement: false,
-          HTMLAudioElement: false,
-          HTMLBaseElement: false,
-          HTMLBodyElement: false,
-          HTMLBRElement: false,
-          HTMLButtonElement: false,
-          HTMLCanvasElement: false,
-          HTMLCollection: false,
-          HTMLContentElement: false,
-          HTMLDataElement: false,
-          HTMLDataListElement: false,
-          HTMLDetailsElement: false,
-          HTMLDialogElement: false,
-          HTMLDirectoryElement: false,
-          HTMLDivElement: false,
-          HTMLDListElement: false,
-          HTMLDocument: false,
-          HTMLElement: false,
-          HTMLEmbedElement: false,
-          HTMLFieldSetElement: false,
-          HTMLFontElement: false,
-          HTMLFormControlsCollection: false,
-          HTMLFormElement: false,
-          HTMLFrameElement: false,
-          HTMLFrameSetElement: false,
-          HTMLHeadElement: false,
-          HTMLHeadingElement: false,
-          HTMLHRElement: false,
-          HTMLHtmlElement: false,
-          HTMLIFrameElement: false,
-          HTMLImageElement: false,
-          HTMLInputElement: false,
-          HTMLLabelElement: false,
-          HTMLLegendElement: false,
-          HTMLLIElement: false,
-          HTMLLinkElement: false,
-          HTMLMapElement: false,
-          HTMLMarqueeElement: false,
-          HTMLMediaElement: false,
-          HTMLMenuElement: false,
-          HTMLMetaElement: false,
-          HTMLMeterElement: false,
-          HTMLModElement: false,
-          HTMLObjectElement: false,
-          HTMLOListElement: false,
-          HTMLOptGroupElement: false,
-          HTMLOptionElement: false,
-          HTMLOptionsCollection: false,
-          HTMLOutputElement: false,
-          HTMLParagraphElement: false,
-          HTMLParamElement: false,
-          HTMLPictureElement: false,
-          HTMLPreElement: false,
-          HTMLProgressElement: false,
-          HTMLQuoteElement: false,
-          HTMLScriptElement: false,
-          HTMLSelectElement: false,
-          HTMLShadowElement: false,
-          HTMLSlotElement: false,
-          HTMLSourceElement: false,
-          HTMLSpanElement: false,
-          HTMLStyleElement: false,
-          HTMLTableCaptionElement: false,
-          HTMLTableCellElement: false,
-          HTMLTableColElement: false,
-          HTMLTableElement: false,
-          HTMLTableRowElement: false,
-          HTMLTableSectionElement: false,
-          HTMLTemplateElement: false,
-          HTMLTextAreaElement: false,
-          HTMLTimeElement: false,
-          HTMLTitleElement: false,
-          HTMLTrackElement: false,
-          HTMLUListElement: false,
-          HTMLUnknownElement: false,
-          HTMLVideoElement: false,
-          IDBCursor: false,
-          IDBCursorWithValue: false,
-          IDBDatabase: false,
-          IDBFactory: false,
-          IDBIndex: false,
-          IDBKeyRange: false,
-          IDBObjectStore: false,
-          IDBOpenDBRequest: false,
-          IDBRequest: false,
-          IDBTransaction: false,
-          IDBVersionChangeEvent: false,
-          IdleDeadline: false,
-          IIRFilterNode: false,
-          Image: false,
-          ImageBitmap: false,
-          ImageBitmapRenderingContext: false,
-          ImageCapture: false,
-          ImageData: false,
-          indexedDB: false,
-          innerHeight: false,
-          innerWidth: false,
-          InputEvent: false,
-          IntersectionObserver: false,
-          IntersectionObserverEntry: false,
-          Intl: false,
-          isSecureContext: false,
-          KeyboardEvent: false,
-          KeyframeEffect: false,
-          KeyframeEffectReadOnly: false,
-          length: false,
-          localStorage: false,
-          location: true,
-          Location: false,
-          locationbar: false,
-          matchMedia: false,
-          MediaDeviceInfo: false,
-          MediaDevices: false,
-          MediaElementAudioSourceNode: false,
-          MediaEncryptedEvent: false,
-          MediaError: false,
-          MediaKeyMessageEvent: false,
-          MediaKeySession: false,
-          MediaKeyStatusMap: false,
-          MediaKeySystemAccess: false,
-          MediaList: false,
-          MediaQueryList: false,
-          MediaQueryListEvent: false,
-          MediaRecorder: false,
-          MediaSettingsRange: false,
-          MediaSource: false,
-          MediaStream: false,
-          MediaStreamAudioDestinationNode: false,
-          MediaStreamAudioSourceNode: false,
-          MediaStreamEvent: false,
-          MediaStreamTrack: false,
-          MediaStreamTrackEvent: false,
-          menubar: false,
-          MessageChannel: false,
-          MessageEvent: false,
-          MessagePort: false,
-          MIDIAccess: false,
-          MIDIConnectionEvent: false,
-          MIDIInput: false,
-          MIDIInputMap: false,
-          MIDIMessageEvent: false,
-          MIDIOutput: false,
-          MIDIOutputMap: false,
-          MIDIPort: false,
-          MimeType: false,
-          MimeTypeArray: false,
-          MouseEvent: false,
-          moveBy: false,
-          moveTo: false,
-          MutationEvent: false,
-          MutationObserver: false,
-          MutationRecord: false,
-          name: false,
-          NamedNodeMap: false,
-          NavigationPreloadManager: false,
-          navigator: false,
-          Navigator: false,
-          NetworkInformation: false,
-          Node: false,
-          NodeFilter: false,
-          NodeIterator: false,
-          NodeList: false,
-          Notification: false,
-          OfflineAudioCompletionEvent: false,
-          OfflineAudioContext: false,
-          offscreenBuffering: false,
-          OffscreenCanvas: true,
-          onabort: true,
-          onafterprint: true,
-          onanimationend: true,
-          onanimationiteration: true,
-          onanimationstart: true,
-          onappinstalled: true,
-          onauxclick: true,
-          onbeforeinstallprompt: true,
-          onbeforeprint: true,
-          onbeforeunload: true,
-          onblur: true,
-          oncancel: true,
-          oncanplay: true,
-          oncanplaythrough: true,
-          onchange: true,
-          onclick: true,
-          onclose: true,
-          oncontextmenu: true,
-          oncuechange: true,
-          ondblclick: true,
-          ondevicemotion: true,
-          ondeviceorientation: true,
-          ondeviceorientationabsolute: true,
-          ondrag: true,
-          ondragend: true,
-          ondragenter: true,
-          ondragleave: true,
-          ondragover: true,
-          ondragstart: true,
-          ondrop: true,
-          ondurationchange: true,
-          onemptied: true,
-          onended: true,
-          onerror: true,
-          onfocus: true,
-          ongotpointercapture: true,
-          onhashchange: true,
-          oninput: true,
-          oninvalid: true,
-          onkeydown: true,
-          onkeypress: true,
-          onkeyup: true,
-          onlanguagechange: true,
-          onload: true,
-          onloadeddata: true,
-          onloadedmetadata: true,
-          onloadstart: true,
-          onlostpointercapture: true,
-          onmessage: true,
-          onmessageerror: true,
-          onmousedown: true,
-          onmouseenter: true,
-          onmouseleave: true,
-          onmousemove: true,
-          onmouseout: true,
-          onmouseover: true,
-          onmouseup: true,
-          onmousewheel: true,
-          onoffline: true,
-          ononline: true,
-          onpagehide: true,
-          onpageshow: true,
-          onpause: true,
-          onplay: true,
-          onplaying: true,
-          onpointercancel: true,
-          onpointerdown: true,
-          onpointerenter: true,
-          onpointerleave: true,
-          onpointermove: true,
-          onpointerout: true,
-          onpointerover: true,
-          onpointerup: true,
-          onpopstate: true,
-          onprogress: true,
-          onratechange: true,
-          onrejectionhandled: true,
-          onreset: true,
-          onresize: true,
-          onscroll: true,
-          onsearch: true,
-          onseeked: true,
-          onseeking: true,
-          onselect: true,
-          onstalled: true,
-          onstorage: true,
-          onsubmit: true,
-          onsuspend: true,
-          ontimeupdate: true,
-          ontoggle: true,
-          ontransitionend: true,
-          onunhandledrejection: true,
-          onunload: true,
-          onvolumechange: true,
-          onwaiting: true,
-          onwheel: true,
-          open: false,
-          openDatabase: false,
-          opener: false,
-          Option: false,
-          origin: false,
-          OscillatorNode: false,
-          outerHeight: false,
-          outerWidth: false,
-          PageTransitionEvent: false,
-          pageXOffset: false,
-          pageYOffset: false,
-          PannerNode: false,
-          parent: false,
-          Path2D: false,
-          PaymentAddress: false,
-          PaymentRequest: false,
-          PaymentRequestUpdateEvent: false,
-          PaymentResponse: false,
-          performance: false,
-          Performance: false,
-          PerformanceEntry: false,
-          PerformanceLongTaskTiming: false,
-          PerformanceMark: false,
-          PerformanceMeasure: false,
-          PerformanceNavigation: false,
-          PerformanceNavigationTiming: false,
-          PerformanceObserver: false,
-          PerformanceObserverEntryList: false,
-          PerformancePaintTiming: false,
-          PerformanceResourceTiming: false,
-          PerformanceTiming: false,
-          PeriodicWave: false,
-          Permissions: false,
-          PermissionStatus: false,
-          personalbar: false,
-          PhotoCapabilities: false,
-          Plugin: false,
-          PluginArray: false,
-          PointerEvent: false,
-          PopStateEvent: false,
-          postMessage: false,
-          Presentation: false,
-          PresentationAvailability: false,
-          PresentationConnection: false,
-          PresentationConnectionAvailableEvent: false,
-          PresentationConnectionCloseEvent: false,
-          PresentationConnectionList: false,
-          PresentationReceiver: false,
-          PresentationRequest: false,
-          print: false,
-          ProcessingInstruction: false,
-          ProgressEvent: false,
-          PromiseRejectionEvent: false,
-          prompt: false,
-          PushManager: false,
-          PushSubscription: false,
-          PushSubscriptionOptions: false,
-          queueMicrotask: false,
-          RadioNodeList: false,
-          Range: false,
-          ReadableStream: false,
-          registerProcessor: false,
-          RemotePlayback: false,
-          removeEventListener: false,
-          Request: false,
-          requestAnimationFrame: false,
-          requestIdleCallback: false,
-          resizeBy: false,
-          ResizeObserver: false,
-          ResizeObserverEntry: false,
-          resizeTo: false,
-          Response: false,
-          RTCCertificate: false,
-          RTCDataChannel: false,
-          RTCDataChannelEvent: false,
-          RTCDtlsTransport: false,
-          RTCIceCandidate: false,
-          RTCIceGatherer: false,
-          RTCIceTransport: false,
-          RTCPeerConnection: false,
-          RTCPeerConnectionIceEvent: false,
-          RTCRtpContributingSource: false,
-          RTCRtpReceiver: false,
-          RTCRtpSender: false,
-          RTCSctpTransport: false,
-          RTCSessionDescription: false,
-          RTCStatsReport: false,
-          RTCTrackEvent: false,
-          screen: false,
-          Screen: false,
-          screenLeft: false,
-          ScreenOrientation: false,
-          screenTop: false,
-          screenX: false,
-          screenY: false,
-          ScriptProcessorNode: false,
-          scroll: false,
-          scrollbars: false,
-          scrollBy: false,
-          scrollTo: false,
-          scrollX: false,
-          scrollY: false,
-          SecurityPolicyViolationEvent: false,
-          Selection: false,
-          self: false,
-          ServiceWorker: false,
-          ServiceWorkerContainer: false,
-          ServiceWorkerRegistration: false,
-          sessionStorage: false,
-          setInterval: false,
-          setTimeout: false,
-          ShadowRoot: false,
-          SharedWorker: false,
-          SourceBuffer: false,
-          SourceBufferList: false,
-          speechSynthesis: false,
-          SpeechSynthesisEvent: false,
-          SpeechSynthesisUtterance: false,
-          StaticRange: false,
-          status: false,
-          statusbar: false,
-          StereoPannerNode: false,
-          stop: false,
-          Storage: false,
-          StorageEvent: false,
-          StorageManager: false,
-          styleMedia: false,
-          StyleSheet: false,
-          StyleSheetList: false,
-          SubtleCrypto: false,
-          SVGAElement: false,
-          SVGAngle: false,
-          SVGAnimatedAngle: false,
-          SVGAnimatedBoolean: false,
-          SVGAnimatedEnumeration: false,
-          SVGAnimatedInteger: false,
-          SVGAnimatedLength: false,
-          SVGAnimatedLengthList: false,
-          SVGAnimatedNumber: false,
-          SVGAnimatedNumberList: false,
-          SVGAnimatedPreserveAspectRatio: false,
-          SVGAnimatedRect: false,
-          SVGAnimatedString: false,
-          SVGAnimatedTransformList: false,
-          SVGAnimateElement: false,
-          SVGAnimateMotionElement: false,
-          SVGAnimateTransformElement: false,
-          SVGAnimationElement: false,
-          SVGCircleElement: false,
-          SVGClipPathElement: false,
-          SVGComponentTransferFunctionElement: false,
-          SVGDefsElement: false,
-          SVGDescElement: false,
-          SVGDiscardElement: false,
-          SVGElement: false,
-          SVGEllipseElement: false,
-          SVGFEBlendElement: false,
-          SVGFEColorMatrixElement: false,
-          SVGFEComponentTransferElement: false,
-          SVGFECompositeElement: false,
-          SVGFEConvolveMatrixElement: false,
-          SVGFEDiffuseLightingElement: false,
-          SVGFEDisplacementMapElement: false,
-          SVGFEDistantLightElement: false,
-          SVGFEDropShadowElement: false,
-          SVGFEFloodElement: false,
-          SVGFEFuncAElement: false,
-          SVGFEFuncBElement: false,
-          SVGFEFuncGElement: false,
-          SVGFEFuncRElement: false,
-          SVGFEGaussianBlurElement: false,
-          SVGFEImageElement: false,
-          SVGFEMergeElement: false,
-          SVGFEMergeNodeElement: false,
-          SVGFEMorphologyElement: false,
-          SVGFEOffsetElement: false,
-          SVGFEPointLightElement: false,
-          SVGFESpecularLightingElement: false,
-          SVGFESpotLightElement: false,
-          SVGFETileElement: false,
-          SVGFETurbulenceElement: false,
-          SVGFilterElement: false,
-          SVGForeignObjectElement: false,
-          SVGGElement: false,
-          SVGGeometryElement: false,
-          SVGGradientElement: false,
-          SVGGraphicsElement: false,
-          SVGImageElement: false,
-          SVGLength: false,
-          SVGLengthList: false,
-          SVGLinearGradientElement: false,
-          SVGLineElement: false,
-          SVGMarkerElement: false,
-          SVGMaskElement: false,
-          SVGMatrix: false,
-          SVGMetadataElement: false,
-          SVGMPathElement: false,
-          SVGNumber: false,
-          SVGNumberList: false,
-          SVGPathElement: false,
-          SVGPatternElement: false,
-          SVGPoint: false,
-          SVGPointList: false,
-          SVGPolygonElement: false,
-          SVGPolylineElement: false,
-          SVGPreserveAspectRatio: false,
-          SVGRadialGradientElement: false,
-          SVGRect: false,
-          SVGRectElement: false,
-          SVGScriptElement: false,
-          SVGSetElement: false,
-          SVGStopElement: false,
-          SVGStringList: false,
-          SVGStyleElement: false,
-          SVGSVGElement: false,
-          SVGSwitchElement: false,
-          SVGSymbolElement: false,
-          SVGTextContentElement: false,
-          SVGTextElement: false,
-          SVGTextPathElement: false,
-          SVGTextPositioningElement: false,
-          SVGTitleElement: false,
-          SVGTransform: false,
-          SVGTransformList: false,
-          SVGTSpanElement: false,
-          SVGUnitTypes: false,
-          SVGUseElement: false,
-          SVGViewElement: false,
-          TaskAttributionTiming: false,
-          Text: false,
-          TextDecoder: false,
-          TextEncoder: false,
-          TextEvent: false,
-          TextMetrics: false,
-          TextTrack: false,
-          TextTrackCue: false,
-          TextTrackCueList: false,
-          TextTrackList: false,
-          TimeRanges: false,
-          toolbar: false,
-          top: false,
-          Touch: false,
-          TouchEvent: false,
-          TouchList: false,
-          TrackEvent: false,
-          TransitionEvent: false,
-          TreeWalker: false,
-          UIEvent: false,
-          URL: false,
-          URLSearchParams: false,
-          ValidityState: false,
-          visualViewport: false,
-          VisualViewport: false,
-          VTTCue: false,
-          WaveShaperNode: false,
-          WebAssembly: false,
-          WebGL2RenderingContext: false,
-          WebGLActiveInfo: false,
-          WebGLBuffer: false,
-          WebGLContextEvent: false,
-          WebGLFramebuffer: false,
-          WebGLProgram: false,
-          WebGLQuery: false,
-          WebGLRenderbuffer: false,
-          WebGLRenderingContext: false,
-          WebGLSampler: false,
-          WebGLShader: false,
-          WebGLShaderPrecisionFormat: false,
-          WebGLSync: false,
-          WebGLTexture: false,
-          WebGLTransformFeedback: false,
-          WebGLUniformLocation: false,
-          WebGLVertexArrayObject: false,
-          WebSocket: false,
-          WheelEvent: false,
-          window: false,
-          Window: false,
-          Worker: false,
-          WritableStream: false,
-          XMLDocument: false,
-          XMLHttpRequest: false,
-          XMLHttpRequestEventTarget: false,
-          XMLHttpRequestUpload: false,
-          XMLSerializer: false,
-          XPathEvaluator: false,
-          XPathExpression: false,
-          XPathResult: false,
-          XSLTProcessor: false
-        },
-        worker: {
-          addEventListener: false,
-          applicationCache: false,
-          atob: false,
-          Blob: false,
-          BroadcastChannel: false,
-          btoa: false,
-          Cache: false,
-          caches: false,
-          clearInterval: false,
-          clearTimeout: false,
-          close: true,
-          console: false,
-          fetch: false,
-          FileReaderSync: false,
-          FormData: false,
-          Headers: false,
-          IDBCursor: false,
-          IDBCursorWithValue: false,
-          IDBDatabase: false,
-          IDBFactory: false,
-          IDBIndex: false,
-          IDBKeyRange: false,
-          IDBObjectStore: false,
-          IDBOpenDBRequest: false,
-          IDBRequest: false,
-          IDBTransaction: false,
-          IDBVersionChangeEvent: false,
-          ImageData: false,
-          importScripts: true,
-          indexedDB: false,
-          location: false,
-          MessageChannel: false,
-          MessagePort: false,
-          name: false,
-          navigator: false,
-          Notification: false,
-          onclose: true,
-          onconnect: true,
-          onerror: true,
-          onlanguagechange: true,
-          onmessage: true,
-          onoffline: true,
-          ononline: true,
-          onrejectionhandled: true,
-          onunhandledrejection: true,
-          performance: false,
-          Performance: false,
-          PerformanceEntry: false,
-          PerformanceMark: false,
-          PerformanceMeasure: false,
-          PerformanceNavigation: false,
-          PerformanceResourceTiming: false,
-          PerformanceTiming: false,
-          postMessage: true,
-          Promise: false,
-          queueMicrotask: false,
-          removeEventListener: false,
-          Request: false,
-          Response: false,
-          self: true,
-          ServiceWorkerRegistration: false,
-          setInterval: false,
-          setTimeout: false,
-          TextDecoder: false,
-          TextEncoder: false,
-          URL: false,
-          URLSearchParams: false,
-          WebSocket: false,
-          Worker: false,
-          WorkerGlobalScope: false,
-          XMLHttpRequest: false
-        },
-        node: {
-          __dirname: false,
-          __filename: false,
-          Buffer: false,
-          clearImmediate: false,
-          clearInterval: false,
-          clearTimeout: false,
-          console: false,
-          exports: true,
-          global: false,
-          Intl: false,
-          module: false,
-          process: false,
-          queueMicrotask: false,
-          require: false,
-          setImmediate: false,
-          setInterval: false,
-          setTimeout: false,
-          TextDecoder: false,
-          TextEncoder: false,
-          URL: false,
-          URLSearchParams: false
-        },
-        commonjs: {
-          exports: true,
-          global: false,
-          module: false,
-          require: false
-        },
-        amd: {
-          define: false,
-          require: false
-        },
-        mocha: {
-          after: false,
-          afterEach: false,
-          before: false,
-          beforeEach: false,
-          context: false,
-          describe: false,
-          it: false,
-          mocha: false,
-          run: false,
-          setup: false,
-          specify: false,
-          suite: false,
-          suiteSetup: false,
-          suiteTeardown: false,
-          teardown: false,
-          test: false,
-          xcontext: false,
-          xdescribe: false,
-          xit: false,
-          xspecify: false
-        },
-        jasmine: {
-          afterAll: false,
-          afterEach: false,
-          beforeAll: false,
-          beforeEach: false,
-          describe: false,
-          expect: false,
-          fail: false,
-          fdescribe: false,
-          fit: false,
-          it: false,
-          jasmine: false,
-          pending: false,
-          runs: false,
-          spyOn: false,
-          spyOnProperty: false,
-          waits: false,
-          waitsFor: false,
-          xdescribe: false,
-          xit: false
-        },
-        jest: {
-          afterAll: false,
-          afterEach: false,
-          beforeAll: false,
-          beforeEach: false,
-          describe: false,
-          expect: false,
-          fdescribe: false,
-          fit: false,
-          it: false,
-          jest: false,
-          pit: false,
-          require: false,
-          test: false,
-          xdescribe: false,
-          xit: false,
-          xtest: false
-        },
-        qunit: {
-          asyncTest: false,
-          deepEqual: false,
-          equal: false,
-          expect: false,
-          module: false,
-          notDeepEqual: false,
-          notEqual: false,
-          notOk: false,
-          notPropEqual: false,
-          notStrictEqual: false,
-          ok: false,
-          propEqual: false,
-          QUnit: false,
-          raises: false,
-          start: false,
-          stop: false,
-          strictEqual: false,
-          test: false,
-          throws: false
-        },
-        phantomjs: {
-          console: true,
-          exports: true,
-          phantom: true,
-          require: true,
-          WebPage: true
-        },
-        couch: {
-          emit: false,
-          exports: false,
-          getRow: false,
-          log: false,
-          module: false,
-          provides: false,
-          require: false,
-          respond: false,
-          send: false,
-          start: false,
-          sum: false
-        },
-        rhino: {
-          defineClass: false,
-          deserialize: false,
-          gc: false,
-          help: false,
-          importClass: false,
-          importPackage: false,
-          java: false,
-          load: false,
-          loadClass: false,
-          Packages: false,
-          print: false,
-          quit: false,
-          readFile: false,
-          readUrl: false,
-          runCommand: false,
-          seal: false,
-          serialize: false,
-          spawn: false,
-          sync: false,
-          toint32: false,
-          version: false
-        },
-        nashorn: {
-          __DIR__: false,
-          __FILE__: false,
-          __LINE__: false,
-          com: false,
-          edu: false,
-          exit: false,
-          java: false,
-          Java: false,
-          javafx: false,
-          JavaImporter: false,
-          javax: false,
-          JSAdapter: false,
-          load: false,
-          loadWithNewGlobal: false,
-          org: false,
-          Packages: false,
-          print: false,
-          quit: false
-        },
-        wsh: {
-          ActiveXObject: true,
-          Enumerator: true,
-          GetObject: true,
-          ScriptEngine: true,
-          ScriptEngineBuildVersion: true,
-          ScriptEngineMajorVersion: true,
-          ScriptEngineMinorVersion: true,
-          VBArray: true,
-          WScript: true,
-          WSH: true,
-          XDomainRequest: true
-        },
-        jquery: {
-          $: false,
-          jQuery: false
-        },
-        yui: {
-          YAHOO: false,
-          YAHOO_config: false,
-          YUI: false,
-          YUI_config: false
-        },
-        shelljs: {
-          cat: false,
-          cd: false,
-          chmod: false,
-          config: false,
-          cp: false,
-          dirs: false,
-          echo: false,
-          env: false,
-          error: false,
-          exec: false,
-          exit: false,
-          find: false,
-          grep: false,
-          ln: false,
-          ls: false,
-          mkdir: false,
-          mv: false,
-          popd: false,
-          pushd: false,
-          pwd: false,
-          rm: false,
-          sed: false,
-          set: false,
-          target: false,
-          tempdir: false,
-          test: false,
-          touch: false,
-          which: false
-        },
-        prototypejs: {
-          $: false,
-          $$: false,
-          $A: false,
-          $break: false,
-          $continue: false,
-          $F: false,
-          $H: false,
-          $R: false,
-          $w: false,
-          Abstract: false,
-          Ajax: false,
-          Autocompleter: false,
-          Builder: false,
-          Class: false,
-          Control: false,
-          Draggable: false,
-          Draggables: false,
-          Droppables: false,
-          Effect: false,
-          Element: false,
-          Enumerable: false,
-          Event: false,
-          Field: false,
-          Form: false,
-          Hash: false,
-          Insertion: false,
-          ObjectRange: false,
-          PeriodicalExecuter: false,
-          Position: false,
-          Prototype: false,
-          Scriptaculous: false,
-          Selector: false,
-          Sortable: false,
-          SortableObserver: false,
-          Sound: false,
-          Template: false,
-          Toggle: false,
-          Try: false
-        },
-        meteor: {
-          _: false,
-          $: false,
-          Accounts: false,
-          AccountsClient: false,
-          AccountsCommon: false,
-          AccountsServer: false,
-          App: false,
-          Assets: false,
-          Blaze: false,
-          check: false,
-          Cordova: false,
-          DDP: false,
-          DDPRateLimiter: false,
-          DDPServer: false,
-          Deps: false,
-          EJSON: false,
-          Email: false,
-          HTTP: false,
-          Log: false,
-          Match: false,
-          Meteor: false,
-          Mongo: false,
-          MongoInternals: false,
-          Npm: false,
-          Package: false,
-          Plugin: false,
-          process: false,
-          Random: false,
-          ReactiveDict: false,
-          ReactiveVar: false,
-          Router: false,
-          ServiceConfiguration: false,
-          Session: false,
-          share: false,
-          Spacebars: false,
-          Template: false,
-          Tinytest: false,
-          Tracker: false,
-          UI: false,
-          Utils: false,
-          WebApp: false,
-          WebAppInternals: false
-        },
-        mongo: {
-          _isWindows: false,
-          _rand: false,
-          BulkWriteResult: false,
-          cat: false,
-          cd: false,
-          connect: false,
-          db: false,
-          getHostName: false,
-          getMemInfo: false,
-          hostname: false,
-          ISODate: false,
-          listFiles: false,
-          load: false,
-          ls: false,
-          md5sumFile: false,
-          mkdir: false,
-          Mongo: false,
-          NumberInt: false,
-          NumberLong: false,
-          ObjectId: false,
-          PlanCache: false,
-          print: false,
-          printjson: false,
-          pwd: false,
-          quit: false,
-          removeFile: false,
-          rs: false,
-          sh: false,
-          UUID: false,
-          version: false,
-          WriteResult: false
-        },
-        applescript: {
-          $: false,
-          Application: false,
-          Automation: false,
-          console: false,
-          delay: false,
-          Library: false,
-          ObjC: false,
-          ObjectSpecifier: false,
-          Path: false,
-          Progress: false,
-          Ref: false
-        },
-        serviceworker: {
-          addEventListener: false,
-          applicationCache: false,
-          atob: false,
-          Blob: false,
-          BroadcastChannel: false,
-          btoa: false,
-          Cache: false,
-          caches: false,
-          CacheStorage: false,
-          clearInterval: false,
-          clearTimeout: false,
-          Client: false,
-          clients: false,
-          Clients: false,
-          close: true,
-          console: false,
-          ExtendableEvent: false,
-          ExtendableMessageEvent: false,
-          fetch: false,
-          FetchEvent: false,
-          FileReaderSync: false,
-          FormData: false,
-          Headers: false,
-          IDBCursor: false,
-          IDBCursorWithValue: false,
-          IDBDatabase: false,
-          IDBFactory: false,
-          IDBIndex: false,
-          IDBKeyRange: false,
-          IDBObjectStore: false,
-          IDBOpenDBRequest: false,
-          IDBRequest: false,
-          IDBTransaction: false,
-          IDBVersionChangeEvent: false,
-          ImageData: false,
-          importScripts: false,
-          indexedDB: false,
-          location: false,
-          MessageChannel: false,
-          MessagePort: false,
-          name: false,
-          navigator: false,
-          Notification: false,
-          onclose: true,
-          onconnect: true,
-          onerror: true,
-          onfetch: true,
-          oninstall: true,
-          onlanguagechange: true,
-          onmessage: true,
-          onmessageerror: true,
-          onnotificationclick: true,
-          onnotificationclose: true,
-          onoffline: true,
-          ononline: true,
-          onpush: true,
-          onpushsubscriptionchange: true,
-          onrejectionhandled: true,
-          onsync: true,
-          onunhandledrejection: true,
-          performance: false,
-          Performance: false,
-          PerformanceEntry: false,
-          PerformanceMark: false,
-          PerformanceMeasure: false,
-          PerformanceNavigation: false,
-          PerformanceResourceTiming: false,
-          PerformanceTiming: false,
-          postMessage: true,
-          Promise: false,
-          queueMicrotask: false,
-          registration: false,
-          removeEventListener: false,
-          Request: false,
-          Response: false,
-          self: false,
-          ServiceWorker: false,
-          ServiceWorkerContainer: false,
-          ServiceWorkerGlobalScope: false,
-          ServiceWorkerMessageEvent: false,
-          ServiceWorkerRegistration: false,
-          setInterval: false,
-          setTimeout: false,
-          skipWaiting: false,
-          TextDecoder: false,
-          TextEncoder: false,
-          URL: false,
-          URLSearchParams: false,
-          WebSocket: false,
-          WindowClient: false,
-          Worker: false,
-          WorkerGlobalScope: false,
-          XMLHttpRequest: false
-        },
-        atomtest: {
-          advanceClock: false,
-          fakeClearInterval: false,
-          fakeClearTimeout: false,
-          fakeSetInterval: false,
-          fakeSetTimeout: false,
-          resetTimeouts: false,
-          waitsForPromise: false
-        },
-        embertest: {
-          andThen: false,
-          click: false,
-          currentPath: false,
-          currentRouteName: false,
-          currentURL: false,
-          fillIn: false,
-          find: false,
-          findAll: false,
-          findWithAssert: false,
-          keyEvent: false,
-          pauseTest: false,
-          resumeTest: false,
-          triggerEvent: false,
-          visit: false,
-          wait: false
-        },
-        protractor: {
-          $: false,
-          $$: false,
-          browser: false,
-          by: false,
-          By: false,
-          DartObject: false,
-          element: false,
-          protractor: false
-        },
-        "shared-node-browser": {
-          clearInterval: false,
-          clearTimeout: false,
-          console: false,
-          setInterval: false,
-          setTimeout: false,
-          URL: false,
-          URLSearchParams: false
-        },
-        webextensions: {
-          browser: false,
-          chrome: false,
-          opr: false
-        },
-        greasemonkey: {
-          cloneInto: false,
-          createObjectIn: false,
-          exportFunction: false,
-          GM: false,
-          GM_addStyle: false,
-          GM_deleteValue: false,
-          GM_getResourceText: false,
-          GM_getResourceURL: false,
-          GM_getValue: false,
-          GM_info: false,
-          GM_listValues: false,
-          GM_log: false,
-          GM_openInTab: false,
-          GM_registerMenuCommand: false,
-          GM_setClipboard: false,
-          GM_setValue: false,
-          GM_xmlhttpRequest: false,
-          unsafeWindow: false
-        },
-        devtools: {
-          $: false,
-          $_: false,
-          $$: false,
-          $0: false,
-          $1: false,
-          $2: false,
-          $3: false,
-          $4: false,
-          $x: false,
-          chrome: false,
-          clear: false,
-          copy: false,
-          debug: false,
-          dir: false,
-          dirxml: false,
-          getEventListeners: false,
-          inspect: false,
-          keys: false,
-          monitor: false,
-          monitorEvents: false,
-          profile: false,
-          profileEnd: false,
-          queryObjects: false,
-          table: false,
-          undebug: false,
-          unmonitor: false,
-          unmonitorEvents: false,
-          values: false
-        }
-      };
-    }
-  });
-
-  // node_modules/globals/index.js
-  var require_globals2 = __commonJS({
-    "node_modules/globals/index.js"(exports, module) {
-      "use strict";
-      module.exports = require_globals();
-    }
-  });
-
   // src/html/modal.js
   function html({ modalHtml, modalSubscribeButtonText }) {
     return `<div class="polite-pop polite-pop__modal" id="polite-modal" aria-hidden="true">
@@ -1702,8 +106,16 @@
 </div>`;
   }
 
-  // src/polite-pop.js
-  var import_globals6 = __toESM(require_globals2());
+  // src/global-variables.js
+  var globalVariables = {
+    scrollRequirementMet: false,
+    timingRequirementMet: false,
+    exitIntentScrollRequirementMet: false,
+    exitIntentTimingRequirementMet: false,
+    wasMainPopPopped: false,
+    wasExitIntentPopPopped: false
+  };
+  var global_variables_default = globalVariables;
 
   // src/utils/dom-ready.js
   function domReady(callback) {
@@ -1713,28 +125,6 @@
       document.addEventListener("DOMContentLoaded", callback);
     }
   }
-
-  // src/utils/event-emitter.js
-  if (!window._globalEventEmitter) {
-    window._globalEventEmitter = {};
-  }
-  function on(namespace, callback) {
-    if (window._globalEventEmitter[namespace]) {
-      window._globalEventEmitter[namespace].push(callback);
-    } else {
-      window._globalEventEmitter[namespace] = [callback];
-    }
-  }
-  function emit(namespace, ...args) {
-    let callbacks = window._globalEventEmitter[namespace];
-    if (callbacks) {
-      callbacks.forEach((callback) => callback(...args));
-    }
-  }
-  var event_emitter_default = {
-    on,
-    emit
-  };
 
   // src/utils/is-below-min-screen-width.js
   function isBelowMinScreenWidth({ minScreenWidthInPixelsRequired }) {
@@ -1925,13 +315,13 @@
 
   // src/utils/toast-notification.js
   function toastNotification(msg, options) {
-    let defaultOptions = {
+    let defaultOptions2 = {
       slideInFromTop: true,
       backgroundColor: "#4f46e5",
       textColor: "#fff",
       customCss: "border: 3px solid #fff; border-radius: 8px;"
     };
-    i(msg, Object.assign(defaultOptions, options));
+    i(msg, Object.assign(defaultOptions2, options));
   }
 
   // src/utils/reset.js
@@ -1940,111 +330,85 @@
     window.location.reload();
   }
 
-  // src/globals.js
-  var globals = {
-    scrollRequirementMet: false,
-    timingRequirementMet: false,
-    exitIntentScrollRequirementMet: false,
-    exitIntentTimingRequirementMet: false,
-    wasMainPopPopped: false,
-    wasExitIntentPopPopped: false
-  };
-  var globals_default = globals;
-
   // src/utils/show-hide.js
-  function showMainPop() {
+  function showMainPop({ onPopped }) {
     let mainPopElem = document.querySelector(".polite-pop__pop--main");
-    globals_default.wasMainPopPopped = true;
+    global_variables_default.wasMainPopPopped = true;
     mainPopElem.classList.add("animate");
-    event_emitter_default.emit("PolitePop: Popped!");
+    onPopped();
     localStorage.setItem("POLITE_POP_LAST_SEEN_DATE", Date.now());
   }
   function hideMainPop() {
     let mainPopElem = document.querySelector(".polite-pop__pop--main");
     mainPopElem.classList.remove("animate");
-    event_emitter_default.emit("PolitePop: Popped!");
   }
-  function showExitIntentPop() {
+  function showExitIntentPop({ onPopped }) {
     let exitIntentPopElem = document.querySelector(".polite-pop__pop--exit-intent.polite-pop__pop--right");
-    globals_default.wasExitIntentPopPopped = true;
+    global_variables_default.wasExitIntentPopPopped = true;
     exitIntentPopElem.classList.add("animate");
-    event_emitter_default.emit("PolitePop: Popped!");
+    onPopped();
     localStorage.setItem("POLITE_POP_LAST_SEEN_DATE", Date.now());
   }
   function hideExitIntentPop() {
     let exitIntentPopElem = document.querySelector(".polite-pop__pop--exit-intent.polite-pop__pop--right");
     exitIntentPopElem.classList.remove("animate");
-    event_emitter_default.emit("PolitePop: Popped!");
-  }
-
-  // src/utils/exit-intent.js
-  function exit_intent_default(exitIntentCallback) {
-    function onMouseOut(event) {
-      let mouseNearTopOfPage = event.clientY < 20;
-      let mouseDidntEnterAnotherElement = event.relatedTarget === null;
-      let mouseEventIsNotInsideAnInputElement = event.target.nodeName.toLowerCase() !== "select" && event.target.nodeName.toLowerCase() !== "input";
-      if (mouseNearTopOfPage && mouseDidntEnterAnotherElement && mouseEventIsNotInsideAnInputElement) {
-        if (exitIntentCallback) {
-          exitIntentCallback();
-        }
-      }
-    }
-    document.addEventListener("mouseout", onMouseOut);
   }
 
   // src/utils/update-loop.js
   var timingPercentageProgress = 0;
-  function updateTimingProgress({ totalActiveSecondsOnPage = 0, politePopTimeInSecondsRequired, exitIntentPopTimeInSecondsRequired }) {
+  function updateTimingProgress({
+    totalActiveSecondsOnPage = 0,
+    politePopTimeInSecondsRequired,
+    exitIntentPopTimeInSecondsRequired,
+    onTimingProgress,
+    onExitIntentRequirementsMet,
+    onPopped
+  }) {
     timingPercentageProgress = Math.min(1, totalActiveSecondsOnPage / politePopTimeInSecondsRequired) * 100;
     let secondsProgress = Math.round(Math.max(0, politePopTimeInSecondsRequired - totalActiveSecondsOnPage));
-    event_emitter_default.emit("PolitePop: timingProgress", { percentageNum: timingPercentageProgress, text: secondsProgress });
+    onTimingProgress({ percentageNum: timingPercentageProgress, text: secondsProgress });
     if (timingPercentageProgress === 100) {
-      globals_default.timingRequirementMet = true;
+      global_variables_default.timingRequirementMet = true;
     }
     if (totalActiveSecondsOnPage >= exitIntentPopTimeInSecondsRequired) {
-      globals_default.exitIntentTimingRequirementMet = true;
+      global_variables_default.exitIntentTimingRequirementMet = true;
     }
-    popMainPopIfRequirementsMet();
+    popMainPopIfRequirementsMet({ onPopped, onExitIntentRequirementsMet });
   }
   function updateScrollPercentage({
     scrollPercentageRelativeToRequirement = 0,
     currentScrollPercentageRounded = 0,
     politePopScrollPercentageRequired,
     exitIntentPopScrollPercentageRequired,
-    minScrollDistanceInPixelsRequired
+    minScrollDistanceInPixelsRequired,
+    onScrollProgress,
+    onExitIntentRequirementsMet,
+    onPopped
   }) {
-    event_emitter_default.emit("PolitePop: scrollProgress", { percentageNum: scrollPercentageRelativeToRequirement, text: currentScrollPercentageRounded });
+    onScrollProgress({ percentageNum: scrollPercentageRelativeToRequirement, text: currentScrollPercentageRounded });
     let isScrollDistanceInPixelsRequirementMet = window.scrollY >= minScrollDistanceInPixelsRequired;
     let isMainScrollRequirementMet = currentScrollPercentageRounded >= politePopScrollPercentageRequired;
     if (isMainScrollRequirementMet && isScrollDistanceInPixelsRequirementMet) {
-      globals_default.scrollRequirementMet = true;
-    } else if (!globals_default.timingRequirementMet) {
-      globals_default.scrollRequirementMet = false;
+      global_variables_default.scrollRequirementMet = true;
+    } else if (!global_variables_default.timingRequirementMet) {
+      global_variables_default.scrollRequirementMet = false;
     }
     let isExitIntentScrollRequirementMet = currentScrollPercentageRounded >= exitIntentPopScrollPercentageRequired;
     if (isExitIntentScrollRequirementMet && isScrollDistanceInPixelsRequirementMet) {
-      globals_default.exitIntentScrollRequirementMet = true;
-    } else if (!globals_default.exitIntentTimingRequirementMet) {
-      globals_default.exitIntentScrollRequirementMet = false;
+      global_variables_default.exitIntentScrollRequirementMet = true;
+    } else if (!global_variables_default.exitIntentTimingRequirementMet) {
+      global_variables_default.exitIntentScrollRequirementMet = false;
     }
-    popMainPopIfRequirementsMet();
+    popMainPopIfRequirementsMet({ onPopped, onExitIntentRequirementsMet });
   }
-  exit_intent_default(function() {
-    if (globals_default.wasMainPopPopped || globals_default.wasExitIntentPopPopped) {
+  function popMainPopIfRequirementsMet({ onPopped, onExitIntentRequirementsMet }) {
+    if (global_variables_default.wasMainPopPopped || global_variables_default.wasExitIntentPopPopped) {
       return;
     }
-    if (globals_default.exitIntentTimingRequirementMet && globals_default.exitIntentScrollRequirementMet) {
-      showExitIntentPop();
-    }
-  });
-  function popMainPopIfRequirementsMet() {
-    if (globals_default.wasMainPopPopped || globals_default.wasExitIntentPopPopped) {
-      return;
-    }
-    if (globals_default.scrollRequirementMet && globals_default.timingRequirementMet) {
-      showMainPop();
-    } else if (globals_default.exitIntentTimingRequirementMet && globals_default.exitIntentScrollRequirementMet) {
-      event_emitter_default.emit("PolitePop: exitIntentRequirementsMet");
+    if (global_variables_default.scrollRequirementMet && global_variables_default.timingRequirementMet) {
+      showMainPop({ onPopped });
+    } else if (global_variables_default.exitIntentTimingRequirementMet && global_variables_default.exitIntentScrollRequirementMet) {
+      onExitIntentRequirementsMet();
     }
   }
 
@@ -2086,7 +450,13 @@
   }
 
   // src/core/watch-timing.js
-  function init({ politePopTimeInSecondsRequired, exitIntentPopTimeInSecondsRequired }) {
+  function init({
+    politePopTimeInSecondsRequired,
+    exitIntentPopTimeInSecondsRequired,
+    onTimingProgress,
+    onExitIntentRequirementsMet,
+    onPopped
+  }) {
     let isPageActive = true;
     let lastPageActiveTime = new Date().getTime();
     let totalActiveSecondsOnPage = 0;
@@ -2095,13 +465,20 @@
         if (lastPageActiveTime) {
           let secondsSincePageLastActive = (new Date().getTime() - lastPageActiveTime) / 1e3;
           totalActiveSecondsOnPage += secondsSincePageLastActive;
-          updateTimingProgress({ totalActiveSecondsOnPage, politePopTimeInSecondsRequired, exitIntentPopTimeInSecondsRequired });
+          updateTimingProgress({
+            totalActiveSecondsOnPage,
+            politePopTimeInSecondsRequired,
+            exitIntentPopTimeInSecondsRequired,
+            onTimingProgress,
+            onExitIntentRequirementsMet,
+            onPopped
+          });
         }
         lastPageActiveTime = new Date().getTime();
       } else {
         lastPageActiveTime = null;
       }
-      if (globals_default.timingRequirementMet) {
+      if (global_variables_default.timingRequirementMet) {
         clearInterval(updateTimingIntervalTimer);
       }
     }, 200);
@@ -2301,8 +678,23 @@
   typeof window != "undefined" && (window.MicroModal = l);
   var micromodal_es_default = l;
 
+  // src/utils/exit-intent.js
+  function exit_intent_default(exitIntentCallback) {
+    function onMouseOut(event) {
+      let mouseNearTopOfPage = event.clientY < 20;
+      let mouseDidntEnterAnotherElement = event.relatedTarget === null;
+      let mouseEventIsNotInsideAnInputElement = event.target.nodeName.toLowerCase() !== "select" && event.target.nodeName.toLowerCase() !== "input";
+      if (mouseNearTopOfPage && mouseDidntEnterAnotherElement && mouseEventIsNotInsideAnInputElement) {
+        if (exitIntentCallback) {
+          exitIntentCallback();
+        }
+      }
+    }
+    document.addEventListener("mouseout", onMouseOut);
+  }
+
   // src/core/watch-pop-events.js
-  function init2() {
+  function init2({ onPopped }) {
     let modalOptions = {
       disableScroll: true,
       onShow: (modal) => {
@@ -2336,18 +728,28 @@
     });
     window.addEventListener("storage", (e2) => {
       if (e2.key === "POLITE_POP_LAST_SEEN_DATE" && window.PolitePop) {
-        globals_default.wasMainPopPopped = true;
-        globals_default.wasExitIntentPopPopped = true;
+        global_variables_default.wasMainPopPopped = true;
+        global_variables_default.wasExitIntentPopPopped = true;
       }
     });
-    event_emitter_default.on("PolitePop: skipTimingRequirements", () => {
-      globals_default.timingRequirementMet = true;
-      globals_default.exitIntentTimingRequirementMet = true;
+    exit_intent_default(() => {
+      if (global_variables_default.wasMainPopPopped || global_variables_default.wasExitIntentPopPopped) {
+        return;
+      }
+      if (global_variables_default.exitIntentTimingRequirementMet && global_variables_default.exitIntentScrollRequirementMet) {
+        showExitIntentPop({ onPopped });
+      }
     });
   }
 
   // src/core/watch-scroll.js
-  function init3({ politePopScrollPercentageRequired, exitIntentPopScrollPercentageRequired, minScrollDistanceInPixelsRequired }) {
+  function init3({
+    politePopScrollPercentageRequired,
+    exitIntentPopScrollPercentageRequired,
+    minScrollDistanceInPixelsRequired,
+    onScrollProgress,
+    onExitIntentRequirementsMet
+  }) {
     function getCurrentScrollPercentage() {
       let scrollTop = window.scrollY;
       let docHeight = document.body.offsetHeight;
@@ -2365,13 +767,15 @@
       let scrollPercentageRelativeToRequirement = Math.min(100, Math.round(getCurrentScrollPercentage() / politePopScrollPercentageRequired * 100));
       let currentScrollPercentageRounded = Math.round(getCurrentScrollPercentage());
       updateScrollPercentage({
-        scrollPercentageRelativeToRequirement,
-        currentScrollPercentageRounded,
         politePopScrollPercentageRequired,
         exitIntentPopScrollPercentageRequired,
-        minScrollDistanceInPixelsRequired
+        minScrollDistanceInPixelsRequired,
+        scrollPercentageRelativeToRequirement,
+        currentScrollPercentageRounded,
+        onScrollProgress,
+        onExitIntentRequirementsMet
       });
-      if (globals_default.scrollRequirementMet && globals_default.timingRequirementMet) {
+      if (global_variables_default.scrollRequirementMet && global_variables_default.timingRequirementMet) {
         window.removeEventListener("scroll", getCurrentScrollPercentageThrottled);
       }
     }, 50);
@@ -2392,7 +796,7 @@
   ];
   function sendToEmailPlatform({
     signupFormAction,
-    newEmailSignup,
+    onNewEmailSignup,
     newEmailSignupSuccessMessage,
     newEmailSignupErrorMessage,
     firstName,
@@ -2406,7 +810,7 @@
         signupFormAction,
         onSuccess: () => {
           toastNotification(newEmailSignupSuccessMessage);
-          newEmailSignup({
+          onNewEmailSignup({
             firstName,
             email,
             wasSuccessful: true
@@ -2414,7 +818,7 @@
         },
         onError: () => {
           toastNotification(newEmailSignupErrorMessage, { backgroundColor: "#c41f33" });
-          newEmailSignup({
+          onNewEmailSignup({
             firstName,
             email,
             wasSuccessful: false
@@ -2473,7 +877,7 @@
   // src/core/watch-submit-modal-form.js
   function init4({
     signupFormAction,
-    newEmailSignup,
+    onNewEmailSignup,
     newEmailSignupSuccessMessage,
     newEmailSignupErrorMessage
   }) {
@@ -2486,60 +890,73 @@
       if (typeof signupFormAction === "string" && signupFormAction.length > 4) {
         sendToEmailPlatform({
           signupFormAction,
-          newEmailSignup,
+          onNewEmailSignup,
           newEmailSignupSuccessMessage,
           newEmailSignupErrorMessage,
           firstName,
           email
         });
       } else {
-        newEmailSignup({ firstName, email, wasSuccessful: false });
+        onNewEmailSignup({ firstName, email, wasSuccessful: false });
       }
     });
   }
 
   // src/polite-pop.js
+  var politePopOptions = {};
+  var defaultOptions = {
+    debug: false,
+    character: "hedgehog",
+    politePopEnabled: true,
+    politePopHtml: "<p>Hey, I've been cooking up something cool. Want to get a peek?</p>",
+    politePopYesText: "Yeah sure!",
+    politePopNoText: "No thanks",
+    politePopPosition: "left",
+    politePopScrollPercentageRequired: 50,
+    politePopTimeInSecondsRequired: 10,
+    exitIntentPopEnabled: true,
+    exitIntentPopHtml: "<p>Want to hear about the next awesome thing I\u2019m working on?</p>",
+    exitIntentPopYesText: "Yeah sure!",
+    exitIntentPopNoText: "No thanks",
+    exitIntentPopPosition: "right",
+    exitIntentPopScrollPercentageRequired: 0,
+    exitIntentPopTimeInSecondsRequired: 10,
+    modalHtml: "<p>Go beyond social newsfeeds and explore the wild, undiscovered web.</p><p>Join my weekly newsletter where you\u2019ll see:</p><ul><li>Evolving ideas in techno-spirituality</li><li>Life-affirming art that will help you grow</li><li>New ways of communicating on the web</li></ul><p>My mission is to make the web more fun<em>!</em> \u{1F92A}</p>",
+    modalSubscribeButtonText: "Subscribe",
+    signupFormAction: "",
+    newEmailSignupSuccessMessage: "Success! You signed up! \u{1F389}",
+    newEmailSignupErrorMessage: "Error. Signup failed.",
+    daysToWaitBeforeDisplayingAgain: 3,
+    minScreenWidthInPixelsRequired: 1e3,
+    minScrollDistanceInPixelsRequired: 500,
+    onNewEmailSignup: ({ wasSuccessful, email, firstName }) => {
+      if (politePopOptions.debug) {
+        console.log(`${firstName} signed up with email ${email}`);
+      }
+    },
+    onPopSeenRecently: () => {
+    },
+    onBelowMinScreenWidth: () => {
+    },
+    onRendered: () => {
+    },
+    onTimingProgress: () => {
+    },
+    onScrollProgress: () => {
+    },
+    onExitIntentRequirementsMet: () => {
+    },
+    onPopped: () => {
+    }
+  };
   window.PolitePop = function(options = {}) {
-    let isOldBrowser = !Array.from;
+    var isOldBrowser = !Array.from;
     if (isOldBrowser) {
-      event_emitter_default.emit("PolitePop: isOldBrowser", isOldBrowser);
       if (options.debug) {
         console.warn("Polite Pop not supported on older browsers");
       }
       return;
     }
-    let politePopOptions = {};
-    let defaultOptions = {
-      debug: false,
-      character: "hedgehog",
-      politePopEnabled: true,
-      politePopHtml: "<p>Hey, I've been cooking up something cool. Want to get a peek?</p>",
-      politePopYesText: "Yeah sure!",
-      politePopNoText: "No thanks",
-      politePopPosition: "left",
-      politePopScrollPercentageRequired: 50,
-      politePopTimeInSecondsRequired: 10,
-      exitIntentPopEnabled: true,
-      exitIntentPopHtml: "<p>Want to hear about the next awesome thing I\u2019m working on?</p>",
-      exitIntentPopYesText: "Yeah sure!",
-      exitIntentPopNoText: "No thanks",
-      exitIntentPopPosition: "right",
-      exitIntentPopScrollPercentageRequired: 0,
-      exitIntentPopTimeInSecondsRequired: 10,
-      modalHtml: "<p>Go beyond social newsfeeds and explore the wild, undiscovered web.</p><p>Join my weekly newsletter where you\u2019ll see:</p><ul><li>Evolving ideas in techno-spirituality</li><li>Life-affirming art that will help you grow</li><li>New ways of communicating on the web</li></ul><p>My mission is to make the web more fun<em>!</em> \u{1F92A}</p>",
-      modalSubscribeButtonText: "Subscribe",
-      signupFormAction: "",
-      newEmailSignup: ({ wasSuccessful, email, firstName }) => {
-        if (politePopOptions.debug) {
-          console.log(`${firstName} signed up with email ${email}`);
-        }
-      },
-      newEmailSignupSuccessMessage: "Success! You signed up! \u{1F389}",
-      newEmailSignupErrorMessage: "Error. Signup failed.",
-      daysToWaitBeforeDisplayingAgain: 3,
-      minScreenWidthInPixelsRequired: 1e3,
-      minScrollDistanceInPixelsRequired: 500
-    };
     Object.assign(politePopOptions, defaultOptions, options);
     let politePopLastSeenString = localStorage.getItem("POLITE_POP_LAST_SEEN_DATE");
     if (politePopLastSeenString) {
@@ -2547,7 +964,7 @@
       let dayMs = 864e5;
       let wasPolitePopSeenRecently = Date.now() - politePopLastSeenMs < dayMs * politePopOptions.daysToWaitBeforeDisplayingAgain;
       if (wasPolitePopSeenRecently) {
-        event_emitter_default.emit("PolitePop: wasPolitePopSeenRecently", wasPolitePopSeenRecently);
+        politePopOptions.onPopSeenRecently();
         if (politePopOptions.debug) {
           console.warn(`Polite Pop won't display for ${politePopOptions.daysToWaitBeforeDisplayingAgain} more days
 
@@ -2557,7 +974,7 @@ Run PolitePop.reset() to reset it.`);
       }
     }
     if (isBelowMinScreenWidth(politePopOptions)) {
-      event_emitter_default.emit("PolitePop: isBelowMinScreenWidth");
+      politePopOptions.onBelowMinScreenWidth();
       if (politePopOptions.debug) {
         console.warn("Polite Pop won't display because screen width is below " + politePopOptions.minScreenWidthInPixelsRequired + "px");
       }
@@ -2567,17 +984,21 @@ Run PolitePop.reset() to reset it.`);
     domReady(() => {
       document.body.insertAdjacentHTML("beforeend", politePopFullHtml);
       init(politePopOptions);
-      init2();
+      init2(politePopOptions);
       init3(politePopOptions);
       init4(politePopOptions);
-      event_emitter_default.emit("PolitePop: rendered");
+      politePopOptions.onRendered();
     });
-    return {
-      toastNotification,
-      options: politePopOptions,
-      defaultOptions,
-      reset
-    };
   };
-  window.PolitePop.reset = reset;
+  Object.assign(window.PolitePop, {
+    toastNotification,
+    options: politePopOptions,
+    defaultOptions,
+    reset,
+    globalVariables: global_variables_default,
+    skipTimingRequirements: () => {
+      global_variables_default.timingRequirementMet = true;
+      global_variables_default.exitIntentTimingRequirementMet = true;
+    }
+  });
 })();

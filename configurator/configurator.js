@@ -19,86 +19,77 @@ let quillOptions = {
   }
 };
 
-// event emitter
-if (!window._globalEventEmitter) {
-  window._globalEventEmitter = {};
-}
-var eventEmitter = {
-  on(namespace, callback) {
-    if (window._globalEventEmitter[namespace]) {
-      window._globalEventEmitter[namespace].push(callback);
-    } else {
-      window._globalEventEmitter[namespace] = [callback];
-    }
-  },
-  emit(namespace, ...args) {
-    let callbacks = window._globalEventEmitter[namespace];
-    if (callbacks) {
-      callbacks.forEach(callback => callback(...args));
-    }
+PolitePop({
+  debug: true,
+  daysToWaitBeforeDisplayingAgain: 0,
+  politePopScrollPercentageRequired: 50,
+  politePopTimeInSecondsRequired: 10,
+  exitIntentPopScrollPercentageRequired: 0,
+  exitIntentPopTimeInSecondsRequired: 10,
+  minScreenWidthInPixelsRequired: 0,
+  politePopHtml: "Hey, I've been cooking up something cool. Want to get a peek?",
+  exitIntentPopHtml: "Want to hear about the next awesome thing I’m working on?",
+  modalHtml: "<p>Go beyond social newsfeeds and explore the wild, undiscovered web.</p><p>Join my weekly newsletter where you’ll see:</p><ul><li>Evolving ideas in techno-spirituality</li><li>Life-affirming art that will help you grow</li><li>New ways of communicating on the web</li></ul><p>My mission is to make the web more fun<i>!</i> 🤪</p>",
+  onRendered: () => {
+    let mainPopElem = document.querySelector(".polite-pop__pop--main");
+    let exitIntentPopElem = document.querySelector(".polite-pop__pop--exit-intent");
+    let modalElem = document.querySelector(".polite-pop__modal");
+
+    // main pop (preview)
+    let mainPopElemTargetContainer = document.querySelector('[data-polite-pop-configurable="main-pop"]');
+    let mainPopElemClone = mainPopElem.cloneNode(true);
+    mainPopElemTargetContainer.append(mainPopElemClone);
+
+    // exit intent pop (preview)
+    let exitIntentPopElemTargetContainer = document.querySelector('[data-polite-pop-configurable="exit-intent"]');
+    let exitIntentPopElemClone = exitIntentPopElem.cloneNode(true);
+    exitIntentPopElemTargetContainer.append(exitIntentPopElemClone);
+
+    // modal (preview)
+    let modalElemTargetContainer = document.querySelector('[data-polite-pop-configurable="modal"]');
+    let modalElemClone = modalElem.cloneNode(true);
+    modalElemClone.removeAttribute("id");
+    modalElemTargetContainer.append(modalElemClone);
+
+    // prevent form submit
+    document.querySelectorAll(".polite-pop__modal-form").forEach(formElem => {
+      formElem.addEventListener("submit", event => {
+        event.preventDefault();
+      });
+    });
+
+    // set quill content on polite pop
+    // also generate code whenever it changes
+    [mainPopElemClone, exitIntentPopElemClone, modalElemClone].forEach(el => {
+      let containerElem = el.closest(".configurator__item-container");
+      let quillElem = containerElem.querySelector(".quill-editor");
+      let textElem = el.querySelector(".polite-pop__pop-bubble-text") || el.querySelector(".polite-pop__modal-text");
+      let quill = new Quill(quillElem, quillOptions);
+      containerElem.quill = quill;
+      quill.on("text-change", (delta, oldDelta, source) => {
+        let html = quill.root.innerHTML;
+        textElem.innerHTML = html;
+        generateAndInsertCode();
+      });
+    });
+
+    // set other content on polite pop
+    // and generate code
+    document.querySelectorAll("[data-polite-pop-option]").forEach(configInputElem => {
+      configInputElem.addEventListener("input", event => {
+        // check if it edits on-screen polite pop content
+        if (configInputElem.hasAttribute("[data-polite-pop-edit-target]")) {
+          let selectorForTargetElem = configInputElem.getAttribute("data-polite-pop-edit-target");
+          let targetElem = document.querySelector(selectorForTargetElem);
+          targetElem.innerText = configInputElem.value;
+        }
+
+        generateAndInsertCode();
+      });
+    });
   }
-}
-
-eventEmitter.on("PolitePop: rendered", () => {
-  let mainPopElem = document.querySelector(".polite-pop__pop--main");
-  let exitIntentPopElem = document.querySelector(".polite-pop__pop--exit-intent");
-  let modalElem = document.querySelector(".polite-pop__modal");
-
-  // main pop (preview)
-  let mainPopElemTargetContainer = document.querySelector('[data-polite-pop-configurable="main-pop"]');
-  let mainPopElemClone = mainPopElem.cloneNode(true);
-  mainPopElemTargetContainer.append(mainPopElemClone);
-
-  // exit intent pop (preview)
-  let exitIntentPopElemTargetContainer = document.querySelector('[data-polite-pop-configurable="exit-intent"]');
-  let exitIntentPopElemClone = exitIntentPopElem.cloneNode(true);
-  exitIntentPopElemTargetContainer.append(exitIntentPopElemClone);
-
-  // modal (preview)
-  let modalElemTargetContainer = document.querySelector('[data-polite-pop-configurable="modal"]');
-  let modalElemClone = modalElem.cloneNode(true);
-  modalElemClone.removeAttribute("id");
-  modalElemTargetContainer.append(modalElemClone);
-
-  // prevent form submit
-  document.querySelectorAll(".polite-pop__modal-form").forEach(formElem => {
-    formElem.addEventListener("submit", event => {
-      event.preventDefault();
-    });
-  });
-
-
-  // set quill content on polite pop
-  // also generate code whenever it changes
-  [mainPopElemClone, exitIntentPopElemClone, modalElemClone].forEach(el => {
-    let containerElem = el.closest(".configurator__item-container");
-    let quillElem = containerElem.querySelector(".quill-editor");
-    let textElem = el.querySelector(".polite-pop__pop-bubble-text") || el.querySelector(".polite-pop__modal-text");
-    let quill = new Quill(quillElem, quillOptions);
-    containerElem.quill = quill;
-    quill.on("text-change", (delta, oldDelta, source) => {
-      let html = quill.root.innerHTML;
-      textElem.innerHTML = html;
-      generateAndInsertCode();
-    });
-  });
-
-  // set other content on polite pop
-  // and generate code
-  document.querySelectorAll("[data-polite-pop-option]").forEach(configInputElem => {
-    configInputElem.addEventListener("input", event => {
-      // check if it edits on-screen polite pop content
-      if (configInputElem.hasAttribute("[data-polite-pop-edit-target]")) {
-        let selectorForTargetElem = configInputElem.getAttribute("data-polite-pop-edit-target");
-        let targetElem = document.querySelector(selectorForTargetElem);
-        targetElem.innerText = configInputElem.value;
-      }
-
-      generateAndInsertCode();
-    });
-  });
-
 });
+
 
 function generateAndInsertCode () {
   let copyableCode = generateCode();

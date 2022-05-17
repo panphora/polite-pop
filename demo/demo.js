@@ -3,60 +3,39 @@ document.body.insertAdjacentHTML("beforeend", circularProgressHtml({
   politePopScrollPercentageRequired: 50,
   politePopTimeInSecondsRequired: 10
 }));
+let setTimingProgress = initCircularProgress(document.querySelector(".circular-progress__circle--timing"));
+let setScrollProgress = initCircularProgress(document.querySelector(".circular-progress__circle--scroll"));
 
-// event emitter
-if (!window._globalEventEmitter) {
-  window._globalEventEmitter = {};
-}
-var eventEmitter = {
-  on(namespace, callback) {
-    if (window._globalEventEmitter[namespace]) {
-      window._globalEventEmitter[namespace].push(callback);
-    } else {
-      window._globalEventEmitter[namespace] = [callback];
-    }
+PolitePop({
+  debug: true,
+  politePopScrollPercentageRequired: 50,
+  politePopTimeInSecondsRequired: 10,
+  exitIntentPopScrollPercentageRequired: 0,
+  exitIntentPopTimeInSecondsRequired: 10,
+  minScrollDistanceInPixelsRequired: 0,
+  politePopHtml: "Hey, I've been cooking up something cool. Want to get a peek?",
+  exitIntentPopHtml: "Want to hear about the next awesome thing I’m working on?",
+  modalHtml: "<p>Go beyond social newsfeeds and explore the wild, undiscovered web.</p><p>Join my weekly newsletter where you’ll see:</p><ul><li>Evolving ideas in techno-spirituality</li><li>Life-affirming art that will help you grow</li><li>New ways of communicating on the web</li></ul><p>My mission is to make the web more fun<i>!</i> 🤪</p>",
+  onBelowMinScreenWidth: () => {
+    // hide main progress bar
+    document.querySelector(".circular-progress__main-container").style.display = "none";
+
+    // set up correct notes
+    hidePopDescriptionNote();
+    hidePopExitDescriptionNote();
+    showNoMobileSupportNote();
   },
-  emit(namespace, ...args) {
-    let callbacks = window._globalEventEmitter[namespace];
-    if (callbacks) {
-      callbacks.forEach(callback => callback(...args));
-    }
-  }
-}
-
-// mobile
-eventEmitter.on("PolitePop: isBelowMinScreenWidth", () => {
-  // hide main progress bar
-  document.querySelector(".circular-progress__main-container").style.display = "none";
-
-  // set up correct notes
-  hidePopDescriptionNote();
-  hidePopExitDescriptionNote();
-  showNoMobileSupportNote();
-});
-
-eventEmitter.on("PolitePop: rendered", () => {
-  document.querySelector(".polite-pop__modal-form").insertAdjacentHTML("beforeend", `<div class="polite-pop__modal-form-submission-note">This form won't subscribe you to anything</div>`);
-});
-
-// circular progress listeners
-var setTimingProgress = initCircularProgress(document.querySelector(".circular-progress__circle--timing"));
-var setScrollProgress = initCircularProgress(document.querySelector(".circular-progress__circle--scroll"));
-eventEmitter.on("PolitePop: timingProgress", setTimingProgress);
-eventEmitter.on("PolitePop: scrollProgress", setScrollProgress);
-
-// progress listeners
-eventEmitter.on("PolitePop: Popped!", function () {
-  popPoppedNotes();
-});
-eventEmitter.on("PolitePop: exitIntentRequirementsMet", function () {
-  hidePopExitDescriptionNote();
-  showExitIntentNote();
-});
-
-// wasPolitePopSeenRecently
-eventEmitter.on("PolitePop: wasPolitePopSeenRecently", wasPolitePopSeenRecently => {
-  if (wasPolitePopSeenRecently) {
+  onRendered: () => {
+    document.querySelector(".polite-pop__modal-form").insertAdjacentHTML("beforeend", `<div class="polite-pop__modal-form-submission-note">This form won't subscribe you to anything</div>`);
+  },
+  onTimingProgress: setTimingProgress,
+  onScrollProgress: setScrollProgress,
+  onPopped: popPoppedNotes,
+  onExitIntentRequirementsMet: () => {
+    hidePopExitDescriptionNote();
+    showExitIntentNote();
+  },
+  onPopSeenRecently: () => {
     // hide main progress bar
     document.querySelector(".circular-progress__main-container").style.display = "none";
 
@@ -69,7 +48,7 @@ eventEmitter.on("PolitePop: wasPolitePopSeenRecently", wasPolitePopSeenRecently 
     document.querySelector(".circular-progress .ocean-wave-button--restart-demo").addEventListener("click", function (event) {
       localStorage.removeItem("POLITE_POP_LAST_SEEN_DATE");
       window.location.reload();
-    });
+    });  
   }
 });
 
@@ -85,7 +64,7 @@ document.addEventListener('keydown', event => {
     arrowKeysPressed += event.key;
 
     if (arrowKeysPressed === "ArrowLeftArrowRightArrowLeftArrowRight") {
-      eventEmitter.emit("PolitePop: skipTimingRequirements");
+      PolitePop.skipTimingRequirements();
     }
   } else {
     arrowKeysPressed = "";

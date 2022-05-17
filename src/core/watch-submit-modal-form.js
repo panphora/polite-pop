@@ -3,7 +3,7 @@ import sendToEmailPlatform from '../utils/email-platform';
 
 export default function init ({
   signupFormAction,
-  newEmailSignup,
+  onNewEmailSignup,
   newEmailSignupSuccessMessage,
   newEmailSignupErrorMessage
 }) {
@@ -18,14 +18,14 @@ export default function init ({
     if (typeof signupFormAction === "string" && signupFormAction.length > 4) {
       sendToEmailPlatform({
         signupFormAction,
-        newEmailSignup,
+        onNewEmailSignup,
         newEmailSignupSuccessMessage,
         newEmailSignupErrorMessage,
         firstName, 
         email
       });
     } else {
-      newEmailSignup({firstName, email, wasSuccessful: false});
+      onNewEmailSignup({firstName, email, wasSuccessful: false});
     }
   });
 }

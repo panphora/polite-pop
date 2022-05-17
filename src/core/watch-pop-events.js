@@ -1,12 +1,13 @@
+import globalVariables from "../global-variables";
 import MicroModal from 'micromodal';
+import onExitIntent from "../utils/exit-intent";
 import {
   hideMainPop,
-  hideExitIntentPop
+  hideExitIntentPop,
+  showExitIntentPop
 } from "../utils/show-hide";
-import eventEmitter from "../utils/event-emitter";
-import globals from "../globals";
 
-export default function init () {
+export default function init ({onPopped}) {
   let modalOptions = {
     disableScroll: true,
     onShow: modal => {
@@ -50,14 +51,19 @@ export default function init () {
   // if pop is seen in a different tab, don't pop one up in this tab too
   window.addEventListener('storage', (e) => {
     if (e.key === "POLITE_POP_LAST_SEEN_DATE" && window.PolitePop) {
-      globals.wasMainPopPopped = true;
-      globals.wasExitIntentPopPopped = true;
+      globalVariables.wasMainPopPopped = true;
+      globalVariables.wasExitIntentPopPopped = true;
     }
   });
 
-  eventEmitter.on("PolitePop: skipTimingRequirements", () => {
-    globals.timingRequirementMet = true;
-    globals.exitIntentTimingRequirementMet = true;
+  onExitIntent(() => {
+    if (globalVariables.wasMainPopPopped || globalVariables.wasExitIntentPopPopped) {
+      return;
+    }
+
+    if (globalVariables.exitIntentTimingRequirementMet && globalVariables.exitIntentScrollRequirementMet) {
+      showExitIntentPop({onPopped});
+    }
   });
 }
 

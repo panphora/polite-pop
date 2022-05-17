@@ -2,62 +2,66 @@ import modalHtml from "./html/modal";
 import exitIntentPopHtml from "./html/exit-intent-pop";
 import mainPolitePopHtml from "./html/main-pop";
 
-import globals from "globals";
+import globalVariables from "./global-variables";
 
 import domReady from "./utils/dom-ready";
-import eventEmitter from "./utils/event-emitter";
 import isBelowMinScreenWidth from "./utils/is-below-min-screen-width";
 import toastNotification from "./utils/toast-notification";
 import reset from "./utils/reset";
 
 import initWatchTiming from "./core/watch-timing";
-import initWatchClickPopButtons from "./core/watch-pop-events";
+import initWatchPopEvents from "./core/watch-pop-events";
 import initWatchScroll from "./core/watch-scroll";
 import initWatchSubmitModalForm from "./core/watch-submit-modal-form";
 
-window.PolitePop = function (options = {}) {
-  let isOldBrowser = !Array.from;
-  if (isOldBrowser) {
-    eventEmitter.emit("PolitePop: isOldBrowser", isOldBrowser);
+let politePopOptions = {};
+let defaultOptions = {
+  debug: false,
+  character: "hedgehog", // more coming soon!
+  politePopEnabled: true, // not supported (yet!)
+  politePopHtml: "<p>Hey, I've been cooking up something cool. Want to get a peek?</p>",
+  politePopYesText: "Yeah sure!",
+  politePopNoText: "No thanks",
+  politePopPosition: "left", // not supported (yet!)
+  politePopScrollPercentageRequired: 50,
+  politePopTimeInSecondsRequired: 10,
+  exitIntentPopEnabled: true, // not supported (yet!)
+  exitIntentPopHtml: "<p>Want to hear about the next awesome thing I’m working on?</p>",
+  exitIntentPopYesText: "Yeah sure!",
+  exitIntentPopNoText: "No thanks",
+  exitIntentPopPosition: "right", // not supported (yet!)
+  exitIntentPopScrollPercentageRequired: 0,
+  exitIntentPopTimeInSecondsRequired: 10,
+  modalHtml: "<p>Go beyond social newsfeeds and explore the wild, undiscovered web.</p><p>Join my weekly newsletter where you’ll see:</p><ul><li>Evolving ideas in techno-spirituality</li><li>Life-affirming art that will help you grow</li><li>New ways of communicating on the web</li></ul><p>My mission is to make the web more fun<em>!</em> 🤪</p>",
+  modalSubscribeButtonText: "Subscribe",
+  signupFormAction: "",
+  newEmailSignupSuccessMessage: "Success! You signed up! 🎉",
+  newEmailSignupErrorMessage: "Error. Signup failed.",
+  daysToWaitBeforeDisplayingAgain: 3,
+  minScreenWidthInPixelsRequired: 1000,
+  minScrollDistanceInPixelsRequired: 500,
+  onNewEmailSignup: ({wasSuccessful, email, firstName}) => {
+    if (politePopOptions.debug) {
+      console.log(`${firstName} signed up with email ${email}`);
+    }
+  },
+  onPopSeenRecently: () => {},
+  onBelowMinScreenWidth: () => {},
+  onRendered: () => {},
+  onTimingProgress: () => {},
+  onScrollProgress: () => {},
+  onExitIntentRequirementsMet: () => {},
+  onPopped: () => {}
+};
 
+window.PolitePop = function (options = {}) {
+  var isOldBrowser = !Array.from;
+  if (isOldBrowser) {
     if (options.debug) {
       console.warn("Polite Pop not supported on older browsers");
     }
     return;
   }
-
-  let politePopOptions = {};
-  let defaultOptions = {
-    debug: false,
-    character: "hedgehog", // more coming soon!
-    politePopEnabled: true, // not supported (yet!)
-    politePopHtml: "<p>Hey, I've been cooking up something cool. Want to get a peek?</p>",
-    politePopYesText: "Yeah sure!",
-    politePopNoText: "No thanks",
-    politePopPosition: "left", // not supported (yet!)
-    politePopScrollPercentageRequired: 50,
-    politePopTimeInSecondsRequired: 10,
-    exitIntentPopEnabled: true, // not supported (yet!)
-    exitIntentPopHtml: "<p>Want to hear about the next awesome thing I’m working on?</p>",
-    exitIntentPopYesText: "Yeah sure!",
-    exitIntentPopNoText: "No thanks",
-    exitIntentPopPosition: "right", // not supported (yet!)
-    exitIntentPopScrollPercentageRequired: 0,
-    exitIntentPopTimeInSecondsRequired: 10,
-    modalHtml: "<p>Go beyond social newsfeeds and explore the wild, undiscovered web.</p><p>Join my weekly newsletter where you’ll see:</p><ul><li>Evolving ideas in techno-spirituality</li><li>Life-affirming art that will help you grow</li><li>New ways of communicating on the web</li></ul><p>My mission is to make the web more fun<em>!</em> 🤪</p>",
-    modalSubscribeButtonText: "Subscribe",
-    signupFormAction: "",
-    newEmailSignup: ({wasSuccessful, email, firstName}) => {
-      if (politePopOptions.debug) {
-        console.log(`${firstName} signed up with email ${email}`);
-      }
-    },
-    newEmailSignupSuccessMessage: "Success! You signed up! 🎉",
-    newEmailSignupErrorMessage: "Error. Signup failed.",
-    daysToWaitBeforeDisplayingAgain: 3,
-    minScreenWidthInPixelsRequired: 1000,
-    minScrollDistanceInPixelsRequired: 500
-  };
 
   Object.assign(politePopOptions, defaultOptions, options);
 
@@ -68,7 +72,7 @@ window.PolitePop = function (options = {}) {
     // is time between now and when Polite Pop was last seen within `daysToWaitBeforeDisplayingAgain`
     let wasPolitePopSeenRecently = Date.now() - politePopLastSeenMs < (dayMs * politePopOptions.daysToWaitBeforeDisplayingAgain);
     if (wasPolitePopSeenRecently) {
-      eventEmitter.emit("PolitePop: wasPolitePopSeenRecently", wasPolitePopSeenRecently);
+      politePopOptions.onPopSeenRecently();
 
       if (politePopOptions.debug) {
         console.warn(`Polite Pop won't display for ${politePopOptions.daysToWaitBeforeDisplayingAgain} more days\n\nRun PolitePop.reset() to reset it.`);
@@ -78,7 +82,7 @@ window.PolitePop = function (options = {}) {
   }
 
   if (isBelowMinScreenWidth(politePopOptions)) {
-    eventEmitter.emit("PolitePop: isBelowMinScreenWidth");
+    politePopOptions.onBelowMinScreenWidth();
 
     if (politePopOptions.debug) {
       console.warn("Polite Pop won't display because screen width is below " + politePopOptions.minScreenWidthInPixelsRequired + "px");
@@ -97,22 +101,25 @@ window.PolitePop = function (options = {}) {
     document.body.insertAdjacentHTML("beforeend", politePopFullHtml);
 
     initWatchTiming(politePopOptions);
-    initWatchClickPopButtons();
+    initWatchPopEvents(politePopOptions);
     initWatchScroll(politePopOptions);
     initWatchSubmitModalForm(politePopOptions);
 
-    eventEmitter.emit("PolitePop: rendered");
+    politePopOptions.onRendered();
   });
-
-  return {
-    toastNotification,
-    options: politePopOptions,
-    defaultOptions,
-    reset
-  };
 }
 
-window.PolitePop.reset = reset;
+Object.assign(window.PolitePop, {
+  toastNotification,
+  options: politePopOptions,
+  defaultOptions,
+  reset,
+  globalVariables,
+  skipTimingRequirements: () => {
+    globalVariables.timingRequirementMet = true;
+    globalVariables.exitIntentTimingRequirementMet = true;
+  }
+});
 
 
 

@@ -1,4 +1,4 @@
-let globals = {
+let globalVariables = {
   scrollRequirementMet: false,
   timingRequirementMet: false,
   exitIntentScrollRequirementMet: false,
@@ -7,4 +7,4 @@ let globals = {
   wasExitIntentPopPopped: false
 };
 
-export default globals;
+export default globalVariables;

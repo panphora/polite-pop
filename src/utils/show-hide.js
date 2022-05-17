@@ -1,12 +1,11 @@
-import globals from "../globals";
-import eventEmitter from "./event-emitter";
+import globalVariables from "../global-variables";
 
-export function showMainPop () {
+export function showMainPop ({onPopped}) {
   let mainPopElem = document.querySelector(".polite-pop__pop--main");
 
-  globals.wasMainPopPopped = true;
+  globalVariables.wasMainPopPopped = true;
   mainPopElem.classList.add("animate");
-  eventEmitter.emit("PolitePop: Popped!");
+  onPopped();
 
   localStorage.setItem("POLITE_POP_LAST_SEEN_DATE", Date.now());
 }
@@ -15,15 +14,14 @@ export function hideMainPop () {
   let mainPopElem = document.querySelector(".polite-pop__pop--main");
 
   mainPopElem.classList.remove("animate");
-  eventEmitter.emit("PolitePop: Popped!");
 }
 
-export function showExitIntentPop () {
+export function showExitIntentPop ({onPopped}) {
   let exitIntentPopElem = document.querySelector(".polite-pop__pop--exit-intent.polite-pop__pop--right");
 
-  globals.wasExitIntentPopPopped = true;
+  globalVariables.wasExitIntentPopPopped = true;
   exitIntentPopElem.classList.add("animate");
-  eventEmitter.emit("PolitePop: Popped!");
+  onPopped();
 
   localStorage.setItem("POLITE_POP_LAST_SEEN_DATE", Date.now());
 }
@@ -32,7 +30,6 @@ export function hideExitIntentPop () {
   let exitIntentPopElem = document.querySelector(".polite-pop__pop--exit-intent.polite-pop__pop--right");
 
   exitIntentPopElem.classList.remove("animate");
-  eventEmitter.emit("PolitePop: Popped!");
 }
 
 

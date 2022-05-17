@@ -13,7 +13,7 @@ let emailPlatforms = [
 
 export default function sendToEmailPlatform ({
   signupFormAction,
-  newEmailSignup,
+  onNewEmailSignup,
   newEmailSignupSuccessMessage,
   newEmailSignupErrorMessage,
   firstName, 
@@ -27,7 +27,7 @@ export default function sendToEmailPlatform ({
       signupFormAction, 
       onSuccess: () => {
         toastNotification(newEmailSignupSuccessMessage);
-        newEmailSignup({
+        onNewEmailSignup({
           firstName,
           email,
           wasSuccessful: true
@@ -35,7 +35,7 @@ export default function sendToEmailPlatform ({
       }, 
       onError: () => {
         toastNotification(newEmailSignupErrorMessage, {backgroundColor: "#c41f33"});
-        newEmailSignup({
+        onNewEmailSignup({
           firstName,
           email,
           wasSuccessful: false

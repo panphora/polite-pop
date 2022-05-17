@@ -1,4 +1,4 @@
-import globals from "../globals";
+import globalVariables from "../global-variables";
 import {updateTimingProgress} from "../utils/update-loop";
 import throttle from "../utils/throttle";
 
@@ -21,7 +21,13 @@ set page to not active when
 
 */
 
-export default function init ({politePopTimeInSecondsRequired, exitIntentPopTimeInSecondsRequired}) {
+export default function init ({
+  politePopTimeInSecondsRequired, 
+  exitIntentPopTimeInSecondsRequired,
+  onTimingProgress,
+  onExitIntentRequirementsMet,
+  onPopped
+}) {
   let isPageActive = true;
   let lastPageActiveTime = new Date().getTime();
   let totalActiveSecondsOnPage = 0;
@@ -32,7 +38,14 @@ export default function init ({politePopTimeInSecondsRequired, exitIntentPopTime
         let secondsSincePageLastActive = (new Date().getTime() - lastPageActiveTime) / 1000;
         totalActiveSecondsOnPage += secondsSincePageLastActive;
 
-        updateTimingProgress({totalActiveSecondsOnPage, politePopTimeInSecondsRequired, exitIntentPopTimeInSecondsRequired});
+        updateTimingProgress({
+          totalActiveSecondsOnPage, 
+          politePopTimeInSecondsRequired, 
+          exitIntentPopTimeInSecondsRequired,
+          onTimingProgress,
+          onExitIntentRequirementsMet,
+          onPopped
+        });
       }
 
       lastPageActiveTime = new Date().getTime();
@@ -40,7 +53,7 @@ export default function init ({politePopTimeInSecondsRequired, exitIntentPopTime
       lastPageActiveTime = null;
     }
 
-    if (globals.timingRequirementMet) {
+    if (globalVariables.timingRequirementMet) {
       clearInterval(updateTimingIntervalTimer);
     }
   }, 200);
