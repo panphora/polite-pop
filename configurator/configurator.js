@@ -118,7 +118,7 @@ function generateAndInsertCode () {
 }
 
 function generateCode () {
-  let politePopScript = `&lt;script src="https://cdn.politepop.com/v1.0.0-beta/polite-pop.js"&gt;&lt;/script&gt;`;
+  let politePopScript = `&lt;script src="https://cdn.politepop.com/v1.2.4-beta/polite-pop.js"&gt;&lt;/script&gt;`;
 
   let optionsJson = JSON.stringify(getGeneratedOptions(), null, 2);
   let optionsNoQuotes = optionsJson.replace(/"([^"]+)":/g, '$1:');

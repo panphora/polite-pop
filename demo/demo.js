@@ -162,7 +162,7 @@ function initCircularProgress (progressElem) {
 function circularProgressHtml ({politePopScrollPercentageRequired, politePopTimeInSecondsRequired}) {
   return `<div class="circular-progress">
   <div class="circular-progress__heading">
-    <img src="https://cdn.politepop.com/v1.0.0-beta/images/demo-logo.png?v=11">
+    <img src="https://cdn.politepop.com/v1.2.4-beta/images/demo-logo.png?v=11">
   </div>
   <div class="circular-progress__main-container">
     <div class="circular-progress__note">

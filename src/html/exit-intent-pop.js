@@ -3,11 +3,11 @@ export default function html ({exitIntentPopHtml, exitIntentPopYesText, exitInte
   <div class="polite-pop__pop-hedgie-row">
     <img
       class="polite-pop__pop-hedgie polite-pop__pop-hedgie--plz-wait"
-      src="https://cdn.politepop.com/v1.0.0-beta/images/hedgie/plz-wait-left-handed.png"
+      src="https://cdn.politepop.com/v1.2.4-beta/images/hedgie/plz-wait-left-handed.png"
     />
     <img
       class="polite-pop__pop-hedgie polite-pop__pop-hedgie--got-bored"
-      src="https://cdn.politepop.com/v1.0.0-beta/images/hedgie/got-bored-left-handed.png"
+      src="https://cdn.politepop.com/v1.2.4-beta/images/hedgie/got-bored-left-handed.png"
     />
   </div>
   <div class="polite-pop__pop-bubble">
