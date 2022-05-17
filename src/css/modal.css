@@ -1,3 +1,5 @@
+/*! POLITE POP - MODAL STYLES */
+
 .polite-pop__modal, .polite-pop__modal * {
   font-size: 21px;
   font-weight: 500;
@@ -210,8 +212,6 @@
   from { transform: translateY(15%); }
   to { transform: translateY(0); }
 }
-
-
 
 
 

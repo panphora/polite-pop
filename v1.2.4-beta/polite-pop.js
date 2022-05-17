@@ -8,7 +8,1606 @@
  *
  * v1.2.4-beta
  *******************************************************!*/
- (()=>{var ve=Object.create;var U=Object.defineProperty;var Se=Object.getOwnPropertyDescriptor;var ye=Object.getOwnPropertyNames;var Me=Object.getPrototypeOf,Te=Object.prototype.hasOwnProperty;var j=(a,e)=>()=>(e||a((e={exports:{}}).exports,e),e.exports);var Pe=(a,e,l,s)=>{if(e&&typeof e=="object"||typeof e=="function")for(let t of ye(e))!Te.call(a,t)&&t!==l&&U(a,t,{get:()=>e[t],enumerable:!(s=Se(e,t))||s.enumerable});return a};var Le=(a,e,l)=>(l=a!=null?ve(Me(a)):{},Pe(e||!a||!a.__esModule?U(l,"default",{value:a,enumerable:!0}):l,a));var $=j((Ve,Ie)=>{Ie.exports={builtin:{Array:!1,ArrayBuffer:!1,Atomics:!1,BigInt:!1,BigInt64Array:!1,BigUint64Array:!1,Boolean:!1,constructor:!1,DataView:!1,Date:!1,decodeURI:!1,decodeURIComponent:!1,encodeURI:!1,encodeURIComponent:!1,Error:!1,escape:!1,eval:!1,EvalError:!1,Float32Array:!1,Float64Array:!1,Function:!1,globalThis:!1,hasOwnProperty:!1,Infinity:!1,Int16Array:!1,Int32Array:!1,Int8Array:!1,isFinite:!1,isNaN:!1,isPrototypeOf:!1,JSON:!1,Map:!1,Math:!1,NaN:!1,Number:!1,Object:!1,parseFloat:!1,parseInt:!1,Promise:!1,propertyIsEnumerable:!1,Proxy:!1,RangeError:!1,ReferenceError:!1,Reflect:!1,RegExp:!1,Set:!1,SharedArrayBuffer:!1,String:!1,Symbol:!1,SyntaxError:!1,toLocaleString:!1,toString:!1,TypeError:!1,Uint16Array:!1,Uint32Array:!1,Uint8Array:!1,Uint8ClampedArray:!1,undefined:!1,unescape:!1,URIError:!1,valueOf:!1,WeakMap:!1,WeakSet:!1},es5:{Array:!1,Boolean:!1,constructor:!1,Date:!1,decodeURI:!1,decodeURIComponent:!1,encodeURI:!1,encodeURIComponent:!1,Error:!1,escape:!1,eval:!1,EvalError:!1,Function:!1,hasOwnProperty:!1,Infinity:!1,isFinite:!1,isNaN:!1,isPrototypeOf:!1,JSON:!1,Math:!1,NaN:!1,Number:!1,Object:!1,parseFloat:!1,parseInt:!1,propertyIsEnumerable:!1,RangeError:!1,ReferenceError:!1,RegExp:!1,String:!1,SyntaxError:!1,toLocaleString:!1,toString:!1,TypeError:!1,undefined:!1,unescape:!1,URIError:!1,valueOf:!1},es2015:{Array:!1,ArrayBuffer:!1,Boolean:!1,constructor:!1,DataView:!1,Date:!1,decodeURI:!1,decodeURIComponent:!1,encodeURI:!1,encodeURIComponent:!1,Error:!1,escape:!1,eval:!1,EvalError:!1,Float32Array:!1,Float64Array:!1,Function:!1,hasOwnProperty:!1,Infinity:!1,Int16Array:!1,Int32Array:!1,Int8Array:!1,isFinite:!1,isNaN:!1,isPrototypeOf:!1,JSON:!1,Map:!1,Math:!1,NaN:!1,Number:!1,Object:!1,parseFloat:!1,parseInt:!1,Promise:!1,propertyIsEnumerable:!1,Proxy:!1,RangeError:!1,ReferenceError:!1,Reflect:!1,RegExp:!1,Set:!1,String:!1,Symbol:!1,SyntaxError:!1,toLocaleString:!1,toString:!1,TypeError:!1,Uint16Array:!1,Uint32Array:!1,Uint8Array:!1,Uint8ClampedArray:!1,undefined:!1,unescape:!1,URIError:!1,valueOf:!1,WeakMap:!1,WeakSet:!1},es2017:{Array:!1,ArrayBuffer:!1,Atomics:!1,Boolean:!1,constructor:!1,DataView:!1,Date:!1,decodeURI:!1,decodeURIComponent:!1,encodeURI:!1,encodeURIComponent:!1,Error:!1,escape:!1,eval:!1,EvalError:!1,Float32Array:!1,Float64Array:!1,Function:!1,hasOwnProperty:!1,Infinity:!1,Int16Array:!1,Int32Array:!1,Int8Array:!1,isFinite:!1,isNaN:!1,isPrototypeOf:!1,JSON:!1,Map:!1,Math:!1,NaN:!1,Number:!1,Object:!1,parseFloat:!1,parseInt:!1,Promise:!1,propertyIsEnumerable:!1,Proxy:!1,RangeError:!1,ReferenceError:!1,Reflect:!1,RegExp:!1,Set:!1,SharedArrayBuffer:!1,String:!1,Symbol:!1,SyntaxError:!1,toLocaleString:!1,toString:!1,TypeError:!1,Uint16Array:!1,Uint32Array:!1,Uint8Array:!1,Uint8ClampedArray:!1,undefined:!1,unescape:!1,URIError:!1,valueOf:!1,WeakMap:!1,WeakSet:!1},browser:{AbortController:!1,AbortSignal:!1,addEventListener:!1,alert:!1,AnalyserNode:!1,Animation:!1,AnimationEffectReadOnly:!1,AnimationEffectTiming:!1,AnimationEffectTimingReadOnly:!1,AnimationEvent:!1,AnimationPlaybackEvent:!1,AnimationTimeline:!1,applicationCache:!1,ApplicationCache:!1,ApplicationCacheErrorEvent:!1,atob:!1,Attr:!1,Audio:!1,AudioBuffer:!1,AudioBufferSourceNode:!1,AudioContext:!1,AudioDestinationNode:!1,AudioListener:!1,AudioNode:!1,AudioParam:!1,AudioProcessingEvent:!1,AudioScheduledSourceNode:!1,"AudioWorkletGlobalScope ":!1,AudioWorkletNode:!1,AudioWorkletProcessor:!1,BarProp:!1,BaseAudioContext:!1,BatteryManager:!1,BeforeUnloadEvent:!1,BiquadFilterNode:!1,Blob:!1,BlobEvent:!1,blur:!1,BroadcastChannel:!1,btoa:!1,BudgetService:!1,ByteLengthQueuingStrategy:!1,Cache:!1,caches:!1,CacheStorage:!1,cancelAnimationFrame:!1,cancelIdleCallback:!1,CanvasCaptureMediaStreamTrack:!1,CanvasGradient:!1,CanvasPattern:!1,CanvasRenderingContext2D:!1,ChannelMergerNode:!1,ChannelSplitterNode:!1,CharacterData:!1,clearInterval:!1,clearTimeout:!1,clientInformation:!1,ClipboardEvent:!1,close:!1,closed:!1,CloseEvent:!1,Comment:!1,CompositionEvent:!1,confirm:!1,console:!1,ConstantSourceNode:!1,ConvolverNode:!1,CountQueuingStrategy:!1,createImageBitmap:!1,Credential:!1,CredentialsContainer:!1,crypto:!1,Crypto:!1,CryptoKey:!1,CSS:!1,CSSConditionRule:!1,CSSFontFaceRule:!1,CSSGroupingRule:!1,CSSImportRule:!1,CSSKeyframeRule:!1,CSSKeyframesRule:!1,CSSMediaRule:!1,CSSNamespaceRule:!1,CSSPageRule:!1,CSSRule:!1,CSSRuleList:!1,CSSStyleDeclaration:!1,CSSStyleRule:!1,CSSStyleSheet:!1,CSSSupportsRule:!1,CustomElementRegistry:!1,customElements:!1,CustomEvent:!1,DataTransfer:!1,DataTransferItem:!1,DataTransferItemList:!1,defaultstatus:!1,defaultStatus:!1,DelayNode:!1,DeviceMotionEvent:!1,DeviceOrientationEvent:!1,devicePixelRatio:!1,dispatchEvent:!1,document:!1,Document:!1,DocumentFragment:!1,DocumentType:!1,DOMError:!1,DOMException:!1,DOMImplementation:!1,DOMMatrix:!1,DOMMatrixReadOnly:!1,DOMParser:!1,DOMPoint:!1,DOMPointReadOnly:!1,DOMQuad:!1,DOMRect:!1,DOMRectReadOnly:!1,DOMStringList:!1,DOMStringMap:!1,DOMTokenList:!1,DragEvent:!1,DynamicsCompressorNode:!1,Element:!1,ErrorEvent:!1,event:!1,Event:!1,EventSource:!1,EventTarget:!1,external:!1,fetch:!1,File:!1,FileList:!1,FileReader:!1,find:!1,focus:!1,FocusEvent:!1,FontFace:!1,FontFaceSetLoadEvent:!1,FormData:!1,frameElement:!1,frames:!1,GainNode:!1,Gamepad:!1,GamepadButton:!1,GamepadEvent:!1,getComputedStyle:!1,getSelection:!1,HashChangeEvent:!1,Headers:!1,history:!1,History:!1,HTMLAllCollection:!1,HTMLAnchorElement:!1,HTMLAreaElement:!1,HTMLAudioElement:!1,HTMLBaseElement:!1,HTMLBodyElement:!1,HTMLBRElement:!1,HTMLButtonElement:!1,HTMLCanvasElement:!1,HTMLCollection:!1,HTMLContentElement:!1,HTMLDataElement:!1,HTMLDataListElement:!1,HTMLDetailsElement:!1,HTMLDialogElement:!1,HTMLDirectoryElement:!1,HTMLDivElement:!1,HTMLDListElement:!1,HTMLDocument:!1,HTMLElement:!1,HTMLEmbedElement:!1,HTMLFieldSetElement:!1,HTMLFontElement:!1,HTMLFormControlsCollection:!1,HTMLFormElement:!1,HTMLFrameElement:!1,HTMLFrameSetElement:!1,HTMLHeadElement:!1,HTMLHeadingElement:!1,HTMLHRElement:!1,HTMLHtmlElement:!1,HTMLIFrameElement:!1,HTMLImageElement:!1,HTMLInputElement:!1,HTMLLabelElement:!1,HTMLLegendElement:!1,HTMLLIElement:!1,HTMLLinkElement:!1,HTMLMapElement:!1,HTMLMarqueeElement:!1,HTMLMediaElement:!1,HTMLMenuElement:!1,HTMLMetaElement:!1,HTMLMeterElement:!1,HTMLModElement:!1,HTMLObjectElement:!1,HTMLOListElement:!1,HTMLOptGroupElement:!1,HTMLOptionElement:!1,HTMLOptionsCollection:!1,HTMLOutputElement:!1,HTMLParagraphElement:!1,HTMLParamElement:!1,HTMLPictureElement:!1,HTMLPreElement:!1,HTMLProgressElement:!1,HTMLQuoteElement:!1,HTMLScriptElement:!1,HTMLSelectElement:!1,HTMLShadowElement:!1,HTMLSlotElement:!1,HTMLSourceElement:!1,HTMLSpanElement:!1,HTMLStyleElement:!1,HTMLTableCaptionElement:!1,HTMLTableCellElement:!1,HTMLTableColElement:!1,HTMLTableElement:!1,HTMLTableRowElement:!1,HTMLTableSectionElement:!1,HTMLTemplateElement:!1,HTMLTextAreaElement:!1,HTMLTimeElement:!1,HTMLTitleElement:!1,HTMLTrackElement:!1,HTMLUListElement:!1,HTMLUnknownElement:!1,HTMLVideoElement:!1,IDBCursor:!1,IDBCursorWithValue:!1,IDBDatabase:!1,IDBFactory:!1,IDBIndex:!1,IDBKeyRange:!1,IDBObjectStore:!1,IDBOpenDBRequest:!1,IDBRequest:!1,IDBTransaction:!1,IDBVersionChangeEvent:!1,IdleDeadline:!1,IIRFilterNode:!1,Image:!1,ImageBitmap:!1,ImageBitmapRenderingContext:!1,ImageCapture:!1,ImageData:!1,indexedDB:!1,innerHeight:!1,innerWidth:!1,InputEvent:!1,IntersectionObserver:!1,IntersectionObserverEntry:!1,Intl:!1,isSecureContext:!1,KeyboardEvent:!1,KeyframeEffect:!1,KeyframeEffectReadOnly:!1,length:!1,localStorage:!1,location:!0,Location:!1,locationbar:!1,matchMedia:!1,MediaDeviceInfo:!1,MediaDevices:!1,MediaElementAudioSourceNode:!1,MediaEncryptedEvent:!1,MediaError:!1,MediaKeyMessageEvent:!1,MediaKeySession:!1,MediaKeyStatusMap:!1,MediaKeySystemAccess:!1,MediaList:!1,MediaQueryList:!1,MediaQueryListEvent:!1,MediaRecorder:!1,MediaSettingsRange:!1,MediaSource:!1,MediaStream:!1,MediaStreamAudioDestinationNode:!1,MediaStreamAudioSourceNode:!1,MediaStreamEvent:!1,MediaStreamTrack:!1,MediaStreamTrackEvent:!1,menubar:!1,MessageChannel:!1,MessageEvent:!1,MessagePort:!1,MIDIAccess:!1,MIDIConnectionEvent:!1,MIDIInput:!1,MIDIInputMap:!1,MIDIMessageEvent:!1,MIDIOutput:!1,MIDIOutputMap:!1,MIDIPort:!1,MimeType:!1,MimeTypeArray:!1,MouseEvent:!1,moveBy:!1,moveTo:!1,MutationEvent:!1,MutationObserver:!1,MutationRecord:!1,name:!1,NamedNodeMap:!1,NavigationPreloadManager:!1,navigator:!1,Navigator:!1,NetworkInformation:!1,Node:!1,NodeFilter:!1,NodeIterator:!1,NodeList:!1,Notification:!1,OfflineAudioCompletionEvent:!1,OfflineAudioContext:!1,offscreenBuffering:!1,OffscreenCanvas:!0,onabort:!0,onafterprint:!0,onanimationend:!0,onanimationiteration:!0,onanimationstart:!0,onappinstalled:!0,onauxclick:!0,onbeforeinstallprompt:!0,onbeforeprint:!0,onbeforeunload:!0,onblur:!0,oncancel:!0,oncanplay:!0,oncanplaythrough:!0,onchange:!0,onclick:!0,onclose:!0,oncontextmenu:!0,oncuechange:!0,ondblclick:!0,ondevicemotion:!0,ondeviceorientation:!0,ondeviceorientationabsolute:!0,ondrag:!0,ondragend:!0,ondragenter:!0,ondragleave:!0,ondragover:!0,ondragstart:!0,ondrop:!0,ondurationchange:!0,onemptied:!0,onended:!0,onerror:!0,onfocus:!0,ongotpointercapture:!0,onhashchange:!0,oninput:!0,oninvalid:!0,onkeydown:!0,onkeypress:!0,onkeyup:!0,onlanguagechange:!0,onload:!0,onloadeddata:!0,onloadedmetadata:!0,onloadstart:!0,onlostpointercapture:!0,onmessage:!0,onmessageerror:!0,onmousedown:!0,onmouseenter:!0,onmouseleave:!0,onmousemove:!0,onmouseout:!0,onmouseover:!0,onmouseup:!0,onmousewheel:!0,onoffline:!0,ononline:!0,onpagehide:!0,onpageshow:!0,onpause:!0,onplay:!0,onplaying:!0,onpointercancel:!0,onpointerdown:!0,onpointerenter:!0,onpointerleave:!0,onpointermove:!0,onpointerout:!0,onpointerover:!0,onpointerup:!0,onpopstate:!0,onprogress:!0,onratechange:!0,onrejectionhandled:!0,onreset:!0,onresize:!0,onscroll:!0,onsearch:!0,onseeked:!0,onseeking:!0,onselect:!0,onstalled:!0,onstorage:!0,onsubmit:!0,onsuspend:!0,ontimeupdate:!0,ontoggle:!0,ontransitionend:!0,onunhandledrejection:!0,onunload:!0,onvolumechange:!0,onwaiting:!0,onwheel:!0,open:!1,openDatabase:!1,opener:!1,Option:!1,origin:!1,OscillatorNode:!1,outerHeight:!1,outerWidth:!1,PageTransitionEvent:!1,pageXOffset:!1,pageYOffset:!1,PannerNode:!1,parent:!1,Path2D:!1,PaymentAddress:!1,PaymentRequest:!1,PaymentRequestUpdateEvent:!1,PaymentResponse:!1,performance:!1,Performance:!1,PerformanceEntry:!1,PerformanceLongTaskTiming:!1,PerformanceMark:!1,PerformanceMeasure:!1,PerformanceNavigation:!1,PerformanceNavigationTiming:!1,PerformanceObserver:!1,PerformanceObserverEntryList:!1,PerformancePaintTiming:!1,PerformanceResourceTiming:!1,PerformanceTiming:!1,PeriodicWave:!1,Permissions:!1,PermissionStatus:!1,personalbar:!1,PhotoCapabilities:!1,Plugin:!1,PluginArray:!1,PointerEvent:!1,PopStateEvent:!1,postMessage:!1,Presentation:!1,PresentationAvailability:!1,PresentationConnection:!1,PresentationConnectionAvailableEvent:!1,PresentationConnectionCloseEvent:!1,PresentationConnectionList:!1,PresentationReceiver:!1,PresentationRequest:!1,print:!1,ProcessingInstruction:!1,ProgressEvent:!1,PromiseRejectionEvent:!1,prompt:!1,PushManager:!1,PushSubscription:!1,PushSubscriptionOptions:!1,queueMicrotask:!1,RadioNodeList:!1,Range:!1,ReadableStream:!1,registerProcessor:!1,RemotePlayback:!1,removeEventListener:!1,Request:!1,requestAnimationFrame:!1,requestIdleCallback:!1,resizeBy:!1,ResizeObserver:!1,ResizeObserverEntry:!1,resizeTo:!1,Response:!1,RTCCertificate:!1,RTCDataChannel:!1,RTCDataChannelEvent:!1,RTCDtlsTransport:!1,RTCIceCandidate:!1,RTCIceGatherer:!1,RTCIceTransport:!1,RTCPeerConnection:!1,RTCPeerConnectionIceEvent:!1,RTCRtpContributingSource:!1,RTCRtpReceiver:!1,RTCRtpSender:!1,RTCSctpTransport:!1,RTCSessionDescription:!1,RTCStatsReport:!1,RTCTrackEvent:!1,screen:!1,Screen:!1,screenLeft:!1,ScreenOrientation:!1,screenTop:!1,screenX:!1,screenY:!1,ScriptProcessorNode:!1,scroll:!1,scrollbars:!1,scrollBy:!1,scrollTo:!1,scrollX:!1,scrollY:!1,SecurityPolicyViolationEvent:!1,Selection:!1,self:!1,ServiceWorker:!1,ServiceWorkerContainer:!1,ServiceWorkerRegistration:!1,sessionStorage:!1,setInterval:!1,setTimeout:!1,ShadowRoot:!1,SharedWorker:!1,SourceBuffer:!1,SourceBufferList:!1,speechSynthesis:!1,SpeechSynthesisEvent:!1,SpeechSynthesisUtterance:!1,StaticRange:!1,status:!1,statusbar:!1,StereoPannerNode:!1,stop:!1,Storage:!1,StorageEvent:!1,StorageManager:!1,styleMedia:!1,StyleSheet:!1,StyleSheetList:!1,SubtleCrypto:!1,SVGAElement:!1,SVGAngle:!1,SVGAnimatedAngle:!1,SVGAnimatedBoolean:!1,SVGAnimatedEnumeration:!1,SVGAnimatedInteger:!1,SVGAnimatedLength:!1,SVGAnimatedLengthList:!1,SVGAnimatedNumber:!1,SVGAnimatedNumberList:!1,SVGAnimatedPreserveAspectRatio:!1,SVGAnimatedRect:!1,SVGAnimatedString:!1,SVGAnimatedTransformList:!1,SVGAnimateElement:!1,SVGAnimateMotionElement:!1,SVGAnimateTransformElement:!1,SVGAnimationElement:!1,SVGCircleElement:!1,SVGClipPathElement:!1,SVGComponentTransferFunctionElement:!1,SVGDefsElement:!1,SVGDescElement:!1,SVGDiscardElement:!1,SVGElement:!1,SVGEllipseElement:!1,SVGFEBlendElement:!1,SVGFEColorMatrixElement:!1,SVGFEComponentTransferElement:!1,SVGFECompositeElement:!1,SVGFEConvolveMatrixElement:!1,SVGFEDiffuseLightingElement:!1,SVGFEDisplacementMapElement:!1,SVGFEDistantLightElement:!1,SVGFEDropShadowElement:!1,SVGFEFloodElement:!1,SVGFEFuncAElement:!1,SVGFEFuncBElement:!1,SVGFEFuncGElement:!1,SVGFEFuncRElement:!1,SVGFEGaussianBlurElement:!1,SVGFEImageElement:!1,SVGFEMergeElement:!1,SVGFEMergeNodeElement:!1,SVGFEMorphologyElement:!1,SVGFEOffsetElement:!1,SVGFEPointLightElement:!1,SVGFESpecularLightingElement:!1,SVGFESpotLightElement:!1,SVGFETileElement:!1,SVGFETurbulenceElement:!1,SVGFilterElement:!1,SVGForeignObjectElement:!1,SVGGElement:!1,SVGGeometryElement:!1,SVGGradientElement:!1,SVGGraphicsElement:!1,SVGImageElement:!1,SVGLength:!1,SVGLengthList:!1,SVGLinearGradientElement:!1,SVGLineElement:!1,SVGMarkerElement:!1,SVGMaskElement:!1,SVGMatrix:!1,SVGMetadataElement:!1,SVGMPathElement:!1,SVGNumber:!1,SVGNumberList:!1,SVGPathElement:!1,SVGPatternElement:!1,SVGPoint:!1,SVGPointList:!1,SVGPolygonElement:!1,SVGPolylineElement:!1,SVGPreserveAspectRatio:!1,SVGRadialGradientElement:!1,SVGRect:!1,SVGRectElement:!1,SVGScriptElement:!1,SVGSetElement:!1,SVGStopElement:!1,SVGStringList:!1,SVGStyleElement:!1,SVGSVGElement:!1,SVGSwitchElement:!1,SVGSymbolElement:!1,SVGTextContentElement:!1,SVGTextElement:!1,SVGTextPathElement:!1,SVGTextPositioningElement:!1,SVGTitleElement:!1,SVGTransform:!1,SVGTransformList:!1,SVGTSpanElement:!1,SVGUnitTypes:!1,SVGUseElement:!1,SVGViewElement:!1,TaskAttributionTiming:!1,Text:!1,TextDecoder:!1,TextEncoder:!1,TextEvent:!1,TextMetrics:!1,TextTrack:!1,TextTrackCue:!1,TextTrackCueList:!1,TextTrackList:!1,TimeRanges:!1,toolbar:!1,top:!1,Touch:!1,TouchEvent:!1,TouchList:!1,TrackEvent:!1,TransitionEvent:!1,TreeWalker:!1,UIEvent:!1,URL:!1,URLSearchParams:!1,ValidityState:!1,visualViewport:!1,VisualViewport:!1,VTTCue:!1,WaveShaperNode:!1,WebAssembly:!1,WebGL2RenderingContext:!1,WebGLActiveInfo:!1,WebGLBuffer:!1,WebGLContextEvent:!1,WebGLFramebuffer:!1,WebGLProgram:!1,WebGLQuery:!1,WebGLRenderbuffer:!1,WebGLRenderingContext:!1,WebGLSampler:!1,WebGLShader:!1,WebGLShaderPrecisionFormat:!1,WebGLSync:!1,WebGLTexture:!1,WebGLTransformFeedback:!1,WebGLUniformLocation:!1,WebGLVertexArrayObject:!1,WebSocket:!1,WheelEvent:!1,window:!1,Window:!1,Worker:!1,WritableStream:!1,XMLDocument:!1,XMLHttpRequest:!1,XMLHttpRequestEventTarget:!1,XMLHttpRequestUpload:!1,XMLSerializer:!1,XPathEvaluator:!1,XPathExpression:!1,XPathResult:!1,XSLTProcessor:!1},worker:{addEventListener:!1,applicationCache:!1,atob:!1,Blob:!1,BroadcastChannel:!1,btoa:!1,Cache:!1,caches:!1,clearInterval:!1,clearTimeout:!1,close:!0,console:!1,fetch:!1,FileReaderSync:!1,FormData:!1,Headers:!1,IDBCursor:!1,IDBCursorWithValue:!1,IDBDatabase:!1,IDBFactory:!1,IDBIndex:!1,IDBKeyRange:!1,IDBObjectStore:!1,IDBOpenDBRequest:!1,IDBRequest:!1,IDBTransaction:!1,IDBVersionChangeEvent:!1,ImageData:!1,importScripts:!0,indexedDB:!1,location:!1,MessageChannel:!1,MessagePort:!1,name:!1,navigator:!1,Notification:!1,onclose:!0,onconnect:!0,onerror:!0,onlanguagechange:!0,onmessage:!0,onoffline:!0,ononline:!0,onrejectionhandled:!0,onunhandledrejection:!0,performance:!1,Performance:!1,PerformanceEntry:!1,PerformanceMark:!1,PerformanceMeasure:!1,PerformanceNavigation:!1,PerformanceResourceTiming:!1,PerformanceTiming:!1,postMessage:!0,Promise:!1,queueMicrotask:!1,removeEventListener:!1,Request:!1,Response:!1,self:!0,ServiceWorkerRegistration:!1,setInterval:!1,setTimeout:!1,TextDecoder:!1,TextEncoder:!1,URL:!1,URLSearchParams:!1,WebSocket:!1,Worker:!1,WorkerGlobalScope:!1,XMLHttpRequest:!1},node:{__dirname:!1,__filename:!1,Buffer:!1,clearImmediate:!1,clearInterval:!1,clearTimeout:!1,console:!1,exports:!0,global:!1,Intl:!1,module:!1,process:!1,queueMicrotask:!1,require:!1,setImmediate:!1,setInterval:!1,setTimeout:!1,TextDecoder:!1,TextEncoder:!1,URL:!1,URLSearchParams:!1},commonjs:{exports:!0,global:!1,module:!1,require:!1},amd:{define:!1,require:!1},mocha:{after:!1,afterEach:!1,before:!1,beforeEach:!1,context:!1,describe:!1,it:!1,mocha:!1,run:!1,setup:!1,specify:!1,suite:!1,suiteSetup:!1,suiteTeardown:!1,teardown:!1,test:!1,xcontext:!1,xdescribe:!1,xit:!1,xspecify:!1},jasmine:{afterAll:!1,afterEach:!1,beforeAll:!1,beforeEach:!1,describe:!1,expect:!1,fail:!1,fdescribe:!1,fit:!1,it:!1,jasmine:!1,pending:!1,runs:!1,spyOn:!1,spyOnProperty:!1,waits:!1,waitsFor:!1,xdescribe:!1,xit:!1},jest:{afterAll:!1,afterEach:!1,beforeAll:!1,beforeEach:!1,describe:!1,expect:!1,fdescribe:!1,fit:!1,it:!1,jest:!1,pit:!1,require:!1,test:!1,xdescribe:!1,xit:!1,xtest:!1},qunit:{asyncTest:!1,deepEqual:!1,equal:!1,expect:!1,module:!1,notDeepEqual:!1,notEqual:!1,notOk:!1,notPropEqual:!1,notStrictEqual:!1,ok:!1,propEqual:!1,QUnit:!1,raises:!1,start:!1,stop:!1,strictEqual:!1,test:!1,throws:!1},phantomjs:{console:!0,exports:!0,phantom:!0,require:!0,WebPage:!0},couch:{emit:!1,exports:!1,getRow:!1,log:!1,module:!1,provides:!1,require:!1,respond:!1,send:!1,start:!1,sum:!1},rhino:{defineClass:!1,deserialize:!1,gc:!1,help:!1,importClass:!1,importPackage:!1,java:!1,load:!1,loadClass:!1,Packages:!1,print:!1,quit:!1,readFile:!1,readUrl:!1,runCommand:!1,seal:!1,serialize:!1,spawn:!1,sync:!1,toint32:!1,version:!1},nashorn:{__DIR__:!1,__FILE__:!1,__LINE__:!1,com:!1,edu:!1,exit:!1,java:!1,Java:!1,javafx:!1,JavaImporter:!1,javax:!1,JSAdapter:!1,load:!1,loadWithNewGlobal:!1,org:!1,Packages:!1,print:!1,quit:!1},wsh:{ActiveXObject:!0,Enumerator:!0,GetObject:!0,ScriptEngine:!0,ScriptEngineBuildVersion:!0,ScriptEngineMajorVersion:!0,ScriptEngineMinorVersion:!0,VBArray:!0,WScript:!0,WSH:!0,XDomainRequest:!0},jquery:{$:!1,jQuery:!1},yui:{YAHOO:!1,YAHOO_config:!1,YUI:!1,YUI_config:!1},shelljs:{cat:!1,cd:!1,chmod:!1,config:!1,cp:!1,dirs:!1,echo:!1,env:!1,error:!1,exec:!1,exit:!1,find:!1,grep:!1,ln:!1,ls:!1,mkdir:!1,mv:!1,popd:!1,pushd:!1,pwd:!1,rm:!1,sed:!1,set:!1,target:!1,tempdir:!1,test:!1,touch:!1,which:!1},prototypejs:{$:!1,$$:!1,$A:!1,$break:!1,$continue:!1,$F:!1,$H:!1,$R:!1,$w:!1,Abstract:!1,Ajax:!1,Autocompleter:!1,Builder:!1,Class:!1,Control:!1,Draggable:!1,Draggables:!1,Droppables:!1,Effect:!1,Element:!1,Enumerable:!1,Event:!1,Field:!1,Form:!1,Hash:!1,Insertion:!1,ObjectRange:!1,PeriodicalExecuter:!1,Position:!1,Prototype:!1,Scriptaculous:!1,Selector:!1,Sortable:!1,SortableObserver:!1,Sound:!1,Template:!1,Toggle:!1,Try:!1},meteor:{_:!1,$:!1,Accounts:!1,AccountsClient:!1,AccountsCommon:!1,AccountsServer:!1,App:!1,Assets:!1,Blaze:!1,check:!1,Cordova:!1,DDP:!1,DDPRateLimiter:!1,DDPServer:!1,Deps:!1,EJSON:!1,Email:!1,HTTP:!1,Log:!1,Match:!1,Meteor:!1,Mongo:!1,MongoInternals:!1,Npm:!1,Package:!1,Plugin:!1,process:!1,Random:!1,ReactiveDict:!1,ReactiveVar:!1,Router:!1,ServiceConfiguration:!1,Session:!1,share:!1,Spacebars:!1,Template:!1,Tinytest:!1,Tracker:!1,UI:!1,Utils:!1,WebApp:!1,WebAppInternals:!1},mongo:{_isWindows:!1,_rand:!1,BulkWriteResult:!1,cat:!1,cd:!1,connect:!1,db:!1,getHostName:!1,getMemInfo:!1,hostname:!1,ISODate:!1,listFiles:!1,load:!1,ls:!1,md5sumFile:!1,mkdir:!1,Mongo:!1,NumberInt:!1,NumberLong:!1,ObjectId:!1,PlanCache:!1,print:!1,printjson:!1,pwd:!1,quit:!1,removeFile:!1,rs:!1,sh:!1,UUID:!1,version:!1,WriteResult:!1},applescript:{$:!1,Application:!1,Automation:!1,console:!1,delay:!1,Library:!1,ObjC:!1,ObjectSpecifier:!1,Path:!1,Progress:!1,Ref:!1},serviceworker:{addEventListener:!1,applicationCache:!1,atob:!1,Blob:!1,BroadcastChannel:!1,btoa:!1,Cache:!1,caches:!1,CacheStorage:!1,clearInterval:!1,clearTimeout:!1,Client:!1,clients:!1,Clients:!1,close:!0,console:!1,ExtendableEvent:!1,ExtendableMessageEvent:!1,fetch:!1,FetchEvent:!1,FileReaderSync:!1,FormData:!1,Headers:!1,IDBCursor:!1,IDBCursorWithValue:!1,IDBDatabase:!1,IDBFactory:!1,IDBIndex:!1,IDBKeyRange:!1,IDBObjectStore:!1,IDBOpenDBRequest:!1,IDBRequest:!1,IDBTransaction:!1,IDBVersionChangeEvent:!1,ImageData:!1,importScripts:!1,indexedDB:!1,location:!1,MessageChannel:!1,MessagePort:!1,name:!1,navigator:!1,Notification:!1,onclose:!0,onconnect:!0,onerror:!0,onfetch:!0,oninstall:!0,onlanguagechange:!0,onmessage:!0,onmessageerror:!0,onnotificationclick:!0,onnotificationclose:!0,onoffline:!0,ononline:!0,onpush:!0,onpushsubscriptionchange:!0,onrejectionhandled:!0,onsync:!0,onunhandledrejection:!0,performance:!1,Performance:!1,PerformanceEntry:!1,PerformanceMark:!1,PerformanceMeasure:!1,PerformanceNavigation:!1,PerformanceResourceTiming:!1,PerformanceTiming:!1,postMessage:!0,Promise:!1,queueMicrotask:!1,registration:!1,removeEventListener:!1,Request:!1,Response:!1,self:!1,ServiceWorker:!1,ServiceWorkerContainer:!1,ServiceWorkerGlobalScope:!1,ServiceWorkerMessageEvent:!1,ServiceWorkerRegistration:!1,setInterval:!1,setTimeout:!1,skipWaiting:!1,TextDecoder:!1,TextEncoder:!1,URL:!1,URLSearchParams:!1,WebSocket:!1,WindowClient:!1,Worker:!1,WorkerGlobalScope:!1,XMLHttpRequest:!1},atomtest:{advanceClock:!1,fakeClearInterval:!1,fakeClearTimeout:!1,fakeSetInterval:!1,fakeSetTimeout:!1,resetTimeouts:!1,waitsForPromise:!1},embertest:{andThen:!1,click:!1,currentPath:!1,currentRouteName:!1,currentURL:!1,fillIn:!1,find:!1,findAll:!1,findWithAssert:!1,keyEvent:!1,pauseTest:!1,resumeTest:!1,triggerEvent:!1,visit:!1,wait:!1},protractor:{$:!1,$$:!1,browser:!1,by:!1,By:!1,DartObject:!1,element:!1,protractor:!1},"shared-node-browser":{clearInterval:!1,clearTimeout:!1,console:!1,setInterval:!1,setTimeout:!1,URL:!1,URLSearchParams:!1},webextensions:{browser:!1,chrome:!1,opr:!1},greasemonkey:{cloneInto:!1,createObjectIn:!1,exportFunction:!1,GM:!1,GM_addStyle:!1,GM_deleteValue:!1,GM_getResourceText:!1,GM_getResourceURL:!1,GM_getValue:!1,GM_info:!1,GM_listValues:!1,GM_log:!1,GM_openInTab:!1,GM_registerMenuCommand:!1,GM_setClipboard:!1,GM_setValue:!1,GM_xmlhttpRequest:!1,unsafeWindow:!1},devtools:{$:!1,$_:!1,$$:!1,$0:!1,$1:!1,$2:!1,$3:!1,$4:!1,$x:!1,chrome:!1,clear:!1,copy:!1,debug:!1,dir:!1,dirxml:!1,getEventListeners:!1,inspect:!1,keys:!1,monitor:!1,monitorEvents:!1,profile:!1,profileEnd:!1,queryObjects:!1,table:!1,undebug:!1,unmonitor:!1,unmonitorEvents:!1,values:!1}}});var X=j((Oe,K)=>{"use strict";K.exports=$()});function S({modalHtml:a,modalSubscribeButtonText:e}){return`<div class="polite-pop polite-pop__modal" id="polite-modal" aria-hidden="true">
+ (() => {
+  var __create = Object.create;
+  var __defProp = Object.defineProperty;
+  var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
+  var __getOwnPropNames = Object.getOwnPropertyNames;
+  var __getProtoOf = Object.getPrototypeOf;
+  var __hasOwnProp = Object.prototype.hasOwnProperty;
+  var __commonJS = (cb, mod) => function __require() {
+    return mod || (0, cb[__getOwnPropNames(cb)[0]])((mod = { exports: {} }).exports, mod), mod.exports;
+  };
+  var __copyProps = (to, from, except, desc) => {
+    if (from && typeof from === "object" || typeof from === "function") {
+      for (let key of __getOwnPropNames(from))
+        if (!__hasOwnProp.call(to, key) && key !== except)
+          __defProp(to, key, { get: () => from[key], enumerable: !(desc = __getOwnPropDesc(from, key)) || desc.enumerable });
+    }
+    return to;
+  };
+  var __toESM = (mod, isNodeMode, target) => (target = mod != null ? __create(__getProtoOf(mod)) : {}, __copyProps(isNodeMode || !mod || !mod.__esModule ? __defProp(target, "default", { value: mod, enumerable: true }) : target, mod));
+
+  // node_modules/globals/globals.json
+  var require_globals = __commonJS({
+    "node_modules/globals/globals.json"(exports, module) {
+      module.exports = {
+        builtin: {
+          Array: false,
+          ArrayBuffer: false,
+          Atomics: false,
+          BigInt: false,
+          BigInt64Array: false,
+          BigUint64Array: false,
+          Boolean: false,
+          constructor: false,
+          DataView: false,
+          Date: false,
+          decodeURI: false,
+          decodeURIComponent: false,
+          encodeURI: false,
+          encodeURIComponent: false,
+          Error: false,
+          escape: false,
+          eval: false,
+          EvalError: false,
+          Float32Array: false,
+          Float64Array: false,
+          Function: false,
+          globalThis: false,
+          hasOwnProperty: false,
+          Infinity: false,
+          Int16Array: false,
+          Int32Array: false,
+          Int8Array: false,
+          isFinite: false,
+          isNaN: false,
+          isPrototypeOf: false,
+          JSON: false,
+          Map: false,
+          Math: false,
+          NaN: false,
+          Number: false,
+          Object: false,
+          parseFloat: false,
+          parseInt: false,
+          Promise: false,
+          propertyIsEnumerable: false,
+          Proxy: false,
+          RangeError: false,
+          ReferenceError: false,
+          Reflect: false,
+          RegExp: false,
+          Set: false,
+          SharedArrayBuffer: false,
+          String: false,
+          Symbol: false,
+          SyntaxError: false,
+          toLocaleString: false,
+          toString: false,
+          TypeError: false,
+          Uint16Array: false,
+          Uint32Array: false,
+          Uint8Array: false,
+          Uint8ClampedArray: false,
+          undefined: false,
+          unescape: false,
+          URIError: false,
+          valueOf: false,
+          WeakMap: false,
+          WeakSet: false
+        },
+        es5: {
+          Array: false,
+          Boolean: false,
+          constructor: false,
+          Date: false,
+          decodeURI: false,
+          decodeURIComponent: false,
+          encodeURI: false,
+          encodeURIComponent: false,
+          Error: false,
+          escape: false,
+          eval: false,
+          EvalError: false,
+          Function: false,
+          hasOwnProperty: false,
+          Infinity: false,
+          isFinite: false,
+          isNaN: false,
+          isPrototypeOf: false,
+          JSON: false,
+          Math: false,
+          NaN: false,
+          Number: false,
+          Object: false,
+          parseFloat: false,
+          parseInt: false,
+          propertyIsEnumerable: false,
+          RangeError: false,
+          ReferenceError: false,
+          RegExp: false,
+          String: false,
+          SyntaxError: false,
+          toLocaleString: false,
+          toString: false,
+          TypeError: false,
+          undefined: false,
+          unescape: false,
+          URIError: false,
+          valueOf: false
+        },
+        es2015: {
+          Array: false,
+          ArrayBuffer: false,
+          Boolean: false,
+          constructor: false,
+          DataView: false,
+          Date: false,
+          decodeURI: false,
+          decodeURIComponent: false,
+          encodeURI: false,
+          encodeURIComponent: false,
+          Error: false,
+          escape: false,
+          eval: false,
+          EvalError: false,
+          Float32Array: false,
+          Float64Array: false,
+          Function: false,
+          hasOwnProperty: false,
+          Infinity: false,
+          Int16Array: false,
+          Int32Array: false,
+          Int8Array: false,
+          isFinite: false,
+          isNaN: false,
+          isPrototypeOf: false,
+          JSON: false,
+          Map: false,
+          Math: false,
+          NaN: false,
+          Number: false,
+          Object: false,
+          parseFloat: false,
+          parseInt: false,
+          Promise: false,
+          propertyIsEnumerable: false,
+          Proxy: false,
+          RangeError: false,
+          ReferenceError: false,
+          Reflect: false,
+          RegExp: false,
+          Set: false,
+          String: false,
+          Symbol: false,
+          SyntaxError: false,
+          toLocaleString: false,
+          toString: false,
+          TypeError: false,
+          Uint16Array: false,
+          Uint32Array: false,
+          Uint8Array: false,
+          Uint8ClampedArray: false,
+          undefined: false,
+          unescape: false,
+          URIError: false,
+          valueOf: false,
+          WeakMap: false,
+          WeakSet: false
+        },
+        es2017: {
+          Array: false,
+          ArrayBuffer: false,
+          Atomics: false,
+          Boolean: false,
+          constructor: false,
+          DataView: false,
+          Date: false,
+          decodeURI: false,
+          decodeURIComponent: false,
+          encodeURI: false,
+          encodeURIComponent: false,
+          Error: false,
+          escape: false,
+          eval: false,
+          EvalError: false,
+          Float32Array: false,
+          Float64Array: false,
+          Function: false,
+          hasOwnProperty: false,
+          Infinity: false,
+          Int16Array: false,
+          Int32Array: false,
+          Int8Array: false,
+          isFinite: false,
+          isNaN: false,
+          isPrototypeOf: false,
+          JSON: false,
+          Map: false,
+          Math: false,
+          NaN: false,
+          Number: false,
+          Object: false,
+          parseFloat: false,
+          parseInt: false,
+          Promise: false,
+          propertyIsEnumerable: false,
+          Proxy: false,
+          RangeError: false,
+          ReferenceError: false,
+          Reflect: false,
+          RegExp: false,
+          Set: false,
+          SharedArrayBuffer: false,
+          String: false,
+          Symbol: false,
+          SyntaxError: false,
+          toLocaleString: false,
+          toString: false,
+          TypeError: false,
+          Uint16Array: false,
+          Uint32Array: false,
+          Uint8Array: false,
+          Uint8ClampedArray: false,
+          undefined: false,
+          unescape: false,
+          URIError: false,
+          valueOf: false,
+          WeakMap: false,
+          WeakSet: false
+        },
+        browser: {
+          AbortController: false,
+          AbortSignal: false,
+          addEventListener: false,
+          alert: false,
+          AnalyserNode: false,
+          Animation: false,
+          AnimationEffectReadOnly: false,
+          AnimationEffectTiming: false,
+          AnimationEffectTimingReadOnly: false,
+          AnimationEvent: false,
+          AnimationPlaybackEvent: false,
+          AnimationTimeline: false,
+          applicationCache: false,
+          ApplicationCache: false,
+          ApplicationCacheErrorEvent: false,
+          atob: false,
+          Attr: false,
+          Audio: false,
+          AudioBuffer: false,
+          AudioBufferSourceNode: false,
+          AudioContext: false,
+          AudioDestinationNode: false,
+          AudioListener: false,
+          AudioNode: false,
+          AudioParam: false,
+          AudioProcessingEvent: false,
+          AudioScheduledSourceNode: false,
+          "AudioWorkletGlobalScope ": false,
+          AudioWorkletNode: false,
+          AudioWorkletProcessor: false,
+          BarProp: false,
+          BaseAudioContext: false,
+          BatteryManager: false,
+          BeforeUnloadEvent: false,
+          BiquadFilterNode: false,
+          Blob: false,
+          BlobEvent: false,
+          blur: false,
+          BroadcastChannel: false,
+          btoa: false,
+          BudgetService: false,
+          ByteLengthQueuingStrategy: false,
+          Cache: false,
+          caches: false,
+          CacheStorage: false,
+          cancelAnimationFrame: false,
+          cancelIdleCallback: false,
+          CanvasCaptureMediaStreamTrack: false,
+          CanvasGradient: false,
+          CanvasPattern: false,
+          CanvasRenderingContext2D: false,
+          ChannelMergerNode: false,
+          ChannelSplitterNode: false,
+          CharacterData: false,
+          clearInterval: false,
+          clearTimeout: false,
+          clientInformation: false,
+          ClipboardEvent: false,
+          close: false,
+          closed: false,
+          CloseEvent: false,
+          Comment: false,
+          CompositionEvent: false,
+          confirm: false,
+          console: false,
+          ConstantSourceNode: false,
+          ConvolverNode: false,
+          CountQueuingStrategy: false,
+          createImageBitmap: false,
+          Credential: false,
+          CredentialsContainer: false,
+          crypto: false,
+          Crypto: false,
+          CryptoKey: false,
+          CSS: false,
+          CSSConditionRule: false,
+          CSSFontFaceRule: false,
+          CSSGroupingRule: false,
+          CSSImportRule: false,
+          CSSKeyframeRule: false,
+          CSSKeyframesRule: false,
+          CSSMediaRule: false,
+          CSSNamespaceRule: false,
+          CSSPageRule: false,
+          CSSRule: false,
+          CSSRuleList: false,
+          CSSStyleDeclaration: false,
+          CSSStyleRule: false,
+          CSSStyleSheet: false,
+          CSSSupportsRule: false,
+          CustomElementRegistry: false,
+          customElements: false,
+          CustomEvent: false,
+          DataTransfer: false,
+          DataTransferItem: false,
+          DataTransferItemList: false,
+          defaultstatus: false,
+          defaultStatus: false,
+          DelayNode: false,
+          DeviceMotionEvent: false,
+          DeviceOrientationEvent: false,
+          devicePixelRatio: false,
+          dispatchEvent: false,
+          document: false,
+          Document: false,
+          DocumentFragment: false,
+          DocumentType: false,
+          DOMError: false,
+          DOMException: false,
+          DOMImplementation: false,
+          DOMMatrix: false,
+          DOMMatrixReadOnly: false,
+          DOMParser: false,
+          DOMPoint: false,
+          DOMPointReadOnly: false,
+          DOMQuad: false,
+          DOMRect: false,
+          DOMRectReadOnly: false,
+          DOMStringList: false,
+          DOMStringMap: false,
+          DOMTokenList: false,
+          DragEvent: false,
+          DynamicsCompressorNode: false,
+          Element: false,
+          ErrorEvent: false,
+          event: false,
+          Event: false,
+          EventSource: false,
+          EventTarget: false,
+          external: false,
+          fetch: false,
+          File: false,
+          FileList: false,
+          FileReader: false,
+          find: false,
+          focus: false,
+          FocusEvent: false,
+          FontFace: false,
+          FontFaceSetLoadEvent: false,
+          FormData: false,
+          frameElement: false,
+          frames: false,
+          GainNode: false,
+          Gamepad: false,
+          GamepadButton: false,
+          GamepadEvent: false,
+          getComputedStyle: false,
+          getSelection: false,
+          HashChangeEvent: false,
+          Headers: false,
+          history: false,
+          History: false,
+          HTMLAllCollection: false,
+          HTMLAnchorElement: false,
+          HTMLAreaElement: false,
+          HTMLAudioElement: false,
+          HTMLBaseElement: false,
+          HTMLBodyElement: false,
+          HTMLBRElement: false,
+          HTMLButtonElement: false,
+          HTMLCanvasElement: false,
+          HTMLCollection: false,
+          HTMLContentElement: false,
+          HTMLDataElement: false,
+          HTMLDataListElement: false,
+          HTMLDetailsElement: false,
+          HTMLDialogElement: false,
+          HTMLDirectoryElement: false,
+          HTMLDivElement: false,
+          HTMLDListElement: false,
+          HTMLDocument: false,
+          HTMLElement: false,
+          HTMLEmbedElement: false,
+          HTMLFieldSetElement: false,
+          HTMLFontElement: false,
+          HTMLFormControlsCollection: false,
+          HTMLFormElement: false,
+          HTMLFrameElement: false,
+          HTMLFrameSetElement: false,
+          HTMLHeadElement: false,
+          HTMLHeadingElement: false,
+          HTMLHRElement: false,
+          HTMLHtmlElement: false,
+          HTMLIFrameElement: false,
+          HTMLImageElement: false,
+          HTMLInputElement: false,
+          HTMLLabelElement: false,
+          HTMLLegendElement: false,
+          HTMLLIElement: false,
+          HTMLLinkElement: false,
+          HTMLMapElement: false,
+          HTMLMarqueeElement: false,
+          HTMLMediaElement: false,
+          HTMLMenuElement: false,
+          HTMLMetaElement: false,
+          HTMLMeterElement: false,
+          HTMLModElement: false,
+          HTMLObjectElement: false,
+          HTMLOListElement: false,
+          HTMLOptGroupElement: false,
+          HTMLOptionElement: false,
+          HTMLOptionsCollection: false,
+          HTMLOutputElement: false,
+          HTMLParagraphElement: false,
+          HTMLParamElement: false,
+          HTMLPictureElement: false,
+          HTMLPreElement: false,
+          HTMLProgressElement: false,
+          HTMLQuoteElement: false,
+          HTMLScriptElement: false,
+          HTMLSelectElement: false,
+          HTMLShadowElement: false,
+          HTMLSlotElement: false,
+          HTMLSourceElement: false,
+          HTMLSpanElement: false,
+          HTMLStyleElement: false,
+          HTMLTableCaptionElement: false,
+          HTMLTableCellElement: false,
+          HTMLTableColElement: false,
+          HTMLTableElement: false,
+          HTMLTableRowElement: false,
+          HTMLTableSectionElement: false,
+          HTMLTemplateElement: false,
+          HTMLTextAreaElement: false,
+          HTMLTimeElement: false,
+          HTMLTitleElement: false,
+          HTMLTrackElement: false,
+          HTMLUListElement: false,
+          HTMLUnknownElement: false,
+          HTMLVideoElement: false,
+          IDBCursor: false,
+          IDBCursorWithValue: false,
+          IDBDatabase: false,
+          IDBFactory: false,
+          IDBIndex: false,
+          IDBKeyRange: false,
+          IDBObjectStore: false,
+          IDBOpenDBRequest: false,
+          IDBRequest: false,
+          IDBTransaction: false,
+          IDBVersionChangeEvent: false,
+          IdleDeadline: false,
+          IIRFilterNode: false,
+          Image: false,
+          ImageBitmap: false,
+          ImageBitmapRenderingContext: false,
+          ImageCapture: false,
+          ImageData: false,
+          indexedDB: false,
+          innerHeight: false,
+          innerWidth: false,
+          InputEvent: false,
+          IntersectionObserver: false,
+          IntersectionObserverEntry: false,
+          Intl: false,
+          isSecureContext: false,
+          KeyboardEvent: false,
+          KeyframeEffect: false,
+          KeyframeEffectReadOnly: false,
+          length: false,
+          localStorage: false,
+          location: true,
+          Location: false,
+          locationbar: false,
+          matchMedia: false,
+          MediaDeviceInfo: false,
+          MediaDevices: false,
+          MediaElementAudioSourceNode: false,
+          MediaEncryptedEvent: false,
+          MediaError: false,
+          MediaKeyMessageEvent: false,
+          MediaKeySession: false,
+          MediaKeyStatusMap: false,
+          MediaKeySystemAccess: false,
+          MediaList: false,
+          MediaQueryList: false,
+          MediaQueryListEvent: false,
+          MediaRecorder: false,
+          MediaSettingsRange: false,
+          MediaSource: false,
+          MediaStream: false,
+          MediaStreamAudioDestinationNode: false,
+          MediaStreamAudioSourceNode: false,
+          MediaStreamEvent: false,
+          MediaStreamTrack: false,
+          MediaStreamTrackEvent: false,
+          menubar: false,
+          MessageChannel: false,
+          MessageEvent: false,
+          MessagePort: false,
+          MIDIAccess: false,
+          MIDIConnectionEvent: false,
+          MIDIInput: false,
+          MIDIInputMap: false,
+          MIDIMessageEvent: false,
+          MIDIOutput: false,
+          MIDIOutputMap: false,
+          MIDIPort: false,
+          MimeType: false,
+          MimeTypeArray: false,
+          MouseEvent: false,
+          moveBy: false,
+          moveTo: false,
+          MutationEvent: false,
+          MutationObserver: false,
+          MutationRecord: false,
+          name: false,
+          NamedNodeMap: false,
+          NavigationPreloadManager: false,
+          navigator: false,
+          Navigator: false,
+          NetworkInformation: false,
+          Node: false,
+          NodeFilter: false,
+          NodeIterator: false,
+          NodeList: false,
+          Notification: false,
+          OfflineAudioCompletionEvent: false,
+          OfflineAudioContext: false,
+          offscreenBuffering: false,
+          OffscreenCanvas: true,
+          onabort: true,
+          onafterprint: true,
+          onanimationend: true,
+          onanimationiteration: true,
+          onanimationstart: true,
+          onappinstalled: true,
+          onauxclick: true,
+          onbeforeinstallprompt: true,
+          onbeforeprint: true,
+          onbeforeunload: true,
+          onblur: true,
+          oncancel: true,
+          oncanplay: true,
+          oncanplaythrough: true,
+          onchange: true,
+          onclick: true,
+          onclose: true,
+          oncontextmenu: true,
+          oncuechange: true,
+          ondblclick: true,
+          ondevicemotion: true,
+          ondeviceorientation: true,
+          ondeviceorientationabsolute: true,
+          ondrag: true,
+          ondragend: true,
+          ondragenter: true,
+          ondragleave: true,
+          ondragover: true,
+          ondragstart: true,
+          ondrop: true,
+          ondurationchange: true,
+          onemptied: true,
+          onended: true,
+          onerror: true,
+          onfocus: true,
+          ongotpointercapture: true,
+          onhashchange: true,
+          oninput: true,
+          oninvalid: true,
+          onkeydown: true,
+          onkeypress: true,
+          onkeyup: true,
+          onlanguagechange: true,
+          onload: true,
+          onloadeddata: true,
+          onloadedmetadata: true,
+          onloadstart: true,
+          onlostpointercapture: true,
+          onmessage: true,
+          onmessageerror: true,
+          onmousedown: true,
+          onmouseenter: true,
+          onmouseleave: true,
+          onmousemove: true,
+          onmouseout: true,
+          onmouseover: true,
+          onmouseup: true,
+          onmousewheel: true,
+          onoffline: true,
+          ononline: true,
+          onpagehide: true,
+          onpageshow: true,
+          onpause: true,
+          onplay: true,
+          onplaying: true,
+          onpointercancel: true,
+          onpointerdown: true,
+          onpointerenter: true,
+          onpointerleave: true,
+          onpointermove: true,
+          onpointerout: true,
+          onpointerover: true,
+          onpointerup: true,
+          onpopstate: true,
+          onprogress: true,
+          onratechange: true,
+          onrejectionhandled: true,
+          onreset: true,
+          onresize: true,
+          onscroll: true,
+          onsearch: true,
+          onseeked: true,
+          onseeking: true,
+          onselect: true,
+          onstalled: true,
+          onstorage: true,
+          onsubmit: true,
+          onsuspend: true,
+          ontimeupdate: true,
+          ontoggle: true,
+          ontransitionend: true,
+          onunhandledrejection: true,
+          onunload: true,
+          onvolumechange: true,
+          onwaiting: true,
+          onwheel: true,
+          open: false,
+          openDatabase: false,
+          opener: false,
+          Option: false,
+          origin: false,
+          OscillatorNode: false,
+          outerHeight: false,
+          outerWidth: false,
+          PageTransitionEvent: false,
+          pageXOffset: false,
+          pageYOffset: false,
+          PannerNode: false,
+          parent: false,
+          Path2D: false,
+          PaymentAddress: false,
+          PaymentRequest: false,
+          PaymentRequestUpdateEvent: false,
+          PaymentResponse: false,
+          performance: false,
+          Performance: false,
+          PerformanceEntry: false,
+          PerformanceLongTaskTiming: false,
+          PerformanceMark: false,
+          PerformanceMeasure: false,
+          PerformanceNavigation: false,
+          PerformanceNavigationTiming: false,
+          PerformanceObserver: false,
+          PerformanceObserverEntryList: false,
+          PerformancePaintTiming: false,
+          PerformanceResourceTiming: false,
+          PerformanceTiming: false,
+          PeriodicWave: false,
+          Permissions: false,
+          PermissionStatus: false,
+          personalbar: false,
+          PhotoCapabilities: false,
+          Plugin: false,
+          PluginArray: false,
+          PointerEvent: false,
+          PopStateEvent: false,
+          postMessage: false,
+          Presentation: false,
+          PresentationAvailability: false,
+          PresentationConnection: false,
+          PresentationConnectionAvailableEvent: false,
+          PresentationConnectionCloseEvent: false,
+          PresentationConnectionList: false,
+          PresentationReceiver: false,
+          PresentationRequest: false,
+          print: false,
+          ProcessingInstruction: false,
+          ProgressEvent: false,
+          PromiseRejectionEvent: false,
+          prompt: false,
+          PushManager: false,
+          PushSubscription: false,
+          PushSubscriptionOptions: false,
+          queueMicrotask: false,
+          RadioNodeList: false,
+          Range: false,
+          ReadableStream: false,
+          registerProcessor: false,
+          RemotePlayback: false,
+          removeEventListener: false,
+          Request: false,
+          requestAnimationFrame: false,
+          requestIdleCallback: false,
+          resizeBy: false,
+          ResizeObserver: false,
+          ResizeObserverEntry: false,
+          resizeTo: false,
+          Response: false,
+          RTCCertificate: false,
+          RTCDataChannel: false,
+          RTCDataChannelEvent: false,
+          RTCDtlsTransport: false,
+          RTCIceCandidate: false,
+          RTCIceGatherer: false,
+          RTCIceTransport: false,
+          RTCPeerConnection: false,
+          RTCPeerConnectionIceEvent: false,
+          RTCRtpContributingSource: false,
+          RTCRtpReceiver: false,
+          RTCRtpSender: false,
+          RTCSctpTransport: false,
+          RTCSessionDescription: false,
+          RTCStatsReport: false,
+          RTCTrackEvent: false,
+          screen: false,
+          Screen: false,
+          screenLeft: false,
+          ScreenOrientation: false,
+          screenTop: false,
+          screenX: false,
+          screenY: false,
+          ScriptProcessorNode: false,
+          scroll: false,
+          scrollbars: false,
+          scrollBy: false,
+          scrollTo: false,
+          scrollX: false,
+          scrollY: false,
+          SecurityPolicyViolationEvent: false,
+          Selection: false,
+          self: false,
+          ServiceWorker: false,
+          ServiceWorkerContainer: false,
+          ServiceWorkerRegistration: false,
+          sessionStorage: false,
+          setInterval: false,
+          setTimeout: false,
+          ShadowRoot: false,
+          SharedWorker: false,
+          SourceBuffer: false,
+          SourceBufferList: false,
+          speechSynthesis: false,
+          SpeechSynthesisEvent: false,
+          SpeechSynthesisUtterance: false,
+          StaticRange: false,
+          status: false,
+          statusbar: false,
+          StereoPannerNode: false,
+          stop: false,
+          Storage: false,
+          StorageEvent: false,
+          StorageManager: false,
+          styleMedia: false,
+          StyleSheet: false,
+          StyleSheetList: false,
+          SubtleCrypto: false,
+          SVGAElement: false,
+          SVGAngle: false,
+          SVGAnimatedAngle: false,
+          SVGAnimatedBoolean: false,
+          SVGAnimatedEnumeration: false,
+          SVGAnimatedInteger: false,
+          SVGAnimatedLength: false,
+          SVGAnimatedLengthList: false,
+          SVGAnimatedNumber: false,
+          SVGAnimatedNumberList: false,
+          SVGAnimatedPreserveAspectRatio: false,
+          SVGAnimatedRect: false,
+          SVGAnimatedString: false,
+          SVGAnimatedTransformList: false,
+          SVGAnimateElement: false,
+          SVGAnimateMotionElement: false,
+          SVGAnimateTransformElement: false,
+          SVGAnimationElement: false,
+          SVGCircleElement: false,
+          SVGClipPathElement: false,
+          SVGComponentTransferFunctionElement: false,
+          SVGDefsElement: false,
+          SVGDescElement: false,
+          SVGDiscardElement: false,
+          SVGElement: false,
+          SVGEllipseElement: false,
+          SVGFEBlendElement: false,
+          SVGFEColorMatrixElement: false,
+          SVGFEComponentTransferElement: false,
+          SVGFECompositeElement: false,
+          SVGFEConvolveMatrixElement: false,
+          SVGFEDiffuseLightingElement: false,
+          SVGFEDisplacementMapElement: false,
+          SVGFEDistantLightElement: false,
+          SVGFEDropShadowElement: false,
+          SVGFEFloodElement: false,
+          SVGFEFuncAElement: false,
+          SVGFEFuncBElement: false,
+          SVGFEFuncGElement: false,
+          SVGFEFuncRElement: false,
+          SVGFEGaussianBlurElement: false,
+          SVGFEImageElement: false,
+          SVGFEMergeElement: false,
+          SVGFEMergeNodeElement: false,
+          SVGFEMorphologyElement: false,
+          SVGFEOffsetElement: false,
+          SVGFEPointLightElement: false,
+          SVGFESpecularLightingElement: false,
+          SVGFESpotLightElement: false,
+          SVGFETileElement: false,
+          SVGFETurbulenceElement: false,
+          SVGFilterElement: false,
+          SVGForeignObjectElement: false,
+          SVGGElement: false,
+          SVGGeometryElement: false,
+          SVGGradientElement: false,
+          SVGGraphicsElement: false,
+          SVGImageElement: false,
+          SVGLength: false,
+          SVGLengthList: false,
+          SVGLinearGradientElement: false,
+          SVGLineElement: false,
+          SVGMarkerElement: false,
+          SVGMaskElement: false,
+          SVGMatrix: false,
+          SVGMetadataElement: false,
+          SVGMPathElement: false,
+          SVGNumber: false,
+          SVGNumberList: false,
+          SVGPathElement: false,
+          SVGPatternElement: false,
+          SVGPoint: false,
+          SVGPointList: false,
+          SVGPolygonElement: false,
+          SVGPolylineElement: false,
+          SVGPreserveAspectRatio: false,
+          SVGRadialGradientElement: false,
+          SVGRect: false,
+          SVGRectElement: false,
+          SVGScriptElement: false,
+          SVGSetElement: false,
+          SVGStopElement: false,
+          SVGStringList: false,
+          SVGStyleElement: false,
+          SVGSVGElement: false,
+          SVGSwitchElement: false,
+          SVGSymbolElement: false,
+          SVGTextContentElement: false,
+          SVGTextElement: false,
+          SVGTextPathElement: false,
+          SVGTextPositioningElement: false,
+          SVGTitleElement: false,
+          SVGTransform: false,
+          SVGTransformList: false,
+          SVGTSpanElement: false,
+          SVGUnitTypes: false,
+          SVGUseElement: false,
+          SVGViewElement: false,
+          TaskAttributionTiming: false,
+          Text: false,
+          TextDecoder: false,
+          TextEncoder: false,
+          TextEvent: false,
+          TextMetrics: false,
+          TextTrack: false,
+          TextTrackCue: false,
+          TextTrackCueList: false,
+          TextTrackList: false,
+          TimeRanges: false,
+          toolbar: false,
+          top: false,
+          Touch: false,
+          TouchEvent: false,
+          TouchList: false,
+          TrackEvent: false,
+          TransitionEvent: false,
+          TreeWalker: false,
+          UIEvent: false,
+          URL: false,
+          URLSearchParams: false,
+          ValidityState: false,
+          visualViewport: false,
+          VisualViewport: false,
+          VTTCue: false,
+          WaveShaperNode: false,
+          WebAssembly: false,
+          WebGL2RenderingContext: false,
+          WebGLActiveInfo: false,
+          WebGLBuffer: false,
+          WebGLContextEvent: false,
+          WebGLFramebuffer: false,
+          WebGLProgram: false,
+          WebGLQuery: false,
+          WebGLRenderbuffer: false,
+          WebGLRenderingContext: false,
+          WebGLSampler: false,
+          WebGLShader: false,
+          WebGLShaderPrecisionFormat: false,
+          WebGLSync: false,
+          WebGLTexture: false,
+          WebGLTransformFeedback: false,
+          WebGLUniformLocation: false,
+          WebGLVertexArrayObject: false,
+          WebSocket: false,
+          WheelEvent: false,
+          window: false,
+          Window: false,
+          Worker: false,
+          WritableStream: false,
+          XMLDocument: false,
+          XMLHttpRequest: false,
+          XMLHttpRequestEventTarget: false,
+          XMLHttpRequestUpload: false,
+          XMLSerializer: false,
+          XPathEvaluator: false,
+          XPathExpression: false,
+          XPathResult: false,
+          XSLTProcessor: false
+        },
+        worker: {
+          addEventListener: false,
+          applicationCache: false,
+          atob: false,
+          Blob: false,
+          BroadcastChannel: false,
+          btoa: false,
+          Cache: false,
+          caches: false,
+          clearInterval: false,
+          clearTimeout: false,
+          close: true,
+          console: false,
+          fetch: false,
+          FileReaderSync: false,
+          FormData: false,
+          Headers: false,
+          IDBCursor: false,
+          IDBCursorWithValue: false,
+          IDBDatabase: false,
+          IDBFactory: false,
+          IDBIndex: false,
+          IDBKeyRange: false,
+          IDBObjectStore: false,
+          IDBOpenDBRequest: false,
+          IDBRequest: false,
+          IDBTransaction: false,
+          IDBVersionChangeEvent: false,
+          ImageData: false,
+          importScripts: true,
+          indexedDB: false,
+          location: false,
+          MessageChannel: false,
+          MessagePort: false,
+          name: false,
+          navigator: false,
+          Notification: false,
+          onclose: true,
+          onconnect: true,
+          onerror: true,
+          onlanguagechange: true,
+          onmessage: true,
+          onoffline: true,
+          ononline: true,
+          onrejectionhandled: true,
+          onunhandledrejection: true,
+          performance: false,
+          Performance: false,
+          PerformanceEntry: false,
+          PerformanceMark: false,
+          PerformanceMeasure: false,
+          PerformanceNavigation: false,
+          PerformanceResourceTiming: false,
+          PerformanceTiming: false,
+          postMessage: true,
+          Promise: false,
+          queueMicrotask: false,
+          removeEventListener: false,
+          Request: false,
+          Response: false,
+          self: true,
+          ServiceWorkerRegistration: false,
+          setInterval: false,
+          setTimeout: false,
+          TextDecoder: false,
+          TextEncoder: false,
+          URL: false,
+          URLSearchParams: false,
+          WebSocket: false,
+          Worker: false,
+          WorkerGlobalScope: false,
+          XMLHttpRequest: false
+        },
+        node: {
+          __dirname: false,
+          __filename: false,
+          Buffer: false,
+          clearImmediate: false,
+          clearInterval: false,
+          clearTimeout: false,
+          console: false,
+          exports: true,
+          global: false,
+          Intl: false,
+          module: false,
+          process: false,
+          queueMicrotask: false,
+          require: false,
+          setImmediate: false,
+          setInterval: false,
+          setTimeout: false,
+          TextDecoder: false,
+          TextEncoder: false,
+          URL: false,
+          URLSearchParams: false
+        },
+        commonjs: {
+          exports: true,
+          global: false,
+          module: false,
+          require: false
+        },
+        amd: {
+          define: false,
+          require: false
+        },
+        mocha: {
+          after: false,
+          afterEach: false,
+          before: false,
+          beforeEach: false,
+          context: false,
+          describe: false,
+          it: false,
+          mocha: false,
+          run: false,
+          setup: false,
+          specify: false,
+          suite: false,
+          suiteSetup: false,
+          suiteTeardown: false,
+          teardown: false,
+          test: false,
+          xcontext: false,
+          xdescribe: false,
+          xit: false,
+          xspecify: false
+        },
+        jasmine: {
+          afterAll: false,
+          afterEach: false,
+          beforeAll: false,
+          beforeEach: false,
+          describe: false,
+          expect: false,
+          fail: false,
+          fdescribe: false,
+          fit: false,
+          it: false,
+          jasmine: false,
+          pending: false,
+          runs: false,
+          spyOn: false,
+          spyOnProperty: false,
+          waits: false,
+          waitsFor: false,
+          xdescribe: false,
+          xit: false
+        },
+        jest: {
+          afterAll: false,
+          afterEach: false,
+          beforeAll: false,
+          beforeEach: false,
+          describe: false,
+          expect: false,
+          fdescribe: false,
+          fit: false,
+          it: false,
+          jest: false,
+          pit: false,
+          require: false,
+          test: false,
+          xdescribe: false,
+          xit: false,
+          xtest: false
+        },
+        qunit: {
+          asyncTest: false,
+          deepEqual: false,
+          equal: false,
+          expect: false,
+          module: false,
+          notDeepEqual: false,
+          notEqual: false,
+          notOk: false,
+          notPropEqual: false,
+          notStrictEqual: false,
+          ok: false,
+          propEqual: false,
+          QUnit: false,
+          raises: false,
+          start: false,
+          stop: false,
+          strictEqual: false,
+          test: false,
+          throws: false
+        },
+        phantomjs: {
+          console: true,
+          exports: true,
+          phantom: true,
+          require: true,
+          WebPage: true
+        },
+        couch: {
+          emit: false,
+          exports: false,
+          getRow: false,
+          log: false,
+          module: false,
+          provides: false,
+          require: false,
+          respond: false,
+          send: false,
+          start: false,
+          sum: false
+        },
+        rhino: {
+          defineClass: false,
+          deserialize: false,
+          gc: false,
+          help: false,
+          importClass: false,
+          importPackage: false,
+          java: false,
+          load: false,
+          loadClass: false,
+          Packages: false,
+          print: false,
+          quit: false,
+          readFile: false,
+          readUrl: false,
+          runCommand: false,
+          seal: false,
+          serialize: false,
+          spawn: false,
+          sync: false,
+          toint32: false,
+          version: false
+        },
+        nashorn: {
+          __DIR__: false,
+          __FILE__: false,
+          __LINE__: false,
+          com: false,
+          edu: false,
+          exit: false,
+          java: false,
+          Java: false,
+          javafx: false,
+          JavaImporter: false,
+          javax: false,
+          JSAdapter: false,
+          load: false,
+          loadWithNewGlobal: false,
+          org: false,
+          Packages: false,
+          print: false,
+          quit: false
+        },
+        wsh: {
+          ActiveXObject: true,
+          Enumerator: true,
+          GetObject: true,
+          ScriptEngine: true,
+          ScriptEngineBuildVersion: true,
+          ScriptEngineMajorVersion: true,
+          ScriptEngineMinorVersion: true,
+          VBArray: true,
+          WScript: true,
+          WSH: true,
+          XDomainRequest: true
+        },
+        jquery: {
+          $: false,
+          jQuery: false
+        },
+        yui: {
+          YAHOO: false,
+          YAHOO_config: false,
+          YUI: false,
+          YUI_config: false
+        },
+        shelljs: {
+          cat: false,
+          cd: false,
+          chmod: false,
+          config: false,
+          cp: false,
+          dirs: false,
+          echo: false,
+          env: false,
+          error: false,
+          exec: false,
+          exit: false,
+          find: false,
+          grep: false,
+          ln: false,
+          ls: false,
+          mkdir: false,
+          mv: false,
+          popd: false,
+          pushd: false,
+          pwd: false,
+          rm: false,
+          sed: false,
+          set: false,
+          target: false,
+          tempdir: false,
+          test: false,
+          touch: false,
+          which: false
+        },
+        prototypejs: {
+          $: false,
+          $$: false,
+          $A: false,
+          $break: false,
+          $continue: false,
+          $F: false,
+          $H: false,
+          $R: false,
+          $w: false,
+          Abstract: false,
+          Ajax: false,
+          Autocompleter: false,
+          Builder: false,
+          Class: false,
+          Control: false,
+          Draggable: false,
+          Draggables: false,
+          Droppables: false,
+          Effect: false,
+          Element: false,
+          Enumerable: false,
+          Event: false,
+          Field: false,
+          Form: false,
+          Hash: false,
+          Insertion: false,
+          ObjectRange: false,
+          PeriodicalExecuter: false,
+          Position: false,
+          Prototype: false,
+          Scriptaculous: false,
+          Selector: false,
+          Sortable: false,
+          SortableObserver: false,
+          Sound: false,
+          Template: false,
+          Toggle: false,
+          Try: false
+        },
+        meteor: {
+          _: false,
+          $: false,
+          Accounts: false,
+          AccountsClient: false,
+          AccountsCommon: false,
+          AccountsServer: false,
+          App: false,
+          Assets: false,
+          Blaze: false,
+          check: false,
+          Cordova: false,
+          DDP: false,
+          DDPRateLimiter: false,
+          DDPServer: false,
+          Deps: false,
+          EJSON: false,
+          Email: false,
+          HTTP: false,
+          Log: false,
+          Match: false,
+          Meteor: false,
+          Mongo: false,
+          MongoInternals: false,
+          Npm: false,
+          Package: false,
+          Plugin: false,
+          process: false,
+          Random: false,
+          ReactiveDict: false,
+          ReactiveVar: false,
+          Router: false,
+          ServiceConfiguration: false,
+          Session: false,
+          share: false,
+          Spacebars: false,
+          Template: false,
+          Tinytest: false,
+          Tracker: false,
+          UI: false,
+          Utils: false,
+          WebApp: false,
+          WebAppInternals: false
+        },
+        mongo: {
+          _isWindows: false,
+          _rand: false,
+          BulkWriteResult: false,
+          cat: false,
+          cd: false,
+          connect: false,
+          db: false,
+          getHostName: false,
+          getMemInfo: false,
+          hostname: false,
+          ISODate: false,
+          listFiles: false,
+          load: false,
+          ls: false,
+          md5sumFile: false,
+          mkdir: false,
+          Mongo: false,
+          NumberInt: false,
+          NumberLong: false,
+          ObjectId: false,
+          PlanCache: false,
+          print: false,
+          printjson: false,
+          pwd: false,
+          quit: false,
+          removeFile: false,
+          rs: false,
+          sh: false,
+          UUID: false,
+          version: false,
+          WriteResult: false
+        },
+        applescript: {
+          $: false,
+          Application: false,
+          Automation: false,
+          console: false,
+          delay: false,
+          Library: false,
+          ObjC: false,
+          ObjectSpecifier: false,
+          Path: false,
+          Progress: false,
+          Ref: false
+        },
+        serviceworker: {
+          addEventListener: false,
+          applicationCache: false,
+          atob: false,
+          Blob: false,
+          BroadcastChannel: false,
+          btoa: false,
+          Cache: false,
+          caches: false,
+          CacheStorage: false,
+          clearInterval: false,
+          clearTimeout: false,
+          Client: false,
+          clients: false,
+          Clients: false,
+          close: true,
+          console: false,
+          ExtendableEvent: false,
+          ExtendableMessageEvent: false,
+          fetch: false,
+          FetchEvent: false,
+          FileReaderSync: false,
+          FormData: false,
+          Headers: false,
+          IDBCursor: false,
+          IDBCursorWithValue: false,
+          IDBDatabase: false,
+          IDBFactory: false,
+          IDBIndex: false,
+          IDBKeyRange: false,
+          IDBObjectStore: false,
+          IDBOpenDBRequest: false,
+          IDBRequest: false,
+          IDBTransaction: false,
+          IDBVersionChangeEvent: false,
+          ImageData: false,
+          importScripts: false,
+          indexedDB: false,
+          location: false,
+          MessageChannel: false,
+          MessagePort: false,
+          name: false,
+          navigator: false,
+          Notification: false,
+          onclose: true,
+          onconnect: true,
+          onerror: true,
+          onfetch: true,
+          oninstall: true,
+          onlanguagechange: true,
+          onmessage: true,
+          onmessageerror: true,
+          onnotificationclick: true,
+          onnotificationclose: true,
+          onoffline: true,
+          ononline: true,
+          onpush: true,
+          onpushsubscriptionchange: true,
+          onrejectionhandled: true,
+          onsync: true,
+          onunhandledrejection: true,
+          performance: false,
+          Performance: false,
+          PerformanceEntry: false,
+          PerformanceMark: false,
+          PerformanceMeasure: false,
+          PerformanceNavigation: false,
+          PerformanceResourceTiming: false,
+          PerformanceTiming: false,
+          postMessage: true,
+          Promise: false,
+          queueMicrotask: false,
+          registration: false,
+          removeEventListener: false,
+          Request: false,
+          Response: false,
+          self: false,
+          ServiceWorker: false,
+          ServiceWorkerContainer: false,
+          ServiceWorkerGlobalScope: false,
+          ServiceWorkerMessageEvent: false,
+          ServiceWorkerRegistration: false,
+          setInterval: false,
+          setTimeout: false,
+          skipWaiting: false,
+          TextDecoder: false,
+          TextEncoder: false,
+          URL: false,
+          URLSearchParams: false,
+          WebSocket: false,
+          WindowClient: false,
+          Worker: false,
+          WorkerGlobalScope: false,
+          XMLHttpRequest: false
+        },
+        atomtest: {
+          advanceClock: false,
+          fakeClearInterval: false,
+          fakeClearTimeout: false,
+          fakeSetInterval: false,
+          fakeSetTimeout: false,
+          resetTimeouts: false,
+          waitsForPromise: false
+        },
+        embertest: {
+          andThen: false,
+          click: false,
+          currentPath: false,
+          currentRouteName: false,
+          currentURL: false,
+          fillIn: false,
+          find: false,
+          findAll: false,
+          findWithAssert: false,
+          keyEvent: false,
+          pauseTest: false,
+          resumeTest: false,
+          triggerEvent: false,
+          visit: false,
+          wait: false
+        },
+        protractor: {
+          $: false,
+          $$: false,
+          browser: false,
+          by: false,
+          By: false,
+          DartObject: false,
+          element: false,
+          protractor: false
+        },
+        "shared-node-browser": {
+          clearInterval: false,
+          clearTimeout: false,
+          console: false,
+          setInterval: false,
+          setTimeout: false,
+          URL: false,
+          URLSearchParams: false
+        },
+        webextensions: {
+          browser: false,
+          chrome: false,
+          opr: false
+        },
+        greasemonkey: {
+          cloneInto: false,
+          createObjectIn: false,
+          exportFunction: false,
+          GM: false,
+          GM_addStyle: false,
+          GM_deleteValue: false,
+          GM_getResourceText: false,
+          GM_getResourceURL: false,
+          GM_getValue: false,
+          GM_info: false,
+          GM_listValues: false,
+          GM_log: false,
+          GM_openInTab: false,
+          GM_registerMenuCommand: false,
+          GM_setClipboard: false,
+          GM_setValue: false,
+          GM_xmlhttpRequest: false,
+          unsafeWindow: false
+        },
+        devtools: {
+          $: false,
+          $_: false,
+          $$: false,
+          $0: false,
+          $1: false,
+          $2: false,
+          $3: false,
+          $4: false,
+          $x: false,
+          chrome: false,
+          clear: false,
+          copy: false,
+          debug: false,
+          dir: false,
+          dirxml: false,
+          getEventListeners: false,
+          inspect: false,
+          keys: false,
+          monitor: false,
+          monitorEvents: false,
+          profile: false,
+          profileEnd: false,
+          queryObjects: false,
+          table: false,
+          undebug: false,
+          unmonitor: false,
+          unmonitorEvents: false,
+          values: false
+        }
+      };
+    }
+  });
+
+  // node_modules/globals/index.js
+  var require_globals2 = __commonJS({
+    "node_modules/globals/index.js"(exports, module) {
+      "use strict";
+      module.exports = require_globals();
+    }
+  });
+
+  // src/html/modal.js
+  function html({ modalHtml, modalSubscribeButtonText }) {
+    return `<div class="polite-pop polite-pop__modal" id="polite-modal" aria-hidden="true">
   <div class="polite-pop__modal-overlay" tabindex="-1" data-micromodal-close>
     <div class="polite-pop__modal-container" role="dialog" aria-modal="true">
       <div class="polite-pop__modal-hedgie">
@@ -17,7 +1616,7 @@
       <div class="polite-pop__modal-content">
         <button class="polite-pop__modal-close" aria-label="Close modal" data-micromodal-close></button>
         <div class="polite-pop__modal-text">
-          ${a}
+          ${modalHtml}
         </div>
         <form class="polite-pop__modal-form">
           <div class="polite-pop__modal-inputs">
@@ -31,14 +1630,19 @@
             </div>
           </div>
           <div class="polite-pop__modal-button-container">
-            <button class="polite-pop__modal-button">${e}</button>
+            <button class="polite-pop__modal-button">${modalSubscribeButtonText}</button>
           </div>
         </form>
       </div>
       <div class="polite-pop__modal-empty-space"></div>
     </div>
   </div>
-</div>`}function y({exitIntentPopHtml:a,exitIntentPopYesText:e,exitIntentPopNoText:l}){return`<div class="polite-pop polite-pop__pop polite-pop__pop--exit-intent polite-pop__pop--right">
+</div>`;
+  }
+
+  // src/html/exit-intent-pop.js
+  function html2({ exitIntentPopHtml, exitIntentPopYesText, exitIntentPopNoText }) {
+    return `<div class="polite-pop polite-pop__pop polite-pop__pop--exit-intent polite-pop__pop--right">
   <div class="polite-pop__pop-hedgie-row">
     <img
       class="polite-pop__pop-hedgie polite-pop__pop-hedgie--plz-wait"
@@ -50,17 +1654,22 @@
     />
   </div>
   <div class="polite-pop__pop-bubble">
-    <div class="polite-pop__pop-bubble-text">${a}</div>
+    <div class="polite-pop__pop-bubble-text">${exitIntentPopHtml}</div>
     <div class="polite-pop__pop-bubble-buttons">
       <button
         class="polite-pop__pop-bubble-button polite-pop__pop-bubble-button--sure"
-      >${e}</button>
+      >${exitIntentPopYesText}</button>
       <button
         class="polite-pop__pop-bubble-button polite-pop__pop-bubble-button--nope"
-      >${l}</button>
+      >${exitIntentPopNoText}</button>
     </div>
   </div>
-</div>`}function M({politePopHtml:a,politePopYesText:e,politePopNoText:l}){return`<div class="polite-pop polite-pop__pop polite-pop__pop--main">
+</div>`;
+  }
+
+  // src/html/main-pop.js
+  function html3({ politePopHtml, politePopYesText, politePopNoText }) {
+    return `<div class="polite-pop polite-pop__pop polite-pop__pop--main">
   <div class="polite-pop__pop-hedgie-row">
     <img
       class="polite-pop__pop-hedgie polite-pop__pop-hedgie--i-be-rolling"
@@ -80,17 +1689,81 @@
     />
   </div>
   <div class="polite-pop__pop-bubble">
-    <div class="polite-pop__pop-bubble-text">${a}</div>
+    <div class="polite-pop__pop-bubble-text">${politePopHtml}</div>
     <div class="polite-pop__pop-bubble-buttons">
       <button
         class="polite-pop__pop-bubble-button polite-pop__pop-bubble-button--sure"
-      >${e}</button>
+      >${politePopYesText}</button>
       <button
         class="polite-pop__pop-bubble-button polite-pop__pop-bubble-button--nope"
-      >${l}</button>
+      >${politePopNoText}</button>
     </div>
   </div>
-</div>`}var Pa=Le(X());function T(a){document.readyState!=="loading"?a():document.addEventListener("DOMContentLoaded",a)}window._globalEventEmitter||(window._globalEventEmitter={});function we(a,e){window._globalEventEmitter[a]?window._globalEventEmitter[a].push(e):window._globalEventEmitter[a]=[e]}function xe(a,...e){let l=window._globalEventEmitter[a];l&&l.forEach(s=>s(...e))}var u={on:we,emit:xe};function P({minScreenWidthInPixelsRequired:a}){return!window.matchMedia(`(min-width: ${a}px)`).matches}var L=!1;function Y(a,e){if(!L){L=!0;var l='<div class="crostini crostini--show"><div class="crostini__desc"><div class="crostini__desc-inner">'+a+'</div></div><div class="crostini__close-icon"></div></div>',s=document.createElement("div");s.innerHTML=l;var t=s.firstChild;if(e&&(e.type==="error"&&t.classList.add("crostini--error"),e.slideInFromTop&&t.classList.add("crostini--top"),e.backgroundColor&&(t.style.backgroundColor=e.backgroundColor),e.textColor&&(t.style.color=e.textColor),e.customCss)){var n=t.getAttribute("style")||"";t.setAttribute("style",n+e.customCss)}t.addEventListener("animationend",J),document.body.appendChild(t)}}function z(){var a=document.querySelector(".crostini");a&&(a.parentElement.removeChild(a),a.removeEventListener("animationend",J)),L=!1}function J(a){a.animationName!=="crostiniFadeout"&&a.animationName!=="crostiniFadeoutBottom"||z()}document.querySelector(".crostini-styles")||document.body.insertAdjacentHTML("beforeend",`
+</div>`;
+  }
+
+  // src/polite-pop.js
+  var import_globals6 = __toESM(require_globals2());
+
+  // src/utils/dom-ready.js
+  function domReady(callback) {
+    if (document.readyState !== "loading") {
+      callback();
+    } else {
+      document.addEventListener("DOMContentLoaded", callback);
+    }
+  }
+
+  // src/utils/event-emitter.js
+  if (!window._globalEventEmitter) {
+    window._globalEventEmitter = {};
+  }
+  function on(namespace, callback) {
+    if (window._globalEventEmitter[namespace]) {
+      window._globalEventEmitter[namespace].push(callback);
+    } else {
+      window._globalEventEmitter[namespace] = [callback];
+    }
+  }
+  function emit(namespace, ...args) {
+    let callbacks = window._globalEventEmitter[namespace];
+    if (callbacks) {
+      callbacks.forEach((callback) => callback(...args));
+    }
+  }
+  var event_emitter_default = {
+    on,
+    emit
+  };
+
+  // src/utils/is-below-min-screen-width.js
+  function isBelowMinScreenWidth({ minScreenWidthInPixelsRequired }) {
+    return !window.matchMedia(`(min-width: ${minScreenWidthInPixelsRequired}px)`).matches;
+  }
+
+  // node_modules/crostini/dist/crostini.module.js
+  var n = false;
+  function i(i3, o3) {
+    if (!n) {
+      n = true;
+      var r2 = '<div class="crostini crostini--show"><div class="crostini__desc"><div class="crostini__desc-inner">' + i3 + '</div></div><div class="crostini__close-icon"></div></div>', e2 = document.createElement("div");
+      e2.innerHTML = r2;
+      var s2 = e2.firstChild;
+      if (o3 && (o3.type === "error" && s2.classList.add("crostini--error"), o3.slideInFromTop && s2.classList.add("crostini--top"), o3.backgroundColor && (s2.style.backgroundColor = o3.backgroundColor), o3.textColor && (s2.style.color = o3.textColor), o3.customCss)) {
+        var c = s2.getAttribute("style") || "";
+        s2.setAttribute("style", c + o3.customCss);
+      }
+      s2.addEventListener("animationend", t), document.body.appendChild(s2);
+    }
+  }
+  function o() {
+    var i3 = document.querySelector(".crostini");
+    i3 && (i3.parentElement.removeChild(i3), i3.removeEventListener("animationend", t)), n = false;
+  }
+  function t(n3) {
+    n3.animationName !== "crostiniFadeout" && n3.animationName !== "crostiniFadeoutBottom" || o();
+  }
+  document.querySelector(".crostini-styles") || document.body.insertAdjacentHTML("beforeend", `
 <style class="crostini-styles">
 .crostini, .crostini * {
   box-sizing: border-box;
@@ -246,5 +1919,654 @@
   to {top: 60px; opacity: 0;}
 }
 </style>
-`),document.body.addEventListener("click",function(a){a.target.closest(".crostini__close-icon")&&z()});function m(a,e){Y(a,Object.assign({slideInFromTop:!0,backgroundColor:"#4f46e5",textColor:"#fff",customCss:"border: 3px solid #fff; border-radius: 8px;"},e))}var Ce={scrollRequirementMet:!1,timingRequirementMet:!1,exitIntentScrollRequirementMet:!1,exitIntentTimingRequirementMet:!1,wasMainPopPopped:!1,wasExitIntentPopPopped:!1},r=Ce;function Q(){let a=document.querySelector(".polite-pop__pop--main");r.wasMainPopPopped=!0,a.classList.add("animate"),u.emit("PolitePop: Popped!"),localStorage.setItem("POLITE_POP_LAST_SEEN_DATE",Date.now())}function h(){document.querySelector(".polite-pop__pop--main").classList.remove("animate"),u.emit("PolitePop: Popped!")}function Z(){let a=document.querySelector(".polite-pop__pop--exit-intent.polite-pop__pop--right");r.wasExitIntentPopPopped=!0,a.classList.add("animate"),u.emit("PolitePop: Popped!"),localStorage.setItem("POLITE_POP_LAST_SEEN_DATE",Date.now())}function E(){document.querySelector(".polite-pop__pop--exit-intent.polite-pop__pop--right").classList.remove("animate"),u.emit("PolitePop: Popped!")}function ee(a){function e(l){let s=l.clientY<20,t=l.relatedTarget===null,n=l.target.nodeName.toLowerCase()!=="select"&&l.target.nodeName.toLowerCase()!=="input";s&&t&&n&&a&&a()}document.addEventListener("mouseout",e)}var I=0;function ae({totalActiveSecondsOnPage:a=0,politePopTimeInSecondsRequired:e,exitIntentPopTimeInSecondsRequired:l}){I=Math.min(1,a/e)*100;let s=Math.round(Math.max(0,e-a));u.emit("PolitePop: timingProgress",{percentageNum:I,text:s}),I===100&&(r.timingRequirementMet=!0),a>=l&&(r.exitIntentTimingRequirementMet=!0),le()}function te({scrollPercentageRelativeToRequirement:a=0,currentScrollPercentageRounded:e=0,politePopScrollPercentageRequired:l,exitIntentPopScrollPercentageRequired:s,minScrollDistanceInPixelsRequired:t}){u.emit("PolitePop: scrollProgress",{percentageNum:a,text:e});let n=window.scrollY>=t;e>=l&&n?r.scrollRequirementMet=!0:r.timingRequirementMet||(r.scrollRequirementMet=!1),e>=s&&n?r.exitIntentScrollRequirementMet=!0:r.exitIntentTimingRequirementMet||(r.exitIntentScrollRequirementMet=!1),le()}ee(function(){r.wasMainPopPopped||r.wasExitIntentPopPopped||r.exitIntentTimingRequirementMet&&r.exitIntentScrollRequirementMet&&Z()});function le(){r.wasMainPopPopped||r.wasExitIntentPopPopped||(r.scrollRequirementMet&&r.timingRequirementMet?Q():r.exitIntentTimingRequirementMet&&r.exitIntentScrollRequirementMet&&u.emit("PolitePop: exitIntentRequirementsMet"))}function g(a,e,l){var s,t,n,o=null,i=0;l||(l={});var f=function(){i=l.leading===!1?0:Date.now(),o=null,n=a.apply(s,t),o||(s=t=null)};return function(){var c=Date.now();!i&&l.leading===!1&&(i=c);var p=e-(c-i);return s=this,t=arguments,p<=0||p>e?(o&&(clearTimeout(o),o=null),i=c,n=a.apply(s,t),o||(s=t=null)):!o&&l.trailing!==!1&&(o=setTimeout(f,p)),n}}function w({politePopTimeInSecondsRequired:a,exitIntentPopTimeInSecondsRequired:e}){let l=!0,s=new Date().getTime(),t=0,n=setInterval(function(){l?(s&&(t+=(new Date().getTime()-s)/1e3,ae({totalActiveSecondsOnPage:t,politePopTimeInSecondsRequired:a,exitIntentPopTimeInSecondsRequired:e})),s=new Date().getTime()):s=null,r.timingRequirementMet&&clearInterval(n)},200);function o(){let c,p;typeof document.hidden<"u"?(c="hidden",p="visibilitychange"):typeof document.msHidden<"u"?(c="msHidden",p="msvisibilitychange"):typeof document.webkitHidden<"u"&&(c="webkitHidden",p="webkitvisibilitychange"),document.addEventListener(p,function(G){document[c]?l=!1:l=!0})}o(),window.addEventListener("focus",function(){l=!0}),window.addEventListener("blur",function(){l=!1});function i(c){l=!0}let f=g(i,1e3,{trailing:!1});document.addEventListener("pointermove",f()),document.addEventListener("pointerdown",f()),document.addEventListener("pointerup",f()),document.addEventListener("keydown",f()),document.addEventListener("keyup",f()),window.addEventListener("scroll",f())}function se(a,e){for(var l=0;l<e.length;l++){var s=e[l];s.enumerable=s.enumerable||!1,s.configurable=!0,"value"in s&&(s.writable=!0),Object.defineProperty(a,s.key,s)}}function b(a){return function(e){if(Array.isArray(e))return x(e)}(a)||function(e){if(typeof Symbol<"u"&&Symbol.iterator in Object(e))return Array.from(e)}(a)||function(e,l){if(!!e){if(typeof e=="string")return x(e,l);var s=Object.prototype.toString.call(e).slice(8,-1);if(s==="Object"&&e.constructor&&(s=e.constructor.name),s==="Map"||s==="Set")return Array.from(e);if(s==="Arguments"||/^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(s))return x(e,l)}}(a)||function(){throw new TypeError(`Invalid attempt to spread non-iterable instance.
-In order to be iterable, non-array objects must have a [Symbol.iterator]() method.`)}()}function x(a,e){(e==null||e>a.length)&&(e=a.length);for(var l=0,s=new Array(e);l<e;l++)s[l]=a[l];return s}var ne,C,d,R,oe,ie=(ne=["a[href]","area[href]",'input:not([disabled]):not([type="hidden"]):not([aria-hidden])',"select:not([disabled]):not([aria-hidden])","textarea:not([disabled]):not([aria-hidden])","button:not([disabled]):not([aria-hidden])","iframe","object","embed","[contenteditable]",'[tabindex]:not([tabindex^="-"])'],C=function(){function a(t){var n=t.targetModal,o=t.triggers,i=o===void 0?[]:o,f=t.onShow,c=f===void 0?function(){}:f,p=t.onClose,G=p===void 0?function(){}:p,F=t.openTrigger,fe=F===void 0?"data-micromodal-trigger":F,V=t.closeTrigger,ce=V===void 0?"data-micromodal-close":V,O=t.openClass,pe=O===void 0?"is-open":O,H=t.disableScroll,ue=H!==void 0&&H,B=t.disableFocus,de=B!==void 0&&B,N=t.awaitCloseAnimation,me=N!==void 0&&N,q=t.awaitOpenAnimation,ge=q!==void 0&&q,W=t.debugMode,he=W!==void 0&&W;(function(Ee,be){if(!(Ee instanceof be))throw new TypeError("Cannot call a class as a function")})(this,a),this.modal=document.getElementById(n),this.config={debugMode:he,disableScroll:ue,openTrigger:fe,closeTrigger:ce,openClass:pe,onShow:c,onClose:G,awaitCloseAnimation:me,awaitOpenAnimation:ge,disableFocus:de},i.length>0&&this.registerTriggers.apply(this,b(i)),this.onClick=this.onClick.bind(this),this.onKeydown=this.onKeydown.bind(this)}var e,l,s;return e=a,(l=[{key:"registerTriggers",value:function(){for(var t=this,n=arguments.length,o=new Array(n),i=0;i<n;i++)o[i]=arguments[i];o.filter(Boolean).forEach(function(f){f.addEventListener("click",function(c){return t.showModal(c)})})}},{key:"showModal",value:function(){var t=this,n=arguments.length>0&&arguments[0]!==void 0?arguments[0]:null;if(this.activeElement=document.activeElement,this.modal.setAttribute("aria-hidden","false"),this.modal.classList.add(this.config.openClass),this.scrollBehaviour("disable"),this.addEventListeners(),this.config.awaitOpenAnimation){var o=function i(){t.modal.removeEventListener("animationend",i,!1),t.setFocusToFirstNode()};this.modal.addEventListener("animationend",o,!1)}else this.setFocusToFirstNode();this.config.onShow(this.modal,this.activeElement,n)}},{key:"closeModal",value:function(){var t=arguments.length>0&&arguments[0]!==void 0?arguments[0]:null,n=this.modal;if(this.modal.setAttribute("aria-hidden","true"),this.removeEventListeners(),this.scrollBehaviour("enable"),this.activeElement&&this.activeElement.focus&&this.activeElement.focus(),this.config.onClose(this.modal,this.activeElement,t),this.config.awaitCloseAnimation){var o=this.config.openClass;this.modal.addEventListener("animationend",function i(){n.classList.remove(o),n.removeEventListener("animationend",i,!1)},!1)}else n.classList.remove(this.config.openClass)}},{key:"closeModalById",value:function(t){this.modal=document.getElementById(t),this.modal&&this.closeModal()}},{key:"scrollBehaviour",value:function(t){if(this.config.disableScroll){var n=document.querySelector("body");switch(t){case"enable":Object.assign(n.style,{overflow:""});break;case"disable":Object.assign(n.style,{overflow:"hidden"})}}}},{key:"addEventListeners",value:function(){this.modal.addEventListener("touchstart",this.onClick),this.modal.addEventListener("click",this.onClick),document.addEventListener("keydown",this.onKeydown)}},{key:"removeEventListeners",value:function(){this.modal.removeEventListener("touchstart",this.onClick),this.modal.removeEventListener("click",this.onClick),document.removeEventListener("keydown",this.onKeydown)}},{key:"onClick",value:function(t){(t.target.hasAttribute(this.config.closeTrigger)||t.target.parentNode.hasAttribute(this.config.closeTrigger))&&(t.preventDefault(),t.stopPropagation(),this.closeModal(t))}},{key:"onKeydown",value:function(t){t.keyCode===27&&this.closeModal(t),t.keyCode===9&&this.retainFocus(t)}},{key:"getFocusableNodes",value:function(){var t=this.modal.querySelectorAll(ne);return Array.apply(void 0,b(t))}},{key:"setFocusToFirstNode",value:function(){var t=this;if(!this.config.disableFocus){var n=this.getFocusableNodes();if(n.length!==0){var o=n.filter(function(i){return!i.hasAttribute(t.config.closeTrigger)});o.length>0&&o[0].focus(),o.length===0&&n[0].focus()}}}},{key:"retainFocus",value:function(t){var n=this.getFocusableNodes();if(n.length!==0)if(n=n.filter(function(i){return i.offsetParent!==null}),this.modal.contains(document.activeElement)){var o=n.indexOf(document.activeElement);t.shiftKey&&o===0&&(n[n.length-1].focus(),t.preventDefault()),!t.shiftKey&&n.length>0&&o===n.length-1&&(n[0].focus(),t.preventDefault())}else n[0].focus()}}])&&se(e.prototype,l),s&&se(e,s),a}(),d=null,R=function(a){if(!document.getElementById(a))return console.warn("MicroModal: \u2757Seems like you have missed %c'".concat(a,"'"),"background-color: #f8f9fa;color: #50596c;font-weight: bold;","ID somewhere in your code. Refer example below to resolve it."),console.warn("%cExample:","background-color: #f8f9fa;color: #50596c;font-weight: bold;",'<div class="modal" id="'.concat(a,'"></div>')),!1},oe=function(a,e){if(function(s){s.length<=0&&(console.warn("MicroModal: \u2757Please specify at least one %c'micromodal-trigger'","background-color: #f8f9fa;color: #50596c;font-weight: bold;","data attribute."),console.warn("%cExample:","background-color: #f8f9fa;color: #50596c;font-weight: bold;",'<a href="#" data-micromodal-trigger="my-modal"></a>'))}(a),!e)return!0;for(var l in e)R(l);return!0},{init:function(a){var e=Object.assign({},{openTrigger:"data-micromodal-trigger"},a),l=b(document.querySelectorAll("[".concat(e.openTrigger,"]"))),s=function(o,i){var f=[];return o.forEach(function(c){var p=c.attributes[i].value;f[p]===void 0&&(f[p]=[]),f[p].push(c)}),f}(l,e.openTrigger);if(e.debugMode!==!0||oe(l,s)!==!1)for(var t in s){var n=s[t];e.targetModal=t,e.triggers=b(n),d=new C(e)}},show:function(a,e){var l=e||{};l.targetModal=a,l.debugMode===!0&&R(a)===!1||(d&&d.removeEventListeners(),(d=new C(l)).showModal())},close:function(a){a?d.closeModalById(a):d.closeModal()}});typeof window<"u"&&(window.MicroModal=ie);var v=ie;function _(){let a={disableScroll:!0,onShow:e=>{let l=e.querySelector(".polite-pop__modal-container"),s=e.querySelectorAll(".polite-pop__modal-hedgie");l.scrollHeight>l.clientHeight?[].forEach.call(s,t=>t.style.display="none"):[].forEach.call(s,t=>t.style.display="block")}};[].forEach.call(document.querySelectorAll(".polite-pop__pop-bubble-button--sure"),function(e){e.addEventListener("click",function(l){v.show("polite-modal",a),h(),E()})}),[].forEach.call(document.querySelectorAll(".polite-pop__pop-bubble-button--nope"),function(e){e.addEventListener("click",function(l){h(),E()})}),document.addEventListener("keydown",e=>{e.key==="Escape"&&(h(),E())}),window.addEventListener("storage",e=>{e.key==="POLITE_POP_LAST_SEEN_DATE"&&window.PolitePop&&(r.wasMainPopPopped=!0,r.wasExitIntentPopPopped=!0)}),u.on("PolitePop: skipTimingRequirements",()=>{r.timingRequirementMet=!0,r.exitIntentTimingRequirementMet=!0})}function A({politePopScrollPercentageRequired:a,exitIntentPopScrollPercentageRequired:e,minScrollDistanceInPixelsRequired:l}){function s(){let n=window.scrollY,o=document.body.offsetHeight,i=window.innerHeight,f=o-n-i,c=n/(n+f),p=Math.round(c*100);return isNaN(p)?100:p}let t=g(function(){let n=Math.min(100,Math.round(s()/a*100)),o=Math.round(s());te({scrollPercentageRelativeToRequirement:n,currentScrollPercentageRounded:o,politePopScrollPercentageRequired:a,exitIntentPopScrollPercentageRequired:e,minScrollDistanceInPixelsRequired:l}),r.scrollRequirementMet&&r.timingRequirementMet&&window.removeEventListener("scroll",t)},50);window.addEventListener("scroll",t),t()}var re=[{urlIncludes:".convertkit.com/forms",subscribeFunction:_e},{urlIncludes:".list-manage.com/subscribe",subscribeFunction:Ae}];function k({signupFormAction:a,newEmailSignup:e,newEmailSignupSuccessMessage:l,newEmailSignupErrorMessage:s,firstName:t,email:n}){let o=Re(a);o&&o({firstName:t,email:n,signupFormAction:a,onSuccess:()=>{m(l),e({firstName:t,email:n,wasSuccessful:!0})},onError:()=>{m(s,{backgroundColor:"#c41f33"}),e({firstName:t,email:n,wasSuccessful:!1})}})}function Re(a){for(let e=0;e<re.length;e++){let l=re[e];if(a.includes(l.urlIncludes))return l.subscribeFunction}}function _e({firstName:a,email:e,signupFormAction:l,onSuccess:s,onError:t}){fetch(l,{method:"POST",body:JSON.stringify({first_name:a,email_address:e}),headers:{Accept:"application/json","Content-Type":"application/json"}}).then(n=>n.json()).then(n=>{n.status==="success"?s(n):t(n)}).catch(n=>{t(res)})}function Ae({firstName:a,email:e,signupFormAction:l,onSuccess:s,onError:t}){let n=(l||"").replace("/post?","/post-json?");n+=`&EMAIL=${encodeURIComponent(e)}&FNAME=${encodeURIComponent(a)}`;let o=document.createElement("script");o.src=n+"&c=politePopMailchimpCallback",document.body.appendChild(o);let i="politePopMailchimpCallback";window[i]=function(f){delete window[i],document.body.removeChild(o),f.result==="success"?s(f):t(f)}}function D({signupFormAction:a,newEmailSignup:e,newEmailSignupSuccessMessage:l,newEmailSignupErrorMessage:s}){document.querySelector(".polite-pop__modal-form").addEventListener("submit",function(t){t.preventDefault(),v.close("polite-modal");let n=t.currentTarget,o=n.querySelector("#polite-pop--first-name").value,i=n.querySelector("#polite-pop--email").value;typeof a=="string"&&a.length>4?k({signupFormAction:a,newEmailSignup:e,newEmailSignupSuccessMessage:l,newEmailSignupErrorMessage:s,firstName:o,email:i}):e({firstName:o,email:i,wasSuccessful:!1})})}window.PolitePop=function(a={}){let e=!Array.from;if(e){u.emit("PolitePop: isOldBrowser",e),a.debug&&console.warn("Polite Pop not supported on older browsers");return}let l={},s={debug:!1,character:"hedgehog",politePopEnabled:!0,politePopHtml:"<p>Hey, I've been cooking up something cool. Want to get a peek?</p>",politePopYesText:"Yeah sure!",politePopNoText:"No thanks",politePopPosition:"left",politePopScrollPercentageRequired:50,politePopTimeInSecondsRequired:10,exitIntentPopEnabled:!0,exitIntentPopHtml:"<p>Want to hear about the next awesome thing I\u2019m working on?</p>",exitIntentPopYesText:"Yeah sure!",exitIntentPopNoText:"No thanks",exitIntentPopPosition:"right",exitIntentPopScrollPercentageRequired:0,exitIntentPopTimeInSecondsRequired:10,modalHtml:"<p>Go beyond social newsfeeds and explore the wild, undiscovered web.</p><p>Join my weekly newsletter where you\u2019ll see:</p><ul><li>Evolving ideas in techno-spirituality</li><li>Life-affirming art that will help you grow</li><li>New ways of communicating on the web</li></ul><p>My mission is to make the web more fun<em>!</em> \u{1F92A}</p>",modalSubscribeButtonText:"Subscribe",signupFormAction:"",newEmailSignup:({wasSuccessful:o,email:i,firstName:f})=>{l.debug&&console.log(`${f} signed up with email ${i}`)},newEmailSignupSuccessMessage:"Success! You signed up! \u{1F389}",newEmailSignupErrorMessage:"Error. Signup failed.",daysToWaitBeforeDisplayingAgain:3,minScreenWidthInPixelsRequired:1e3,minScrollDistanceInPixelsRequired:500};Object.assign(l,s,a);let t=localStorage.getItem("POLITE_POP_LAST_SEEN_DATE");if(t){let o=parseInt(t),i=864e5,f=Date.now()-o<i*l.daysToWaitBeforeDisplayingAgain;if(f){u.emit("PolitePop: wasPolitePopSeenRecently",f),l.debug&&console.warn("Polite Pop won't display for "+l.daysToWaitBeforeDisplayingAgain+" more days");return}}if(P(l)){u.emit("PolitePop: isBelowMinScreenWidth"),l.debug&&console.warn("Polite Pop won't display because screen width is below "+l.minScreenWidthInPixelsRequired+"px");return}let n=S(l)+y(l)+M(l);return T(()=>{document.body.insertAdjacentHTML("beforeend",n),w(l),_(),A(l),D(l),u.emit("PolitePop: rendered")}),{toastNotification:m,defaultOptions:s}};})();
+`), document.body.addEventListener("click", function(n3) {
+    n3.target.closest(".crostini__close-icon") && o();
+  });
+
+  // src/utils/toast-notification.js
+  function toastNotification(msg, options) {
+    let defaultOptions = {
+      slideInFromTop: true,
+      backgroundColor: "#4f46e5",
+      textColor: "#fff",
+      customCss: "border: 3px solid #fff; border-radius: 8px;"
+    };
+    i(msg, Object.assign(defaultOptions, options));
+  }
+
+  // src/globals.js
+  var globals = {
+    scrollRequirementMet: false,
+    timingRequirementMet: false,
+    exitIntentScrollRequirementMet: false,
+    exitIntentTimingRequirementMet: false,
+    wasMainPopPopped: false,
+    wasExitIntentPopPopped: false
+  };
+  var globals_default = globals;
+
+  // src/utils/show-hide.js
+  function showMainPop() {
+    let mainPopElem = document.querySelector(".polite-pop__pop--main");
+    globals_default.wasMainPopPopped = true;
+    mainPopElem.classList.add("animate");
+    event_emitter_default.emit("PolitePop: Popped!");
+    localStorage.setItem("POLITE_POP_LAST_SEEN_DATE", Date.now());
+  }
+  function hideMainPop() {
+    let mainPopElem = document.querySelector(".polite-pop__pop--main");
+    mainPopElem.classList.remove("animate");
+    event_emitter_default.emit("PolitePop: Popped!");
+  }
+  function showExitIntentPop() {
+    let exitIntentPopElem = document.querySelector(".polite-pop__pop--exit-intent.polite-pop__pop--right");
+    globals_default.wasExitIntentPopPopped = true;
+    exitIntentPopElem.classList.add("animate");
+    event_emitter_default.emit("PolitePop: Popped!");
+    localStorage.setItem("POLITE_POP_LAST_SEEN_DATE", Date.now());
+  }
+  function hideExitIntentPop() {
+    let exitIntentPopElem = document.querySelector(".polite-pop__pop--exit-intent.polite-pop__pop--right");
+    exitIntentPopElem.classList.remove("animate");
+    event_emitter_default.emit("PolitePop: Popped!");
+  }
+
+  // src/utils/exit-intent.js
+  function exit_intent_default(exitIntentCallback) {
+    function onMouseOut(event) {
+      let mouseNearTopOfPage = event.clientY < 20;
+      let mouseDidntEnterAnotherElement = event.relatedTarget === null;
+      let mouseEventIsNotInsideAnInputElement = event.target.nodeName.toLowerCase() !== "select" && event.target.nodeName.toLowerCase() !== "input";
+      if (mouseNearTopOfPage && mouseDidntEnterAnotherElement && mouseEventIsNotInsideAnInputElement) {
+        if (exitIntentCallback) {
+          exitIntentCallback();
+        }
+      }
+    }
+    document.addEventListener("mouseout", onMouseOut);
+  }
+
+  // src/utils/update-loop.js
+  var timingPercentageProgress = 0;
+  function updateTimingProgress({ totalActiveSecondsOnPage = 0, politePopTimeInSecondsRequired, exitIntentPopTimeInSecondsRequired }) {
+    timingPercentageProgress = Math.min(1, totalActiveSecondsOnPage / politePopTimeInSecondsRequired) * 100;
+    let secondsProgress = Math.round(Math.max(0, politePopTimeInSecondsRequired - totalActiveSecondsOnPage));
+    event_emitter_default.emit("PolitePop: timingProgress", { percentageNum: timingPercentageProgress, text: secondsProgress });
+    if (timingPercentageProgress === 100) {
+      globals_default.timingRequirementMet = true;
+    }
+    if (totalActiveSecondsOnPage >= exitIntentPopTimeInSecondsRequired) {
+      globals_default.exitIntentTimingRequirementMet = true;
+    }
+    popMainPopIfRequirementsMet();
+  }
+  function updateScrollPercentage({
+    scrollPercentageRelativeToRequirement = 0,
+    currentScrollPercentageRounded = 0,
+    politePopScrollPercentageRequired,
+    exitIntentPopScrollPercentageRequired,
+    minScrollDistanceInPixelsRequired
+  }) {
+    event_emitter_default.emit("PolitePop: scrollProgress", { percentageNum: scrollPercentageRelativeToRequirement, text: currentScrollPercentageRounded });
+    let isScrollDistanceInPixelsRequirementMet = window.scrollY >= minScrollDistanceInPixelsRequired;
+    let isMainScrollRequirementMet = currentScrollPercentageRounded >= politePopScrollPercentageRequired;
+    if (isMainScrollRequirementMet && isScrollDistanceInPixelsRequirementMet) {
+      globals_default.scrollRequirementMet = true;
+    } else if (!globals_default.timingRequirementMet) {
+      globals_default.scrollRequirementMet = false;
+    }
+    let isExitIntentScrollRequirementMet = currentScrollPercentageRounded >= exitIntentPopScrollPercentageRequired;
+    if (isExitIntentScrollRequirementMet && isScrollDistanceInPixelsRequirementMet) {
+      globals_default.exitIntentScrollRequirementMet = true;
+    } else if (!globals_default.exitIntentTimingRequirementMet) {
+      globals_default.exitIntentScrollRequirementMet = false;
+    }
+    popMainPopIfRequirementsMet();
+  }
+  exit_intent_default(function() {
+    if (globals_default.wasMainPopPopped || globals_default.wasExitIntentPopPopped) {
+      return;
+    }
+    if (globals_default.exitIntentTimingRequirementMet && globals_default.exitIntentScrollRequirementMet) {
+      showExitIntentPop();
+    }
+  });
+  function popMainPopIfRequirementsMet() {
+    if (globals_default.wasMainPopPopped || globals_default.wasExitIntentPopPopped) {
+      return;
+    }
+    if (globals_default.scrollRequirementMet && globals_default.timingRequirementMet) {
+      showMainPop();
+    } else if (globals_default.exitIntentTimingRequirementMet && globals_default.exitIntentScrollRequirementMet) {
+      event_emitter_default.emit("PolitePop: exitIntentRequirementsMet");
+    }
+  }
+
+  // src/utils/throttle.js
+  function throttle(func, wait, options) {
+    var context, args, result;
+    var timeout = null;
+    var previous = 0;
+    if (!options)
+      options = {};
+    var later = function() {
+      previous = options.leading === false ? 0 : Date.now();
+      timeout = null;
+      result = func.apply(context, args);
+      if (!timeout)
+        context = args = null;
+    };
+    return function() {
+      var now = Date.now();
+      if (!previous && options.leading === false)
+        previous = now;
+      var remaining = wait - (now - previous);
+      context = this;
+      args = arguments;
+      if (remaining <= 0 || remaining > wait) {
+        if (timeout) {
+          clearTimeout(timeout);
+          timeout = null;
+        }
+        previous = now;
+        result = func.apply(context, args);
+        if (!timeout)
+          context = args = null;
+      } else if (!timeout && options.trailing !== false) {
+        timeout = setTimeout(later, remaining);
+      }
+      return result;
+    };
+  }
+
+  // src/core/watch-timing.js
+  function init({ politePopTimeInSecondsRequired, exitIntentPopTimeInSecondsRequired }) {
+    let isPageActive = true;
+    let lastPageActiveTime = new Date().getTime();
+    let totalActiveSecondsOnPage = 0;
+    let updateTimingIntervalTimer = setInterval(function() {
+      if (isPageActive) {
+        if (lastPageActiveTime) {
+          let secondsSincePageLastActive = (new Date().getTime() - lastPageActiveTime) / 1e3;
+          totalActiveSecondsOnPage += secondsSincePageLastActive;
+          updateTimingProgress({ totalActiveSecondsOnPage, politePopTimeInSecondsRequired, exitIntentPopTimeInSecondsRequired });
+        }
+        lastPageActiveTime = new Date().getTime();
+      } else {
+        lastPageActiveTime = null;
+      }
+      if (globals_default.timingRequirementMet) {
+        clearInterval(updateTimingIntervalTimer);
+      }
+    }, 200);
+    function initVisibilityChangeListener() {
+      let hiddenProp, visibilityChangeEventName;
+      if (typeof document.hidden !== "undefined") {
+        hiddenProp = "hidden";
+        visibilityChangeEventName = "visibilitychange";
+      } else if (typeof document.msHidden !== "undefined") {
+        hiddenProp = "msHidden";
+        visibilityChangeEventName = "msvisibilitychange";
+      } else if (typeof document.webkitHidden !== "undefined") {
+        hiddenProp = "webkitHidden";
+        visibilityChangeEventName = "webkitvisibilitychange";
+      }
+      document.addEventListener(visibilityChangeEventName, function(event) {
+        if (document[hiddenProp]) {
+          isPageActive = false;
+        } else {
+          isPageActive = true;
+        }
+      });
+    }
+    initVisibilityChangeListener();
+    window.addEventListener("focus", function() {
+      isPageActive = true;
+    });
+    window.addEventListener("blur", function() {
+      isPageActive = false;
+    });
+    function userEvent(eventName) {
+      isPageActive = true;
+    }
+    let userEventThrottled = throttle(userEvent, 1e3, { trailing: false });
+    document.addEventListener("pointermove", userEventThrottled());
+    document.addEventListener("pointerdown", userEventThrottled());
+    document.addEventListener("pointerup", userEventThrottled());
+    document.addEventListener("keydown", userEventThrottled());
+    document.addEventListener("keyup", userEventThrottled());
+    window.addEventListener("scroll", userEventThrottled());
+  }
+
+  // node_modules/micromodal/dist/micromodal.es.js
+  function e(e2, t3) {
+    for (var o3 = 0; o3 < t3.length; o3++) {
+      var n3 = t3[o3];
+      n3.enumerable = n3.enumerable || false, n3.configurable = true, "value" in n3 && (n3.writable = true), Object.defineProperty(e2, n3.key, n3);
+    }
+  }
+  function t2(e2) {
+    return function(e3) {
+      if (Array.isArray(e3))
+        return o2(e3);
+    }(e2) || function(e3) {
+      if (typeof Symbol != "undefined" && Symbol.iterator in Object(e3))
+        return Array.from(e3);
+    }(e2) || function(e3, t3) {
+      if (!e3)
+        return;
+      if (typeof e3 == "string")
+        return o2(e3, t3);
+      var n3 = Object.prototype.toString.call(e3).slice(8, -1);
+      n3 === "Object" && e3.constructor && (n3 = e3.constructor.name);
+      if (n3 === "Map" || n3 === "Set")
+        return Array.from(e3);
+      if (n3 === "Arguments" || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(n3))
+        return o2(e3, t3);
+    }(e2) || function() {
+      throw new TypeError("Invalid attempt to spread non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method.");
+    }();
+  }
+  function o2(e2, t3) {
+    (t3 == null || t3 > e2.length) && (t3 = e2.length);
+    for (var o3 = 0, n3 = new Array(t3); o3 < t3; o3++)
+      n3[o3] = e2[o3];
+    return n3;
+  }
+  var n2;
+  var i2;
+  var a;
+  var r;
+  var s;
+  var l = (n2 = ["a[href]", "area[href]", 'input:not([disabled]):not([type="hidden"]):not([aria-hidden])', "select:not([disabled]):not([aria-hidden])", "textarea:not([disabled]):not([aria-hidden])", "button:not([disabled]):not([aria-hidden])", "iframe", "object", "embed", "[contenteditable]", '[tabindex]:not([tabindex^="-"])'], i2 = function() {
+    function o3(e2) {
+      var n3 = e2.targetModal, i4 = e2.triggers, a3 = i4 === void 0 ? [] : i4, r3 = e2.onShow, s2 = r3 === void 0 ? function() {
+      } : r3, l2 = e2.onClose, c = l2 === void 0 ? function() {
+      } : l2, d = e2.openTrigger, u = d === void 0 ? "data-micromodal-trigger" : d, f = e2.closeTrigger, h = f === void 0 ? "data-micromodal-close" : f, v = e2.openClass, g = v === void 0 ? "is-open" : v, m = e2.disableScroll, b = m !== void 0 && m, y = e2.disableFocus, p = y !== void 0 && y, w = e2.awaitCloseAnimation, E = w !== void 0 && w, k = e2.awaitOpenAnimation, M = k !== void 0 && k, A = e2.debugMode, C = A !== void 0 && A;
+      !function(e3, t3) {
+        if (!(e3 instanceof t3))
+          throw new TypeError("Cannot call a class as a function");
+      }(this, o3), this.modal = document.getElementById(n3), this.config = { debugMode: C, disableScroll: b, openTrigger: u, closeTrigger: h, openClass: g, onShow: s2, onClose: c, awaitCloseAnimation: E, awaitOpenAnimation: M, disableFocus: p }, a3.length > 0 && this.registerTriggers.apply(this, t2(a3)), this.onClick = this.onClick.bind(this), this.onKeydown = this.onKeydown.bind(this);
+    }
+    var i3, a2, r2;
+    return i3 = o3, (a2 = [{ key: "registerTriggers", value: function() {
+      for (var e2 = this, t3 = arguments.length, o4 = new Array(t3), n3 = 0; n3 < t3; n3++)
+        o4[n3] = arguments[n3];
+      o4.filter(Boolean).forEach(function(t4) {
+        t4.addEventListener("click", function(t5) {
+          return e2.showModal(t5);
+        });
+      });
+    } }, { key: "showModal", value: function() {
+      var e2 = this, t3 = arguments.length > 0 && arguments[0] !== void 0 ? arguments[0] : null;
+      if (this.activeElement = document.activeElement, this.modal.setAttribute("aria-hidden", "false"), this.modal.classList.add(this.config.openClass), this.scrollBehaviour("disable"), this.addEventListeners(), this.config.awaitOpenAnimation) {
+        var o4 = function t4() {
+          e2.modal.removeEventListener("animationend", t4, false), e2.setFocusToFirstNode();
+        };
+        this.modal.addEventListener("animationend", o4, false);
+      } else
+        this.setFocusToFirstNode();
+      this.config.onShow(this.modal, this.activeElement, t3);
+    } }, { key: "closeModal", value: function() {
+      var e2 = arguments.length > 0 && arguments[0] !== void 0 ? arguments[0] : null, t3 = this.modal;
+      if (this.modal.setAttribute("aria-hidden", "true"), this.removeEventListeners(), this.scrollBehaviour("enable"), this.activeElement && this.activeElement.focus && this.activeElement.focus(), this.config.onClose(this.modal, this.activeElement, e2), this.config.awaitCloseAnimation) {
+        var o4 = this.config.openClass;
+        this.modal.addEventListener("animationend", function e3() {
+          t3.classList.remove(o4), t3.removeEventListener("animationend", e3, false);
+        }, false);
+      } else
+        t3.classList.remove(this.config.openClass);
+    } }, { key: "closeModalById", value: function(e2) {
+      this.modal = document.getElementById(e2), this.modal && this.closeModal();
+    } }, { key: "scrollBehaviour", value: function(e2) {
+      if (this.config.disableScroll) {
+        var t3 = document.querySelector("body");
+        switch (e2) {
+          case "enable":
+            Object.assign(t3.style, { overflow: "" });
+            break;
+          case "disable":
+            Object.assign(t3.style, { overflow: "hidden" });
+        }
+      }
+    } }, { key: "addEventListeners", value: function() {
+      this.modal.addEventListener("touchstart", this.onClick), this.modal.addEventListener("click", this.onClick), document.addEventListener("keydown", this.onKeydown);
+    } }, { key: "removeEventListeners", value: function() {
+      this.modal.removeEventListener("touchstart", this.onClick), this.modal.removeEventListener("click", this.onClick), document.removeEventListener("keydown", this.onKeydown);
+    } }, { key: "onClick", value: function(e2) {
+      (e2.target.hasAttribute(this.config.closeTrigger) || e2.target.parentNode.hasAttribute(this.config.closeTrigger)) && (e2.preventDefault(), e2.stopPropagation(), this.closeModal(e2));
+    } }, { key: "onKeydown", value: function(e2) {
+      e2.keyCode === 27 && this.closeModal(e2), e2.keyCode === 9 && this.retainFocus(e2);
+    } }, { key: "getFocusableNodes", value: function() {
+      var e2 = this.modal.querySelectorAll(n2);
+      return Array.apply(void 0, t2(e2));
+    } }, { key: "setFocusToFirstNode", value: function() {
+      var e2 = this;
+      if (!this.config.disableFocus) {
+        var t3 = this.getFocusableNodes();
+        if (t3.length !== 0) {
+          var o4 = t3.filter(function(t4) {
+            return !t4.hasAttribute(e2.config.closeTrigger);
+          });
+          o4.length > 0 && o4[0].focus(), o4.length === 0 && t3[0].focus();
+        }
+      }
+    } }, { key: "retainFocus", value: function(e2) {
+      var t3 = this.getFocusableNodes();
+      if (t3.length !== 0)
+        if (t3 = t3.filter(function(e3) {
+          return e3.offsetParent !== null;
+        }), this.modal.contains(document.activeElement)) {
+          var o4 = t3.indexOf(document.activeElement);
+          e2.shiftKey && o4 === 0 && (t3[t3.length - 1].focus(), e2.preventDefault()), !e2.shiftKey && t3.length > 0 && o4 === t3.length - 1 && (t3[0].focus(), e2.preventDefault());
+        } else
+          t3[0].focus();
+    } }]) && e(i3.prototype, a2), r2 && e(i3, r2), o3;
+  }(), a = null, r = function(e2) {
+    if (!document.getElementById(e2))
+      return console.warn("MicroModal: \u2757Seems like you have missed %c'".concat(e2, "'"), "background-color: #f8f9fa;color: #50596c;font-weight: bold;", "ID somewhere in your code. Refer example below to resolve it."), console.warn("%cExample:", "background-color: #f8f9fa;color: #50596c;font-weight: bold;", '<div class="modal" id="'.concat(e2, '"></div>')), false;
+  }, s = function(e2, t3) {
+    if (function(e3) {
+      e3.length <= 0 && (console.warn("MicroModal: \u2757Please specify at least one %c'micromodal-trigger'", "background-color: #f8f9fa;color: #50596c;font-weight: bold;", "data attribute."), console.warn("%cExample:", "background-color: #f8f9fa;color: #50596c;font-weight: bold;", '<a href="#" data-micromodal-trigger="my-modal"></a>'));
+    }(e2), !t3)
+      return true;
+    for (var o3 in t3)
+      r(o3);
+    return true;
+  }, { init: function(e2) {
+    var o3 = Object.assign({}, { openTrigger: "data-micromodal-trigger" }, e2), n3 = t2(document.querySelectorAll("[".concat(o3.openTrigger, "]"))), r2 = function(e3, t3) {
+      var o4 = [];
+      return e3.forEach(function(e4) {
+        var n4 = e4.attributes[t3].value;
+        o4[n4] === void 0 && (o4[n4] = []), o4[n4].push(e4);
+      }), o4;
+    }(n3, o3.openTrigger);
+    if (o3.debugMode !== true || s(n3, r2) !== false)
+      for (var l2 in r2) {
+        var c = r2[l2];
+        o3.targetModal = l2, o3.triggers = t2(c), a = new i2(o3);
+      }
+  }, show: function(e2, t3) {
+    var o3 = t3 || {};
+    o3.targetModal = e2, o3.debugMode === true && r(e2) === false || (a && a.removeEventListeners(), (a = new i2(o3)).showModal());
+  }, close: function(e2) {
+    e2 ? a.closeModalById(e2) : a.closeModal();
+  } });
+  typeof window != "undefined" && (window.MicroModal = l);
+  var micromodal_es_default = l;
+
+  // src/core/watch-pop-events.js
+  function init2() {
+    let modalOptions = {
+      disableScroll: true,
+      onShow: (modal) => {
+        let modalContainer = modal.querySelector(".polite-pop__modal-container");
+        let hedgieElems = modal.querySelectorAll(".polite-pop__modal-hedgie");
+        if (modalContainer.scrollHeight > modalContainer.clientHeight) {
+          [].forEach.call(hedgieElems, (hedgie) => hedgie.style.display = "none");
+        } else {
+          [].forEach.call(hedgieElems, (hedgie) => hedgie.style.display = "block");
+        }
+      }
+    };
+    [].forEach.call(document.querySelectorAll(".polite-pop__pop-bubble-button--sure"), function(sureButtonElem) {
+      sureButtonElem.addEventListener("click", function(event) {
+        micromodal_es_default.show("polite-modal", modalOptions);
+        hideMainPop();
+        hideExitIntentPop();
+      });
+    });
+    [].forEach.call(document.querySelectorAll(".polite-pop__pop-bubble-button--nope"), function(nopeButtonElem) {
+      nopeButtonElem.addEventListener("click", function(event) {
+        hideMainPop();
+        hideExitIntentPop();
+      });
+    });
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") {
+        hideMainPop();
+        hideExitIntentPop();
+      }
+    });
+    window.addEventListener("storage", (e2) => {
+      if (e2.key === "POLITE_POP_LAST_SEEN_DATE" && window.PolitePop) {
+        globals_default.wasMainPopPopped = true;
+        globals_default.wasExitIntentPopPopped = true;
+      }
+    });
+    event_emitter_default.on("PolitePop: skipTimingRequirements", () => {
+      globals_default.timingRequirementMet = true;
+      globals_default.exitIntentTimingRequirementMet = true;
+    });
+  }
+
+  // src/core/watch-scroll.js
+  function init3({ politePopScrollPercentageRequired, exitIntentPopScrollPercentageRequired, minScrollDistanceInPixelsRequired }) {
+    function getCurrentScrollPercentage() {
+      let scrollTop = window.scrollY;
+      let docHeight = document.body.offsetHeight;
+      let winHeight = window.innerHeight;
+      let pageBelowViewport = docHeight - scrollTop - winHeight;
+      let scrollPercent = scrollTop / (scrollTop + pageBelowViewport);
+      let scrollPercentRounded = Math.round(scrollPercent * 100);
+      if (isNaN(scrollPercentRounded)) {
+        return 100;
+      } else {
+        return scrollPercentRounded;
+      }
+    }
+    let getCurrentScrollPercentageThrottled = throttle(function() {
+      let scrollPercentageRelativeToRequirement = Math.min(100, Math.round(getCurrentScrollPercentage() / politePopScrollPercentageRequired * 100));
+      let currentScrollPercentageRounded = Math.round(getCurrentScrollPercentage());
+      updateScrollPercentage({
+        scrollPercentageRelativeToRequirement,
+        currentScrollPercentageRounded,
+        politePopScrollPercentageRequired,
+        exitIntentPopScrollPercentageRequired,
+        minScrollDistanceInPixelsRequired
+      });
+      if (globals_default.scrollRequirementMet && globals_default.timingRequirementMet) {
+        window.removeEventListener("scroll", getCurrentScrollPercentageThrottled);
+      }
+    }, 50);
+    window.addEventListener("scroll", getCurrentScrollPercentageThrottled);
+    getCurrentScrollPercentageThrottled();
+  }
+
+  // src/utils/email-platform.js
+  var emailPlatforms = [
+    {
+      urlIncludes: ".convertkit.com/forms",
+      subscribeFunction: addSubscriberToConvertKit
+    },
+    {
+      urlIncludes: ".list-manage.com/subscribe",
+      subscribeFunction: addSubscriberToMailChimp
+    }
+  ];
+  function sendToEmailPlatform({
+    signupFormAction,
+    newEmailSignup,
+    newEmailSignupSuccessMessage,
+    newEmailSignupErrorMessage,
+    firstName,
+    email
+  }) {
+    let subscribeFunction = getSubscribeFunction(signupFormAction);
+    if (subscribeFunction) {
+      subscribeFunction({
+        firstName,
+        email,
+        signupFormAction,
+        onSuccess: () => {
+          toastNotification(newEmailSignupSuccessMessage);
+          newEmailSignup({
+            firstName,
+            email,
+            wasSuccessful: true
+          });
+        },
+        onError: () => {
+          toastNotification(newEmailSignupErrorMessage, { backgroundColor: "#c41f33" });
+          newEmailSignup({
+            firstName,
+            email,
+            wasSuccessful: false
+          });
+        }
+      });
+    }
+  }
+  function getSubscribeFunction(signupFormAction) {
+    for (let i3 = 0; i3 < emailPlatforms.length; i3++) {
+      let emailPlatform = emailPlatforms[i3];
+      if (signupFormAction.includes(emailPlatform.urlIncludes)) {
+        return emailPlatform.subscribeFunction;
+      }
+    }
+  }
+  function addSubscriberToConvertKit({ firstName, email, signupFormAction, onSuccess, onError }) {
+    fetch(signupFormAction, {
+      method: "POST",
+      body: JSON.stringify({
+        "first_name": firstName,
+        "email_address": email
+      }),
+      headers: {
+        "Accept": "application/json",
+        "Content-Type": "application/json"
+      }
+    }).then((res2) => res2.json()).then((res2) => {
+      if (res2.status === "success") {
+        onSuccess(res2);
+      } else {
+        onError(res2);
+      }
+    }).catch((err) => {
+      onError(res);
+    });
+  }
+  function addSubscriberToMailChimp({ firstName, email, signupFormAction, onSuccess, onError }) {
+    let url = (signupFormAction || "").replace("/post?", "/post-json?");
+    url += `&EMAIL=${encodeURIComponent(email)}&FNAME=${encodeURIComponent(firstName)}`;
+    let script = document.createElement("script");
+    script.src = url + "&c=politePopMailchimpCallback";
+    document.body.appendChild(script);
+    let callback = "politePopMailchimpCallback";
+    window[callback] = function(res2) {
+      delete window[callback];
+      document.body.removeChild(script);
+      if (res2.result === "success") {
+        onSuccess(res2);
+      } else {
+        onError(res2);
+      }
+    };
+  }
+
+  // src/core/watch-submit-modal-form.js
+  function init4({
+    signupFormAction,
+    newEmailSignup,
+    newEmailSignupSuccessMessage,
+    newEmailSignupErrorMessage
+  }) {
+    document.querySelector(".polite-pop__modal-form").addEventListener("submit", function(event) {
+      event.preventDefault();
+      micromodal_es_default.close("polite-modal");
+      let formElem = event.currentTarget;
+      let firstName = formElem.querySelector("#polite-pop--first-name").value;
+      let email = formElem.querySelector("#polite-pop--email").value;
+      if (typeof signupFormAction === "string" && signupFormAction.length > 4) {
+        sendToEmailPlatform({
+          signupFormAction,
+          newEmailSignup,
+          newEmailSignupSuccessMessage,
+          newEmailSignupErrorMessage,
+          firstName,
+          email
+        });
+      } else {
+        newEmailSignup({ firstName, email, wasSuccessful: false });
+      }
+    });
+  }
+
+  // src/polite-pop.js
+  window.PolitePop = function(options = {}) {
+    let isOldBrowser = !Array.from;
+    if (isOldBrowser) {
+      event_emitter_default.emit("PolitePop: isOldBrowser", isOldBrowser);
+      if (options.debug) {
+        console.warn("Polite Pop not supported on older browsers");
+      }
+      return;
+    }
+    let politePopOptions = {};
+    let defaultOptions = {
+      debug: false,
+      character: "hedgehog",
+      politePopEnabled: true,
+      politePopHtml: "<p>Hey, I've been cooking up something cool. Want to get a peek?</p>",
+      politePopYesText: "Yeah sure!",
+      politePopNoText: "No thanks",
+      politePopPosition: "left",
+      politePopScrollPercentageRequired: 50,
+      politePopTimeInSecondsRequired: 10,
+      exitIntentPopEnabled: true,
+      exitIntentPopHtml: "<p>Want to hear about the next awesome thing I\u2019m working on?</p>",
+      exitIntentPopYesText: "Yeah sure!",
+      exitIntentPopNoText: "No thanks",
+      exitIntentPopPosition: "right",
+      exitIntentPopScrollPercentageRequired: 0,
+      exitIntentPopTimeInSecondsRequired: 10,
+      modalHtml: "<p>Go beyond social newsfeeds and explore the wild, undiscovered web.</p><p>Join my weekly newsletter where you\u2019ll see:</p><ul><li>Evolving ideas in techno-spirituality</li><li>Life-affirming art that will help you grow</li><li>New ways of communicating on the web</li></ul><p>My mission is to make the web more fun<em>!</em> \u{1F92A}</p>",
+      modalSubscribeButtonText: "Subscribe",
+      signupFormAction: "",
+      newEmailSignup: ({ wasSuccessful, email, firstName }) => {
+        if (politePopOptions.debug) {
+          console.log(`${firstName} signed up with email ${email}`);
+        }
+      },
+      newEmailSignupSuccessMessage: "Success! You signed up! \u{1F389}",
+      newEmailSignupErrorMessage: "Error. Signup failed.",
+      daysToWaitBeforeDisplayingAgain: 3,
+      minScreenWidthInPixelsRequired: 1e3,
+      minScrollDistanceInPixelsRequired: 500
+    };
+    Object.assign(politePopOptions, defaultOptions, options);
+    let politePopLastSeenString = localStorage.getItem("POLITE_POP_LAST_SEEN_DATE");
+    if (politePopLastSeenString) {
+      let politePopLastSeenMs = parseInt(politePopLastSeenString);
+      let dayMs = 864e5;
+      let wasPolitePopSeenRecently = Date.now() - politePopLastSeenMs < dayMs * politePopOptions.daysToWaitBeforeDisplayingAgain;
+      if (wasPolitePopSeenRecently) {
+        event_emitter_default.emit("PolitePop: wasPolitePopSeenRecently", wasPolitePopSeenRecently);
+        if (politePopOptions.debug) {
+          console.warn("Polite Pop won't display for " + politePopOptions.daysToWaitBeforeDisplayingAgain + " more days");
+        }
+        return;
+      }
+    }
+    if (isBelowMinScreenWidth(politePopOptions)) {
+      event_emitter_default.emit("PolitePop: isBelowMinScreenWidth");
+      if (politePopOptions.debug) {
+        console.warn("Polite Pop won't display because screen width is below " + politePopOptions.minScreenWidthInPixelsRequired + "px");
+      }
+      return;
+    }
+    let politePopFullHtml = html(politePopOptions) + html2(politePopOptions) + html3(politePopOptions);
+    domReady(() => {
+      document.body.insertAdjacentHTML("beforeend", politePopFullHtml);
+      init(politePopOptions);
+      init2();
+      init3(politePopOptions);
+      init4(politePopOptions);
+      event_emitter_default.emit("PolitePop: rendered");
+    });
+    return {
+      toastNotification,
+      defaultOptions
+    };
+  };
+})();

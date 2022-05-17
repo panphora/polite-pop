@@ -118,8 +118,8 @@ function generateAndInsertCode () {
 }
 
 function generateCode () {
-  let politePopStylesheet = `&lt;link rel="stylesheet" type="text/css" href="https://cdn.politepop.com/v1.2.4-beta/polite-pop.css"&gt;`;
-  let politePopScript = `&lt;script src="https://cdn.politepop.com/v1.2.4-beta/polite-pop.js"&gt;&lt;/script&gt;`;
+  let politePopStylesheet = `&lt;link rel="stylesheet" type="text/css" href="https://cdn.politepop.com/v1.2.4-beta/polite-pop.min.css"&gt;`;
+  let politePopScript = `&lt;script src="https://cdn.politepop.com/v1.2.4-beta/polite-pop.min.js"&gt;&lt;/script&gt;`;
 
   let optionsJson = JSON.stringify(getGeneratedOptions(), null, 2);
   let optionsNoQuotes = optionsJson.replace(/"([^"]+)":/g, '$1:');
