@@ -1,6 +1,6 @@
 {
   "name": "polite-pop",
-  "version": "1.0.0",
+  "version": "1.2.4-beta",
   "description": "Polite Pop",
   "scripts": {
     "server": "http-server ./ -p 8000",
