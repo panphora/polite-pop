@@ -2,10 +2,6 @@ import modalHtml from "./html/modal";
 import exitIntentPopHtml from "./html/exit-intent-pop";
 import mainPolitePopHtml from "./html/main-pop";
 
-import politePopSharedCss from "./css/polite-pop-shared";
-import modalCss from "./css/modal";
-import popCss from "./css/pop";
-
 import globals from "globals";
 
 import domReady from "./utils/dom-ready";
@@ -90,14 +86,13 @@ window.PolitePop = function (options = {}) {
   }
 
 
-  let politePopFullCss = "<style class='polite-pop-css'>" + politePopSharedCss + modalCss + popCss + "</style>";
   let politePopFullHtml = 
     modalHtml(politePopOptions) 
     + exitIntentPopHtml(politePopOptions) 
     + mainPolitePopHtml(politePopOptions);
 
   domReady(() => {
-    document.body.insertAdjacentHTML("beforeend", politePopFullCss + politePopFullHtml);
+    document.body.insertAdjacentHTML("beforeend" + politePopFullHtml);
 
     initWatchTiming(politePopOptions);
     initWatchClickPopButtons();
