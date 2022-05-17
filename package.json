@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "description": "Polite Pop",
   "scripts": {
-    "concat-css": "cat src/css/polite-pop-shared.css src/css/pop.css src/css/modal.css > TEMP-DIST.css",
+    "concat-css": "cat LICENSE src/css/polite-pop-shared.css src/css/pop.css src/css/modal.css > TEMP-DIST.css",
     "minify-css": "csso TEMP-DIST.css --output v1.2.4-beta/polite-pop.css",
     "build-css": "npm run concat-css && npm run minify-css",
     "server": "http-server ./ -p 8000",
