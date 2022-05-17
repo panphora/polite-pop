@@ -92,7 +92,7 @@ window.PolitePop = function (options = {}) {
     + mainPolitePopHtml(politePopOptions);
 
   domReady(() => {
-    document.body.insertAdjacentHTML("beforeend" + politePopFullHtml);
+    document.body.insertAdjacentHTML("beforeend", politePopFullHtml);
 
     initWatchTiming(politePopOptions);
     initWatchClickPopButtons();
