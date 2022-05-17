@@ -319,7 +319,7 @@
       slideInFromTop: true,
       backgroundColor: "#4f46e5",
       textColor: "#fff",
-      customCss: "border: 3px solid #fff; border-radius: 8px;"
+      customCss: "border: 3px solid #fff; border-radius: 8px; font-family: -apple-system, BlinkMacSystemFont, avenir next, avenir, segoe ui, helvetica neue, helvetica, Ubuntu, roboto, noto, arial, sans-serif;"
     };
     i(msg, Object.assign(defaultOptions2, options));
   }
