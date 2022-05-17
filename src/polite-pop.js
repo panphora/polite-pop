@@ -8,6 +8,7 @@ import domReady from "./utils/dom-ready";
 import eventEmitter from "./utils/event-emitter";
 import isBelowMinScreenWidth from "./utils/is-below-min-screen-width";
 import toastNotification from "./utils/toast-notification";
+import reset from "./utils/reset";
 
 import initWatchTiming from "./core/watch-timing";
 import initWatchClickPopButtons from "./core/watch-pop-events";
@@ -64,12 +65,13 @@ window.PolitePop = function (options = {}) {
   if (politePopLastSeenString) {
     let politePopLastSeenMs = parseInt(politePopLastSeenString);
     let dayMs = 86400000;
+    // is time between now and when Polite Pop was last seen within `daysToWaitBeforeDisplayingAgain`
     let wasPolitePopSeenRecently = Date.now() - politePopLastSeenMs < (dayMs * politePopOptions.daysToWaitBeforeDisplayingAgain);
     if (wasPolitePopSeenRecently) {
       eventEmitter.emit("PolitePop: wasPolitePopSeenRecently", wasPolitePopSeenRecently);
 
       if (politePopOptions.debug) {
-        console.warn("Polite Pop won't display for " + politePopOptions.daysToWaitBeforeDisplayingAgain + " more days");
+        console.warn(`Polite Pop won't display for ${politePopOptions.daysToWaitBeforeDisplayingAgain} more days\n\nRun PolitePop.reset() to reset it.`);
       }
       return;
     }
@@ -104,9 +106,13 @@ window.PolitePop = function (options = {}) {
 
   return {
     toastNotification,
-    defaultOptions
+    options: politePopOptions,
+    defaultOptions,
+    reset
   };
 }
+
+window.PolitePop.reset = reset;
 
 
 

@@ -75,8 +75,7 @@ eventEmitter.on("PolitePop: wasPolitePopSeenRecently", wasPolitePopSeenRecently 
 
 // reset demo button
 document.querySelector(".circular-progress .ocean-wave-button--restart-demo").addEventListener("click", function (event) {
-  localStorage.removeItem("POLITE_POP_LAST_SEEN_DATE");
-  window.location.reload();
+  PolitePop.reset();
 });
 
 // short-circuit timing requirements by pressing ⬅️➡️⬅️➡️

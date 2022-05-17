@@ -1934,6 +1934,12 @@
     i(msg, Object.assign(defaultOptions, options));
   }
 
+  // src/utils/reset.js
+  function reset() {
+    localStorage.removeItem("POLITE_POP_LAST_SEEN_DATE");
+    window.location.reload();
+  }
+
   // src/globals.js
   var globals = {
     scrollRequirementMet: false,
@@ -2543,7 +2549,9 @@
       if (wasPolitePopSeenRecently) {
         event_emitter_default.emit("PolitePop: wasPolitePopSeenRecently", wasPolitePopSeenRecently);
         if (politePopOptions.debug) {
-          console.warn("Polite Pop won't display for " + politePopOptions.daysToWaitBeforeDisplayingAgain + " more days");
+          console.warn(`Polite Pop won't display for ${politePopOptions.daysToWaitBeforeDisplayingAgain} more days
+
+Run PolitePop.reset() to reset it.`);
         }
         return;
       }
@@ -2566,7 +2574,10 @@
     });
     return {
       toastNotification,
-      defaultOptions
+      options: politePopOptions,
+      defaultOptions,
+      reset
     };
   };
+  window.PolitePop.reset = reset;
 })();
