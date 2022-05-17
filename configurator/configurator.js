@@ -208,8 +208,24 @@ function copyToClipboard (str, callback) {
 
 
 
+// wait 15s, then scroll the page over 14s (good for screen recording)
+function scrollForDemoVideo () {
+  let secondsBeforeScroll = 15;
 
+  let jqueryScript = document.createElement("script");
+  jqueryScript.setAttribute("src", "https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js");
+  document.body.appendChild(jqueryScript);
 
+  jqueryScript.addEventListener('load', () => {
+    var scrollScript = document.createElement('script');
+    scrollScript.textContent = `setTimeout(() => {
+      $([document.documentElement, document.body]).animate({
+        scrollTop: 5000
+      }, 14000, "linear");
+    }, ${secondsBeforeScroll * 1000});`;
+    document.body.appendChild(scrollScript);
+  });
+}
 
 
 
