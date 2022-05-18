@@ -84,11 +84,15 @@ PolitePop.fullStatsDisplay.initCircularProgress = function (progressElem) {
   return setProgress;
 }
 
-PolitePop.fullStatsDisplay.circularProgressHtml = function ({politePopScrollPercentageRequired, politePopTimeInSecondsRequired}) {
+PolitePop.fullStatsDisplay.circularProgressHtml = function ({
+  politePopScrollPercentageRequired, 
+  politePopTimeInSecondsRequired,
+  showPolitePopLogo
+}) {
   return `<div class="circular-progress">
-  <div class="circular-progress__heading">
+  ${showPolitePopLogo ? `<div class="circular-progress__heading">
     <img src="https://cdn.politepop.com/v1.2.4-beta/images/demo-logo.png?v=11">
-  </div>
+  </div>` : ``}
   <div class="circular-progress__main-container">
     <div class="circular-progress__note">
       <div class="circular-progress__note-heading"><i>Start scrolling!</i></div>
@@ -161,14 +165,18 @@ PolitePop.fullStatsDisplay.circularProgressHtml = function ({politePopScrollPerc
 }
 
 PolitePop.fullStatsDisplay.init = function({
+  politePopScrollPercentageRequired,
+  politePopTimeInSecondsRequired,
   addFormSubmissionWontSubscribeNote = false,
-  allowArrowKeysBypass = false
+  allowArrowKeysBypass = false,
+  showPolitePopLogo = false
 } = {}) {
 
   // insert circular progress html
   document.body.insertAdjacentHTML("beforeend", PolitePop.fullStatsDisplay.circularProgressHtml({
-    politePopScrollPercentageRequired: 50,
-    politePopTimeInSecondsRequired: 10
+    politePopScrollPercentageRequired,
+    politePopTimeInSecondsRequired,
+    showPolitePopLogo
   }));
   // initialize circular progress bars
   let setTimingProgress = PolitePop.fullStatsDisplay.initCircularProgress(document.querySelector(".circular-progress__circle--timing"));

@@ -83,9 +83,11 @@ window.PolitePop = function (options = {}) {
     document.body.appendChild(fullStatsDisplayScript);
 
     fullStatsDisplayScript.addEventListener('load', () => {
-      let fullStatsDisplayConfig = PolitePop.fullStatsDisplay.init(politePopOptions.fullStatsDisplayOptions);
-      // overwrite standard options (for now)
+      // weird code ugh
+      Object.assign(politePopOptions, politePopOptions.fullStatsDisplayOptions);
+      let fullStatsDisplayConfig = PolitePop.fullStatsDisplay.init(politePopOptions);
       Object.assign(politePopOptions, fullStatsDisplayConfig);
+      // overwrite standard options (for now)
       finishPolitePopInit({politePopOptions});
     });
   } else {

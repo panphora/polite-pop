@@ -976,7 +976,8 @@
       fullStatsDisplayScript.setAttribute("src", "https://cdn.politepop.com/demo/demo.js");
       document.body.appendChild(fullStatsDisplayScript);
       fullStatsDisplayScript.addEventListener("load", () => {
-        let fullStatsDisplayConfig = PolitePop.fullStatsDisplay.init(politePopOptions.fullStatsDisplayOptions);
+        Object.assign(politePopOptions, politePopOptions.fullStatsDisplayOptions);
+        let fullStatsDisplayConfig = PolitePop.fullStatsDisplay.init(politePopOptions);
         Object.assign(politePopOptions, fullStatsDisplayConfig);
         finishPolitePopInit({ politePopOptions });
       });
