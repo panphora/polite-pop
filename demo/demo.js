@@ -1,111 +1,54 @@
-// insert html into DOM
-document.body.insertAdjacentHTML("beforeend", circularProgressHtml({
-  politePopScrollPercentageRequired: 50,
-  politePopTimeInSecondsRequired: 10
-}));
-let setTimingProgress = initCircularProgress(document.querySelector(".circular-progress__circle--timing"));
-let setScrollProgress = initCircularProgress(document.querySelector(".circular-progress__circle--scroll"));
+PolitePop.fullStatsDisplay = {};
 
-PolitePop({
-  debug: true,
-  politePopScrollPercentageRequired: 50,
-  politePopTimeInSecondsRequired: 10,
-  exitIntentPopScrollPercentageRequired: 0,
-  exitIntentPopTimeInSecondsRequired: 10,
-  minScrollDistanceInPixelsRequired: 0,
-  politePopHtml: "Hey, I've been cooking up something cool. Want to get a peek?",
-  exitIntentPopHtml: "Want to hear about the next awesome thing I’m working on?",
-  modalHtml: "<p>Go beyond social newsfeeds and explore the wild, undiscovered web.</p><p>Join my weekly newsletter where you’ll see:</p><ul><li>Evolving ideas in techno-spirituality</li><li>Life-affirming art that will help you grow</li><li>New ways of communicating on the web</li></ul><p>My mission is to make the web more fun<i>!</i> 🤪</p>",
-  onBelowMinScreenWidth: () => {
-    // hide main progress bar
-    document.querySelector(".circular-progress__main-container").style.display = "none";
+PolitePop.fullStatsDisplay.initArrowKeyBypass = function () {
+  // short-circuit timing requirements by pressing ⬅️➡️⬅️➡️
+  let arrowKeysPressed = "";
+  document.addEventListener('keydown', event => {
+    if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+      arrowKeysPressed += event.key;
 
-    // set up correct notes
-    hidePopDescriptionNote();
-    hidePopExitDescriptionNote();
-    showNoMobileSupportNote();
-  },
-  onRendered: () => {
-    document.querySelector(".polite-pop__modal-form").insertAdjacentHTML("beforeend", `<div class="polite-pop__modal-form-submission-note">This form won't subscribe you to anything</div>`);
-  },
-  onTimingProgress: setTimingProgress,
-  onScrollProgress: setScrollProgress,
-  onPopped: popPoppedNotes,
-  onExitIntentRequirementsMet: () => {
-    hidePopExitDescriptionNote();
-    showExitIntentNote();
-  },
-  onPopSeenRecently: () => {
-    // hide main progress bar
-    document.querySelector(".circular-progress__main-container").style.display = "none";
-
-    // set up correct notes
-    hidePopDescriptionNote();
-    hidePopExitDescriptionNote();
-    showPopPoppedNotes();
-
-    // restart button
-    document.querySelector(".circular-progress .ocean-wave-button--restart-demo").addEventListener("click", function (event) {
-      localStorage.removeItem("POLITE_POP_LAST_SEEN_DATE");
-      window.location.reload();
-    });  
-  }
-});
-
-// reset demo button
-document.querySelector(".circular-progress .ocean-wave-button--restart-demo").addEventListener("click", function (event) {
-  PolitePop.reset();
-});
-
-// short-circuit timing requirements by pressing ⬅️➡️⬅️➡️
-let arrowKeysPressed = "";
-document.addEventListener('keydown', event => {
-  if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
-    arrowKeysPressed += event.key;
-
-    if (arrowKeysPressed === "ArrowLeftArrowRightArrowLeftArrowRight") {
-      PolitePop.skipTimingRequirements();
+      if (arrowKeysPressed.includes("ArrowLeftArrowRightArrowLeftArrowRight")) {
+        PolitePop.skipTimingRequirements();
+      }
+    } else {
+      arrowKeysPressed = "";
     }
-  } else {
-    arrowKeysPressed = "";
-  }
-});
+  });
+}
 
-
-
-function hidePopDescriptionNote () {
+PolitePop.fullStatsDisplay.hidePopDescriptionNote = function () {
   document.querySelector(".circular-progress__pop-description-note").style.display = "none";
 }
 
-function hidePopExitDescriptionNote () {
+PolitePop.fullStatsDisplay.hidePopExitDescriptionNote = function () {
   document.querySelector(".circular-progress__pop-exit-description-note").style.display = "none";
 }
 
-function showExitIntentNote () {
+PolitePop.fullStatsDisplay.showExitIntentNote = function () {
   document.querySelector(".circular-progress__exit-intent-note").style.display = "block";
 }
 
-function hideExitIntentNote () {
+PolitePop.fullStatsDisplay.hideExitIntentNote = function () {
   document.querySelector(".circular-progress__exit-intent-note").style.display = "none";
 }
 
-function showPopPoppedNotes () {
+PolitePop.fullStatsDisplay.showPopPoppedNotes = function () {
   document.querySelector(".circular-progress__pop-popped-note").style.display = "block";
   document.querySelector(".circular-progress__pop-disabled-note").style.display = "block";
 }
 
-function showNoMobileSupportNote () {
+PolitePop.fullStatsDisplay.showNoMobileSupportNote = function () {
   document.querySelector(".circular-progress__no-mobile-support-note").style.display = "block";
 }
 
-function popPoppedNotes () {
-  hideExitIntentNote();
-  hidePopDescriptionNote();
-  hidePopExitDescriptionNote();
-  showPopPoppedNotes();
+PolitePop.fullStatsDisplay.popPoppedNotes = function () {
+  PolitePop.fullStatsDisplay.hideExitIntentNote();
+  PolitePop.fullStatsDisplay.hidePopDescriptionNote();
+  PolitePop.fullStatsDisplay.hidePopExitDescriptionNote();
+  PolitePop.fullStatsDisplay.showPopPoppedNotes();
 }
 
-function initCircularProgress (progressElem) {
+PolitePop.fullStatsDisplay.initCircularProgress = function (progressElem) {
   let progressElemSvg = progressElem.querySelector(".circular-progress__circle-svg");
   let progressBar = progressElem.querySelector(".circular-progress__progress-bar");
   let successElem = progressElem.querySelector(".circular-progress__success");
@@ -141,7 +84,7 @@ function initCircularProgress (progressElem) {
   return setProgress;
 }
 
-function circularProgressHtml ({politePopScrollPercentageRequired, politePopTimeInSecondsRequired}) {
+PolitePop.fullStatsDisplay.circularProgressHtml = function ({politePopScrollPercentageRequired, politePopTimeInSecondsRequired}) {
   return `<div class="circular-progress">
   <div class="circular-progress__heading">
     <img src="https://cdn.politepop.com/v1.2.4-beta/images/demo-logo.png?v=11">
@@ -216,3 +159,72 @@ function circularProgressHtml ({politePopScrollPercentageRequired, politePopTime
   <div class="circular-progress__no-mobile-support-note"><span class="circular-progress__no-mobile-support-note-heading">NO POPS ON MOBILE</span> Polite Pop doesn't activate on mobile because of the limited space.</div>
 </div>`;
 }
+
+PolitePop.fullStatsDisplay.init = function({
+  addFormSubmissionWontSubscribeNote = false,
+  allowArrowKeysBypass = false
+} = {}) {
+
+  // insert circular progress html
+  document.body.insertAdjacentHTML("beforeend", PolitePop.fullStatsDisplay.circularProgressHtml({
+    politePopScrollPercentageRequired: 50,
+    politePopTimeInSecondsRequired: 10
+  }));
+  // initialize circular progress bars
+  let setTimingProgress = PolitePop.fullStatsDisplay.initCircularProgress(document.querySelector(".circular-progress__circle--timing"));
+  let setScrollProgress = PolitePop.fullStatsDisplay.initCircularProgress(document.querySelector(".circular-progress__circle--scroll"));
+
+  let demoOptions = {
+    debug: true,
+    onBelowMinScreenWidth: () => {
+      // hide main progress bar
+      document.querySelector(".circular-progress__main-container").style.display = "none";
+
+      // set up correct notes
+      PolitePop.fullStatsDisplay.hidePopDescriptionNote();
+      PolitePop.fullStatsDisplay.hidePopExitDescriptionNote();
+      PolitePop.fullStatsDisplay.showNoMobileSupportNote();
+    },
+    onRendered: () => {
+      if (addFormSubmissionWontSubscribeNote) {
+        document.querySelector(".polite-pop__modal-form").insertAdjacentHTML("beforeend", `<div class="polite-pop__modal-form-submission-note">This form won't subscribe you to anything</div>`);
+      }
+    },
+    onTimingProgress: setTimingProgress,
+    onScrollProgress: setScrollProgress,
+    onPopped: PolitePop.fullStatsDisplay.popPoppedNotes,
+    onExitIntentRequirementsMet: () => {
+      PolitePop.fullStatsDisplay.hidePopExitDescriptionNote();
+      PolitePop.fullStatsDisplay.showExitIntentNote();
+    },
+    onPopSeenRecently: () => {
+      // hide main progress bar
+      document.querySelector(".circular-progress__main-container").style.display = "none";
+
+      // set up correct notes
+      PolitePop.fullStatsDisplay.hidePopDescriptionNote();
+      PolitePop.fullStatsDisplay.hidePopExitDescriptionNote();
+      PolitePop.fullStatsDisplay.showPopPoppedNotes();
+    }
+  };
+
+  // reset demo button
+  document.querySelector(".circular-progress .ocean-wave-button--restart-demo").addEventListener("click", function (event) {
+    PolitePop.reset();
+  });
+
+  if (allowArrowKeysBypass) {
+    PolitePop.fullStatsDisplay.initArrowKeyBypass();
+  }
+
+  return demoOptions;
+}
+
+
+
+
+
+
+
+
+

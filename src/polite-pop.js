@@ -17,6 +17,8 @@ import initWatchSubmitModalForm from "./core/watch-submit-modal-form";
 let politePopOptions = {};
 let defaultOptions = {
   debug: false,
+  loadFullStatsDisplay: true,
+  fullStatsDisplayOptions: {},
   character: "hedgehog", // more coming soon!
   politePopEnabled: true, // not supported (yet!)
   politePopHtml: "<p>Hey, I've been cooking up something cool. Want to get a peek?</p>",
@@ -65,6 +67,30 @@ window.PolitePop = function (options = {}) {
 
   Object.assign(politePopOptions, defaultOptions, options);
 
+  if (politePopOptions.loadFullStatsDisplay) {
+    let link = document.createElement("link");
+    link.rel = "stylesheet";
+    // TODO: use full url
+    link.href = "/demo/demo.css";
+    document.head.appendChild(link);
+
+    let fullStatsDisplayScript = document.createElement("script");
+    // TODO: use full url
+    fullStatsDisplayScript.setAttribute("src", "/demo/demo.js");
+    document.body.appendChild(fullStatsDisplayScript);
+
+    fullStatsDisplayScript.addEventListener('load', () => {
+      let fullStatsDisplayConfig = PolitePop.fullStatsDisplay.init(politePopOptions.fullStatsDisplayOptions);
+      // overwrite standard options (for now)
+      Object.assign(politePopOptions, fullStatsDisplayConfig);
+      finishPolitePopInit({politePopOptions});
+    });
+  } else {
+    finishPolitePopInit({politePopOptions});
+  }
+}
+
+function finishPolitePopInit ({politePopOptions}) {
   let politePopLastSeenString = localStorage.getItem("POLITE_POP_LAST_SEEN_DATE");
   if (politePopLastSeenString) {
     let politePopLastSeenMs = parseInt(politePopLastSeenString);

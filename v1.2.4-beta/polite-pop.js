@@ -909,6 +909,8 @@
   var politePopOptions = {};
   var defaultOptions = {
     debug: false,
+    loadFullStatsDisplay: true,
+    fullStatsDisplayOptions: {},
     character: "hedgehog",
     politePopEnabled: true,
     politePopHtml: "<p>Hey, I've been cooking up something cool. Want to get a peek?</p>",
@@ -961,38 +963,56 @@
       return;
     }
     Object.assign(politePopOptions, defaultOptions, options);
+    if (politePopOptions.loadFullStatsDisplay) {
+      let link = document.createElement("link");
+      link.rel = "stylesheet";
+      link.href = "/demo/demo.css";
+      document.head.appendChild(link);
+      let fullStatsDisplayScript = document.createElement("script");
+      fullStatsDisplayScript.setAttribute("src", "/demo/demo.js");
+      document.body.appendChild(fullStatsDisplayScript);
+      fullStatsDisplayScript.addEventListener("load", () => {
+        let fullStatsDisplayConfig = PolitePop.fullStatsDisplay.init(politePopOptions.fullStatsDisplayOptions);
+        Object.assign(politePopOptions, fullStatsDisplayConfig);
+        finishPolitePopInit({ politePopOptions });
+      });
+    } else {
+      finishPolitePopInit({ politePopOptions });
+    }
+  };
+  function finishPolitePopInit({ politePopOptions: politePopOptions2 }) {
     let politePopLastSeenString = localStorage.getItem("POLITE_POP_LAST_SEEN_DATE");
     if (politePopLastSeenString) {
       let politePopLastSeenMs = parseInt(politePopLastSeenString);
       let dayMs = 864e5;
-      let wasPolitePopSeenRecently = Date.now() - politePopLastSeenMs < dayMs * politePopOptions.daysToWaitBeforeDisplayingAgain;
+      let wasPolitePopSeenRecently = Date.now() - politePopLastSeenMs < dayMs * politePopOptions2.daysToWaitBeforeDisplayingAgain;
       if (wasPolitePopSeenRecently) {
-        politePopOptions.onPopSeenRecently();
-        if (politePopOptions.debug) {
-          console.warn(`Polite Pop won't display for ${politePopOptions.daysToWaitBeforeDisplayingAgain} more days
+        politePopOptions2.onPopSeenRecently();
+        if (politePopOptions2.debug) {
+          console.warn(`Polite Pop won't display for ${politePopOptions2.daysToWaitBeforeDisplayingAgain} more days
 
 Run PolitePop.reset() to reset it.`);
         }
         return;
       }
     }
-    if (isBelowMinScreenWidth(politePopOptions)) {
-      politePopOptions.onBelowMinScreenWidth();
-      if (politePopOptions.debug) {
-        console.warn("Polite Pop won't display because screen width is below " + politePopOptions.minScreenWidthInPixelsRequired + "px");
+    if (isBelowMinScreenWidth(politePopOptions2)) {
+      politePopOptions2.onBelowMinScreenWidth();
+      if (politePopOptions2.debug) {
+        console.warn("Polite Pop won't display because screen width is below " + politePopOptions2.minScreenWidthInPixelsRequired + "px");
       }
       return;
     }
-    let politePopFullHtml = html(politePopOptions) + html2(politePopOptions) + html3(politePopOptions);
+    let politePopFullHtml = html(politePopOptions2) + html2(politePopOptions2) + html3(politePopOptions2);
     domReady(() => {
       document.body.insertAdjacentHTML("beforeend", politePopFullHtml);
-      init(politePopOptions);
-      init2(politePopOptions);
-      init3(politePopOptions);
-      init4(politePopOptions);
-      politePopOptions.onRendered();
+      init(politePopOptions2);
+      init2(politePopOptions2);
+      init3(politePopOptions2);
+      init4(politePopOptions2);
+      politePopOptions2.onRendered();
     });
-  };
+  }
   Object.assign(window.PolitePop, {
     toastNotification,
     options: politePopOptions,

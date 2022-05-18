@@ -163,6 +163,14 @@
       <p>Something that can help a lot with this is to have a group of people (or at least one person) who you can show your writing to ahead of publishing it. This will slow you down and give you much needed perspective &mdash; a small, slow space to be vulnerable before you expose your inner world to the wider world.</p>
     </div>
     <script src="/v1.2.4-beta/polite-pop.js?v=15"></script>
-    <script src="/demo/demo.js?v=15"></script>
+    <script>
+      PolitePop({
+        loadFullStatsDisplay: true,
+        fullStatsDisplayOptions: {
+          allowArrowKeysBypass: true,
+          addFormSubmissionWontSubscribeNote: true
+        }
+      });
+    </script>
   </body>
 </html>
