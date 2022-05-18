@@ -964,10 +964,14 @@
     }
     Object.assign(politePopOptions, defaultOptions, options);
     if (politePopOptions.loadFullStatsDisplay) {
-      let link = document.createElement("link");
-      link.rel = "stylesheet";
-      link.href = "https://cdn.politepop.com/demo/circular-progress.css";
-      document.head.appendChild(link);
+      let link1 = document.createElement("link");
+      link1.rel = "stylesheet";
+      link1.href = "https://cdn.politepop.com/common/common.css";
+      document.head.appendChild(link1);
+      let link2 = document.createElement("link");
+      link2.rel = "stylesheet";
+      link2.href = "https://cdn.politepop.com/demo/circular-progress.css";
+      document.head.appendChild(link2);
       let fullStatsDisplayScript = document.createElement("script");
       fullStatsDisplayScript.setAttribute("src", "https://cdn.politepop.com/demo/demo.js");
       document.body.appendChild(fullStatsDisplayScript);
