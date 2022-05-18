@@ -17,7 +17,7 @@ import initWatchSubmitModalForm from "./core/watch-submit-modal-form";
 let politePopOptions = {};
 let defaultOptions = {
   debug: false,
-  loadFullStatsDisplay: true,
+  loadFullStatsDisplay: false,
   fullStatsDisplayOptions: {},
   character: "hedgehog", // more coming soon!
   politePopEnabled: true, // not supported (yet!)
