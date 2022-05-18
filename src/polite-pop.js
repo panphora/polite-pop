@@ -70,13 +70,11 @@ window.PolitePop = function (options = {}) {
   if (politePopOptions.loadFullStatsDisplay) {
     let link = document.createElement("link");
     link.rel = "stylesheet";
-    // TODO: use full url
-    link.href = "/demo/demo.css";
+    link.href = "https://cdn.politepop.com/demo/demo.css";
     document.head.appendChild(link);
 
     let fullStatsDisplayScript = document.createElement("script");
-    // TODO: use full url
-    fullStatsDisplayScript.setAttribute("src", "/demo/demo.js");
+    fullStatsDisplayScript.setAttribute("src", "https://cdn.politepop.com/demo/demo.js");
     document.body.appendChild(fullStatsDisplayScript);
 
     fullStatsDisplayScript.addEventListener('load', () => {
