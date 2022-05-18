@@ -85,8 +85,8 @@ PolitePop({
       });
     });
 
-    // set other content on polite pop
-    // and generate code
+    // set content inside polite pop elements
+    // and then call generateCode()
     document.querySelectorAll("[data-polite-pop-option]").forEach(configInputElem => {
       configInputElem.addEventListener("input", event => {
         // check if it edits on-screen polite pop content
@@ -109,12 +109,20 @@ function generateAndInsertCode () {
   copyTextSource.innerHTML = copyableCode;
   Prism.highlightElement(copyTextSource);
 
+  // SUPER HACKY
   // hack to properly escape string values inside PolitePop options
   // because innerHTML was causing them to be rendered (even though they were in a string)
   copyTextSource.querySelectorAll(".token.string").forEach(el => {
     let propName = el.innerText.replace(/"/g, "");
     if (typeof generatedOptions[propName] === "string") {
       el.innerHTML = '`' + escapeHTML(generatedOptions[propName]) + '`';
+    }
+    // special case
+    // super ugly hacky ugh
+    if (propName === "loadFullStatsDisplay") {
+      el.classList.remove("string");
+      el.classList.add("boolean");
+      el.innerHTML = "true";
     }
   });
 
@@ -144,6 +152,9 @@ function getGeneratedOptions () {
       value = quill.root.innerHTML;
     } else if (politePopOptionElem.hasAttribute("pattern")) {
       value = parseInt(politePopOptionElem.value);
+    } else if (politePopOptionElem.tagName === "SELECT") {
+      console.log(123, politePopOptionElem.value, politePopOptionElem.value === "true");
+      value = politePopOptionElem.value === "true";
     } else {
       value = politePopOptionElem.value;
     }
