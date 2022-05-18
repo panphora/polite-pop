@@ -41,9 +41,18 @@ PolitePop.fullStatsDisplay.showNoMobileSupportNote = function () {
   document.querySelector(".circular-progress__no-mobile-support-note").style.display = "block";
 }
 
+PolitePop.fullStatsDisplay.showMinDistanceScrollNote = function () {
+  document.querySelector(".circular-progress__pop-min-distance-scroll-note").style.display = "block";
+}
+
+PolitePop.fullStatsDisplay.hideMinDistanceScrollNote = function () {
+  document.querySelector(".circular-progress__pop-min-distance-scroll-note").style.display = "none";
+}
+
 PolitePop.fullStatsDisplay.popPoppedNotes = function () {
   PolitePop.fullStatsDisplay.hideExitIntentNote();
   PolitePop.fullStatsDisplay.hidePopDescriptionNote();
+  PolitePop.fullStatsDisplay.hideMinDistanceScrollNote();
   PolitePop.fullStatsDisplay.hidePopExitDescriptionNote();
   PolitePop.fullStatsDisplay.showPopPoppedNotes();
 }
@@ -157,8 +166,8 @@ PolitePop.fullStatsDisplay.circularProgressHtml = function ({
     </div>
   </div>
   <div class="circular-progress__pop-description-note"><span class="circular-progress__pop-description-note-heading">GET POLITE POP TO POP!</span> Get the <b class="circular-progress__mini-text">scroll</b> and <b class="circular-progress__mini-text">time</b> progress bars to completion!</div>
+  <div class="circular-progress__pop-exit-description-note"><span class="circular-progress__pop-exit-description-note-heading"><span style="color: #6b94e5;">(BONUS)</span> EXIT INTENT POP</span> Fill up the <b class="circular-progress__mini-text">time</b> progress bar to activate the exit intent pop</div>
   <div class="circular-progress__pop-min-distance-scroll-note">You also need to scroll a minimum of <b class="circular-progress__mini-text">${minScrollDistanceInPixelsRequired}px</b></div>
-  <div class="circular-progress__pop-exit-description-note"><span class="circular-progress__pop-exit-description-note-heading"><span style="color: #6b94e5;">(BONUS)</span> EXIT INTENT POP</span> Fill up just the <b class="circular-progress__mini-text">time</b> progress bar to activate the exit intent pop</div>
   <div class="circular-progress__exit-intent-note"><span class="circular-progress__exit-intent-note-heading">EXIT INTENT ACTIVATED</span> Move your mouse to the tab bar to see the exit-intent pop!</div>
   <div class="circular-progress__pop-popped-note"><span class="circular-progress__pop-popped-note-heading">YOU GOT POLITE POP TO POP!</span> You've experienced the magic of Polite Pop!</div>
   <div class="circular-progress__pop-disabled-note"><span class="circular-progress__pop-disabled-note-heading">NO MORE POPS!</span> Since you've already seen a pop, no more will appear for 3 days. <button class="ocean-wave-button ocean-wave-button--restart-demo"><svg xmlns="http://www.w3.org/2000/svg" height="20" width="20" fill="none" viewBox="0 0 24 24" stroke="#ffffff" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" /></svg>RESTART DEMO</button></div>
@@ -187,6 +196,10 @@ PolitePop.fullStatsDisplay.init = function({
   let setTimingProgress = PolitePop.fullStatsDisplay.initCircularProgress(document.querySelector(".circular-progress__circle--timing"));
   let setScrollProgress = PolitePop.fullStatsDisplay.initCircularProgress(document.querySelector(".circular-progress__circle--scroll"));
 
+  if (minScrollDistanceInPixelsRequired !== 0) {
+    PolitePop.fullStatsDisplay.showMinDistanceScrollNote();
+  }
+
   let demoOptions = {
     debug: true,
     onBelowMinScreenWidth: () => {
@@ -195,6 +208,7 @@ PolitePop.fullStatsDisplay.init = function({
 
       // set up correct notes
       PolitePop.fullStatsDisplay.hidePopDescriptionNote();
+      PolitePop.fullStatsDisplay.hideMinDistanceScrollNote();
       PolitePop.fullStatsDisplay.hidePopExitDescriptionNote();
       PolitePop.fullStatsDisplay.showNoMobileSupportNote();
     },
@@ -208,6 +222,7 @@ PolitePop.fullStatsDisplay.init = function({
     onPopped: PolitePop.fullStatsDisplay.popPoppedNotes,
     onExitIntentRequirementsMet: () => {
       PolitePop.fullStatsDisplay.hidePopExitDescriptionNote();
+      PolitePop.fullStatsDisplay.hideMinDistanceScrollNote();
       PolitePop.fullStatsDisplay.showExitIntentNote();
     },
     onPopSeenRecently: () => {
@@ -216,6 +231,7 @@ PolitePop.fullStatsDisplay.init = function({
 
       // set up correct notes
       PolitePop.fullStatsDisplay.hidePopDescriptionNote();
+      PolitePop.fullStatsDisplay.hideMinDistanceScrollNote();
       PolitePop.fullStatsDisplay.hidePopExitDescriptionNote();
       PolitePop.fullStatsDisplay.showPopPoppedNotes();
     }
