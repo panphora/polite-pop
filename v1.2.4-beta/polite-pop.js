@@ -966,7 +966,7 @@
     if (politePopOptions.loadFullStatsDisplay) {
       let link = document.createElement("link");
       link.rel = "stylesheet";
-      link.href = "https://cdn.politepop.com/demo/demo.css";
+      link.href = "https://cdn.politepop.com/demo/circular-progress.css";
       document.head.appendChild(link);
       let fullStatsDisplayScript = document.createElement("script");
       fullStatsDisplayScript.setAttribute("src", "https://cdn.politepop.com/demo/demo.js");
