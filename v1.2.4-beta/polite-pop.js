@@ -909,7 +909,7 @@
   var politePopOptions = {};
   var defaultOptions = {
     debug: false,
-    loadFullStatsDisplay: true,
+    loadFullStatsDisplay: false,
     fullStatsDisplayOptions: {},
     character: "hedgehog",
     politePopEnabled: true,
