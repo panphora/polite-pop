@@ -966,10 +966,10 @@
     if (politePopOptions.loadFullStatsDisplay) {
       let link = document.createElement("link");
       link.rel = "stylesheet";
-      link.href = "/demo/demo.css";
+      link.href = "https://cdn.politepop.com/demo/demo.css";
       document.head.appendChild(link);
       let fullStatsDisplayScript = document.createElement("script");
-      fullStatsDisplayScript.setAttribute("src", "/demo/demo.js");
+      fullStatsDisplayScript.setAttribute("src", "https://cdn.politepop.com/demo/demo.js");
       document.body.appendChild(fullStatsDisplayScript);
       fullStatsDisplayScript.addEventListener("load", () => {
         let fullStatsDisplayConfig = PolitePop.fullStatsDisplay.init(politePopOptions.fullStatsDisplayOptions);
