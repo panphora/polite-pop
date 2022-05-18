@@ -87,7 +87,8 @@ PolitePop.fullStatsDisplay.initCircularProgress = function (progressElem) {
 PolitePop.fullStatsDisplay.circularProgressHtml = function ({
   politePopScrollPercentageRequired, 
   politePopTimeInSecondsRequired,
-  showPolitePopLogo
+  minScrollDistanceInPixelsRequired,
+  showPolitePopLogo,
 }) {
   return `<div class="circular-progress">
   ${showPolitePopLogo ? `<div class="circular-progress__heading">
@@ -156,6 +157,7 @@ PolitePop.fullStatsDisplay.circularProgressHtml = function ({
     </div>
   </div>
   <div class="circular-progress__pop-description-note"><span class="circular-progress__pop-description-note-heading">GET POLITE POP TO POP!</span> Get the <b class="circular-progress__mini-text">scroll</b> and <b class="circular-progress__mini-text">time</b> progress bars to completion!</div>
+  <div class="circular-progress__pop-min-distance-scroll-note">You also need to scroll a minimum of <b class="circular-progress__mini-text">${minScrollDistanceInPixelsRequired}px</b></div>
   <div class="circular-progress__pop-exit-description-note"><span class="circular-progress__pop-exit-description-note-heading"><span style="color: #6b94e5;">(BONUS)</span> EXIT INTENT POP</span> Fill up just the <b class="circular-progress__mini-text">time</b> progress bar to activate the exit intent pop</div>
   <div class="circular-progress__exit-intent-note"><span class="circular-progress__exit-intent-note-heading">EXIT INTENT ACTIVATED</span> Move your mouse to the tab bar to see the exit-intent pop!</div>
   <div class="circular-progress__pop-popped-note"><span class="circular-progress__pop-popped-note-heading">YOU GOT POLITE POP TO POP!</span> You've experienced the magic of Polite Pop!</div>
@@ -167,6 +169,8 @@ PolitePop.fullStatsDisplay.circularProgressHtml = function ({
 PolitePop.fullStatsDisplay.init = function({
   politePopScrollPercentageRequired,
   politePopTimeInSecondsRequired,
+  minScrollDistanceInPixelsRequired,
+
   addFormSubmissionWontSubscribeNote = false,
   allowArrowKeysBypass = false,
   showPolitePopLogo = false
@@ -176,6 +180,7 @@ PolitePop.fullStatsDisplay.init = function({
   document.body.insertAdjacentHTML("beforeend", PolitePop.fullStatsDisplay.circularProgressHtml({
     politePopScrollPercentageRequired,
     politePopTimeInSecondsRequired,
+    minScrollDistanceInPixelsRequired,
     showPolitePopLogo
   }));
   // initialize circular progress bars
