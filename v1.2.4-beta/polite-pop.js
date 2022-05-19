@@ -113,7 +113,8 @@
     exitIntentScrollRequirementMet: false,
     exitIntentTimingRequirementMet: false,
     wasMainPopPopped: false,
-    wasExitIntentPopPopped: false
+    wasExitIntentPopPopped: false,
+    scrollDistanceInPixelsRequirementMet: false
   };
   var global_variables_default = globalVariables;
 
@@ -383,10 +384,15 @@
     minScrollDistanceInPixelsRequired,
     onScrollProgress,
     onExitIntentRequirementsMet,
+    onScrollDistanceInPixelsRequirementMet,
     onPopped
   }) {
     onScrollProgress({ percentageNum: scrollPercentageRelativeToRequirement, text: currentScrollPercentageRounded });
     let isScrollDistanceInPixelsRequirementMet = window.scrollY >= minScrollDistanceInPixelsRequired;
+    if (isScrollDistanceInPixelsRequirementMet && !global_variables_default.scrollDistanceInPixelsRequirementMet) {
+      global_variables_default.scrollDistanceInPixelsRequirementMet = true;
+      onScrollDistanceInPixelsRequirementMet();
+    }
     let isMainScrollRequirementMet = currentScrollPercentageRounded >= politePopScrollPercentageRequired;
     if (isMainScrollRequirementMet && isScrollDistanceInPixelsRequirementMet) {
       global_variables_default.scrollRequirementMet = true;
@@ -749,6 +755,7 @@
     minScrollDistanceInPixelsRequired,
     onScrollProgress,
     onExitIntentRequirementsMet,
+    onScrollDistanceInPixelsRequirementMet,
     onPopped
   }) {
     function getCurrentScrollPercentage() {
@@ -775,6 +782,7 @@
         currentScrollPercentageRounded,
         onScrollProgress,
         onExitIntentRequirementsMet,
+        onScrollDistanceInPixelsRequirementMet,
         onPopped
       });
       if (global_variables_default.scrollRequirementMet && global_variables_default.timingRequirementMet) {
@@ -950,6 +958,8 @@
     onScrollProgress: () => {
     },
     onExitIntentRequirementsMet: () => {
+    },
+    onScrollDistanceInPixelsRequirementMet: () => {
     },
     onPopped: () => {
     }
