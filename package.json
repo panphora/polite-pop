@@ -15,9 +15,7 @@
     "build-js-minified": "esbuild src/polite-pop.js --bundle --minify --format=iife --target=edge79,chrome58,firefox57,ios11 --outfile=TEMP-MINIFIED.js && cat LICENSE TEMP-MINIFIED.js > v1.2.4-beta/polite-pop.min.js",
     "build-js": "npm run build-js-unminified && npm run build-js-minified",
 
-    "use-prod-urls": "sed -i '' 's/\\/common\\/common\\.css/https:\\/\\/cdn\\.politepop\\.com\\/common\\/common\\.css/' v1.2.4-beta/polite-pop.min.js && sed -i '' 's/\\/demo\\/circular-progress\\.css/https:\\/\\/cdn\\.politepop\\.com\\/demo\\/circular-progress\\.css/' v1.2.4-beta/polite-pop.min.js && sed -i '' 's/\\/demo\\/demo\\.js/https:\\/\\/cdn\\.politepop\\.com\\/demo\\/demo\\.js/' v1.2.4-beta/polite-pop.min.js && sed -i '' 's/\\/common\\/common\\.css/https:\\/\\/cdn\\.politepop\\.com\\/common\\/common\\.css/' v1.2.4-beta/polite-pop.js && sed -i '' 's/\\/demo\\/circular-progress\\.css/https:\\/\\/cdn\\.politepop\\.com\\/demo\\/circular-progress\\.css/' v1.2.4-beta/polite-pop.js && sed -i '' 's/\\/demo\\/demo\\.js/https:\\/\\/cdn\\.politepop\\.com\\/demo\\/demo\\.js/' v1.2.4-beta/polite-pop.js",
-
-    "build": "npm run build-css && npm run build-js && npm run use-prod-urls"
+    "build": "npm run build-css && npm run build-js"
   },
   "author": "David Miranda",
   "dependencies": {

@@ -19,6 +19,7 @@ let defaultOptions = {
   debug: false,
   loadFullStatsDisplay: false,
   fullStatsDisplayOptions: {},
+  fullStatsAssetsUseLocalUrls: false,
   character: "hedgehog", // more coming soon!
   politePopEnabled: true, // not supported (yet!)
   politePopHtml: "<p>Hey, I've been cooking up something cool. Want to get a peek?</p>",
@@ -71,16 +72,28 @@ window.PolitePop = function (options = {}) {
   if (politePopOptions.loadFullStatsDisplay) {
     let link1 = document.createElement("link");
     link1.rel = "stylesheet";
-    link1.href = "/common/common.css";
+    if (politePopOptions.fullStatsAssetsUseLocalUrls) {
+      link1.href = "/common/common.css";
+    } else {
+      link1.href = "https://cdn.politepop.com/common/common.css";
+    }
     document.head.appendChild(link1);
 
     let link2 = document.createElement("link");
     link2.rel = "stylesheet";
-    link2.href = "/demo/circular-progress.css";
+    if (politePopOptions.fullStatsAssetsUseLocalUrls) {
+      link2.href = "/demo/circular-progress.css";
+    } else {
+      link2.href = "https://cdn.politepop.com/demo/circular-progress.css";
+    }
     document.head.appendChild(link2);
 
     let fullStatsDisplayScript = document.createElement("script");
-    fullStatsDisplayScript.setAttribute("src", "/demo/demo.js");
+    if (politePopOptions.fullStatsAssetsUseLocalUrls) {
+      fullStatsDisplayScript.setAttribute("src", "/demo/demo.js");
+    } else {
+      fullStatsDisplayScript.setAttribute("src", "https://cdn.politepop.com/demo/demo.js");
+    }
     document.body.appendChild(fullStatsDisplayScript);
 
     fullStatsDisplayScript.addEventListener('load', () => {
