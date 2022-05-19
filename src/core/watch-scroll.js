@@ -8,6 +8,7 @@ export default function init ({
   minScrollDistanceInPixelsRequired,
   onScrollProgress,
   onExitIntentRequirementsMet,
+  onScrollDistanceInPixelsRequirementMet,
   onPopped
 }) {
   function getCurrentScrollPercentage () {
@@ -38,6 +39,7 @@ export default function init ({
       currentScrollPercentageRounded,
       onScrollProgress,
       onExitIntentRequirementsMet,
+      onScrollDistanceInPixelsRequirementMet,
       onPopped
     });
 

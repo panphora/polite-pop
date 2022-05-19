@@ -4,7 +4,8 @@ let globalVariables = {
   exitIntentScrollRequirementMet: false,
   exitIntentTimingRequirementMet: false,
   wasMainPopPopped: false,
-  wasExitIntentPopPopped: false
+  wasExitIntentPopPopped: false,
+  scrollDistanceInPixelsRequirementMet: false
 };
 
 export default globalVariables;

@@ -35,11 +35,17 @@ export function updateScrollPercentage ({
   minScrollDistanceInPixelsRequired,
   onScrollProgress,
   onExitIntentRequirementsMet,
+  onScrollDistanceInPixelsRequirementMet,
   onPopped
 }) {
   onScrollProgress({percentageNum: scrollPercentageRelativeToRequirement, text: currentScrollPercentageRounded});
 
   let isScrollDistanceInPixelsRequirementMet = window.scrollY >= minScrollDistanceInPixelsRequired;
+
+  if (isScrollDistanceInPixelsRequirementMet && !globalVariables.scrollDistanceInPixelsRequirementMet) {
+    globalVariables.scrollDistanceInPixelsRequirementMet = true;
+    onScrollDistanceInPixelsRequirementMet();
+  }
 
   let isMainScrollRequirementMet = currentScrollPercentageRounded >= politePopScrollPercentageRequired;
   if (isMainScrollRequirementMet && isScrollDistanceInPixelsRequirementMet) {
