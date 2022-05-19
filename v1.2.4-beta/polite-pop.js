@@ -394,13 +394,13 @@
       onScrollDistanceInPixelsRequirementMet();
     }
     let isMainScrollRequirementMet = currentScrollPercentageRounded >= politePopScrollPercentageRequired;
-    if (isMainScrollRequirementMet && isScrollDistanceInPixelsRequirementMet) {
+    if (isMainScrollRequirementMet && global_variables_default.scrollDistanceInPixelsRequirementMet) {
       global_variables_default.scrollRequirementMet = true;
     } else if (!global_variables_default.timingRequirementMet) {
       global_variables_default.scrollRequirementMet = false;
     }
     let isExitIntentScrollRequirementMet = currentScrollPercentageRounded >= exitIntentPopScrollPercentageRequired;
-    if (isExitIntentScrollRequirementMet && isScrollDistanceInPixelsRequirementMet) {
+    if (isExitIntentScrollRequirementMet && global_variables_default.scrollDistanceInPixelsRequirementMet) {
       global_variables_default.exitIntentScrollRequirementMet = true;
     } else if (!global_variables_default.exitIntentTimingRequirementMet) {
       global_variables_default.exitIntentScrollRequirementMet = false;
@@ -742,7 +742,7 @@
       if (global_variables_default.wasMainPopPopped || global_variables_default.wasExitIntentPopPopped) {
         return;
       }
-      if (global_variables_default.exitIntentTimingRequirementMet && global_variables_default.exitIntentScrollRequirementMet) {
+      if (global_variables_default.exitIntentTimingRequirementMet && global_variables_default.exitIntentScrollRequirementMet && global_variables_default.scrollDistanceInPixelsRequirementMet) {
         showExitIntentPop({ onPopped });
       }
     });

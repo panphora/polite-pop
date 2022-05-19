@@ -61,7 +61,7 @@ export default function init ({onPopped}) {
       return;
     }
 
-    if (globalVariables.exitIntentTimingRequirementMet && globalVariables.exitIntentScrollRequirementMet) {
+    if (globalVariables.exitIntentTimingRequirementMet && globalVariables.exitIntentScrollRequirementMet && globalVariables.scrollDistanceInPixelsRequirementMet) {
       showExitIntentPop({onPopped});
     }
   });

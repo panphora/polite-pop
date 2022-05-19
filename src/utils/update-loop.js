@@ -43,12 +43,13 @@ export function updateScrollPercentage ({
   let isScrollDistanceInPixelsRequirementMet = window.scrollY >= minScrollDistanceInPixelsRequired;
 
   if (isScrollDistanceInPixelsRequirementMet && !globalVariables.scrollDistanceInPixelsRequirementMet) {
+    // scrollDistanceInPixelsRequirementMet is set once -- can't be undone
     globalVariables.scrollDistanceInPixelsRequirementMet = true;
     onScrollDistanceInPixelsRequirementMet();
   }
 
   let isMainScrollRequirementMet = currentScrollPercentageRounded >= politePopScrollPercentageRequired;
-  if (isMainScrollRequirementMet && isScrollDistanceInPixelsRequirementMet) {
+  if (isMainScrollRequirementMet && globalVariables.scrollDistanceInPixelsRequirementMet) {
     globalVariables.scrollRequirementMet = true;
   } else if (!globalVariables.timingRequirementMet) {
     // can only undo scroll reqs being met if timing reqs haven't been met
@@ -56,7 +57,7 @@ export function updateScrollPercentage ({
   }
 
   let isExitIntentScrollRequirementMet = currentScrollPercentageRounded >= exitIntentPopScrollPercentageRequired;
-  if (isExitIntentScrollRequirementMet && isScrollDistanceInPixelsRequirementMet) {
+  if (isExitIntentScrollRequirementMet && globalVariables.scrollDistanceInPixelsRequirementMet) {
     globalVariables.exitIntentScrollRequirementMet = true;
   } else if (!globalVariables.exitIntentTimingRequirementMet) {
     // can only undo scroll reqs being met if timing reqs haven't been met
