@@ -75,7 +75,7 @@ window.PolitePop = function (options = {}) {
     if (politePopOptions.fullStatsAssetsUseLocalUrls) {
       link1.href = "/common/common.css";
     } else {
-      link1.href = "https://cdn.politepop.com/common/common.css";
+      link1.href = "https://cdn.politepop.com/common/common.css?d=" + Date.now();
     }
     document.head.appendChild(link1);
 
@@ -84,7 +84,7 @@ window.PolitePop = function (options = {}) {
     if (politePopOptions.fullStatsAssetsUseLocalUrls) {
       link2.href = "/demo/circular-progress.css";
     } else {
-      link2.href = "https://cdn.politepop.com/demo/circular-progress.css";
+      link2.href = "https://cdn.politepop.com/demo/circular-progress.css?d=" + Date.now();
     }
     document.head.appendChild(link2);
 
@@ -92,7 +92,7 @@ window.PolitePop = function (options = {}) {
     if (politePopOptions.fullStatsAssetsUseLocalUrls) {
       fullStatsDisplayScript.setAttribute("src", "/demo/demo.js");
     } else {
-      fullStatsDisplayScript.setAttribute("src", "https://cdn.politepop.com/demo/demo.js");
+      fullStatsDisplayScript.setAttribute("src", "https://cdn.politepop.com/demo/demo.js?d=" + Date.now());
     }
     document.body.appendChild(fullStatsDisplayScript);
 
