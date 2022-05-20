@@ -1,3 +1,9 @@
+.circular-progress, .circular-progress * {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
 .circular-progress {
   position: fixed;
   z-index: 9999;

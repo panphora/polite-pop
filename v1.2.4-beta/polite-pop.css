@@ -756,6 +756,7 @@
 
 .polite-pop__modal-input {
   width: 100%;
+  margin: 0;
   padding: 16px 0px 17px 15px;
   font-size: 17px;
   color: #111827;

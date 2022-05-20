@@ -1,6 +1,6 @@
 /* button reset */
 
-button {
+.polite-pop button, .circular-progress button, .configurator button {
   border: none;
   margin: 0;
   padding: 0;
@@ -15,14 +15,18 @@ button {
   cursor: pointer;
 }
 
-button::-moz-focus-inner {
+.polite-pop button::-moz-focus-inner, 
+.circular-progress button::-moz-focus-inner, 
+.configurator button::-moz-focus-inner {
   border: 0;
   padding: 0;
 }
 
 /* ocean wave button */
 
-.ocean-wave-button {
+.polite-pop .ocean-wave-button, 
+.circular-progress .ocean-wave-button,
+.configurator .ocean-wave-button {
   position: relative;
   display: inline-block;
   margin-top: 10px;
@@ -38,19 +42,25 @@ button::-moz-focus-inner {
   border-radius: 5px;
 }
 
-.ocean-wave-button:hover {
+.polite-pop .ocean-wave-button:hover, 
+.circular-progress .ocean-wave-button:hover,
+.configurator .ocean-wave-button:hover {
   background-color: #185abc;
   background: linear-gradient(180deg, #1353B1, #0C48A0);
 }
 
-.ocean-wave-button svg {
+.polite-pop .ocean-wave-button svg, 
+.circular-progress .ocean-wave-button svg,
+.configurator .ocean-wave-button svg {
   position: absolute;
   top: 3px;
   left: 6px;
 }
 
 
-.icon {
+.polite-pop .icon,
+.circular-progress .icon,
+.configurator .icon {
   position: relative;
   top: -2px;
   display: inline-block;
