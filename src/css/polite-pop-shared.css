@@ -24,7 +24,8 @@
 .polite-pop button,
 .polite-pop b,
 .polite-pop strong,
-.polite-pop i {
+.polite-pop i,
+.polite-pop em {
   margin: 0;
   padding: 0;
   border: none;
