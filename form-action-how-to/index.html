@@ -5,8 +5,62 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Delight readers with Polite Pop - Form Action (How to)</title>
     <link rel="icon" href="https://fav.farm/💌">
+    <style>
+      body {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        flex-wrap: wrap;
+        min-height: 100vh;
+        margin: 0;
+        padding: 0;
+        background-color: #0F172A;
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      .img-container {
+        max-width: 600px;
+      }
+
+      .separator {
+        width: 8px;
+        height: 100vh;
+        background-color: #212E50;
+      }
+
+      img {
+        max-width: 100%;
+      }
+
+      @media (max-width: 1208px) {
+        body {
+          display: block;;
+        }
+
+        .img-container {
+          margin: 0 auto 20px;
+        }
+
+        .separator {
+          width: 100%;
+          height: 8px;
+          margin-bottom: 40px;
+        }
+      }
+    </style>
   </head>
-  <body style="display: flex; align-items: center; justify-content: center; min-width: 1280px; min-height: 100vh; margin: 0; padding: 0; background-color: #0F172A;">
-    <img style="max-width: 100%;" src="/form-action-how-to/how-to-get-form-action-attribute.png">
+  <body>
+    <div class="img-container">
+      <img src="/form-action-how-to/convertkit.png">
+    </div>
+    <div class="separator"></div>
+    <div class="img-container">
+      <img src="/form-action-how-to/mailchimp.png">
+    </div>
   </body>
 </html>
