@@ -8,7 +8,7 @@
     "watch": "npm run server && npm run watch-build",
 
     "concat-css": "cat LICENSE src/css/polite-pop-shared.css src/css/pop.css src/css/modal.css > v1.2.4-beta/polite-pop.css",
-    "minify-css": "csso v1.2.4-beta/polite-pop.css --output v1.2.4-beta/polite-pop.min.css",
+    "minify-css": "postcss v1.2.4-beta/polite-pop.css > v1.2.4-beta/polite-pop.min.css",
     "build-css": "npm run concat-css && npm run minify-css",
 
     "build-js-unminified": "esbuild src/polite-pop.js --bundle --format=iife --target=edge79,chrome58,firefox57,ios11 --outfile=TEMP-UNMINIFIED.js && cat LICENSE TEMP-UNMINIFIED.js > v1.2.4-beta/polite-pop.js",
@@ -20,23 +20,12 @@
   "author": "David Miranda",
   "dependencies": {
     "crostini": "^1.4.0",
+    "cssnano": "^5.1.8",
     "csso-cli": "^3.0.0",
     "esbuild": "^0.14.38",
     "http-server": "^14.1.0",
-    "micromodal": "^0.4.10"
+    "micromodal": "^0.4.10",
+    "postcss": "^8.4.14",
+    "postcss-cli": "^9.1.0"
   }
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-

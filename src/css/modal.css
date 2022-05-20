@@ -8,6 +8,19 @@
   text-shadow: 0 1px 1px rgba(5, 21, 66, .75);
 }
 
+.polite-pop__modal p, 
+.polite-pop__modal h1, 
+.polite-pop__modal h2, 
+.polite-pop__modal h3, 
+.polite-pop__modal ul,
+.polite-pop__modal ol,
+.polite-pop__modal form {
+  font-size: 21px;
+  font-weight: 500;
+  color: #fff;
+  text-shadow: 0 1px 1px rgba(5, 21, 66, .75);
+}
+
 .polite-pop__modal.is-open {
   display: block;
 }
@@ -99,41 +112,8 @@
   height: 18px;
 }
 
-.polite-pop__modal-text {
+.polite-pop__modal-text li, .polite-pop__modal-text p {
 
-}
-
-.polite-pop__modal-text h1 {
-  margin-bottom: .75em;
-  line-height: 1.15;
-  font-size: 30px;
-  font-weight: bold;
-}
-
-.polite-pop__modal-text h2 {
-  margin-bottom: 1em;
-  line-height: 1.2;
-  font-size: 26px;
-  font-weight: bold;
-}
-
-.polite-pop__modal-text h3 {
-  margin-bottom: 1.25em;
-  line-height: 1.25;
-  font-size: 26px;
-  font-weight: bold;
-}
-
-.polite-pop__modal-text ul, .polite-pop__modal-text ol, .polite-pop__modal-text p {
-  margin-bottom: 1em;
-}
-
-.polite-pop__modal-text ul, .polite-pop__modal-text ol {
-  margin-left: 1.5em;
-}
-
-.polite-pop__modal-text li {
-  margin-bottom: .25rem;
 }
 
 .polite-pop__modal-form {
@@ -205,9 +185,9 @@
   width: 100%;
   height: 58px;
   padding: 0.85rem 0 1rem;
-  line-height: 58px;
   font-size: 21px;
   font-weight: bold;
+  color: #fff;
   background-color: #EB3D93;
   background: linear-gradient(180deg, #F261A9 0%, #EB3D93 15.55%, #EB3D93 100%);
   text-shadow: 0 1px 2px rgba(156, 21, 88, .75);

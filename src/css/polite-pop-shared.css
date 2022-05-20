@@ -1,16 +1,66 @@
 /*! POLITE POP - SHARED STYLES */
 
-.polite-pop, .polite-pop *, .polite-pop *::before, .polite-pop *::after {
+.polite-pop, .polite-pop * {
   box-sizing: border-box;
   margin: 0;
   padding: 0;
 }
 
-.polite-pop {
+.polite-pop *::before, .polite-pop *::after {
+  box-sizing: border-box;
+}
+
+.polite-pop, 
+.polite-pop p, 
+.polite-pop h1, 
+.polite-pop h2, 
+.polite-pop h3, 
+.polite-pop ul,
+.polite-pop ol,
+.polite-pop img,
+.polite-pop svg,
+.polite-pop form,
+.polite-pop input {
   line-height: 1.44;
   font-family: -apple-system, BlinkMacSystemFont, avenir next, avenir, segoe ui, helvetica neue, helvetica, Ubuntu, roboto, noto, arial, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  color: #111827;
+  margin: 0;
+  padding: 0;
+}
+
+.polite-pop h1 {
+  margin-bottom: .75em;
+  line-height: 1.15;
+  font-size: 30px;
+  font-weight: bold;
+}
+
+.polite-pop h2 {
+  margin-bottom: 1em;
+  line-height: 1.2;
+  font-size: 26px;
+  font-weight: bold;
+}
+
+.polite-pop h3 {
+  margin-bottom: 1.25em;
+  line-height: 1.25;
+  font-size: 26px;
+  font-weight: bold;
+}
+
+.polite-pop ul, .polite-pop ol, .polite-pop p {
+  margin-bottom: 1em;
+}
+
+.polite-pop ul, .polite-pop ol {
+  margin-left: 1.5em;
+}
+
+.polite-pop li {
+  margin-bottom: .25rem;
 }
 
 .polite-pop img, .polite-pop svg {
