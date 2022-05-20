@@ -19,9 +19,8 @@
   },
   "author": "David Miranda",
   "dependencies": {
-    "crostini": "^1.4.0",
+    "crostini": "^1.5.0",
     "cssnano": "^5.1.8",
-    "csso-cli": "^3.0.0",
     "esbuild": "^0.14.38",
     "http-server": "^14.1.0",
     "micromodal": "^0.4.10",
