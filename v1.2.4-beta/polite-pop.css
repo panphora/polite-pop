@@ -30,9 +30,11 @@
 .polite-pop img,
 .polite-pop svg,
 .polite-pop form,
-.polite-pop input {
+.polite-pop input,
+.polite-pop button {
   margin: 0;
   padding: 0;
+  border: none;
   line-height: 1.44;
   font-weight: 400;
   font-family: -apple-system, BlinkMacSystemFont, avenir next, avenir, segoe ui, helvetica neue, helvetica, Ubuntu, roboto, noto, arial, sans-serif;
@@ -68,6 +70,7 @@
 
 .polite-pop ul, .polite-pop ol {
   margin-left: 1.5em;
+  list-style-image: none;
 }
 
 .polite-pop li {
