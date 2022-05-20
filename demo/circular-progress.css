@@ -6,7 +6,7 @@
 
 .circular-progress {
   position: fixed;
-  z-index: 9999;
+  z-index: 999998;
   top: 1rem;
   left: 1rem;
   max-width: 284px;

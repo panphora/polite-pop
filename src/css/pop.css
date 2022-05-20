@@ -5,7 +5,7 @@
   left: 0;
   width: 360px;
   transform: translateX(-380px);
-  z-index: 10000;
+  z-index: 999999;
   color: #111827;
   font-size: 18px;
   will-change: transform, opacity;
