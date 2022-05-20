@@ -39,7 +39,7 @@
   text-decoration: none;
 }
 
-.polite-pop__modal-overlay {
+.polite-pop__modal .polite-pop__modal-overlay {
   position: fixed;
   z-index: 10000;
   top: 0;
@@ -52,13 +52,13 @@
   background: rgba(0,0,0,0.65);
 }
 
-.polite-pop__modal-container {
+.polite-pop__modal .polite-pop__modal-container {
   max-width: 518px;
   max-height: 100vh;
   overflow-y: auto;
 }
 
-.polite-pop__modal-content {
+.polite-pop__modal .polite-pop__modal-content {
   padding: 32px 32px 34px 32px;
   border: 5px solid #BFD0FF;
   box-shadow: 0 3px 3px rgba(5, 21, 66, .25);
@@ -67,12 +67,13 @@
 }
 
 /* shift the modal to the center of the page by balancing out the hedgehog */
-.polite-pop__modal-hedgie, .polite-pop__modal-empty-space {
+.polite-pop__modal .polite-pop__modal-hedgie, 
+.polite-pop__modal .polite-pop__modal-empty-space {
   width: 72px;
   height: 72px;
 }
 
-.polite-pop__modal-hedgie {
+.polite-pop__modal .polite-pop__modal-hedgie {
   position: relative;
   left: 4px;
   bottom: -4px;
@@ -95,7 +96,8 @@
   box-shadow: 0 2px 3px rgba(5, 21, 66, .5);
 }
 
-.polite-pop__modal .polite-pop__modal-close::before, .polite-pop__modal .polite-pop__modal-close::after {
+.polite-pop__modal .polite-pop__modal-close::before, 
+.polite-pop__modal .polite-pop__modal-close::after {
   position: absolute;
   height: 55%;
   width: 3px;
@@ -113,38 +115,34 @@
   opacity: .8;
 }
 
-.polite-pop__modal-close > img {
+.polite-pop__modal .polite-pop__modal-close > img {
   width: 18px;
   height: 18px;
 }
 
-.polite-pop__modal-text li, .polite-pop__modal-text p {
-
-}
-
-.polite-pop__modal-form {
+.polite-pop__modal .polite-pop__modal-form {
   padding-top: .25rem;
 }
 
-.polite-pop__modal-inputs {
+.polite-pop__modal .polite-pop__modal-inputs {
   display: flex;
   margin-bottom: 1.5rem;
 }
 
-.polite-pop__modal-input-container {
+.polite-pop__modal .polite-pop__modal-input-container {
   position: relative;
 }
 
-.polite-pop__modal-input-container--name {
+.polite-pop__modal .polite-pop__modal-input-container--name {
   width: calc(40% - 7px);
   margin-right: 14px;
 }
 
-.polite-pop__modal-input-container--email {
+.polite-pop__modal .polite-pop__modal-input-container--email {
   width: calc(60% - 7px);
 }
 
-.polite-pop .polite-pop__modal-input {
+.polite-pop__modal .polite-pop__modal-input {
   width: 100%;
   margin: 0;
   padding: 15px 0px 16px 15px;
@@ -156,17 +154,17 @@
   box-shadow: 0 2px 3px rgba(5, 21, 66, .6);
 }
 
-.polite-pop__modal-input:not(:placeholder-shown) {
+.polite-pop__modal .polite-pop__modal-input:not(:placeholder-shown) {
   padding: 24px 0px 9px 15px;
 }
 
-.polite-pop__modal-input:not(:placeholder-shown) + .polite-pop__modal-input-label {
+.polite-pop__modal .polite-pop__modal-input:not(:placeholder-shown) + .polite-pop__modal-input-label {
   pointer-events: none;
   opacity: .65;
   transform: translate(0, -55%);
 }
 
-.polite-pop__modal-input-label {
+.polite-pop__modal .polite-pop__modal-input-label {
   position: absolute;
   left: 15px;
   top: 16px;
@@ -179,11 +177,11 @@
   text-shadow: none;
 }
 
-.polite-pop__modal-input-label::after {
+.polite-pop__modal .polite-pop__modal-input-label::after {
   content: ":";
 }
 
-.polite-pop__modal-button-container {
+.polite-pop__modal .polite-pop__modal-button-container {
 
 }
 
@@ -214,8 +212,8 @@
   animation: modalSlideIn .2s cubic-bezier(0, 0, .2, 1);
 }
 
-.micromodal .polite-pop__modal-container,
-.micromodal .polite-pop__modal-overlay {
+.polite-pop__modal .polite-pop__modal-container,
+.polite-pop__modal .polite-pop__modal-overlay {
   will-change: transform;
 }
 

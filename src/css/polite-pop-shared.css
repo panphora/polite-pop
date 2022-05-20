@@ -21,13 +21,14 @@
 .polite-pop svg,
 .polite-pop form,
 .polite-pop input {
+  margin: 0;
+  padding: 0;
   line-height: 1.44;
+  font-weight: 400;
   font-family: -apple-system, BlinkMacSystemFont, avenir next, avenir, segoe ui, helvetica neue, helvetica, Ubuntu, roboto, noto, arial, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   color: #111827;
-  margin: 0;
-  padding: 0;
 }
 
 .polite-pop h1 {

@@ -15,16 +15,16 @@
   bottom: 128px;
 }
 
-.polite-pop__pop-hedgie-row {
+.polite-pop__pop .polite-pop__pop-hedgie-row {
   position: relative;
   height: 72px;
 }
 
-.polite-pop__pop--exit-intent .polite-pop__pop-hedgie-row {
+.polite-pop__pop.polite-pop__pop--exit-intent .polite-pop__pop-hedgie-row {
   transform: translate(0px, 60px);
 }
 
-.polite-pop__pop-hedgie {
+.polite-pop__pop .polite-pop__pop-hedgie {
   position: absolute;
   bottom: 2px;
   right: 10px;
@@ -33,44 +33,44 @@
   will-change: transform, opacity;
 }
 
-.polite-pop__pop--exit-intent .polite-pop__pop-hedgie {
+.polite-pop__pop.polite-pop__pop--exit-intent .polite-pop__pop-hedgie {
   bottom: 4px;
 }
 
-.polite-pop__pop-hedgie--i-be-rolling {
+.polite-pop__pop .polite-pop__pop-hedgie--i-be-rolling {
   transform: rotate(180deg);
 }
 
-.polite-pop__pop-hedgie--hey-whats-that {
+.polite-pop__pop .polite-pop__pop-hedgie--hey-whats-that {
   opacity: 0;
   right: 0px;
 }
 
-.polite-pop__pop-hedgie--hi-there-waving-up {
+.polite-pop__pop .polite-pop__pop-hedgie--hi-there-waving-up {
   opacity: 0;
 }
 
-.polite-pop__pop-hedgie--hi-there-waving-down {
+.polite-pop__pop .polite-pop__pop-hedgie--hi-there-waving-down {
   opacity: 0;
 }
 
 /* -- exit intent -- */
 
-.polite-pop__pop-hedgie--plz-wait {
+.polite-pop__pop .polite-pop__pop-hedgie--plz-wait {
   width: 80px;
   height: 121px;
   transform: rotate(25deg);
   transform-origin: 42.77% 59.21%;
 }
 
-.polite-pop__pop-hedgie--got-bored {
+.polite-pop__pop .polite-pop__pop-hedgie--got-bored {
   opacity: 0;
   width: 152.09px;
   height: 121px;
 }
 
 
-.polite-pop__pop-bubble {
+.polite-pop__pop .polite-pop__pop-bubble {
   padding: 1.5rem 1.75rem .85rem 1.75rem;
   background-color: #fff;
   border-radius: 20px;
@@ -85,15 +85,15 @@
 
 }
 
-.polite-pop__pop-bubble-text {
+.polite-pop__pop .polite-pop__pop-bubble-text {
   margin-bottom: 1rem;
 }
 
-.polite-pop__pop-bubble-text p + p {
+.polite-pop__pop .polite-pop__pop-bubble-text p + p {
   margin-top: .75em;
 }
 
-.polite-pop__pop-bubble-buttons {
+.polite-pop__pop .polite-pop__pop-bubble-buttons {
   margin-left: -1rem;
 }
 
@@ -122,28 +122,28 @@
   background-color: #f3f4f6;
 }
 
-.polite-pop__pop--exit-intent {
+.polite-pop__pop.polite-pop__pop--exit-intent {
   top: 128px;
 }
 
 /* right main popover */
 
-.polite-pop__pop--right {
+.polite-pop__pop.polite-pop__pop--right {
   left: auto;
   right: 0;
   transform: translateX(380px);
 }
 
-.polite-pop__pop--right .polite-pop__pop-hedgie {
+.polite-pop__pop.polite-pop__pop--right .polite-pop__pop-hedgie {
   right: auto;
   left: 4px;
 }
 
-.polite-pop__pop--right .polite-pop__pop-hedgie--i-be-rolling {
+.polite-pop__pop.polite-pop__pop--right .polite-pop__pop-hedgie--i-be-rolling {
   transform: rotate(-180deg);
 }
 
-.polite-pop__pop--right .polite-pop__pop-hedgie--hey-whats-that {
+.polite-pop__pop.polite-pop__pop--right .polite-pop__pop-hedgie--hey-whats-that {
   opacity: 0;
   right: auto;
   left: 0px;
@@ -151,7 +151,7 @@
 
 /* right exit intent popover */
 
-.polite-pop__pop--right .polite-pop__pop-hedgie--plz-wait {
+.polite-pop__pop.polite-pop__pop--right .polite-pop__pop-hedgie--plz-wait {
   width: 80px;
   height: 121px;
   transform: rotate(-25deg);
