@@ -99,7 +99,7 @@ PolitePop.fullStatsDisplay.circularProgressHtml = function ({
   minScrollDistanceInPixelsRequired,
   showPolitePopLogo,
 }) {
-  return `<div class="circular-progress">
+  return `<div class="circular-progress polite-pop">
   ${showPolitePopLogo ? `<div class="circular-progress__heading">
     <img src="https://cdn.politepop.com/v1.2.4-beta/images/demo-logo.png?v=11">
   </div>` : ``}

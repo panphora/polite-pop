@@ -10,7 +10,7 @@
  *******************************************************!*/
  /*! POLITE POP - SHARED STYLES */
 
-.polite-pop, .polite-pop * {
+.polite-pop, .polite-pop *, .polite-pop *::before, .polite-pop *::after {
   box-sizing: border-box;
   margin: 0;
   padding: 0;
@@ -23,8 +23,9 @@
   -moz-osx-font-smoothing: grayscale;
 }
 
-.polite-pop img {
+.polite-pop img, .polite-pop svg {
   max-width: 100%;
+  vertical-align: baseline;
 }
 
 .polite-pop button {
@@ -47,6 +48,63 @@
   padding: 0;
 }
 
+.polite-pop input, .polite-pop button, .polite-pop textarea, .polite-pop select {
+  font: inherit;
+}
+
+
+/* ocean wave button */
+
+.polite-pop .ocean-wave-button {
+  position: relative;
+  display: inline-block;
+  margin-top: 10px;
+  margin-bottom: 4px;
+  padding: 5px 12px 7px 28px;
+  line-height: 1;
+  font-size: 15px;
+  font-weight: bold;
+  color: #fff;
+  background-color: #1a73e8;
+  background: linear-gradient(180deg, #2e81ed, #0c66dc);
+  box-shadow: 1px 1px 3px rgb(0 0 0 / 40%);
+  border-radius: 5px;
+}
+
+.polite-pop .ocean-wave-button:hover {
+  background-color: #185abc;
+  background: linear-gradient(180deg, #1353B1, #0C48A0);
+}
+
+.polite-pop .ocean-wave-button svg {
+  position: absolute;
+  top: 3px;
+  left: 6px;
+}
+
+
+
+/* icon */
+
+.polite-pop .icon {
+  position: relative;
+  top: -2px;
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  margin-left: 7px;
+  margin-right: 7px;
+  line-height: 17px;
+  font-size: 12px;
+  font-weight: 900;
+  font-family: Iowan Old Style, Apple Garamond, Baskerville, Times New Roman, Droid Serif, Times, Source Serif Pro, serif, Apple Color Emoji, Segoe UI Emoji, Segoe UI Symbol;
+  text-align: center;
+  background-color: #fff;
+  color: #0f172a;
+  border-radius: 999px;
+  text-transform: none;
+  cursor: pointer;
+}
 
 
 
@@ -754,10 +812,10 @@
   width: calc(60% - 7px);
 }
 
-.polite-pop__modal-input {
+.polite-pop .polite-pop__modal-input {
   width: 100%;
   margin: 0;
-  padding: 16px 0px 17px 15px;
+  padding: 15px 0px 16px 15px;
   font-size: 17px;
   color: #111827;
   border: none;
@@ -800,7 +858,9 @@
 .polite-pop__modal .polite-pop__modal-button {
   width: 100%;
   height: 58px;
+  padding: 0.85rem 0 1rem;
   line-height: 58px;
+  font-size: 21px;
   font-weight: bold;
   background-color: #EB3D93;
   background: linear-gradient(180deg, #F261A9 0%, #EB3D93 15.55%, #EB3D93 100%);

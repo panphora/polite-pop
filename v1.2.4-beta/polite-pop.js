@@ -975,22 +975,14 @@
     }
     Object.assign(politePopOptions, defaultOptions, options);
     if (politePopOptions.loadFullStatsDisplay) {
-      let link1 = document.createElement("link");
-      link1.rel = "stylesheet";
+      let circularProgressStylesheet = document.createElement("link");
+      circularProgressStylesheet.rel = "stylesheet";
       if (politePopOptions.fullStatsAssetsUseLocalUrls) {
-        link1.href = "/common/common.css";
+        circularProgressStylesheet.href = "/demo/circular-progress.css";
       } else {
-        link1.href = "https://cdn.politepop.com/common/common.css?d=" + Date.now();
+        circularProgressStylesheet.href = "https://cdn.politepop.com/demo/circular-progress.css?d=" + Date.now();
       }
-      document.head.appendChild(link1);
-      let link2 = document.createElement("link");
-      link2.rel = "stylesheet";
-      if (politePopOptions.fullStatsAssetsUseLocalUrls) {
-        link2.href = "/demo/circular-progress.css";
-      } else {
-        link2.href = "https://cdn.politepop.com/demo/circular-progress.css?d=" + Date.now();
-      }
-      document.head.appendChild(link2);
+      document.head.appendChild(circularProgressStylesheet);
       let fullStatsDisplayScript = document.createElement("script");
       if (politePopOptions.fullStatsAssetsUseLocalUrls) {
         fullStatsDisplayScript.setAttribute("src", "/demo/demo.js");
