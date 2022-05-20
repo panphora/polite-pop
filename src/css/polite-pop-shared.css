@@ -42,6 +42,11 @@
   font-weight: bold;
 }
 
+.polite-pop i,
+.polite-pop em {
+  font-style: italic;
+}
+
 .polite-pop h1 {
   margin-bottom: .75em;
   line-height: 1.15;
