@@ -58,6 +58,8 @@
   margin-bottom: .25em;
   font-size: 21px;
   color: #fff;
+  font-style: italic;
+  color: #fff;
 }
 
 .circular-progress .circular-progress__note-text {
@@ -197,7 +199,7 @@
   border-radius: 3px;
 }
 
-.circular-progress .polite-pop__modal-form-submission-note {
+.polite-pop .polite-pop__modal-form-submission-note {
   background-color: #fcd34d;
   color: #552409;
   text-shadow: none;
