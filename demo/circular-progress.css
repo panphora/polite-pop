@@ -16,7 +16,7 @@
   -moz-osx-font-smoothing: grayscale;
 }
 
-.circular-progress__main-container {
+.circular-progress .circular-progress__main-container {
   margin-bottom: .75rem;
   padding: 1rem;
   border: 1px solid rgba(255,255,255,.14);
@@ -30,7 +30,7 @@
     0px 0px 80px rgba(0, 0, 0, 0.07);
 }
 
-.circular-progress__heading {
+.circular-progress .circular-progress__heading {
   margin-bottom: .75rem;
   padding: .75rem 1.35rem .5rem;
   font-size: 19px;
@@ -46,53 +46,53 @@
     0px 0px 80px rgba(0, 0, 0, 0.07);
 }
 
-.circular-progress__heading img {
+.circular-progress .circular-progress__heading img {
   max-width: 100%;
 }
 
-.circular-progress__note {
+.circular-progress .circular-progress__note {
   font-weight: bold;
 }
 
-.circular-progress__note-heading {
+.circular-progress .circular-progress__note-heading {
   margin-bottom: .25em;
   font-size: 21px;
   color: #fff;
 }
 
-.circular-progress__note-text {
+.circular-progress .circular-progress__note-text {
   margin-bottom: 1em;
   font-size: 18px;
   color: #A4BFF4;
 }
 
-.circular-progress__circles-container {
+.circular-progress .circular-progress__circles-container {
   display: flex;
   justify-content: space-between;
 }
 
-.circular-progress__circle-area {
+.circular-progress .circular-progress__circle-area {
   display: flex;
   flex-direction: column;
   align-items: center;
 }
 
-.circular-progress__circle {
+.circular-progress .circular-progress__circle {
   position: relative;
   width: 110px;
   height: 110px;
   margin-bottom: .5rem;
 }
 
-.circular-progress__circle--timing {
+.circular-progress .circular-progress__circle--timing {
   
 }
 
-.circular-progress__circle--complete .circular-progress__progress-border {
+.circular-progress .circular-progress__circle--complete .circular-progress__progress-border {
   stroke: #C5D8FA;
 }
 
-.circular-progress__text-container {
+.circular-progress .circular-progress__text-container {
   position: absolute;
   top: 0;
   left: 0;
@@ -106,44 +106,44 @@
   color: #27272A;
 }
 
-.circular-progress__text {
+.circular-progress .circular-progress__text {
   position: relative;
   top: -3px;
   right: -2px;
   color: #fff;
 }
 
-.circular-progress__text-inner {
+.circular-progress .circular-progress__text-inner {
   
 }
 
-.circular-progress__text-percent {
+.circular-progress .circular-progress__text-percent {
   font-size: 17px;
 }
 
-.circular-progress__label-container {
+.circular-progress .circular-progress__label-container {
   text-align: center;
 }
 
-.circular-progress__label {
+.circular-progress .circular-progress__label {
   margin-bottom: 3px;
   font-size: 20px;
   font-weight: bold;
   color: #F0F4FF;
 }
 
-.circular-progress__label-note {
+.circular-progress .circular-progress__label-note {
   color: #A4BFF4;
   font-size: 17px;
 }
 
-.circular-progress__pop-description-note,
-.circular-progress__pop-min-distance-scroll-note,
-.circular-progress__pop-exit-description-note,
-.circular-progress__exit-intent-note,
-.circular-progress__pop-disabled-note,
-.circular-progress__pop-popped-note,
-.circular-progress__no-mobile-support-note {
+.circular-progress .circular-progress__pop-description-note,
+.circular-progress .circular-progress__pop-min-distance-scroll-note,
+.circular-progress .circular-progress__pop-exit-description-note,
+.circular-progress .circular-progress__exit-intent-note,
+.circular-progress .circular-progress__pop-disabled-note,
+.circular-progress .circular-progress__pop-popped-note,
+.circular-progress .circular-progress__no-mobile-support-note {
   display: none;
   margin-bottom: .75rem;
   padding: .75rem 1rem .92rem;
@@ -160,18 +160,18 @@
     0px 0px 80px rgba(0, 0, 0, 0.07);
 }
 
-.circular-progress__pop-description-note,
-.circular-progress__pop-exit-description-note {
+.circular-progress .circular-progress__pop-description-note,
+.circular-progress .circular-progress__pop-exit-description-note {
   display: block;
 }
 
-.circular-progress__pop-description-note-heading,
-.circular-progress__pop-min-distance-scroll-note-heading,
-.circular-progress__pop-exit-description-note-heading,
-.circular-progress__exit-intent-note-heading,
-.circular-progress__pop-disabled-note-heading,
-.circular-progress__pop-popped-note-heading,
-.circular-progress__no-mobile-support-note-heading {
+.circular-progress .circular-progress__pop-description-note-heading,
+.circular-progress .circular-progress__pop-min-distance-scroll-note-heading,
+.circular-progress .circular-progress__pop-exit-description-note-heading,
+.circular-progress .circular-progress__exit-intent-note-heading,
+.circular-progress .circular-progress__pop-disabled-note-heading,
+.circular-progress .circular-progress__pop-popped-note-heading,
+.circular-progress .circular-progress__no-mobile-support-note-heading {
   position: relative;
   top: -1px;
   font-weight: bold; 
@@ -179,16 +179,16 @@
   color: #ff4ecf; /* purplish pink */
 }
 
-.circular-progress__pop-disabled-note-heading,
-.circular-progress__pop-popped-note-heading {
+.circular-progress .circular-progress__pop-disabled-note-heading,
+.circular-progress .circular-progress__pop-popped-note-heading {
   color: #7CED41; /* green */
 }
 
-.circular-progress__exit-intent-note-heading {
+.circular-progress .circular-progress__exit-intent-note-heading {
   color: #fcd34d; /* yellow */
 }
 
-.circular-progress__mini-text {
+.circular-progress .circular-progress__mini-text {
   padding: 1px 3px 2px;
   background-color: #314670; 
   font-size: 15px;
@@ -196,7 +196,7 @@
   border-radius: 3px;
 }
 
-.polite-pop__modal-form-submission-note {
+.circular-progress .polite-pop__modal-form-submission-note {
   background-color: #fcd34d;
   color: #552409;
   text-shadow: none;
