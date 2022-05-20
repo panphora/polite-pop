@@ -1,20 +1,17 @@
-* {
-  box-sizing: border-box;
-}
-
 body {
-  font-family: -apple-system, BlinkMacSystemFont, avenir next, avenir, segoe ui, helvetica neue, helvetica, Ubuntu, roboto, noto, arial, sans-serif;
-  color: #fff;
   background-color: #0F172A;
-  padding-bottom: 12rem;
+  padding: 0 0 12rem 0;
   margin: 8px;
 }
 
-img {
-  max-width: 100%;
+.configurator.polite-pop {
+  max-width: 700px;
+  margin: 0 auto;
+  padding-top: 5rem;
 }
 
-.page-heading, .page-note {
+.configurator.polite-pop .page-heading, 
+.configurator.polite-pop .page-note {
   width: 360px;
   margin-bottom: 0.75rem;
   padding: 0.75rem 1.35rem 0.5rem;
@@ -30,12 +27,12 @@ img {
               0px 0px 80px rgba(0, 0, 0, .07);
 }
 
-.page-note {
+.configurator.polite-pop .page-note {
   margin-bottom: 4rem;
   padding: 0.75rem 1rem;
 }
 
-.page-note__heading {
+.configurator.polite-pop .page-note__heading {
   position: relative;
   top: -1px;
   font-weight: bold;
@@ -44,13 +41,7 @@ img {
   color: #7CED41;
 }
 
-.configurator {
-  max-width: 700px;
-  margin: 0 auto;
-  padding-top: 5rem;
-}
-
-.configurator__item-container {
+.configurator.polite-pop .configurator__item-container {
   overflow: hidden;
   margin-bottom: 4rem;
   border-radius: 13px;
@@ -61,43 +52,47 @@ img {
               0px 0px 80px rgba(0, 0, 0, .07);
 }
 
-.configurator__item, .polite-pop__modal-overlay {
+.configurator.polite-pop .configurator__item, 
+.configurator.polite-pop .polite-pop__modal-overlay {
   background-color: #274dba !important;
 }
 
-[data-polite-pop-configurable="main-pop"], [data-polite-pop-configurable="exit-intent"] {
+.configurator.polite-pop [data-polite-pop-configurable="main-pop"], 
+.configurator.polite-pop [data-polite-pop-configurable="exit-intent"] {
   padding: 3.5rem 3.5rem 5rem 3.5rem;
 }
 
-[data-polite-pop-configurable="exit-intent"] {
+.configurator.polite-pop [data-polite-pop-configurable="exit-intent"] {
   padding-top: 7.5rem;
 }
 
-.configurator__item-edit-container {
+.configurator.polite-pop .configurator__item-edit-container {
   padding: 2.5rem 1.75rem;
   color: #fff;
   background-color: #1d2741;
 }
 
-.configurator__item-edit-container > .configurator__item-editor + .configurator__item-editor {
+.configurator.polite-pop .configurator__item-edit-container > .configurator__item-editor + .configurator__item-editor {
   margin-top: 1.5rem;
 }
 
-.configurator__item-editor-heading {
+.configurator.polite-pop .configurator__item-editor-heading {
   margin-bottom: 6px;
   text-transform: uppercase;
   font-size: 14px;
   font-weight: bold;
 }
 
-.configurator__item-heading {
+.configurator.polite-pop .configurator__item-heading {
   margin: 0 0 .5em 0;
+  color: #fff;
 }
 
-.configurator__item-input {
+.configurator.polite-pop .configurator__item-input {
   width: 100%;
   padding: 16px 22px;
   font-size: 16px;
+  color: #111827;
   border: none;
   border-radius: 5px;
   box-shadow: 0px 0px 0.8px rgb(0, 0, 0, .02),
@@ -120,11 +115,11 @@ img {
 
 
 /* override quill styles */
-.ql-container {
+.configurator.polite-pop .ql-container {
   font-size: 16px;
   color: #111827;
 }
-.ql-toolbar.ql-snow {
+.configurator.polite-pop .ql-toolbar.ql-snow {
   padding: 5px;
   border-width: 0;
   border-bottom: 1px solid #cbd5e1;
@@ -137,7 +132,7 @@ img {
               0px 0px 12.5px rgb(0, 0, 0, .05),
               0px 0px 30px rgb(0, 0, 0, .07);
 }
-.ql-container.ql-snow {
+.configurator.polite-pop .ql-container.ql-snow {
   border-width: 0;
   border-radius: 0 0 5px 5px;
   background-color: #fff;
@@ -148,7 +143,7 @@ img {
               0px 0px 12.5px rgb(0, 0, 0, .05),
               0px 0px 30px rgb(0, 0, 0, .07);
 }
-.ql-editor {
+.configurator.polite-pop .ql-editor {
   padding: 16px 22px;
 }
 
@@ -156,31 +151,32 @@ img {
 
 
 /* override polite pop modal and pop styles */
-.polite-pop, .polite-pop * {
+.configurator.polite-pop [data-polite-pop-configurable] .polite-pop, 
+.configurator.polite-pop [data-polite-pop-configurable] .polite-pop * {
   animation: none !important;
 }
-.configurator__item > .polite-pop {
+.configurator.polite-pop .configurator__item > .polite-pop {
   display: block;
   position: static;
   transform: none;
 }
-.configurator__item > .polite-pop .polite-pop__pop-hedgie {
+.configurator.polite-pop .configurator__item > .polite-pop .polite-pop__pop-hedgie {
   display: none;
 }
-.configurator__item > .polite-pop .polite-pop__pop-hedgie--hi-there-waving-up, 
-.configurator__item > .polite-pop .polite-pop__pop-hedgie--plz-wait {
+.configurator.polite-pop .configurator__item > .polite-pop .polite-pop__pop-hedgie--hi-there-waving-up, 
+.configurator.polite-pop .configurator__item > .polite-pop .polite-pop__pop-hedgie--plz-wait {
   display: block;
   opacity: 1;
   transform: rotate(-0deg);
 }
-.configurator__item > .polite-pop__pop--exit-intent .polite-pop__pop-hedgie-row {
+.configurator.polite-pop .configurator__item > .polite-pop__pop--exit-intent .polite-pop__pop-hedgie-row {
   transform: translate(0px, 0px);
 }
-.configurator .polite-pop__modal-overlay {
+.configurator.polite-pop .polite-pop__modal-overlay {
   position: static;
   padding-top: 3rem;
 }
-.configurator .polite-pop__modal-form-submission-note {
+.configurator.polite-pop .polite-pop__modal-form-submission-note {
   display: none;
 }
 
@@ -188,7 +184,7 @@ img {
 
 
 
-.hljs {
+.configurator.polite-pop .hljs {
   padding: 16px 22px;
   font-size: 16px;
   line-height: 1.44;
@@ -214,7 +210,7 @@ img {
  * Select
  */
 
-.select {
+.configurator.polite-pop .select {
   position: relative;
   width: 100%;
   display: inline-block;
@@ -226,7 +222,7 @@ img {
               0px 0px 80px rgba(0, 0, 0, .07);
 }
 
-.select select {
+.configurator.polite-pop .select select {
   display: inline-block;
   width: 100%;
   margin: 0;
@@ -244,12 +240,12 @@ img {
           appearance: none;
 }
 /* Undo the Firefox inner focus ring */
-.select select:focus:-moz-focusring {
+.configurator.polite-pop .select select:focus:-moz-focusring {
   color: transparent;
   text-shadow: 0 0 0 #000;
 }
 /* Dropdown arrow */
-.select:after {
+.configurator.polite-pop .select:after {
   position: absolute;
   top: 50%;
   right: 1.25rem;
@@ -273,46 +269,46 @@ img {
 */
 
 /* Focus */
-.select select:focus {
+.configurator.polite-pop .select select:focus {
   box-shadow: 0 0 0 .075rem #fff, 0 0 0 .2rem #0074d9;
 }
 
 /* Active/open */
-.select select:active {
+.configurator.polite-pop .select select:active {
   color: #fff;
   background-color: #0074d9;
 }
 
 /* Hide the arrow in IE10 and up */
-.select select::-ms-expand {
+.configurator.polite-pop .select select::-ms-expand {
   display: none;
 }
 
 /* Media query to target Firefox only */
 @-moz-document url-prefix() {
   /* Firefox hack to hide the arrow */
-  .select select {
+  .configurator.polite-pop .select select {
     text-indent: 0.01px;
     text-overflow: '';
     padding-right: 1rem;
   }
 
   /* <option> elements inherit styles from <select>, so reset them. */
-  .select option {
+  .configurator.polite-pop .select option {
     background-color: #fff;
   }
 }
 
 /* IE9 hack to hide the arrow */
 @media screen and (min-width:0\0) {
-  .select select {
+  .configurator.polite-pop .select select {
     z-index: 1;
     padding: .5rem 1.5rem .5rem 1rem;
   }
-  .select:after {
+  .configurator.polite-pop .select:after {
     z-index: 5;
   }
-  .select:before {
+  .configurator.polite-pop .select:before {
     position: absolute;
     top: 0;
     right: 1rem;
@@ -323,9 +319,9 @@ img {
     width: 1.5rem;
     background-color: #eee;
   }
-  .select select:hover,
-  .select select:focus,
-  .select select:active {
+  .configurator.polite-pop .select select:hover,
+  .configurator.polite-pop .select select:focus,
+  .configurator.polite-pop .select select:active {
     color: #555;
     background-color: #eee;
   }
@@ -333,39 +329,41 @@ img {
 
 
 @media (max-width: 640px) {
-  .configurator {
+  .configurator.polite-pop {
     padding-top: 8px;
   }
 
-  .configurator__item-container {
+  .configurator.polite-pop .configurator__item-container {
     box-shadow: none;
   }
 
-  [data-polite-pop-configurable="main-pop"], [data-polite-pop-configurable="exit-intent"] {
+  .configurator.polite-pop [data-polite-pop-configurable="main-pop"], 
+  .configurator.polite-pop [data-polite-pop-configurable="exit-intent"] {
     padding: .5rem 0rem 2rem;
   }
 
-  [data-polite-pop-configurable="exit-intent"] {
+  .configurator.polite-pop [data-polite-pop-configurable="exit-intent"] {
     padding-top: 4rem;
   }
 
-  .configurator__item, .polite-pop__modal-overlay {
+  .configurator.polite-pop .configurator__item, 
+  .configurator.polite-pop .polite-pop__modal-overlay {
     background-color: transparent !important;
   }
 
-  .polite-pop__modal-container {
+  .configurator.polite-pop .polite-pop__modal-container {
     max-height: none;
   }
 
-  .configurator .polite-pop__modal-overlay {
+  .configurator.polite-pop .polite-pop__modal-overlay {
     padding: 1rem 0;
   }
 
-  .polite-pop__modal-empty-space {
+  .configurator.polite-pop .polite-pop__modal-empty-space {
     display: none;
   }
 
-  .icon {
+  .configurator.polite-pop .icon {
     position: static;
   }
 }
