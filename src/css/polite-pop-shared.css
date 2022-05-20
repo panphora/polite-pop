@@ -30,21 +30,26 @@
   padding: 0;
   border: none;
   line-height: 1.44;
-  font-weight: 400;
   font-family: -apple-system, BlinkMacSystemFont, avenir next, avenir, segoe ui, helvetica neue, helvetica, Ubuntu, roboto, noto, arial, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   color: #111827;
+  text-shadow: none;
 }
 
-.polite-pop b,
-.polite-pop strong {
-  font-weight: bold;
-}
-
-.polite-pop i,
-.polite-pop em {
-  font-style: italic;
+.polite-pop, 
+.polite-pop p, 
+.polite-pop h1, 
+.polite-pop h2, 
+.polite-pop h3, 
+.polite-pop ul,
+.polite-pop ol,
+.polite-pop img,
+.polite-pop svg,
+.polite-pop form,
+.polite-pop input,
+.polite-pop button {
+  font-weight: 400;
 }
 
 .polite-pop h1 {
@@ -66,6 +71,15 @@
   line-height: 1.25;
   font-size: 26px;
   font-weight: bold;
+}
+
+/* in case of any <b> or <i> or similar elems inside a heading */
+.polite-pop h1 *, .polite-pop.polite-pop__modal h1 *, 
+.polite-pop h2 *, .polite-pop.polite-pop__modal h2 *, 
+.polite-pop h3 *, .polite-pop.polite-pop__modal h3 * {
+  line-height: inherit;
+  font-size: inherit;
+  font-weight: inherit;
 }
 
 .polite-pop ul, .polite-pop ol, .polite-pop p {

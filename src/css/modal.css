@@ -14,12 +14,18 @@
 .polite-pop__modal form,
 .polite-pop__modal input,
 .polite-pop__modal button,
-.polite-pop__modal b,
-.polite-pop__modal strong,
 .polite-pop__modal i,
 .polite-pop__modal em {
   font-size: 21px;
   font-weight: 500;
+  color: #fff;
+  text-shadow: 0 1px 1px rgba(5, 21, 66, .75);
+}
+
+/* don't set font weight on these */
+.polite-pop__modal b,
+.polite-pop__modal strong {
+  font-size: 21px;
   color: #fff;
   text-shadow: 0 1px 1px rgba(5, 21, 66, .75);
 }
