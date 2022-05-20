@@ -105,7 +105,7 @@ PolitePop.fullStatsDisplay.circularProgressHtml = function ({
   </div>` : ``}
   <div class="circular-progress__main-container">
   <div class="circular-progress__note">
-    <div class="circular-progress__note-heading"><i>Start scrolling!</i></div>
+    <div class="circular-progress__note-heading">Start scrolling!</div>
     <div class="circular-progress__note-text">Polite Pop will open when:</div>
   </div>
   <div class="circular-progress__circles-container">
