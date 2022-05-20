@@ -63,7 +63,7 @@
   left: 0;
   width: 360px;
   transform: translateX(-380px);
-  z-index: 1000;
+  z-index: 10000;
   color: #111827;
   font-size: 18px;
   will-change: transform, opacity;
@@ -618,7 +618,7 @@
 
 .polite-pop__modal-overlay {
   position: fixed;
-  z-index: 9999;
+  z-index: 10000;
   top: 0;
   left: 0;
   right: 0;

@@ -1,16 +1,16 @@
 .circular-progress {
   position: fixed;
-  z-index: 10;
+  z-index: 9999;
   top: 1rem;
   left: 1rem;
   max-width: 284px;
+  line-height: 1.2;
   font-family: -apple-system, BlinkMacSystemFont, avenir next, avenir, segoe ui, helvetica neue, helvetica, Ubuntu, roboto, noto, arial, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
 .circular-progress__main-container {
-  height: 234px;
   margin-bottom: .75rem;
   padding: 1rem;
   border: 1px solid rgba(255,255,255,.14);
@@ -62,16 +62,20 @@
 
 .circular-progress__circles-container {
   display: flex;
+  justify-content: space-between;
+}
+
+.circular-progress__circle-area {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
 }
 
 .circular-progress__circle {
   position: relative;
   width: 110px;
   height: 110px;
-}
-
-.circular-progress__circle--scroll {
-  margin-right: 2rem;
+  margin-bottom: .5rem;
 }
 
 .circular-progress__circle--timing {
@@ -112,10 +116,6 @@
 }
 
 .circular-progress__label-container {
-  position: absolute;
-  top: 117px;
-  left: 0;
-  width: 100%;
   text-align: center;
 }
 
@@ -140,7 +140,7 @@
 .circular-progress__no-mobile-support-note {
   display: none;
   margin-bottom: .75rem;
-  padding: .75rem 1rem 1rem;
+  padding: .75rem 1rem .92rem;
   font-size: 19px;
   border: 1px solid rgba(255,255,255,.14);
   color: #fff;

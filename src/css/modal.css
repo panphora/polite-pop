@@ -22,7 +22,7 @@
 
 .polite-pop__modal-overlay {
   position: fixed;
-  z-index: 9999;
+  z-index: 10000;
   top: 0;
   left: 0;
   right: 0;
