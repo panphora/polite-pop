@@ -45,6 +45,7 @@
   -moz-osx-font-smoothing: grayscale;
   color: #111827;
   text-shadow: none;
+  text-transform: none;
 }
 
 .polite-pop, 
