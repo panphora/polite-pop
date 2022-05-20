@@ -10,6 +10,10 @@
   box-sizing: border-box;
 }
 
+.polite-pop input:focus {
+  outline: revert;
+}
+
 .polite-pop, 
 .polite-pop p, 
 .polite-pop h1, 
