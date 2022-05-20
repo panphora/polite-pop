@@ -34,7 +34,8 @@
 .polite-pop button,
 .polite-pop b,
 .polite-pop strong,
-.polite-pop i {
+.polite-pop i,
+.polite-pop em {
   margin: 0;
   padding: 0;
   border: none;
@@ -49,6 +50,11 @@
 .polite-pop b,
 .polite-pop strong {
   font-weight: bold;
+}
+
+.polite-pop i,
+.polite-pop em {
+  font-style: italic;
 }
 
 .polite-pop h1 {
@@ -727,7 +733,13 @@
 .polite-pop__modal p, 
 .polite-pop__modal ul,
 .polite-pop__modal ol,
-.polite-pop__modal form {
+.polite-pop__modal form,
+.polite-pop__modal input,
+.polite-pop__modal button,
+.polite-pop__modal b,
+.polite-pop__modal strong,
+.polite-pop__modal i,
+.polite-pop__modal em {
   font-size: 21px;
   font-weight: 500;
   color: #fff;
