@@ -191,11 +191,13 @@ PolitePop.fullStatsDisplay.init = function({
   politePopScrollPercentageRequired,
   politePopTimeInSecondsRequired,
   minScrollDistanceInPixelsRequired,
-
-  addFormSubmissionWontSubscribeNote = false,
-  allowArrowKeysBypass = false,
-  showPolitePopLogo = false
+  fullStatsDisplayOptions
 } = {}) {
+  let {
+    addFormSubmissionWontSubscribeNote = false,
+    allowArrowKeysBypass = false,
+    showPolitePopLogo = false
+  } = fullStatsDisplayOptions;
 
   // insert circular progress html
   document.body.insertAdjacentHTML("beforeend", PolitePop.fullStatsDisplay.circularProgressHtml({
@@ -211,10 +213,6 @@ PolitePop.fullStatsDisplay.init = function({
   if (minScrollDistanceInPixelsRequired !== 0) {
     PolitePop.fullStatsDisplay.showMinDistanceScrollNote();
   }
-
-  let demoOptions = {
-    debug: true,
-  };
 
   PolitePop.onBelowMinScreenWidth(() => {
     // hide main progress bar
@@ -264,8 +262,6 @@ PolitePop.fullStatsDisplay.init = function({
   if (allowArrowKeysBypass) {
     PolitePop.fullStatsDisplay.initArrowKeyBypass();
   }
-
-  return demoOptions;
 }
 
 

@@ -13,6 +13,10 @@ import {
   callEventCallbacks,
   onEvent
 } from "./utils/event-callbacks";
+import {
+  loadStylesheet, 
+  loadScript
+} from "./utils/async-assets";
 
 import initWatchTiming from "./core/watch-timing";
 import initWatchPopEvents from "./core/watch-pop-events";
@@ -62,29 +66,12 @@ window.PolitePop = function (options = {}) {
   Object.assign(politePopOptions, defaultOptions, options);
 
   if (politePopOptions.loadFullStatsDisplay) {
-    let circularProgressStylesheet = document.createElement("link");
-    circularProgressStylesheet.rel = "stylesheet";
-    if (politePopOptions.fullStatsAssetsUseLocalUrls) {
-      circularProgressStylesheet.href = "/demo/circular-progress.css";
-    } else {
-      circularProgressStylesheet.href = "https://cdn.politepop.com/demo/circular-progress.css?d=" + Date.now();
-    }
-    document.head.appendChild(circularProgressStylesheet);
+    let circularProgressStylesheet = politePopOptions.fullStatsAssetsUseLocalUrls ? "/demo/circular-progress.css" : "https://cdn.politepop.com/demo/circular-progress.css?d=" + Date.now();
+    loadStylesheet(circularProgressStylesheet);
 
-    let fullStatsDisplayScript = document.createElement("script");
-    if (politePopOptions.fullStatsAssetsUseLocalUrls) {
-      fullStatsDisplayScript.setAttribute("src", "/demo/demo.js");
-    } else {
-      fullStatsDisplayScript.setAttribute("src", "https://cdn.politepop.com/demo/demo.js?d=" + Date.now());
-    }
-    document.body.appendChild(fullStatsDisplayScript);
-
-    fullStatsDisplayScript.addEventListener('load', () => {
-      // weird code ugh
-      Object.assign(politePopOptions, politePopOptions.fullStatsDisplayOptions);
-      let fullStatsDisplayConfig = PolitePop.fullStatsDisplay.init(politePopOptions);
-      Object.assign(politePopOptions, fullStatsDisplayConfig);
-      // overwrite standard options (for now)
+    let fullStatsScript = politePopOptions.fullStatsAssetsUseLocalUrls ? "/demo/demo.js" : "https://cdn.politepop.com/demo/demo.js?d=" + Date.now();
+    loadScript(fullStatsScript, () => {
+      PolitePop.fullStatsDisplay.init(politePopOptions);
       finishPolitePopInit({politePopOptions});
     });
   } else {
@@ -146,6 +133,15 @@ function finishPolitePopInit ({politePopOptions}) {
         console.log(`${firstName} signed up with email ${email}`);
       }
     });
+  }
+
+  if (politePopOptions.character === "hedgehog") {
+    loadStylesheet("https://cdn.politepop.com/v1.2.4-beta/hedgehog.min.css");
+    console.log("Hedgehog character enabled! 🦔");
+  } else {
+    if (debug) {
+      console.warn("No character enabled");
+    }
   }
 
   let politePopFullHtml = 

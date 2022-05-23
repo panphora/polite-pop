@@ -355,6 +355,29 @@
     });
   }
 
+  // src/utils/async-assets.js
+  function loadStylesheet(link, callback) {
+    let stylesheetElem = document.createElement("link");
+    stylesheetElem.rel = "stylesheet";
+    stylesheetElem.href = link;
+    document.head.appendChild(stylesheetElem);
+    stylesheetElem.addEventListener("load", () => {
+      if (callback) {
+        callback();
+      }
+    });
+  }
+  function loadScript(link, callback) {
+    let scriptElem = document.createElement("script");
+    scriptElem.setAttribute("src", link);
+    document.body.appendChild(scriptElem);
+    scriptElem.addEventListener("load", () => {
+      if (callback) {
+        callback();
+      }
+    });
+  }
+
   // src/utils/show-hide.js
   function showMainPop() {
     let mainPopElem = document.querySelector(".polite-pop__pop--main");
@@ -962,25 +985,11 @@
     }
     Object.assign(politePopOptions, defaultOptions, options);
     if (politePopOptions.loadFullStatsDisplay) {
-      let circularProgressStylesheet = document.createElement("link");
-      circularProgressStylesheet.rel = "stylesheet";
-      if (politePopOptions.fullStatsAssetsUseLocalUrls) {
-        circularProgressStylesheet.href = "/demo/circular-progress.css";
-      } else {
-        circularProgressStylesheet.href = "https://cdn.politepop.com/demo/circular-progress.css?d=" + Date.now();
-      }
-      document.head.appendChild(circularProgressStylesheet);
-      let fullStatsDisplayScript = document.createElement("script");
-      if (politePopOptions.fullStatsAssetsUseLocalUrls) {
-        fullStatsDisplayScript.setAttribute("src", "/demo/demo.js");
-      } else {
-        fullStatsDisplayScript.setAttribute("src", "https://cdn.politepop.com/demo/demo.js?d=" + Date.now());
-      }
-      document.body.appendChild(fullStatsDisplayScript);
-      fullStatsDisplayScript.addEventListener("load", () => {
-        Object.assign(politePopOptions, politePopOptions.fullStatsDisplayOptions);
-        let fullStatsDisplayConfig = PolitePop.fullStatsDisplay.init(politePopOptions);
-        Object.assign(politePopOptions, fullStatsDisplayConfig);
+      let circularProgressStylesheet = politePopOptions.fullStatsAssetsUseLocalUrls ? "/demo/circular-progress.css" : "https://cdn.politepop.com/demo/circular-progress.css?d=" + Date.now();
+      loadStylesheet(circularProgressStylesheet);
+      let fullStatsScript = politePopOptions.fullStatsAssetsUseLocalUrls ? "/demo/demo.js" : "https://cdn.politepop.com/demo/demo.js?d=" + Date.now();
+      loadScript(fullStatsScript, () => {
+        PolitePop.fullStatsDisplay.init(politePopOptions);
         finishPolitePopInit({ politePopOptions });
       });
     } else {
@@ -1036,6 +1045,14 @@ Run PolitePop.reset() to reset it.`);
           console.log(`${firstName} signed up with email ${email}`);
         }
       });
+    }
+    if (politePopOptions2.character === "hedgehog") {
+      loadStylesheet("https://cdn.politepop.com/v1.2.4-beta/hedgehog.min.css");
+      console.log("Hedgehog character enabled! \u{1F994}");
+    } else {
+      if (debug) {
+        console.warn("No character enabled");
+      }
     }
     let politePopFullHtml = html(politePopOptions2) + html2(politePopOptions2) + html3(politePopOptions2);
     domReady(() => {
