@@ -139,7 +139,7 @@ function finishPolitePopInit ({politePopOptions}) {
     loadStylesheet("https://cdn.politepop.com/v1.2.4-beta/hedgehog.min.css");
     console.log("Hedgehog character enabled! 🦔");
   } else {
-    if (debug) {
+    if (politePopOptions.debug) {
       console.warn("No character enabled");
     }
   }

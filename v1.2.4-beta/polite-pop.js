@@ -1050,7 +1050,7 @@ Run PolitePop.reset() to reset it.`);
       loadStylesheet("https://cdn.politepop.com/v1.2.4-beta/hedgehog.min.css");
       console.log("Hedgehog character enabled! \u{1F994}");
     } else {
-      if (debug) {
+      if (politePopOptions2.debug) {
         console.warn("No character enabled");
       }
     }
