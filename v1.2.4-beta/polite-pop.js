@@ -114,7 +114,8 @@
     exitIntentTimingRequirementMet: false,
     wasMainPopPopped: false,
     wasExitIntentPopPopped: false,
-    scrollDistanceInPixelsRequirementMet: false
+    scrollDistanceInPixelsRequirementMet: false,
+    validCharacters: ["hedgehog"]
   };
   var global_variables_default = globalVariables;
 
@@ -707,9 +708,7 @@
         let modalContainer = modal.querySelector(".polite-pop__modal-container");
         let hedgieElems = modal.querySelectorAll(".polite-pop__modal-hedgie");
         if (modalContainer.scrollHeight > modalContainer.clientHeight) {
-          [].forEach.call(hedgieElems, (hedgie) => hedgie.style.display = "none");
-        } else {
-          [].forEach.call(hedgieElems, (hedgie) => hedgie.style.display = "block");
+          hedgieElems.forEach((hedgie) => hedgie.style.display = "none");
         }
       }
     };

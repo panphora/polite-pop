@@ -5,7 +5,8 @@ let globalVariables = {
   exitIntentTimingRequirementMet: false,
   wasMainPopPopped: false,
   wasExitIntentPopPopped: false,
-  scrollDistanceInPixelsRequirementMet: false
+  scrollDistanceInPixelsRequirementMet: false,
+  validCharacters: ["hedgehog"]
 };
 
 export default globalVariables;

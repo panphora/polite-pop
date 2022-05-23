@@ -8,6 +8,10 @@
   text-shadow: 0 1px 1px rgba(5, 21, 66, .75);
 }
 
+.polite-pop__modal-hedgie {
+  display: none;
+}
+
 .polite-pop__modal p, 
 .polite-pop__modal ul,
 .polite-pop__modal ol,
@@ -76,19 +80,6 @@
   box-shadow: 0 3px 3px rgba(5, 21, 66, .25);
   background-color: #1E3A8A;
   border-radius: 18px;
-}
-
-/* shift the modal to the center of the page by balancing out the hedgehog */
-.polite-pop__modal .polite-pop__modal-hedgie, 
-.polite-pop__modal .polite-pop__modal-empty-space {
-  width: 72px;
-  height: 72px;
-}
-
-.polite-pop__modal .polite-pop__modal-hedgie {
-  position: relative;
-  left: 4px;
-  bottom: -4px;
 }
 
 .polite-pop__modal .polite-pop__modal-close {

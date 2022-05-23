@@ -12,13 +12,12 @@ export default function init ({onPopped}) {
     disableScroll: true,
     onShow: modal => {
       let modalContainer = modal.querySelector(".polite-pop__modal-container");
+      // includes both the hedgehog and the empty space that balances him out below the modal:
       let hedgieElems = modal.querySelectorAll(".polite-pop__modal-hedgie");
 
-      // if the modal scrolls, hide the hedgehog at the top of the modal to save space
+      // if the modal scrolls, hide the hedgehog and the empty space
       if (modalContainer.scrollHeight > modalContainer.clientHeight) {
-        [].forEach.call(hedgieElems, hedgie => hedgie.style.display = "none");
-      } else {
-        [].forEach.call(hedgieElems, hedgie => hedgie.style.display = "block");
+        hedgieElems.forEach(hedgie => hedgie.style.display = "none");
       }
     }
   };
