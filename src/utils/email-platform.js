@@ -1,4 +1,5 @@
 import toastNotification from "./toast-notification";
+import {callEventCallbacks} from "./event-callbacks";
 
 let emailPlatforms = [
   {
@@ -13,7 +14,6 @@ let emailPlatforms = [
 
 export default function sendToEmailPlatform ({
   signupFormAction,
-  onNewEmailSignup,
   newEmailSignupSuccessMessage,
   newEmailSignupErrorMessage,
   firstName, 
@@ -27,7 +27,7 @@ export default function sendToEmailPlatform ({
       signupFormAction, 
       onSuccess: () => {
         toastNotification(newEmailSignupSuccessMessage);
-        onNewEmailSignup({
+        callEventCallbacks("onNewEmailSignup", {
           firstName,
           email,
           wasSuccessful: true
@@ -35,7 +35,7 @@ export default function sendToEmailPlatform ({
       }, 
       onError: () => {
         toastNotification(newEmailSignupErrorMessage, {backgroundColor: "#c41f33"});
-        onNewEmailSignup({
+        callEventCallbacks("onNewEmailSignup", {
           firstName,
           email,
           wasSuccessful: false

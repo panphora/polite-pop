@@ -115,7 +115,8 @@
     wasMainPopPopped: false,
     wasExitIntentPopPopped: false,
     scrollDistanceInPixelsRequirementMet: false,
-    validCharacters: ["hedgehog"]
+    validCharacters: ["hedgehog"],
+    eventCallbacks: {}
   };
   var global_variables_default = globalVariables;
 
@@ -332,23 +333,45 @@
     window.location.reload();
   }
 
+  // src/utils/event-callbacks.js
+  function getEventCallbackCreator(name) {
+    if (!global_variables_default["eventCallbacks"][name]) {
+      global_variables_default["eventCallbacks"][name] = [];
+    }
+    return function(fn) {
+      global_variables_default["eventCallbacks"][name].push(fn);
+    };
+  }
+  function onEvent(name, fn) {
+    let callbackCreator = getEventCallbackCreator(name);
+    callbackCreator(fn);
+  }
+  function callEventCallbacks(name, args) {
+    setTimeout(() => {
+      let callbacksArray = global_variables_default["eventCallbacks"][name];
+      if (callbacksArray) {
+        callbacksArray.forEach((fn) => fn(args));
+      }
+    });
+  }
+
   // src/utils/show-hide.js
-  function showMainPop({ onPopped }) {
+  function showMainPop() {
     let mainPopElem = document.querySelector(".polite-pop__pop--main");
     global_variables_default.wasMainPopPopped = true;
     mainPopElem.classList.add("animate");
-    onPopped();
+    callEventCallbacks("onPopped");
     localStorage.setItem("POLITE_POP_LAST_SEEN_DATE", Date.now());
   }
   function hideMainPop() {
     let mainPopElem = document.querySelector(".polite-pop__pop--main");
     mainPopElem.classList.remove("animate");
   }
-  function showExitIntentPop({ onPopped }) {
+  function showExitIntentPop() {
     let exitIntentPopElem = document.querySelector(".polite-pop__pop--exit-intent.polite-pop__pop--right");
     global_variables_default.wasExitIntentPopPopped = true;
     exitIntentPopElem.classList.add("animate");
-    onPopped();
+    callEventCallbacks("onPopped");
     localStorage.setItem("POLITE_POP_LAST_SEEN_DATE", Date.now());
   }
   function hideExitIntentPop() {
@@ -361,38 +384,37 @@
   function updateTimingProgress({
     totalActiveSecondsOnPage = 0,
     politePopTimeInSecondsRequired,
-    exitIntentPopTimeInSecondsRequired,
-    onTimingProgress,
-    onExitIntentRequirementsMet,
-    onPopped
+    exitIntentPopTimeInSecondsRequired
   }) {
     timingPercentageProgress = Math.min(1, totalActiveSecondsOnPage / politePopTimeInSecondsRequired) * 100;
     let secondsProgress = Math.round(Math.max(0, politePopTimeInSecondsRequired - totalActiveSecondsOnPage));
-    onTimingProgress({ percentageNum: timingPercentageProgress, text: secondsProgress });
+    callEventCallbacks("onTimingProgress", {
+      percentageNum: timingPercentageProgress,
+      text: secondsProgress
+    });
     if (timingPercentageProgress === 100) {
       global_variables_default.timingRequirementMet = true;
     }
     if (totalActiveSecondsOnPage >= exitIntentPopTimeInSecondsRequired) {
       global_variables_default.exitIntentTimingRequirementMet = true;
     }
-    popMainPopIfRequirementsMet({ onPopped, onExitIntentRequirementsMet });
+    popMainPopIfRequirementsMet();
   }
   function updateScrollPercentage({
     scrollPercentageRelativeToRequirement = 0,
     currentScrollPercentageRounded = 0,
     politePopScrollPercentageRequired,
     exitIntentPopScrollPercentageRequired,
-    minScrollDistanceInPixelsRequired,
-    onScrollProgress,
-    onExitIntentRequirementsMet,
-    onScrollDistanceInPixelsRequirementMet,
-    onPopped
+    minScrollDistanceInPixelsRequired
   }) {
-    onScrollProgress({ percentageNum: scrollPercentageRelativeToRequirement, text: currentScrollPercentageRounded });
+    callEventCallbacks("onScrollProgress", {
+      percentageNum: scrollPercentageRelativeToRequirement,
+      text: currentScrollPercentageRounded
+    });
     let isScrollDistanceInPixelsRequirementMet = window.scrollY >= minScrollDistanceInPixelsRequired;
     if (isScrollDistanceInPixelsRequirementMet && !global_variables_default.scrollDistanceInPixelsRequirementMet) {
       global_variables_default.scrollDistanceInPixelsRequirementMet = true;
-      onScrollDistanceInPixelsRequirementMet();
+      callEventCallbacks("onScrollDistanceInPixelsRequirementMet");
     }
     let isMainScrollRequirementMet = currentScrollPercentageRounded >= politePopScrollPercentageRequired;
     if (isMainScrollRequirementMet && global_variables_default.scrollDistanceInPixelsRequirementMet) {
@@ -406,16 +428,16 @@
     } else if (!global_variables_default.exitIntentTimingRequirementMet) {
       global_variables_default.exitIntentScrollRequirementMet = false;
     }
-    popMainPopIfRequirementsMet({ onPopped, onExitIntentRequirementsMet });
+    popMainPopIfRequirementsMet();
   }
-  function popMainPopIfRequirementsMet({ onPopped, onExitIntentRequirementsMet }) {
+  function popMainPopIfRequirementsMet() {
     if (global_variables_default.wasMainPopPopped || global_variables_default.wasExitIntentPopPopped) {
       return;
     }
     if (global_variables_default.scrollRequirementMet && global_variables_default.timingRequirementMet) {
-      showMainPop({ onPopped });
+      showMainPop();
     } else if (global_variables_default.exitIntentTimingRequirementMet && global_variables_default.exitIntentScrollRequirementMet) {
-      onExitIntentRequirementsMet();
+      callEventCallbacks("onExitIntentRequirementsMet");
     }
   }
 
@@ -459,10 +481,7 @@
   // src/core/watch-timing.js
   function init({
     politePopTimeInSecondsRequired,
-    exitIntentPopTimeInSecondsRequired,
-    onTimingProgress,
-    onExitIntentRequirementsMet,
-    onPopped
+    exitIntentPopTimeInSecondsRequired
   }) {
     let isPageActive = true;
     let lastPageActiveTime = new Date().getTime();
@@ -475,10 +494,7 @@
           updateTimingProgress({
             totalActiveSecondsOnPage,
             politePopTimeInSecondsRequired,
-            exitIntentPopTimeInSecondsRequired,
-            onTimingProgress,
-            onExitIntentRequirementsMet,
-            onPopped
+            exitIntentPopTimeInSecondsRequired
           });
         }
         lastPageActiveTime = new Date().getTime();
@@ -701,7 +717,7 @@
   }
 
   // src/core/watch-pop-events.js
-  function init2({ onPopped }) {
+  function init2() {
     let modalOptions = {
       disableScroll: true,
       onShow: (modal) => {
@@ -742,7 +758,7 @@
         return;
       }
       if (global_variables_default.exitIntentTimingRequirementMet && global_variables_default.exitIntentScrollRequirementMet && global_variables_default.scrollDistanceInPixelsRequirementMet) {
-        showExitIntentPop({ onPopped });
+        showExitIntentPop();
       }
     });
   }
@@ -751,11 +767,7 @@
   function init3({
     politePopScrollPercentageRequired,
     exitIntentPopScrollPercentageRequired,
-    minScrollDistanceInPixelsRequired,
-    onScrollProgress,
-    onExitIntentRequirementsMet,
-    onScrollDistanceInPixelsRequirementMet,
-    onPopped
+    minScrollDistanceInPixelsRequired
   }) {
     function getCurrentScrollPercentage() {
       let scrollTop = window.scrollY;
@@ -778,11 +790,7 @@
         exitIntentPopScrollPercentageRequired,
         minScrollDistanceInPixelsRequired,
         scrollPercentageRelativeToRequirement,
-        currentScrollPercentageRounded,
-        onScrollProgress,
-        onExitIntentRequirementsMet,
-        onScrollDistanceInPixelsRequirementMet,
-        onPopped
+        currentScrollPercentageRounded
       });
       if (global_variables_default.scrollRequirementMet && global_variables_default.timingRequirementMet) {
         window.removeEventListener("scroll", getCurrentScrollPercentageThrottled);
@@ -805,7 +813,6 @@
   ];
   function sendToEmailPlatform({
     signupFormAction,
-    onNewEmailSignup,
     newEmailSignupSuccessMessage,
     newEmailSignupErrorMessage,
     firstName,
@@ -819,7 +826,7 @@
         signupFormAction,
         onSuccess: () => {
           toastNotification(newEmailSignupSuccessMessage);
-          onNewEmailSignup({
+          callEventCallbacks("onNewEmailSignup", {
             firstName,
             email,
             wasSuccessful: true
@@ -827,7 +834,7 @@
         },
         onError: () => {
           toastNotification(newEmailSignupErrorMessage, { backgroundColor: "#c41f33" });
-          onNewEmailSignup({
+          callEventCallbacks("onNewEmailSignup", {
             firstName,
             email,
             wasSuccessful: false
@@ -886,7 +893,6 @@
   // src/core/watch-submit-modal-form.js
   function init4({
     signupFormAction,
-    onNewEmailSignup,
     newEmailSignupSuccessMessage,
     newEmailSignupErrorMessage
   }) {
@@ -899,7 +905,6 @@
       if (typeof signupFormAction === "string" && signupFormAction.length > 4) {
         sendToEmailPlatform({
           signupFormAction,
-          onNewEmailSignup,
           newEmailSignupSuccessMessage,
           newEmailSignupErrorMessage,
           firstName,
@@ -907,7 +912,11 @@
         });
       } else {
         toastNotification(newEmailSignupSuccessMessage);
-        onNewEmailSignup({ firstName, email, wasSuccessful: false });
+        callEventCallbacks("onNewEmailSignup", {
+          firstName,
+          email,
+          wasSuccessful: false
+        });
       }
     });
   }
@@ -941,28 +950,7 @@
     newEmailSignupErrorMessage: "Error. Signup failed.",
     daysToWaitBeforeDisplayingAgain: 3,
     minScreenWidthInPixelsRequired: 1e3,
-    minScrollDistanceInPixelsRequired: 500,
-    onNewEmailSignup: ({ wasSuccessful, email, firstName }) => {
-      if (politePopOptions.debug) {
-        console.log(`${firstName} signed up with email ${email}`);
-      }
-    },
-    onPopSeenRecently: () => {
-    },
-    onBelowMinScreenWidth: () => {
-    },
-    onRendered: () => {
-    },
-    onTimingProgress: () => {
-    },
-    onScrollProgress: () => {
-    },
-    onExitIntentRequirementsMet: () => {
-    },
-    onScrollDistanceInPixelsRequirementMet: () => {
-    },
-    onPopped: () => {
-    }
+    minScrollDistanceInPixelsRequired: 500
   };
   window.PolitePop = function(options = {}) {
     var isOldBrowser = !Array.from;
@@ -999,39 +987,6 @@
       finishPolitePopInit({ politePopOptions });
     }
   };
-  function finishPolitePopInit({ politePopOptions: politePopOptions2 }) {
-    let politePopLastSeenString = localStorage.getItem("POLITE_POP_LAST_SEEN_DATE");
-    if (politePopLastSeenString) {
-      let politePopLastSeenMs = parseInt(politePopLastSeenString);
-      let dayMs = 864e5;
-      let wasPolitePopSeenRecently = Date.now() - politePopLastSeenMs < dayMs * politePopOptions2.daysToWaitBeforeDisplayingAgain;
-      if (wasPolitePopSeenRecently) {
-        politePopOptions2.onPopSeenRecently();
-        if (politePopOptions2.debug) {
-          console.warn(`Polite Pop won't display for ${politePopOptions2.daysToWaitBeforeDisplayingAgain} more days
-
-Run PolitePop.reset() to reset it.`);
-        }
-        return;
-      }
-    }
-    if (isBelowMinScreenWidth(politePopOptions2)) {
-      politePopOptions2.onBelowMinScreenWidth();
-      if (politePopOptions2.debug) {
-        console.warn("Polite Pop won't display because screen width is below " + politePopOptions2.minScreenWidthInPixelsRequired + "px");
-      }
-      return;
-    }
-    let politePopFullHtml = html(politePopOptions2) + html2(politePopOptions2) + html3(politePopOptions2);
-    domReady(() => {
-      document.body.insertAdjacentHTML("beforeend", politePopFullHtml);
-      init(politePopOptions2);
-      init2(politePopOptions2);
-      init3(politePopOptions2);
-      init4(politePopOptions2);
-      politePopOptions2.onRendered();
-    });
-  }
   Object.assign(window.PolitePop, {
     toastNotification,
     options: politePopOptions,
@@ -1041,6 +996,55 @@ Run PolitePop.reset() to reset it.`);
     skipTimingRequirements: () => {
       global_variables_default.timingRequirementMet = true;
       global_variables_default.exitIntentTimingRequirementMet = true;
-    }
+    },
+    onNewEmailSignup: getEventCallbackCreator("onNewEmailSignup"),
+    onPopSeenRecently: getEventCallbackCreator("onPopSeenRecently"),
+    onBelowMinScreenWidth: getEventCallbackCreator("onBelowMinScreenWidth"),
+    onRendered: getEventCallbackCreator("onRendered"),
+    onTimingProgress: getEventCallbackCreator("onTimingProgress"),
+    onScrollProgress: getEventCallbackCreator("onScrollProgress"),
+    onExitIntentRequirementsMet: getEventCallbackCreator("onExitIntentRequirementsMet"),
+    onScrollDistanceInPixelsRequirementMet: getEventCallbackCreator("onScrollDistanceInPixelsRequirementMet"),
+    onPopped: getEventCallbackCreator("onPopped")
   });
+  function finishPolitePopInit({ politePopOptions: politePopOptions2 }) {
+    let politePopLastSeenString = localStorage.getItem("POLITE_POP_LAST_SEEN_DATE");
+    if (politePopLastSeenString) {
+      let politePopLastSeenMs = parseInt(politePopLastSeenString);
+      let dayMs = 864e5;
+      let wasPolitePopSeenRecently = Date.now() - politePopLastSeenMs < dayMs * politePopOptions2.daysToWaitBeforeDisplayingAgain;
+      if (wasPolitePopSeenRecently) {
+        callEventCallbacks("onPopSeenRecently");
+        if (politePopOptions2.debug) {
+          console.warn(`Polite Pop won't display for ${politePopOptions2.daysToWaitBeforeDisplayingAgain} more days
+
+Run PolitePop.reset() to reset it.`);
+        }
+        return;
+      }
+    }
+    if (isBelowMinScreenWidth(politePopOptions2)) {
+      callEventCallbacks("onBelowMinScreenWidth");
+      if (politePopOptions2.debug) {
+        console.warn("Polite Pop won't display because screen width is below " + politePopOptions2.minScreenWidthInPixelsRequired + "px");
+      }
+      return;
+    }
+    if (politePopOptions2.debug) {
+      onEvent("onNewEmailSignup", ({ wasSuccessful, email, firstName }) => {
+        if (politePopOptions2.debug) {
+          console.log(`${firstName} signed up with email ${email}`);
+        }
+      });
+    }
+    let politePopFullHtml = html(politePopOptions2) + html2(politePopOptions2) + html3(politePopOptions2);
+    domReady(() => {
+      document.body.insertAdjacentHTML("beforeend", politePopFullHtml);
+      init(politePopOptions2);
+      init2(politePopOptions2);
+      init3(politePopOptions2);
+      init4(politePopOptions2);
+      callEventCallbacks("onRendered");
+    });
+  }
 })();

@@ -5,11 +5,7 @@ import throttle from "../utils/throttle";
 export default function init ({
   politePopScrollPercentageRequired, 
   exitIntentPopScrollPercentageRequired, 
-  minScrollDistanceInPixelsRequired,
-  onScrollProgress,
-  onExitIntentRequirementsMet,
-  onScrollDistanceInPixelsRequirementMet,
-  onPopped
+  minScrollDistanceInPixelsRequired
 }) {
   function getCurrentScrollPercentage () {
     let scrollTop = window.scrollY;
@@ -36,11 +32,7 @@ export default function init ({
       exitIntentPopScrollPercentageRequired, 
       minScrollDistanceInPixelsRequired,
       scrollPercentageRelativeToRequirement, 
-      currentScrollPercentageRounded,
-      onScrollProgress,
-      onExitIntentRequirementsMet,
-      onScrollDistanceInPixelsRequirementMet,
-      onPopped
+      currentScrollPercentageRounded
     });
 
     if (globalVariables.scrollRequirementMet && globalVariables.timingRequirementMet) {

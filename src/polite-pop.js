@@ -8,6 +8,11 @@ import domReady from "./utils/dom-ready";
 import isBelowMinScreenWidth from "./utils/is-below-min-screen-width";
 import toastNotification from "./utils/toast-notification";
 import reset from "./utils/reset";
+import {
+  getEventCallbackCreator, 
+  callEventCallbacks,
+  onEvent
+} from "./utils/event-callbacks";
 
 import initWatchTiming from "./core/watch-timing";
 import initWatchPopEvents from "./core/watch-pop-events";
@@ -42,20 +47,7 @@ let defaultOptions = {
   newEmailSignupErrorMessage: "Error. Signup failed.",
   daysToWaitBeforeDisplayingAgain: 3,
   minScreenWidthInPixelsRequired: 1000,
-  minScrollDistanceInPixelsRequired: 500,
-  onNewEmailSignup: ({wasSuccessful, email, firstName}) => {
-    if (politePopOptions.debug) {
-      console.log(`${firstName} signed up with email ${email}`);
-    }
-  },
-  onPopSeenRecently: () => {},
-  onBelowMinScreenWidth: () => {},
-  onRendered: () => {},
-  onTimingProgress: () => {},
-  onScrollProgress: () => {},
-  onExitIntentRequirementsMet: () => {},
-  onScrollDistanceInPixelsRequirementMet: () => {},
-  onPopped: () => {}
+  minScrollDistanceInPixelsRequired: 500
 };
 
 window.PolitePop = function (options = {}) {
@@ -100,6 +92,27 @@ window.PolitePop = function (options = {}) {
   }
 }
 
+Object.assign(window.PolitePop, {
+  toastNotification,
+  options: politePopOptions,
+  defaultOptions,
+  reset,
+  globalVariables,
+  skipTimingRequirements: () => {
+    globalVariables.timingRequirementMet = true;
+    globalVariables.exitIntentTimingRequirementMet = true;
+  },
+  onNewEmailSignup: getEventCallbackCreator("onNewEmailSignup"),
+  onPopSeenRecently: getEventCallbackCreator("onPopSeenRecently"),
+  onBelowMinScreenWidth: getEventCallbackCreator("onBelowMinScreenWidth"),
+  onRendered: getEventCallbackCreator("onRendered"),
+  onTimingProgress: getEventCallbackCreator("onTimingProgress"),
+  onScrollProgress: getEventCallbackCreator("onScrollProgress"),
+  onExitIntentRequirementsMet: getEventCallbackCreator("onExitIntentRequirementsMet"),
+  onScrollDistanceInPixelsRequirementMet: getEventCallbackCreator("onScrollDistanceInPixelsRequirementMet"),
+  onPopped: getEventCallbackCreator("onPopped")
+});
+
 function finishPolitePopInit ({politePopOptions}) {
   let politePopLastSeenString = localStorage.getItem("POLITE_POP_LAST_SEEN_DATE");
   if (politePopLastSeenString) {
@@ -108,7 +121,7 @@ function finishPolitePopInit ({politePopOptions}) {
     // is time between now and when Polite Pop was last seen within `daysToWaitBeforeDisplayingAgain`
     let wasPolitePopSeenRecently = Date.now() - politePopLastSeenMs < (dayMs * politePopOptions.daysToWaitBeforeDisplayingAgain);
     if (wasPolitePopSeenRecently) {
-      politePopOptions.onPopSeenRecently();
+      callEventCallbacks("onPopSeenRecently");
 
       if (politePopOptions.debug) {
         console.warn(`Polite Pop won't display for ${politePopOptions.daysToWaitBeforeDisplayingAgain} more days\n\nRun PolitePop.reset() to reset it.`);
@@ -118,7 +131,7 @@ function finishPolitePopInit ({politePopOptions}) {
   }
 
   if (isBelowMinScreenWidth(politePopOptions)) {
-    politePopOptions.onBelowMinScreenWidth();
+    callEventCallbacks("onBelowMinScreenWidth");
 
     if (politePopOptions.debug) {
       console.warn("Polite Pop won't display because screen width is below " + politePopOptions.minScreenWidthInPixelsRequired + "px");
@@ -127,6 +140,13 @@ function finishPolitePopInit ({politePopOptions}) {
     return;
   }
 
+  if (politePopOptions.debug) {
+    onEvent("onNewEmailSignup", ({wasSuccessful, email, firstName}) => {
+      if (politePopOptions.debug) {
+        console.log(`${firstName} signed up with email ${email}`);
+      }
+    });
+  }
 
   let politePopFullHtml = 
     modalHtml(politePopOptions) 
@@ -141,21 +161,9 @@ function finishPolitePopInit ({politePopOptions}) {
     initWatchScroll(politePopOptions);
     initWatchSubmitModalForm(politePopOptions);
 
-    politePopOptions.onRendered();
+    callEventCallbacks("onRendered");
   });
 }
-
-Object.assign(window.PolitePop, {
-  toastNotification,
-  options: politePopOptions,
-  defaultOptions,
-  reset,
-  globalVariables,
-  skipTimingRequirements: () => {
-    globalVariables.timingRequirementMet = true;
-    globalVariables.exitIntentTimingRequirementMet = true;
-  }
-});
 
 
 

@@ -1,10 +1,10 @@
 import MicroModal from 'micromodal';
 import sendToEmailPlatform from '../utils/email-platform';
 import toastNotification from "../utils/toast-notification";
+import {callEventCallbacks} from "../utils/event-callbacks";
 
 export default function init ({
   signupFormAction,
-  onNewEmailSignup,
   newEmailSignupSuccessMessage,
   newEmailSignupErrorMessage
 }) {
@@ -19,7 +19,6 @@ export default function init ({
     if (typeof signupFormAction === "string" && signupFormAction.length > 4) {
       sendToEmailPlatform({
         signupFormAction,
-        onNewEmailSignup,
         newEmailSignupSuccessMessage,
         newEmailSignupErrorMessage,
         firstName, 
@@ -27,7 +26,11 @@ export default function init ({
       });
     } else {
       toastNotification(newEmailSignupSuccessMessage);
-      onNewEmailSignup({firstName, email, wasSuccessful: false});
+      callEventCallbacks("onNewEmailSignup", {
+        firstName, 
+        email, 
+        wasSuccessful: false
+      });
     }
   });
 }

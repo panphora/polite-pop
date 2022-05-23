@@ -214,44 +214,47 @@ PolitePop.fullStatsDisplay.init = function({
 
   let demoOptions = {
     debug: true,
-    onBelowMinScreenWidth: () => {
-      // hide main progress bar
-      document.querySelector(".circular-progress__main-container").style.display = "none";
-
-      // set up correct notes
-      PolitePop.fullStatsDisplay.hidePopDescriptionNote();
-      PolitePop.fullStatsDisplay.hideMinDistanceScrollNote();
-      PolitePop.fullStatsDisplay.hidePopExitDescriptionNote();
-      PolitePop.fullStatsDisplay.showNoMobileSupportNote();
-    },
-    onRendered: () => {
-      if (addFormSubmissionWontSubscribeNote) {
-        document.querySelector(".polite-pop__modal-form").insertAdjacentHTML("beforeend", `<div class="polite-pop__modal-form-submission-note">This form won't subscribe you to anything</div>`);
-      }
-    },
-    onTimingProgress: setTimingProgress,
-    onScrollProgress: setScrollProgress,
-    onPopped: PolitePop.fullStatsDisplay.popPoppedNotes,
-    onExitIntentRequirementsMet: () => {
-      PolitePop.fullStatsDisplay.hidePopExitDescriptionNote();
-      PolitePop.fullStatsDisplay.hideMinDistanceScrollNote();
-      PolitePop.fullStatsDisplay.showExitIntentNote();
-    },
-    onScrollDistanceInPixelsRequirementMet: () => {
-      let noteElem = document.querySelector(".circular-progress__pop-min-distance-scroll-note");
-      noteElem.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" style="position: relative; bottom: -3px; width: 21px; height: 21px;" viewBox="0 0 20 20" fill="#4ade80"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" /></svg> Scrolled <b class="circular-progress__mini-text">${PolitePop.options.minScrollDistanceInPixelsRequired}px</b> so far! Continue scrolling to see Polite Pop!`;
-    },
-    onPopSeenRecently: () => {
-      // hide main progress bar
-      document.querySelector(".circular-progress__main-container").style.display = "none";
-
-      // set up correct notes
-      PolitePop.fullStatsDisplay.hidePopDescriptionNote();
-      PolitePop.fullStatsDisplay.hideMinDistanceScrollNote();
-      PolitePop.fullStatsDisplay.hidePopExitDescriptionNote();
-      PolitePop.fullStatsDisplay.showPopPoppedNotes();
-    }
   };
+
+  PolitePop.onBelowMinScreenWidth(() => {
+    // hide main progress bar
+    document.querySelector(".circular-progress__main-container").style.display = "none";
+
+    // set up correct notes
+    PolitePop.fullStatsDisplay.hidePopDescriptionNote();
+    PolitePop.fullStatsDisplay.hideMinDistanceScrollNote();
+    PolitePop.fullStatsDisplay.hidePopExitDescriptionNote();
+    PolitePop.fullStatsDisplay.showNoMobileSupportNote();
+  });
+
+  PolitePop.onRendered(() => {
+    if (addFormSubmissionWontSubscribeNote) {
+      document.querySelector(".polite-pop__modal-form").insertAdjacentHTML("beforeend", `<div class="polite-pop__modal-form-submission-note">This form won't subscribe you to anything</div>`);
+    }
+  });
+
+  PolitePop.onTimingProgress(setTimingProgress);
+  PolitePop.onScrollProgress(setScrollProgress);
+  PolitePop.onPopped(PolitePop.fullStatsDisplay.popPoppedNotes);
+  PolitePop.onExitIntentRequirementsMet(() => {
+    PolitePop.fullStatsDisplay.hidePopExitDescriptionNote();
+    PolitePop.fullStatsDisplay.hideMinDistanceScrollNote();
+    PolitePop.fullStatsDisplay.showExitIntentNote();
+  });
+  PolitePop.onScrollDistanceInPixelsRequirementMet(() => {
+    let noteElem = document.querySelector(".circular-progress__pop-min-distance-scroll-note");
+    noteElem.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" style="position: relative; bottom: -3px; width: 21px; height: 21px;" viewBox="0 0 20 20" fill="#4ade80"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" /></svg> Scrolled <b class="circular-progress__mini-text">${PolitePop.options.minScrollDistanceInPixelsRequired}px</b> so far! Continue scrolling to see Polite Pop!`;
+  });
+  PolitePop.onPopSeenRecently(() => {
+    // hide main progress bar
+    document.querySelector(".circular-progress__main-container").style.display = "none";
+
+    // set up correct notes
+    PolitePop.fullStatsDisplay.hidePopDescriptionNote();
+    PolitePop.fullStatsDisplay.hideMinDistanceScrollNote();
+    PolitePop.fullStatsDisplay.hidePopExitDescriptionNote();
+    PolitePop.fullStatsDisplay.showPopPoppedNotes();
+  });
 
   // reset demo button
   document.querySelector(".circular-progress .ocean-wave-button--restart-demo").addEventListener("click", function (event) {

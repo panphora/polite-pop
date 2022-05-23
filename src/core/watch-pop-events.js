@@ -7,7 +7,7 @@ import {
   showExitIntentPop
 } from "../utils/show-hide";
 
-export default function init ({onPopped}) {
+export default function init () {
   let modalOptions = {
     disableScroll: true,
     onShow: modal => {
@@ -61,7 +61,7 @@ export default function init ({onPopped}) {
     }
 
     if (globalVariables.exitIntentTimingRequirementMet && globalVariables.exitIntentScrollRequirementMet && globalVariables.scrollDistanceInPixelsRequirementMet) {
-      showExitIntentPop({onPopped});
+      showExitIntentPop();
     }
   });
 }

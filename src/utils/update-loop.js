@@ -1,19 +1,21 @@
 import globalVariables from "../global-variables";
 import { showMainPop } from "./show-hide";
+import {callEventCallbacks} from "./event-callbacks";
+
 
 let timingPercentageProgress = 0;
 export function updateTimingProgress ({
   totalActiveSecondsOnPage = 0, 
   politePopTimeInSecondsRequired, 
-  exitIntentPopTimeInSecondsRequired, 
-  onTimingProgress,
-  onExitIntentRequirementsMet,
-  onPopped
+  exitIntentPopTimeInSecondsRequired
 }) {
   timingPercentageProgress = Math.min(1, totalActiveSecondsOnPage / politePopTimeInSecondsRequired) * 100;
   let secondsProgress = Math.round(Math.max(0, politePopTimeInSecondsRequired - totalActiveSecondsOnPage));
 
-  onTimingProgress({percentageNum: timingPercentageProgress, text: secondsProgress});
+  callEventCallbacks("onTimingProgress", {
+    percentageNum: timingPercentageProgress, 
+    text: secondsProgress
+  });
 
   if (timingPercentageProgress === 100) {    
     globalVariables.timingRequirementMet = true;
@@ -23,7 +25,7 @@ export function updateTimingProgress ({
     globalVariables.exitIntentTimingRequirementMet = true;
   }
 
-  popMainPopIfRequirementsMet({onPopped, onExitIntentRequirementsMet});
+  popMainPopIfRequirementsMet();
 }
 
 
@@ -32,20 +34,20 @@ export function updateScrollPercentage ({
   currentScrollPercentageRounded = 0, 
   politePopScrollPercentageRequired, 
   exitIntentPopScrollPercentageRequired, 
-  minScrollDistanceInPixelsRequired,
-  onScrollProgress,
-  onExitIntentRequirementsMet,
-  onScrollDistanceInPixelsRequirementMet,
-  onPopped
+  minScrollDistanceInPixelsRequired
 }) {
-  onScrollProgress({percentageNum: scrollPercentageRelativeToRequirement, text: currentScrollPercentageRounded});
+  callEventCallbacks("onScrollProgress", {
+    percentageNum: scrollPercentageRelativeToRequirement, 
+    text: currentScrollPercentageRounded
+  });
 
   let isScrollDistanceInPixelsRequirementMet = window.scrollY >= minScrollDistanceInPixelsRequired;
 
   if (isScrollDistanceInPixelsRequirementMet && !globalVariables.scrollDistanceInPixelsRequirementMet) {
     // scrollDistanceInPixelsRequirementMet is set once -- can't be undone
     globalVariables.scrollDistanceInPixelsRequirementMet = true;
-    onScrollDistanceInPixelsRequirementMet();
+
+    callEventCallbacks("onScrollDistanceInPixelsRequirementMet");
   }
 
   let isMainScrollRequirementMet = currentScrollPercentageRounded >= politePopScrollPercentageRequired;
@@ -64,19 +66,19 @@ export function updateScrollPercentage ({
     globalVariables.exitIntentScrollRequirementMet = false;
   }
 
-  popMainPopIfRequirementsMet({onPopped, onExitIntentRequirementsMet});
+  popMainPopIfRequirementsMet();
 }
 
 
-function popMainPopIfRequirementsMet ({onPopped, onExitIntentRequirementsMet}) {
+function popMainPopIfRequirementsMet () {
   if (globalVariables.wasMainPopPopped || globalVariables.wasExitIntentPopPopped) {
     return;
   }
 
   if (globalVariables.scrollRequirementMet && globalVariables.timingRequirementMet) {
-    showMainPop({onPopped});
+    showMainPop();
   } else if (globalVariables.exitIntentTimingRequirementMet && globalVariables.exitIntentScrollRequirementMet) {
-    onExitIntentRequirementsMet();
+    callEventCallbacks("onExitIntentRequirementsMet");
   }
 }
 
