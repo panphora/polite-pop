@@ -5,6 +5,10 @@ function escapeHTML (str) {
   return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 }
 
+function dashCase (camelCaseText) {
+  return camelCaseText.replace(/[A-Z]/g, m => "-" + m.toLowerCase());
+}
+
 let quillOptionsPops = {
   theme: "snow",
   modules: {
@@ -44,6 +48,9 @@ PolitePop({
 });
 
 PolitePop.onRendered(() => {
+  renderPopStyleOptions();
+  renderModalStyleOptions();
+
   let mainPopElem = document.querySelector(".polite-pop__pop--main");
   let exitIntentPopElem = document.querySelector(".polite-pop__pop--exit-intent");
   let modalElem = document.querySelector(".polite-pop__modal");
@@ -87,15 +94,22 @@ PolitePop.onRendered(() => {
     });
   });
 
-  // set content inside polite pop elements
+  // set TEXT CONTENT inside polite pop elements
   // and then call generateCode()
   document.querySelectorAll("[data-polite-pop-option]").forEach(configInputElem => {
     configInputElem.addEventListener("input", event => {
       // check if it edits on-screen polite pop content
-      if (configInputElem.hasAttribute("[data-polite-pop-edit-target]")) {
+      if (configInputElem.hasAttribute("data-polite-pop-edit-target")) {
         let selectorForTargetElem = configInputElem.getAttribute("data-polite-pop-edit-target");
         let targetElem = document.querySelector(selectorForTargetElem);
         targetElem.innerText = configInputElem.value;
+      }
+
+      // check if it edits a CSS variable
+      if (configInputElem.hasAttribute("data-polite-pop-is-css-variable")) {
+        let optionName = configInputElem.getAttribute("data-polite-pop-option");
+        let propName = "--polite-pop-" + dashCase(optionName);
+        document.documentElement.style.setProperty(propName, configInputElem.value);
       }
 
       generateAndInsertCode();
@@ -103,6 +117,17 @@ PolitePop.onRendered(() => {
   });
 });
 
+function renderPopStyleOptions () {
+  let containerElem = document.querySelector("[data-pop-styles-target]");
+  containerElem.insertAdjacentHTML("beforeend", `<div class="configurator__item-editor">
+    <div class="configurator__item-editor-heading">text color<span class="icon hint--top hint--no-animate hint--no-arrow hint--rounded hint--top-right" aria-label="Text color inside the main and exit-intent pops">i</span></div>
+    <input class="configurator__item-input" type="text" value="#111827" data-polite-pop-option="popTextColor" data-polite-pop-is-css-variable>
+  </div>`);
+}
+
+function renderModalStyleOptions () {
+
+}
 
 function generateAndInsertCode () {
   let copyableCode = generateCode();

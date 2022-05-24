@@ -1,9 +1,12 @@
+import merge from 'lodash.merge';
+
 import modalHtml from "./html/modal";
 import exitIntentPopHtml from "./html/exit-intent-pop";
 import mainPolitePopHtml from "./html/main-pop";
 
 import globalVariables from "./global-variables";
 
+import setStyles from "./utils/set-styles";
 import domReady from "./utils/dom-ready";
 import isBelowMinScreenWidth from "./utils/is-below-min-screen-width";
 import toastNotification from "./utils/toast-notification";
@@ -51,11 +54,28 @@ let defaultOptions = {
   newEmailSignupErrorMessage: "Error. Signup failed.",
   daysToWaitBeforeDisplayingAgain: 3,
   minScreenWidthInPixelsRequired: 1000,
-  minScrollDistanceInPixelsRequired: 500
+  minScrollDistanceInPixelsRequired: 500,
+  styles: {
+    popTextColor: "#111827",
+    popBackgroundColor: "#ffffff",
+    popBorder: "0px solid #ffffff",
+    popRoundedBorder: "20px",
+    popYesButtonTextColor: "#2563eb",
+    popYesButtonHoverTextColor: "#2563eb",
+    popYesButtonBackgroundColor: "#ffffff",
+    popYesButtonHoverBackgroundColor: "#eff6ff",
+    popNoButtonTextColor: "#111827",
+    popNoButtonHoverTextColor: "#111827",
+    popNoButtonBackgroundColor: "#ffffff",
+    popNoButtonHoverBackgroundColor: "#f3f4f6",
+  }
 };
 
 window.PolitePop = function (options = {}) {
-  Object.assign(politePopOptions, defaultOptions, options);
+  merge(politePopOptions, defaultOptions, options);
+
+  // set up css variables
+  setStyles(politePopOptions);
 
   if (politePopOptions.loadFullStatsDisplay) {
     let circularProgressStylesheet = politePopOptions.fullStatsAssetsUseLocalUrls ? "/demo/circular-progress.css" : "https://cdn.politepop.com/demo/circular-progress.css?d=" + Date.now();

@@ -1,12 +1,27 @@
 /*! POLITE POP - POP STYLES */
 
+/*  
+  text color
+  background color
+  border
+  rounded corners
+  yes button background color
+  yes button hover background color
+  yes button text color
+  yes button hover text color
+  no button background color
+  no button hover background color
+  no button text color
+  no button hover text color
+*/
+
 .polite-pop__pop {
   position: fixed;
   left: 0;
   width: 360px;
   transform: translateX(-380px);
   z-index: 999999;
-  color: #111827;
+  color: var(--polite-pop-pop-text-color);
   font-size: 18px;
   will-change: transform, opacity;
 }
@@ -21,8 +36,9 @@
 
 .polite-pop__pop .polite-pop__pop-bubble {
   padding: 1.5rem 1.75rem .85rem 1.75rem;
-  background-color: #fff;
-  border-radius: 20px;
+  background-color: var(--polite-pop-pop-background-color);
+  border: var(--polite-pop-pop-border);
+  border-radius: var(--polite-pop-pop-rounded-border);
   /* https://shadows.brumm.af/ */
   box-shadow:
     0px 0px 0.8px rgba(0, 0, 0, 0.02),
@@ -56,19 +72,23 @@
 
 .polite-pop__pop .polite-pop__pop-bubble-button--sure {
   margin-right: .5rem;
-  color: #2563eb;
+  color: var(--polite-pop-pop-yes-button-text-color);
+  background-color: var(--polite-pop-pop-yes-button-background-color);
 }
 
 .polite-pop__pop .polite-pop__pop-bubble-button--sure:hover {
-  background-color: #eff6ff;
+  color: var(--polite-pop-pop-yes-button-hover-text-color);
+  background-color: var(--polite-pop-pop-yes-button-hover-background-color);
 }
 
 .polite-pop__pop .polite-pop__pop-bubble-button--nope {
-  
+  color: var(--polite-pop-pop-no-button-text-color);
+  background-color: var(--polite-pop-pop-no-button-background-color);
 }
 
 .polite-pop__pop .polite-pop__pop-bubble-button--nope:hover {
-  background-color: #f3f4f6;
+  color: var(--polite-pop-pop-no-button-hover-text-color);
+  background-color: var(--polite-pop-pop-no-button-hover-background-color);
 }
 
 .polite-pop__pop.polite-pop__pop--exit-intent {
