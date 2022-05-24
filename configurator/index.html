@@ -91,80 +91,95 @@
         </div>
       </div>
 
-      <h2 class="configurator__item-heading">Pop Styles</h2>
-      <div class="configurator__item-container">
-        <div class="configurator__item-edit-container" data-polite-pop-styles="pop">
+      <div class="expandable">
+        <h2 class="configurator__item-heading">
+          <div class="expand-icon"><img src="/configurator/caret.svg"></div>
+          <span>Pop Styles</span>
+        </h2>
+        <div class="configurator__item-container">
+          <div class="configurator__item-edit-container" data-polite-pop-styles="pop">
+          </div>
         </div>
       </div>
 
-      <h2 class="configurator__item-heading">Modal Styles</h2>
-      <div class="configurator__item-container">
-        <div class="configurator__item-edit-container" data-polite-pop-styles="modal">
+      <div class="expandable">
+        <h2 class="configurator__item-heading configurator__item-heading--expandable">
+          <div class="expand-icon"><img src="/configurator/caret.svg"></div>
+          <span>Modal Styles</span>
+        </h2>
+        <div class="configurator__item-container configurator__item-container--expandable">
+          <div class="configurator__item-edit-container" data-polite-pop-styles="modal">
+          </div>
         </div>
       </div>
 
-      <h2 class="configurator__item-heading">More options</h2>
-      <div class="configurator__item-container">
-        <div class="configurator__item-edit-container">
-          <div class="configurator__item-editor">
-            <div class="configurator__item-editor-heading">polite pop character<span class="icon hint--top hint--no-animate hint--no-arrow hint--rounded" aria-label="A character who appears alongside Polite Pop's messages">i</span></div>
-            <div class="select">
-              <select class="configurator__item-input" data-polite-pop-option="character">
-                <option value="hedgehog">Hedgehog 🦔</option>
-                <option value="none">None</option>
-              </select>
+      <div class="expandable">
+        <h2 class="configurator__item-heading configurator__item-heading--expandable">
+          <div class="expand-icon"><img src="/configurator/caret.svg"></div>
+          <span>More options</span>
+        </h2>
+        <div class="configurator__item-container configurator__item-container--expandable">
+          <div class="configurator__item-edit-container">
+            <div class="configurator__item-editor">
+              <div class="configurator__item-editor-heading">polite pop character<span class="icon hint--top hint--no-animate hint--no-arrow hint--rounded" aria-label="A character who appears alongside Polite Pop's messages">i</span></div>
+              <div class="select">
+                <select class="configurator__item-input" data-polite-pop-option="character">
+                  <option value="hedgehog">Hedgehog 🦔</option>
+                  <option value="none">None</option>
+                </select>
+              </div>
+            </div>
+            <div class="configurator__item-editor">
+              <div class="configurator__item-editor-heading">signup form: success message<span class="icon hint--top hint--no-animate hint--no-arrow hint--rounded" aria-label="Success message after user signs up through modal">i</span></div>
+              <input class="configurator__item-input" type="text" value="Success! You signed up! 🎉" data-polite-pop-option="newEmailSignupSuccessMessage">
+            </div>
+            <div class="configurator__item-editor">
+              <div class="configurator__item-editor-heading">signup form: error message<span class="icon hint--top hint--no-animate hint--no-arrow hint--rounded hint--large" aria-label="Error message if a user can't sign up due to an error">i</span></div>
+              <input class="configurator__item-input" type="text" value="Error. Signup failed." data-polite-pop-option="newEmailSignupErrorMessage">
+            </div>
+            <div class="configurator__item-editor">
+              <div class="configurator__item-editor-heading">main pop: scroll percentage required<span class="icon hint--top hint--no-animate hint--no-arrow hint--rounded hint--large" aria-label="Percentage of the page user has to scroll before the Main Pop slides in">i</span></div>
+              <input class="configurator__item-input" type="text" value="50" data-polite-pop-option="politePopScrollPercentageRequired" pattern="[0-9]|([1-9][0-9])|100" onblur="if (!this.checkValidity()) {this.reportValidity()};" oninvalid="this.setCustomValidity('Please enter a number 1-100');" oninput="this.setCustomValidity('');">
+            </div>
+            <div class="configurator__item-editor">
+              <div class="configurator__item-editor-heading">main pop: time in seconds required<span class="icon hint--top hint--no-animate hint--no-arrow hint--rounded hint--large" aria-label="Active time user has to be on the page before the Main Pop slides in">i</span></div>
+              <input class="configurator__item-input" type="text" value="10" data-polite-pop-option="politePopTimeInSecondsRequired" pattern="[0-9]+" onblur="if (!this.checkValidity()) {this.reportValidity()};" oninvalid="this.setCustomValidity('Please enter a number');" oninput="this.setCustomValidity('');">
+            </div>
+            <div class="configurator__item-editor">
+              <div class="configurator__item-editor-heading">exit intent pop: scroll percentage required<span class="icon hint--top hint--no-animate hint--no-arrow hint--rounded hint--large" aria-label="Percentage of the page user has to scroll before the Exit Intent Pop can be activated">i</span></div>
+              <input class="configurator__item-input" type="text" value="0" data-polite-pop-option="exitIntentPopScrollPercentageRequired" pattern="[0-9]|([1-9][0-9])|100" onblur="if (!this.checkValidity()) {this.reportValidity()};" oninvalid="this.setCustomValidity('Please enter a number 1-100');" oninput="this.setCustomValidity('');">
+            </div>
+            <div class="configurator__item-editor">
+              <div class="configurator__item-editor-heading">exit intent pop: time in seconds required<span class="icon hint--top hint--no-animate hint--no-arrow hint--rounded hint--large" aria-label="Active time user has to be on the page before the Exit Intent Pop can be activated">i</span></div>
+              <input class="configurator__item-input" type="text" value="10" data-polite-pop-option="exitIntentPopTimeInSecondsRequired" pattern="[0-9]+" onblur="if (!this.checkValidity()) {this.reportValidity()};" oninvalid="this.setCustomValidity('Please enter a number');" oninput="this.setCustomValidity('');">
+            </div>
+            <div class="configurator__item-editor">
+              <div class="configurator__item-editor-heading">days to wait before displaying again<span class="icon hint--top hint--no-animate hint--no-arrow hint--rounded hint--large" aria-label="Days to wait after a user sees Polite Pop before it can be activated again">i</span></div>
+              <input class="configurator__item-input" type="text" value="3" data-polite-pop-option="daysToWaitBeforeDisplayingAgain" pattern="[0-9]+" onblur="if (!this.checkValidity()) {this.reportValidity()};" oninvalid="this.setCustomValidity('Please enter a number');" oninput="this.setCustomValidity('');">
+            </div>
+            <div class="configurator__item-editor">
+              <div class="configurator__item-editor-heading">minimum screen width in pixels required<span class="icon hint--top hint--no-animate hint--no-arrow hint--rounded hint--large" aria-label="Prevent Polite Pop from activating on screens smaller than this size (Recommended: 1000)">i</span></div>
+              <input class="configurator__item-input" type="text" value="1000" data-polite-pop-option="minScreenWidthInPixelsRequired" pattern="[0-9]+" onblur="if (!this.checkValidity()) {this.reportValidity()};" oninvalid="this.setCustomValidity('Please enter a number');" oninput="this.setCustomValidity('');">
+            </div>
+            <div class="configurator__item-editor">
+              <div class="configurator__item-editor-heading">minimum scroll distance in pixels required<span class="icon hint--top hint--no-animate hint--no-arrow hint--rounded hint--large" aria-label="Minimum distance a user has to scroll before Polite Pop can activate">i</span></div>
+              <input class="configurator__item-input" type="text" value="500" data-polite-pop-option="minScrollDistanceInPixelsRequired" pattern="[0-9]+" onblur="if (!this.checkValidity()) {this.reportValidity()};" oninvalid="this.setCustomValidity('Please enter a number');" oninput="this.setCustomValidity('');">
+            </div>
+            <div class="configurator__item-editor">
+              <div class="configurator__item-editor-heading">display panel with polite pop's status<span class="icon hint--top hint--no-animate hint--no-arrow hint--rounded hint--large" aria-label="RECOMMENDED FOR TESTING ONLY: Show progress towards scroll and timing requirements in a display panel">i</span></div>
+              <div class="select">
+                <select class="configurator__item-input" data-polite-pop-option="loadFullStatsDisplay">
+                  <option value="false">Off</option>
+                  <option value="true">On</option>
+                </select>
+              </div>
+              <a href="/demo/" target="_blank" style="display: inline-block; margin-top: 0.75rem; color: #98BBFF; font-weight: 500;">See the display panel in action on the demo page</a>
             </div>
           </div>
-          <div class="configurator__item-editor">
-            <div class="configurator__item-editor-heading">signup form: success message<span class="icon hint--top hint--no-animate hint--no-arrow hint--rounded" aria-label="Success message after user signs up through modal">i</span></div>
-            <input class="configurator__item-input" type="text" value="Success! You signed up! 🎉" data-polite-pop-option="newEmailSignupSuccessMessage">
-          </div>
-          <div class="configurator__item-editor">
-            <div class="configurator__item-editor-heading">signup form: error message<span class="icon hint--top hint--no-animate hint--no-arrow hint--rounded hint--large" aria-label="Error message if a user can't sign up due to an error">i</span></div>
-            <input class="configurator__item-input" type="text" value="Error. Signup failed." data-polite-pop-option="newEmailSignupErrorMessage">
-          </div>
-          <div class="configurator__item-editor">
-            <div class="configurator__item-editor-heading">main pop: scroll percentage required<span class="icon hint--top hint--no-animate hint--no-arrow hint--rounded hint--large" aria-label="Percentage of the page user has to scroll before the Main Pop slides in">i</span></div>
-            <input class="configurator__item-input" type="text" value="50" data-polite-pop-option="politePopScrollPercentageRequired" pattern="[0-9]|([1-9][0-9])|100" onblur="if (!this.checkValidity()) {this.reportValidity()};" oninvalid="this.setCustomValidity('Please enter a number 1-100');" oninput="this.setCustomValidity('');">
-          </div>
-          <div class="configurator__item-editor">
-            <div class="configurator__item-editor-heading">main pop: time in seconds required<span class="icon hint--top hint--no-animate hint--no-arrow hint--rounded hint--large" aria-label="Active time user has to be on the page before the Main Pop slides in">i</span></div>
-            <input class="configurator__item-input" type="text" value="10" data-polite-pop-option="politePopTimeInSecondsRequired" pattern="[0-9]+" onblur="if (!this.checkValidity()) {this.reportValidity()};" oninvalid="this.setCustomValidity('Please enter a number');" oninput="this.setCustomValidity('');">
-          </div>
-          <div class="configurator__item-editor">
-            <div class="configurator__item-editor-heading">exit intent pop: scroll percentage required<span class="icon hint--top hint--no-animate hint--no-arrow hint--rounded hint--large" aria-label="Percentage of the page user has to scroll before the Exit Intent Pop can be activated">i</span></div>
-            <input class="configurator__item-input" type="text" value="0" data-polite-pop-option="exitIntentPopScrollPercentageRequired" pattern="[0-9]|([1-9][0-9])|100" onblur="if (!this.checkValidity()) {this.reportValidity()};" oninvalid="this.setCustomValidity('Please enter a number 1-100');" oninput="this.setCustomValidity('');">
-          </div>
-          <div class="configurator__item-editor">
-            <div class="configurator__item-editor-heading">exit intent pop: time in seconds required<span class="icon hint--top hint--no-animate hint--no-arrow hint--rounded hint--large" aria-label="Active time user has to be on the page before the Exit Intent Pop can be activated">i</span></div>
-            <input class="configurator__item-input" type="text" value="10" data-polite-pop-option="exitIntentPopTimeInSecondsRequired" pattern="[0-9]+" onblur="if (!this.checkValidity()) {this.reportValidity()};" oninvalid="this.setCustomValidity('Please enter a number');" oninput="this.setCustomValidity('');">
-          </div>
-          <div class="configurator__item-editor">
-            <div class="configurator__item-editor-heading">days to wait before displaying again<span class="icon hint--top hint--no-animate hint--no-arrow hint--rounded hint--large" aria-label="Days to wait after a user sees Polite Pop before it can be activated again">i</span></div>
-            <input class="configurator__item-input" type="text" value="3" data-polite-pop-option="daysToWaitBeforeDisplayingAgain" pattern="[0-9]+" onblur="if (!this.checkValidity()) {this.reportValidity()};" oninvalid="this.setCustomValidity('Please enter a number');" oninput="this.setCustomValidity('');">
-          </div>
-          <div class="configurator__item-editor">
-            <div class="configurator__item-editor-heading">minimum screen width in pixels required<span class="icon hint--top hint--no-animate hint--no-arrow hint--rounded hint--large" aria-label="Prevent Polite Pop from activating on screens smaller than this size (Recommended: 1000)">i</span></div>
-            <input class="configurator__item-input" type="text" value="1000" data-polite-pop-option="minScreenWidthInPixelsRequired" pattern="[0-9]+" onblur="if (!this.checkValidity()) {this.reportValidity()};" oninvalid="this.setCustomValidity('Please enter a number');" oninput="this.setCustomValidity('');">
-          </div>
-          <div class="configurator__item-editor">
-            <div class="configurator__item-editor-heading">minimum scroll distance in pixels required<span class="icon hint--top hint--no-animate hint--no-arrow hint--rounded hint--large" aria-label="Minimum distance a user has to scroll before Polite Pop can activate">i</span></div>
-            <input class="configurator__item-input" type="text" value="500" data-polite-pop-option="minScrollDistanceInPixelsRequired" pattern="[0-9]+" onblur="if (!this.checkValidity()) {this.reportValidity()};" oninvalid="this.setCustomValidity('Please enter a number');" oninput="this.setCustomValidity('');">
-          </div>
-          <div class="configurator__item-editor">
-            <div class="configurator__item-editor-heading">display panel with polite pop's status<span class="icon hint--top hint--no-animate hint--no-arrow hint--rounded hint--large" aria-label="RECOMMENDED FOR TESTING ONLY: Show progress towards scroll and timing requirements in a display panel">i</span></div>
-            <div class="select">
-              <select class="configurator__item-input" data-polite-pop-option="loadFullStatsDisplay">
-                <option value="false">Off</option>
-                <option value="true">On</option>
-              </select>
-            </div>
-            <a href="/demo/" target="_blank" style="display: inline-block; margin-top: 0.75rem; color: #98BBFF; font-weight: 500;">See the display panel in action on the demo page</a>
-          </div>
         </div>
       </div>
 
-      <h2 class="configurator__item-heading">Add Polite Pop to your website!</h2>
+      <h2 class="configurator__item-heading configurator__item-heading--add-to-website">Add Polite Pop to your website!</h2>
       <h4 style="color: #98BBFF;">Copy and paste this code before the closing <span style="padding: 1px 3px 2px; background-color: #233056; font-size: 15px; color: #d9e3f8; font-weight: bold; font-family: Menlo, Consolas, Monaco, Liberation Mono, Lucida Console, monospace; border-radius: 3px;">&lt;/body&gt;</span> tag on your site! 🦔</h4>
 <pre><code class="language-html copy-code-source">&lt;link href="https://cdn.politepop.com/v1.2.4-beta/polite-pop.min.css" rel="stylesheet" &gt;
 &lt;script src="https://cdn.politepop.com/v1.2.4-beta/polite-pop.min.js"&gt;&lt;/script&gt;

@@ -316,6 +316,20 @@ function scrollForDemoVideo () {
   });
 }
 
+let expandableElements = document.querySelectorAll(".expandable");
+expandableElements.forEach(expandableElement => {
+  expandableElement.addEventListener("click", event => {
+    if (expandableElement.classList.contains("expandable--expanded")) {
+      let hasClickedOnTitle = event.target.closest(".configurator__item-heading");
+      if (hasClickedOnTitle) {
+        expandableElement.classList.remove("expandable--expanded");
+      }
+    } else {
+      expandableElement.classList.add("expandable--expanded");
+    }
+  });
+});
+
 
 
 

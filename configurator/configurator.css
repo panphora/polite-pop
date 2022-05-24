@@ -87,6 +87,10 @@ body {
   color: #fff;
 }
 
+.configurator.polite-pop .configurator__item-heading--add-to-website {
+  margin-top: 4rem;
+}
+
 .configurator.polite-pop .configurator__item-input {
   width: 100%;
   padding: 16px 22px;
@@ -196,6 +200,69 @@ body {
               0px 0px 14.2px rgba(0, 0, 0, .04),
               0px 0px 29.2px rgba(0, 0, 0, .05),
               0px 0px 80px rgba(0, 0, 0, .07);
+}
+
+
+/* expandable */
+
+.expandable {
+  cursor: pointer;
+}
+
+.expandable .configurator__item-heading {
+  display: flex;
+  align-items: center;
+  user-select: none;
+}
+
+.expandable .configurator__item-edit-container::before {
+  content: "View options";
+  text-decoration: underline;
+  font-size: 18px;
+  opacity: .8;
+}
+
+.expandable .configurator__item-edit-container > * {
+  display: none;
+}
+
+.expand-icon {
+  position: relative;
+  bottom: -3px;
+  width: 16px;
+  margin-right: 10px;
+  line-height: 1;
+  transition: transform .2s;
+}
+
+.expandable:hover .configurator__item-heading {
+  opacity: .8;
+}
+
+.expandable:hover .configurator__item-edit-container::before {
+  opacity: .65;
+}
+
+/* expanded */
+
+.expandable--expanded .expand-icon {
+  transform: rotate(90deg) translateY(10px);
+}
+
+.expandable--expanded  .configurator__item-edit-container > * {
+  display: block;
+}
+
+.expandable--expanded .configurator__item-edit-container::before {
+  display: none;
+}
+
+.expandable--expanded {
+  cursor: default;
+}
+
+.expandable--expanded .configurator__item-heading {
+  cursor: pointer;
 }
 
 
