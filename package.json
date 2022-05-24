@@ -8,8 +8,8 @@
     "minify-hedgie-css": "postcss src/css/hedgehog.css > v1.2.4-beta/hedgehog.min.css",
     "minify-css": "postcss v1.2.4-beta/polite-pop.css > v1.2.4-beta/polite-pop.min.css",
     "build-css": "npm run concat-css && npm run minify-css && npm run minify-hedgie-css",
-    "build-js-unminified": "esbuild src/polite-pop.js --bundle --format=iife --target=edge79,chrome58,firefox57,ios11 --outfile=TEMP-UNMINIFIED.js && cat LICENSE old-browser.js TEMP-UNMINIFIED.js > v1.2.4-beta/polite-pop.js",
-    "build-js-minified": "esbuild src/polite-pop.js --bundle --minify --format=iife --target=edge79,chrome58,firefox57,ios11 --outfile=TEMP-MINIFIED.js && cat LICENSE old-browser.js TEMP-MINIFIED.js > v1.2.4-beta/polite-pop.min.js",
+    "build-js-unminified": "esbuild src/polite-pop.js --bundle --format=iife --target=edge79,chrome58,firefox57,ios11 --outfile=TEMP-UNMINIFIED.js && cat LICENSE TEMP-UNMINIFIED.js > v1.2.4-beta/polite-pop.js",
+    "build-js-minified": "esbuild src/polite-pop.js --bundle --minify --format=iife --target=edge79,chrome58,firefox57,ios11 --outfile=TEMP-MINIFIED.js && cat LICENSE TEMP-MINIFIED.js > v1.2.4-beta/polite-pop.min.js",
     "build-js": "npm run build-js-unminified && npm run build-js-minified",
     "build": "npm run build-css && npm run build-js",
     "watch": "chokidar 'src/**/*.js' 'src/**/*.css' -c 'npm run build'"
