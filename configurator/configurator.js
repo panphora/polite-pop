@@ -153,7 +153,7 @@ function getGeneratedOptions () {
       value = quill.root.innerHTML;
     } else if (politePopOptionElem.hasAttribute("pattern")) {
       value = parseInt(politePopOptionElem.value);
-    } else if (politePopOptionElem.tagName === "SELECT") {
+    } else if (optionName === "loadFullStatsDisplay") {
       value = politePopOptionElem.value === "true";
     } else {
       value = politePopOptionElem.value;
