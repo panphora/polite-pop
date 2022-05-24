@@ -55,14 +55,6 @@ let defaultOptions = {
 };
 
 window.PolitePop = function (options = {}) {
-  var isOldBrowser = !Array.from;
-  if (isOldBrowser) {
-    if (options.debug) {
-      console.warn("Polite Pop not supported on older browsers");
-    }
-    return;
-  }
-
   Object.assign(politePopOptions, defaultOptions, options);
 
   if (politePopOptions.loadFullStatsDisplay) {

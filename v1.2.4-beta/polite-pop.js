@@ -8,7 +8,10 @@
  *
  * v1.2.4-beta
  *******************************************************!*/
- (() => {
+ var isOldBrowser = !Array.from;
+if (isOldBrowser) {
+  throw new Error("Polite Pop not supported on older browsers");
+}(() => {
   // src/html/modal.js
   function html({ modalHtml, modalSubscribeButtonText }) {
     return `<div class="polite-pop polite-pop__modal" id="polite-modal" aria-hidden="true">
@@ -976,13 +979,6 @@
     minScrollDistanceInPixelsRequired: 500
   };
   window.PolitePop = function(options = {}) {
-    var isOldBrowser = !Array.from;
-    if (isOldBrowser) {
-      if (options.debug) {
-        console.warn("Polite Pop not supported on older browsers");
-      }
-      return;
-    }
     Object.assign(politePopOptions, defaultOptions, options);
     if (politePopOptions.loadFullStatsDisplay) {
       let circularProgressStylesheet = politePopOptions.fullStatsAssetsUseLocalUrls ? "/demo/circular-progress.css" : "https://cdn.politepop.com/demo/circular-progress.css?d=" + Date.now();
