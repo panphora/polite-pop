@@ -9,6 +9,10 @@ function dashCase (camelCaseText) {
   return camelCaseText.replace(/[A-Z]/g, m => "-" + m.toLowerCase());
 }
 
+function spaceCase (camelCaseText) {
+  return camelCaseText.replace(/[A-Z]/g, m => " " + m.toLowerCase());
+}
+
 let quillOptionsPops = {
   theme: "snow",
   modules: {
@@ -117,18 +121,36 @@ PolitePop.onRendered(() => {
   });
 });
 
+function generateStyleOptionSection ({title, hint, optionName, value, index}) {
+  return `<div class="configurator__item-editor">
+  <div class="configurator__item-editor-heading">${title}<span class="icon hint--top hint--no-animate hint--no-arrow hint--rounded ${index === 0 ? `hint--top-right` : `hint--large`}" aria-label="${hint}">i</span></div>
+  <input class="configurator__item-input" type="text" value="${value}" data-polite-pop-option="${optionName}" data-polite-pop-is-css-variable>
+</div>`;
+}
+
 function renderPopStyleOptions () {
-  let containerElem = document.querySelector("[data-pop-styles-target]");
-  containerElem.insertAdjacentHTML("beforeend", `<div class="configurator__item-editor">
-    <div class="configurator__item-editor-heading">text color<span class="icon hint--top hint--no-animate hint--no-arrow hint--rounded hint--top-right" aria-label="Text color inside the main and exit-intent pops">i</span></div>
-    <input class="configurator__item-input" type="text" value="#111827" data-polite-pop-option="popTextColor" data-polite-pop-is-css-variable>
-  </div>`);
+  let containerElem = document.querySelector("[data-polite-pop-styles='pop']");
+  let htmlString = "";
+
+  Object.entries(PolitePop.options.styles).forEach(([optionName, value], index) => {
+    let hint = styleOptionHintLookup[optionName];
+    let title = spaceCase(optionName);
+    htmlString += generateStyleOptionSection({title, hint, optionName, value, index});
+  });
+
+  containerElem.insertAdjacentHTML("beforeend", htmlString);
 }
 
 function renderModalStyleOptions () {
 
 }
 
+// gets code
+// escapes HTML
+// inserts code
+// highlights code
+// replaces propNames with prop values after code has been highlighted 
+// -> (because of bug with syntax highlighting and HTML escaping)
 function generateAndInsertCode () {
   let copyableCode = generateCode();
   let copyableCodeHtmlEscaped = escapeHTML(copyableCode);
@@ -154,11 +176,13 @@ function generateAndInsertCode () {
 
 }
 
+// gets the code that will be inserted into the copy code area
 function generateCode () {
   let politePopStylesheet = `&lt;link rel="stylesheet" type="text/css" href="https://cdn.politepop.com/v1.2.4-beta/polite-pop.min.css"&gt;`;
   let politePopScript = `&lt;script src="https://cdn.politepop.com/v1.2.4-beta/polite-pop.min.js"&gt;&lt;/script&gt;`;
 
   let optionsJson = JSON.stringify(getGeneratedOptions(), null, 2);
+  // remove double quotes from property names
   let optionsNoQuotes = optionsJson.replace(/"([^"]+)":/g, '$1:');
   let inlineOptions = indentString(`PolitePop(${optionsNoQuotes});`);
 
@@ -166,8 +190,10 @@ function generateCode () {
   return politePopStylesheet + "\n" + politePopScript + "\n" + scriptWithInline;
 }
 
+// gets the right values
+// doesn't set options if unchanged from defaults
 function getGeneratedOptions () {
-  let placeHolderOptions = {};
+  let placeHolderOptions = {styles: {}};
 
   document.querySelectorAll("[data-polite-pop-option]").forEach(politePopOptionElem => {
     let value;
@@ -184,13 +210,31 @@ function getGeneratedOptions () {
       value = politePopOptionElem.value;
     }
 
-    let isChangedFromDefault = PolitePop.defaultOptions[optionName] !== value;
+    let isStyleOption = politePopOptionElem.closest("[data-polite-pop-styles]");
+
+    let isChangedFromDefault;
+    if (isStyleOption) {
+      isChangedFromDefault = PolitePop.defaultOptions["styles"][optionName] !== value;
+    } else {
+      isChangedFromDefault = PolitePop.defaultOptions[optionName] !== value;
+    }
     
     if (isChangedFromDefault) {
-      placeHolderOptions[optionName] = typeof value === "number" ? value : optionName;
+      if (isStyleOption) {
+        placeHolderOptions.styles[optionName] = optionName;
+      } else {
+        // part of hacky code that later replaces the optionName with the string value
+        placeHolderOptions[optionName] = typeof value === "number" ? value : optionName;
+      }
+
+      // this is used to look up the real value after syntax highlighting happens
       generatedOptions[optionName] = value;
     }
   });
+
+  if (Object.keys(placeHolderOptions.styles).length === 0) {
+    delete placeHolderOptions["styles"];
+  }
 
   return placeHolderOptions;
 }
