@@ -1727,7 +1727,7 @@
       popTextColor: "#111827",
       popBackgroundColor: "#ffffff",
       popBorder: "0px solid #ffffff",
-      popRoundedBorder: "20px",
+      popRoundedCorners: "20px",
       popYesButtonTextColor: "#2563eb",
       popYesButtonHoverTextColor: "#2563eb",
       popYesButtonBackgroundColor: "#ffffff",
@@ -1735,7 +1735,18 @@
       popNoButtonTextColor: "#111827",
       popNoButtonHoverTextColor: "#111827",
       popNoButtonBackgroundColor: "#ffffff",
-      popNoButtonHoverBackgroundColor: "#f3f4f6"
+      popNoButtonHoverBackgroundColor: "#f3f4f6",
+      modalTextColor: "#ffffff",
+      modalBackgroundColor: "#1E3A8A",
+      modalBorder: "5px solid #BFD0FF",
+      modalRoundedCorners: "18px",
+      modalTextShadow: "0 1px 1px rgba(5, 21, 66, .75)",
+      modalSubscribeButtonTextColor: "#ffffff",
+      modalSubscribeButtonHoverTextColor: "#ffffff",
+      modalSubscribeButtonBackground: "linear-gradient(180deg, #F261A9 0%, #EB3D93 15.55%, #EB3D93 100%)",
+      modalSubscribeButtonHoverBackground: "linear-gradient(180deg, #F768AF 0%, #F2499C 15.55%, #F2499C 100%)",
+      modalSubscribeButtonTextShadow: "0 1px 2px rgba(156, 21, 88, .75)",
+      modalOverlayBackground: "rgba(0,0,0,0.65)"
     }
   };
   window.PolitePop = function(options = {}) {

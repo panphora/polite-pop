@@ -52,8 +52,7 @@ body {
               0px 0px 80px rgba(0, 0, 0, .07);
 }
 
-.configurator.polite-pop .configurator__item, 
-.configurator.polite-pop .polite-pop__modal-overlay {
+.configurator.polite-pop .configurator__item {
   background-color: #274dba !important;
 }
 
@@ -232,7 +231,7 @@ body {
   font-size: 16px;
   line-height: 1.5;
   color: #555;
-  background-color: #eee;
+  background-color: #fff;
   border: 0;
   border-radius: 5px;
   cursor: pointer;
@@ -348,8 +347,7 @@ body {
     padding-top: 4rem;
   }
 
-  .configurator.polite-pop .configurator__item, 
-  .configurator.polite-pop .polite-pop__modal-overlay {
+  .configurator.polite-pop .configurator__item {
     background-color: transparent !important;
   }
 

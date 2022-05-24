@@ -52,8 +52,7 @@ PolitePop({
 });
 
 PolitePop.onRendered(() => {
-  renderPopStyleOptions();
-  renderModalStyleOptions();
+  renderStyleOptions();
 
   let mainPopElem = document.querySelector(".polite-pop__pop--main");
   let exitIntentPopElem = document.querySelector(".polite-pop__pop--exit-intent");
@@ -128,21 +127,27 @@ function generateStyleOptionSection ({title, hint, optionName, value, index}) {
 </div>`;
 }
 
-function renderPopStyleOptions () {
-  let containerElem = document.querySelector("[data-polite-pop-styles='pop']");
-  let htmlString = "";
+function renderStyleOptions () {
+  let popOptionsContainerElem = document.querySelector("[data-polite-pop-styles='pop']");
+  let modalOptionsContainerElem = document.querySelector("[data-polite-pop-styles='modal']");
+  let popOptionsHtmlString = "";
+  let modalOptionsHtmlString = "";
+
 
   Object.entries(PolitePop.options.styles).forEach(([optionName, value], index) => {
     let hint = styleOptionHintLookup[optionName];
     let title = spaceCase(optionName);
-    htmlString += generateStyleOptionSection({title, hint, optionName, value, index});
+    let htmlString = generateStyleOptionSection({title, hint, optionName, value, index});
+
+    if (optionName.indexOf("pop") === 0) {
+      popOptionsHtmlString += htmlString;
+    } else if (optionName.indexOf("modal") === 0) {
+      modalOptionsHtmlString += htmlString;
+    }
   });
 
-  containerElem.insertAdjacentHTML("beforeend", htmlString);
-}
-
-function renderModalStyleOptions () {
-
+  popOptionsContainerElem.insertAdjacentHTML("beforeend", popOptionsHtmlString);
+  modalOptionsContainerElem.insertAdjacentHTML("beforeend", modalOptionsHtmlString);
 }
 
 // gets code

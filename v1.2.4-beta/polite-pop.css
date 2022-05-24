@@ -241,7 +241,7 @@
   padding: 1.5rem 1.75rem .85rem 1.75rem;
   background-color: var(--polite-pop-pop-background-color);
   border: var(--polite-pop-pop-border);
-  border-radius: var(--polite-pop-pop-rounded-border);
+  border-radius: var(--polite-pop-pop-rounded-corners);
   /* https://shadows.brumm.af/ */
   box-shadow:
     0px 0px 0.8px rgba(0, 0, 0, 0.02),
@@ -398,8 +398,8 @@
   display: none;
   font-size: 21px;
   font-weight: 500;
-  color: #fff;
-  text-shadow: 0 1px 1px rgba(5, 21, 66, .75);
+  color: var(--polite-pop-modal-text-color);
+  text-shadow: var(--polite-pop-modal-text-shadow);
 }
 
 .polite-pop__modal-hedgie {
@@ -416,16 +416,16 @@
 .polite-pop__modal em {
   font-size: 21px;
   font-weight: 500;
-  color: #fff;
-  text-shadow: 0 1px 1px rgba(5, 21, 66, .75);
+  color: var(--polite-pop-modal-text-color);
+  text-shadow: var(--polite-pop-modal-text-shadow);
 }
 
 /* don't set font weight on these */
 .polite-pop__modal b,
 .polite-pop__modal strong {
   font-size: 21px;
-  color: #fff;
-  text-shadow: 0 1px 1px rgba(5, 21, 66, .75);
+  color: var(--polite-pop-modal-text-color);
+  text-shadow: var(--polite-pop-modal-text-shadow);
 }
 
 /* don't set font size on these */
@@ -433,8 +433,8 @@
 .polite-pop__modal h2, 
 .polite-pop__modal h3 {
   font-weight: bold;
-  color: #fff;
-  text-shadow: 0 1px 1px rgba(5, 21, 66, .75);
+  color: var(--polite-pop-modal-text-color);
+  text-shadow: var(--polite-pop-modal-text-shadow);
 }
 
 .polite-pop__modal.is-open {
@@ -442,7 +442,7 @@
 }
 
 .polite-pop__modal a {
-  color: #fff;
+  color: var(--polite-pop-modal-text-color);
 }
 
 .polite-pop__modal a:hover {
@@ -459,7 +459,7 @@
   display: flex;
   justify-content: center;
   align-items: center;
-  background: rgba(0,0,0,0.65);
+  background: var(--polite-pop-modal-overlay-background);
 }
 
 .polite-pop__modal .polite-pop__modal-container {
@@ -470,10 +470,10 @@
 
 .polite-pop__modal .polite-pop__modal-content {
   padding: 32px 32px 34px 32px;
-  border: 5px solid #BFD0FF;
+  border: var(--polite-pop-modal-border);
   box-shadow: 0 3px 3px rgba(5, 21, 66, .25);
-  background-color: #1E3A8A;
-  border-radius: 18px;
+  background-color: var(--polite-pop-modal-background-color);
+  border-radius: var(--polite-pop-modal-rounded-corners);
 }
 
 .polite-pop__modal .polite-pop__modal-close {
@@ -588,17 +588,16 @@
   padding: 0.85rem 0 1rem;
   font-size: 21px;
   font-weight: bold;
-  color: #fff;
-  background-color: #EB3D93;
-  background: linear-gradient(180deg, #F261A9 0%, #EB3D93 15.55%, #EB3D93 100%);
-  text-shadow: 0 1px 2px rgba(156, 21, 88, .75);
+  color: var(--polite-pop-modal-subscribe-button-text-color);
+  background: var(--polite-pop-modal-subscribe-button-background);
+  text-shadow: var(--polite-pop-modal-subscribe-button-text-shadow);
   box-shadow: 0px 2px 3px rgba(5, 21, 66, 0.5);
   border-radius: 9999px;
 }
 
 .polite-pop__modal .polite-pop__modal-button:hover {
-  background-color: #F2499C;
-  background: linear-gradient(180deg, #F768AF 0%, #F2499C 15.55%, #F2499C 100%);
+  color: var(--polite-pop-modal-subscribe-button-hover-text-color);
+  background: var(--polite-pop-modal-subscribe-button-hover-background);
 }
 
 .polite-pop__modal[aria-hidden="false"] .polite-pop__modal-overlay {
