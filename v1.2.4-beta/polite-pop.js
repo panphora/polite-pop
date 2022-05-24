@@ -1046,9 +1046,11 @@ Run PolitePop.reset() to reset it.`);
         }
       });
     }
-    if (politePopOptions2.character === "hedgehog") {
+    if (politePopOptions2.character.toLowerCase() === "hedgehog") {
       loadStylesheet("https://cdn.politepop.com/v1.2.4-beta/hedgehog.min.css");
-      console.log("Hedgehog character enabled! \u{1F994}");
+      if (politePopOptions2.debug) {
+        console.log("Hedgehog character enabled! \u{1F994}");
+      }
     } else {
       if (politePopOptions2.debug) {
         console.warn("No character enabled");

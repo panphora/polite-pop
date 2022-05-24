@@ -135,9 +135,12 @@ function finishPolitePopInit ({politePopOptions}) {
     });
   }
 
-  if (politePopOptions.character === "hedgehog") {
+  if (politePopOptions.character.toLowerCase() === "hedgehog") {
     loadStylesheet("https://cdn.politepop.com/v1.2.4-beta/hedgehog.min.css");
-    console.log("Hedgehog character enabled! 🦔");
+
+    if (politePopOptions.debug) {
+      console.log("Hedgehog character enabled! 🦔");
+    }
   } else {
     if (politePopOptions.debug) {
       console.warn("No character enabled");
