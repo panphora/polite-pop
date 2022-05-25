@@ -212,12 +212,11 @@ function generateAndInsertCode () {
     if (typeof generatedOptions[propName] === "string") {
       el.innerHTML = '`' + escapeHTML(generatedOptions[propName]) + '`';
     }
-    // special case
-    // super ugly hacky ugh
+    // special case for booleans to get proper syntax highlighting
     if (truthyPropNames.includes(propName)) {
       el.classList.remove("string");
       el.classList.add("boolean");
-      el.innerHTML = "true";
+      el.innerHTML = generatedOptions[propName].toString();
     }
   });
 
