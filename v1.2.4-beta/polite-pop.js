@@ -1753,18 +1753,21 @@
   window.PolitePop = function(options = {}) {
     (0, import_lodash.default)(politePopOptions, defaultOptions, options);
     setStyles(politePopOptions);
-    loadStylesheet(politePopOptions.useLocalUrls ? "/v1.2.4-beta/polite-pop.min.css" : "https://cdn.politepop.com/v1.2.4-beta/polite-pop.min.css");
-    if (politePopOptions.loadFullStatsDisplay) {
-      let circularProgressStylesheet = politePopOptions.fullStatsAssetsUseLocalUrls ? "/demo/circular-progress.css" : "https://cdn.politepop.com/demo/circular-progress.css?d=" + Date.now();
-      loadStylesheet(circularProgressStylesheet);
-      let fullStatsScript = politePopOptions.fullStatsAssetsUseLocalUrls ? "/demo/demo.js" : "https://cdn.politepop.com/demo/demo.js?d=" + Date.now();
-      loadScript(fullStatsScript, () => {
-        PolitePop.fullStatsDisplay.init(politePopOptions);
+    let mainStylesheetUrl = politePopOptions.useLocalUrls ? "/v1.2.4-beta/polite-pop.min.css" : "https://cdn.politepop.com/v1.2.4-beta/polite-pop.min.css";
+    loadStylesheet(mainStylesheetUrl, () => {
+      if (politePopOptions.loadFullStatsDisplay) {
+        let circularProgressStylesheet = politePopOptions.fullStatsAssetsUseLocalUrls ? "/demo/circular-progress.css" : "https://cdn.politepop.com/demo/circular-progress.css?d=" + Date.now();
+        loadStylesheet(circularProgressStylesheet, () => {
+          let fullStatsScript = politePopOptions.fullStatsAssetsUseLocalUrls ? "/demo/demo.js" : "https://cdn.politepop.com/demo/demo.js?d=" + Date.now();
+          loadScript(fullStatsScript, () => {
+            PolitePop.fullStatsDisplay.init(politePopOptions);
+            finishPolitePopInit({ politePopOptions });
+          });
+        });
+      } else {
         finishPolitePopInit({ politePopOptions });
-      });
-    } else {
-      finishPolitePopInit({ politePopOptions });
-    }
+      }
+    });
   };
   Object.assign(window.PolitePop, {
     toastNotification,
