@@ -197,7 +197,7 @@ PolitePop.fullStatsDisplay.init = function() {
 
   let {
     addFormSubmissionWontSubscribeNote = false,
-    allowArrowKeysBypass = false,
+    allowArrowKeysBypass = true,
     showPolitePopLogo = false
   } = fullStatsDisplayOptions;
 
