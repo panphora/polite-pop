@@ -1851,7 +1851,7 @@ Run PolitePop.reset() to reset it.`);
     if (politePopOptions2.debug) {
       onEvent("onNewEmailSignup", ({ wasSuccessful, email, firstName }) => {
         if (politePopOptions2.debug) {
-          console.log(`${firstName} signed up with email ${email}`);
+          console.log(`${firstName ? firstName + "signed up" : "New sign up"} with email ${email}`);
         }
       });
     }

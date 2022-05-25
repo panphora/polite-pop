@@ -164,7 +164,7 @@ async function finishPolitePopInit ({politePopOptions}) {
   if (politePopOptions.debug) {
     onEvent("onNewEmailSignup", ({wasSuccessful, email, firstName}) => {
       if (politePopOptions.debug) {
-        console.log(`${firstName} signed up with email ${email}`);
+        console.log(`${firstName ? firstName + "signed up" : "New sign up"} with email ${email}`);
       }
     });
   }
