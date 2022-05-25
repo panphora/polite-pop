@@ -1119,7 +1119,7 @@
   function loadScript(link, callback) {
     let scriptElem = document.createElement("script");
     scriptElem.setAttribute("src", link);
-    document.body.appendChild(scriptElem);
+    document.head.appendChild(scriptElem);
     scriptElem.addEventListener("load", () => {
       if (callback) {
         callback();
@@ -1700,6 +1700,7 @@
     loadFullStatsDisplay: false,
     fullStatsDisplayOptions: {},
     fullStatsAssetsUseLocalUrls: false,
+    useLocalUrls: false,
     character: "hedgehog",
     politePopEnabled: true,
     politePopHtml: "<p>Hey, I've been cooking up something cool. Want to get a peek?</p>",
@@ -1752,6 +1753,7 @@
   window.PolitePop = function(options = {}) {
     (0, import_lodash.default)(politePopOptions, defaultOptions, options);
     setStyles(politePopOptions);
+    loadStylesheet(politePopOptions.useLocalUrls ? "/v1.2.4-beta/polite-pop.min.css" : "https://cdn.politepop.com/v1.2.4-beta/polite-pop.min.css");
     if (politePopOptions.loadFullStatsDisplay) {
       let circularProgressStylesheet = politePopOptions.fullStatsAssetsUseLocalUrls ? "/demo/circular-progress.css" : "https://cdn.politepop.com/demo/circular-progress.css?d=" + Date.now();
       loadStylesheet(circularProgressStylesheet);
@@ -1815,7 +1817,7 @@ Run PolitePop.reset() to reset it.`);
       });
     }
     if (politePopOptions2.character.toLowerCase() === "hedgehog") {
-      loadStylesheet("https://cdn.politepop.com/v1.2.4-beta/hedgehog.min.css");
+      loadStylesheet(politePopOptions2.useLocalUrls ? "/v1.2.4-beta/hedgehog.min.css" : "https://cdn.politepop.com/v1.2.4-beta/hedgehog.min.css");
       if (politePopOptions2.debug) {
         console.log("Hedgehog character enabled! \u{1F994}");
       }

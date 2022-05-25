@@ -40,6 +40,7 @@ let quillOptionsModal = {
 
 PolitePop({
   debug: true,
+  useLocalUrls: true,
   daysToWaitBeforeDisplayingAgain: 0,
   politePopScrollPercentageRequired: 50,
   politePopTimeInSecondsRequired: 10,
@@ -118,6 +119,8 @@ PolitePop.onRendered(() => {
       generateAndInsertCode();
     });
   });
+
+  generateAndInsertCode();
 });
 
 function generateStyleOptionSection ({title, hint, optionName, value, index}) {
@@ -183,16 +186,21 @@ function generateAndInsertCode () {
 
 // gets the code that will be inserted into the copy code area
 function generateCode () {
-  let politePopStylesheet = `&lt;link rel="stylesheet" type="text/css" href="https://cdn.politepop.com/v1.2.4-beta/polite-pop.min.css"&gt;`;
   let politePopScript = `&lt;script src="https://cdn.politepop.com/v1.2.4-beta/polite-pop.min.js"&gt;&lt;/script&gt;`;
 
-  let optionsJson = JSON.stringify(getGeneratedOptions(), null, 2);
+  let finalOptions = getGeneratedOptions();
+
+  let optionsJson = JSON.stringify(finalOptions, null, 2);
   // remove double quotes from property names
   let optionsNoQuotes = optionsJson.replace(/"([^"]+)":/g, '$1:');
+  // if empty options object, remove options altogether
+  if (optionsNoQuotes === "{}") {
+    optionsNoQuotes = "";
+  }
   let inlineOptions = indentString(`PolitePop(${optionsNoQuotes});`);
 
   let scriptWithInline = `&lt;script&gt;\n${inlineOptions}\n&lt;/script&gt;`;
-  return politePopStylesheet + "\n" + politePopScript + "\n" + scriptWithInline;
+  return politePopScript + "\n" + scriptWithInline;
 }
 
 // gets the right values

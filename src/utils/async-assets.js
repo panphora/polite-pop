@@ -14,7 +14,7 @@ export function loadStylesheet (link, callback) {
 export function loadScript (link, callback) {
   let scriptElem = document.createElement("script");
   scriptElem.setAttribute("src", link);
-  document.body.appendChild(scriptElem);
+  document.head.appendChild(scriptElem);
 
   scriptElem.addEventListener('load', () => {
     if (callback) {

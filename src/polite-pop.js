@@ -32,6 +32,7 @@ let defaultOptions = {
   loadFullStatsDisplay: false,
   fullStatsDisplayOptions: {},
   fullStatsAssetsUseLocalUrls: false,
+  useLocalUrls: false,
   character: "hedgehog", // more coming soon!
   politePopEnabled: true, // not supported (yet!)
   politePopHtml: "<p>Hey, I've been cooking up something cool. Want to get a peek?</p>",
@@ -88,6 +89,7 @@ window.PolitePop = function (options = {}) {
 
   // set up css variables
   setStyles(politePopOptions);
+  loadStylesheet(politePopOptions.useLocalUrls ? "/v1.2.4-beta/polite-pop.min.css" : "https://cdn.politepop.com/v1.2.4-beta/polite-pop.min.css");
 
   if (politePopOptions.loadFullStatsDisplay) {
     let circularProgressStylesheet = politePopOptions.fullStatsAssetsUseLocalUrls ? "/demo/circular-progress.css" : "https://cdn.politepop.com/demo/circular-progress.css?d=" + Date.now();
@@ -160,7 +162,7 @@ function finishPolitePopInit ({politePopOptions}) {
   }
 
   if (politePopOptions.character.toLowerCase() === "hedgehog") {
-    loadStylesheet("https://cdn.politepop.com/v1.2.4-beta/hedgehog.min.css");
+    loadStylesheet(politePopOptions.useLocalUrls ? "/v1.2.4-beta/hedgehog.min.css" : "https://cdn.politepop.com/v1.2.4-beta/hedgehog.min.css");
 
     if (politePopOptions.debug) {
       console.log("Hedgehog character enabled! 🦔");
