@@ -94,7 +94,7 @@ window.PolitePop = async function (options = {}) {
   // make sure stylesheets are added before HTML, so there's not a flash of unstyled content
   let mainStylesheetUrl = politePopOptions.useLocalUrls ? "/v1.2.4-beta/polite-pop.min.css" : "https://cdn.politepop.com/v1.2.4-beta/polite-pop.min.css";
   let circularProgressStylesheet = politePopOptions.fullStatsAssetsUseLocalUrls ? "/demo/circular-progress.css" : "https://cdn.politepop.com/demo/circular-progress.css";
-  let fullStatsScript = politePopOptions.fullStatsAssetsUseLocalUrls ? "/demo/demo.js" : "https://cdn.politepop.com/demo/demo.js;";
+  let fullStatsScript = politePopOptions.fullStatsAssetsUseLocalUrls ? "/demo/demo.js" : "https://cdn.politepop.com/demo/demo.js";
 
   let assetsToLoad;
   if (politePopOptions.loadFullStatsDisplay) {
