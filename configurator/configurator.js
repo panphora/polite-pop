@@ -1,5 +1,6 @@
 let copyTextSource = document.querySelector(".copy-code-source");
 let generatedOptions = {};
+let truthyPropNames = ["loadFullStatsDisplay", "debug", "modalShowNameField"];
 
 function escapeHTML (str) {
   return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
@@ -102,6 +103,8 @@ PolitePop.onRendered(() => {
   // and then call generateCode()
   document.querySelectorAll("[data-polite-pop-option]").forEach(configInputElem => {
     configInputElem.addEventListener("input", event => {
+      let optionName = configInputElem.getAttribute("data-polite-pop-option");
+
       // check if it edits on-screen polite pop content
       if (configInputElem.hasAttribute("data-polite-pop-edit-target")) {
         let selectorForTargetElem = configInputElem.getAttribute("data-polite-pop-edit-target");
@@ -111,11 +114,15 @@ PolitePop.onRendered(() => {
 
       // check if it edits a CSS variable
       if (configInputElem.hasAttribute("data-polite-pop-is-css-variable")) {
-        let optionName = configInputElem.getAttribute("data-polite-pop-option");
         let propName = "--polite-pop-" + dashCase(optionName);
         document.documentElement.style.setProperty(propName, configInputElem.value);
       }
 
+      whenOptionChanges({
+        elem: configInputElem,
+        name: optionName,
+        value: configInputElem.value
+      });
       generateAndInsertCode();
     });
   });
@@ -128,6 +135,18 @@ function generateStyleOptionSection ({title, hint, optionName, value, index}) {
   <div class="configurator__item-editor-heading">${title}<span class="icon hint--top hint--no-animate hint--no-arrow hint--rounded ${index === 0 ? `hint--top-right` : `hint--large`}" aria-label="${hint}">i</span></div>
   <input class="configurator__item-input" type="text" value="${value}" data-polite-pop-option="${optionName}" data-polite-pop-is-css-variable>
 </div>`;
+}
+
+function whenOptionChanges ({name, value, elem}) {
+  if (name === "character") {
+    if (value === "none") {
+      document.querySelectorAll(".polite-pop__pop-hedgie-row").forEach(el => el.style.display = "none");
+      document.querySelectorAll(".polite-pop__modal-hedgie").forEach(el => el.style.display = "none");
+    } else {
+      document.querySelectorAll(".polite-pop__pop-hedgie-row").forEach(el => el.style.display = "");
+      document.querySelectorAll(".polite-pop__modal-hedgie").forEach(el => el.style.display = "");
+    }
+  }
 }
 
 function renderStyleOptions () {
@@ -175,7 +194,7 @@ function generateAndInsertCode () {
     }
     // special case
     // super ugly hacky ugh
-    if (propName === "loadFullStatsDisplay") {
+    if (truthyPropNames.includes(propName)) {
       el.classList.remove("string");
       el.classList.add("boolean");
       el.innerHTML = "true";
@@ -229,7 +248,7 @@ function getGeneratedOptions () {
       value = quill.root.innerHTML;
     } else if (politePopOptionElem.hasAttribute("pattern")) {
       value = parseInt(politePopOptionElem.value);
-    } else if (optionName === "loadFullStatsDisplay") {
+    } else if (truthyPropNames.includes(optionName)) {
       value = politePopOptionElem.value === "true";
     } else {
       value = politePopOptionElem.value;

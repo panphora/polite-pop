@@ -75,6 +75,15 @@
             <div class="configurator__item-editor-heading">Subscribe button text</div>
             <input class="configurator__item-input" type="text" value="Subscribe" data-polite-pop-option="modalSubscribeButtonText" data-polite-pop-edit-target=".configurator .polite-pop__modal .polite-pop__modal-button">
           </div>
+          <div class="configurator__item-editor">
+            <div class="configurator__item-editor-heading">Show name field<span class="icon hint--top hint--no-animate hint--no-arrow hint--rounded hint--large" aria-label="Use this option to turn off and hide the 'First Name' field">i</span></div>
+            <div class="select">
+                <select class="configurator__item-input" data-polite-pop-option="modalShowNameField">
+                  <option value="true" selected>On</option>
+                  <option value="false">Off</option>
+                </select>
+              </div>
+          </div>
         </div>
       </div>
 
@@ -123,7 +132,7 @@
               <div class="configurator__item-editor-heading">polite pop character<span class="icon hint--top hint--no-animate hint--no-arrow hint--rounded" aria-label="A character who appears alongside Polite Pop's messages">i</span></div>
               <div class="select">
                 <select class="configurator__item-input" data-polite-pop-option="character">
-                  <option value="hedgehog">Hedgehog 🦔</option>
+                  <option value="hedgehog" selected>Hedgehog 🦔</option>
                   <option value="none">None</option>
                 </select>
               </div>
@@ -158,6 +167,7 @@
             </div>
             <div class="configurator__item-editor">
               <div class="configurator__item-editor-heading">minimum screen width in pixels required<span class="icon hint--top hint--no-animate hint--no-arrow hint--rounded hint--large" aria-label="Prevent Polite Pop from activating on screens smaller than this size (Recommended: 1000)">i</span></div>
+              <div class="configurator__item-editor-heading" style="margin-top: -5px; color: #93c5fd;">Want polite pop to show up on mobile? Set this to "0"</div>
               <input class="configurator__item-input" type="text" value="1000" data-polite-pop-option="minScreenWidthInPixelsRequired" pattern="[0-9]+" onblur="if (!this.checkValidity()) {this.reportValidity()};" oninvalid="this.setCustomValidity('Please enter a number');" oninput="this.setCustomValidity('');">
             </div>
             <div class="configurator__item-editor">
@@ -168,11 +178,20 @@
               <div class="configurator__item-editor-heading">display panel with polite pop's status<span class="icon hint--top hint--no-animate hint--no-arrow hint--rounded hint--large" aria-label="RECOMMENDED FOR TESTING ONLY: Show progress towards scroll and timing requirements in a display panel">i</span></div>
               <div class="select">
                 <select class="configurator__item-input" data-polite-pop-option="loadFullStatsDisplay">
-                  <option value="false">Off</option>
+                  <option value="false" selected>Off</option>
                   <option value="true">On</option>
                 </select>
               </div>
               <a href="/demo/" target="_blank" style="display: inline-block; margin-top: 0.75rem; color: #98BBFF; font-weight: 500;">See the display panel in action on the demo page</a>
+            </div>
+            <div class="configurator__item-editor">
+              <div class="configurator__item-editor-heading">debug mode<span class="icon hint--top hint--no-animate hint--no-arrow hint--rounded hint--large" aria-label="RECOMMENDED FOR TESTING ONLY: Get messages in the browser console that tell you more about what's going on with Polite Pop">i</span></div>
+              <div class="select">
+                <select class="configurator__item-input" data-polite-pop-option="debug">
+                  <option value="false" selected>Off</option>
+                  <option value="true">On</option>
+                </select>
+              </div>
             </div>
           </div>
         </div>
