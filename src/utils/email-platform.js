@@ -87,7 +87,7 @@ function addSubscriberToConvertKit ({firstName, email, signupFormAction, onSucce
     }
   })
   .catch(err => {
-    onError(res);
+    onError(err);
   });
 }
 

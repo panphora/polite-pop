@@ -1659,14 +1659,14 @@
         "Accept": "application/json",
         "Content-Type": "application/json"
       }
-    }).then((res2) => res2.json()).then((res2) => {
-      if (res2.status === "success") {
-        onSuccess(res2);
+    }).then((res) => res.json()).then((res) => {
+      if (res.status === "success") {
+        onSuccess(res);
       } else {
-        onError(res2);
+        onError(res);
       }
     }).catch((err) => {
-      onError(res);
+      onError(err);
     });
   }
   function addSubscriberToMailChimp({ firstName, email, signupFormAction, onSuccess, onError }) {
@@ -1684,13 +1684,13 @@
     script.src = url + "&c=politePopMailchimpCallback";
     document.body.appendChild(script);
     let callback = "politePopMailchimpCallback";
-    window[callback] = function(res2) {
+    window[callback] = function(res) {
       delete window[callback];
       document.body.removeChild(script);
-      if (res2.result === "success") {
-        onSuccess(res2);
+      if (res.result === "success") {
+        onSuccess(res);
       } else {
-        onError(res2);
+        onError(res);
       }
     };
   }
