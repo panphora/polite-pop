@@ -226,7 +226,7 @@ body {
   display: none;
 }
 
-.expand-icon {
+.expandable .expand-icon {
   position: relative;
   bottom: -3px;
   width: 16px;
@@ -265,7 +265,13 @@ body {
   cursor: pointer;
 }
 
+.expandable--expanded:hover .configurator__item-heading {
+  opacity: 1;
+}
 
+.expandable--expanded .configurator__item-heading:hover {
+  opacity: .8;
+}
 
 
 
