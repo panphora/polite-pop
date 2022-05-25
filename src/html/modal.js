@@ -1,5 +1,5 @@
-export default function html ({modalHtml, modalSubscribeButtonText}) {
-  return `<div class="polite-pop polite-pop__modal" id="polite-modal" aria-hidden="true">
+export default function html ({modalHtml, modalSubscribeButtonText, modalShowNameField}) {
+  return `<div class="polite-pop polite-pop__modal ${modalShowNameField ? "" : "polite-pop__modal--no-name-field"}" id="polite-modal" aria-hidden="true">
   <div class="polite-pop__modal-overlay" tabindex="-1" data-micromodal-close>
     <div class="polite-pop__modal-container" role="dialog" aria-modal="true">
       <div class="polite-pop__modal-hedgie">
@@ -12,13 +12,13 @@ export default function html ({modalHtml, modalSubscribeButtonText}) {
         </div>
         <form class="polite-pop__modal-form">
           <div class="polite-pop__modal-inputs">
-            <div class="polite-pop__modal-input-container polite-pop__modal-input-container--name">
+            ${modalShowNameField ? `<div class="polite-pop__modal-input-container polite-pop__modal-input-container--name">
               <input id="polite-pop--first-name" class="polite-pop__modal-input" type="text" placeholder="First name" spellcheck="false" required>
               <label for="polite-pop--first-name" class="polite-pop__modal-input-label">First name</label>
-            </div>
+            </div>` : ""}
             <div class="polite-pop__modal-input-container polite-pop__modal-input-container--email">
-              <input id="polite-pop--email" class="polite-pop__modal-input" type="email" placeholder="Email" required>
-              <label for="polite-pop--email" class="polite-pop__modal-input-label">Email</label>
+              <input id="polite-pop--email" class="polite-pop__modal-input" type="email" placeholder="${modalShowNameField ? "Email" : "Your Email"}" required>
+              <label for="polite-pop--email" class="polite-pop__modal-input-label">${modalShowNameField ? "Email" : "Your Email"}</label>
             </div>
           </div>
           <div class="polite-pop__modal-button-container">

@@ -1,24 +1,42 @@
-export function loadStylesheet (link, callback) {
-  let stylesheetElem = document.createElement("link");
-  stylesheetElem.rel = "stylesheet";
-  stylesheetElem.href = link;
-  document.head.appendChild(stylesheetElem);
+export function loadAssets ({links, debug}) {
+  return Promise.all(links.map(link => loadAsset({link, debug})));
+}
 
-  stylesheetElem.addEventListener('load', () => {
-    if (callback) {
-      callback();
+export function loadAsset ({link, debug}) {
+  if (link.endsWith(".js")) {
+    return loadScript({link, debug});
+  } else if (link.endsWith(".css")) {
+    return loadStylesheet({link, debug});
+  } else {
+    if (debug) {
+      console.error("Asset doesn't end with .js or .css:", link);
     }
+  }
+}
+
+function loadStylesheet ({link, debug}) {
+  return new Promise((resolve, reject) => {
+    let stylesheetElem = document.createElement("link");
+    let randomQueryParam = debug ? "?d=" + Date.now() : "";
+    stylesheetElem.rel = "stylesheet";
+    stylesheetElem.href = link + randomQueryParam;
+    document.head.appendChild(stylesheetElem);
+
+    stylesheetElem.addEventListener('load', () => {
+      resolve();
+    });
   });
 }
 
-export function loadScript (link, callback) {
-  let scriptElem = document.createElement("script");
-  scriptElem.setAttribute("src", link);
-  document.head.appendChild(scriptElem);
+function loadScript ({link, debug}) {
+  return new Promise((resolve, reject) => {
+    let scriptElem = document.createElement("script");
+    let randomQueryParam = debug ? "?d=" + Date.now() : "";
+    scriptElem.setAttribute("src", link + randomQueryParam);
+    document.head.appendChild(scriptElem);
 
-  scriptElem.addEventListener('load', () => {
-    if (callback) {
-      callback();
-    }
+    scriptElem.addEventListener('load', () => {
+      resolve();
+    });
   });
 }

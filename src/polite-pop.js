@@ -17,8 +17,8 @@ import {
   onEvent
 } from "./utils/event-callbacks";
 import {
-  loadStylesheet, 
-  loadScript
+  loadAsset,
+  loadAssets
 } from "./utils/async-assets";
 
 import initWatchTiming from "./core/watch-timing";
@@ -85,7 +85,7 @@ let defaultOptions = {
   fullStatsAssetsUseLocalUrls: false,
 };
 
-window.PolitePop = function (options = {}) {
+window.PolitePop = async function (options = {}) {
   merge(politePopOptions, defaultOptions, options);
 
   // set up css variables
@@ -93,20 +93,23 @@ window.PolitePop = function (options = {}) {
 
   // make sure stylesheets are added before HTML, so there's not a flash of unstyled content
   let mainStylesheetUrl = politePopOptions.useLocalUrls ? "/v1.2.4-beta/polite-pop.min.css" : "https://cdn.politepop.com/v1.2.4-beta/polite-pop.min.css";
-  loadStylesheet(mainStylesheetUrl, () => {
-    if (politePopOptions.loadFullStatsDisplay) {
-      let circularProgressStylesheet = politePopOptions.fullStatsAssetsUseLocalUrls ? "/demo/circular-progress.css" : "https://cdn.politepop.com/demo/circular-progress.css?d=" + Date.now();
-      loadStylesheet(circularProgressStylesheet, () => {
-        let fullStatsScript = politePopOptions.fullStatsAssetsUseLocalUrls ? "/demo/demo.js" : "https://cdn.politepop.com/demo/demo.js?d=" + Date.now();
-        loadScript(fullStatsScript, () => {
-          PolitePop.fullStatsDisplay.init(politePopOptions);
-          finishPolitePopInit({politePopOptions});
-        });
-      });
-    } else {
-      finishPolitePopInit({politePopOptions});
-    }
-  });
+  let circularProgressStylesheet = politePopOptions.fullStatsAssetsUseLocalUrls ? "/demo/circular-progress.css" : "https://cdn.politepop.com/demo/circular-progress.css";
+  let fullStatsScript = politePopOptions.fullStatsAssetsUseLocalUrls ? "/demo/demo.js" : "https://cdn.politepop.com/demo/demo.js;";
+
+  let assetsToLoad;
+  if (politePopOptions.loadFullStatsDisplay) {
+    assetsToLoad = [mainStylesheetUrl, circularProgressStylesheet, fullStatsScript];
+  } else {
+    assetsToLoad = [mainStylesheetUrl];
+  }
+
+  await loadAssets({links: assetsToLoad, debug: politePopOptions.debug});
+
+  if (politePopOptions.loadFullStatsDisplay) {
+    PolitePop.fullStatsDisplay.init(politePopOptions);
+  }
+
+  finishPolitePopInit({politePopOptions});
 }
 
 Object.assign(window.PolitePop, {
@@ -130,7 +133,7 @@ Object.assign(window.PolitePop, {
   onPopped: getEventCallbackCreator("onPopped")
 });
 
-function finishPolitePopInit ({politePopOptions}) {
+async function finishPolitePopInit ({politePopOptions}) {
   let politePopLastSeenString = localStorage.getItem("POLITE_POP_LAST_SEEN_DATE");
   if (politePopLastSeenString) {
     let politePopLastSeenMs = parseInt(politePopLastSeenString);
@@ -166,7 +169,8 @@ function finishPolitePopInit ({politePopOptions}) {
   }
 
   if (politePopOptions.character.toLowerCase() === "hedgehog") {
-    loadStylesheet(politePopOptions.useLocalUrls ? "/v1.2.4-beta/hedgehog.min.css" : "https://cdn.politepop.com/v1.2.4-beta/hedgehog.min.css");
+    let hedgieStylesheet = politePopOptions.useLocalUrls ? "/v1.2.4-beta/hedgehog.min.css" : "https://cdn.politepop.com/v1.2.4-beta/hedgehog.min.css";
+    await loadAsset({link: hedgieStylesheet});
 
     if (politePopOptions.debug) {
       console.log("Hedgehog character enabled! 🦔");

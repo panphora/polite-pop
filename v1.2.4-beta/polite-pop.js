@@ -748,8 +748,8 @@
   var import_lodash = __toESM(require_lodash());
 
   // src/html/modal.js
-  function html({ modalHtml, modalSubscribeButtonText }) {
-    return `<div class="polite-pop polite-pop__modal" id="polite-modal" aria-hidden="true">
+  function html({ modalHtml, modalSubscribeButtonText, modalShowNameField }) {
+    return `<div class="polite-pop polite-pop__modal ${modalShowNameField ? "" : "polite-pop__modal--no-name-field"}" id="polite-modal" aria-hidden="true">
   <div class="polite-pop__modal-overlay" tabindex="-1" data-micromodal-close>
     <div class="polite-pop__modal-container" role="dialog" aria-modal="true">
       <div class="polite-pop__modal-hedgie">
@@ -762,13 +762,13 @@
         </div>
         <form class="polite-pop__modal-form">
           <div class="polite-pop__modal-inputs">
-            <div class="polite-pop__modal-input-container polite-pop__modal-input-container--name">
+            ${modalShowNameField ? `<div class="polite-pop__modal-input-container polite-pop__modal-input-container--name">
               <input id="polite-pop--first-name" class="polite-pop__modal-input" type="text" placeholder="First name" spellcheck="false" required>
               <label for="polite-pop--first-name" class="polite-pop__modal-input-label">First name</label>
-            </div>
+            </div>` : ""}
             <div class="polite-pop__modal-input-container polite-pop__modal-input-container--email">
-              <input id="polite-pop--email" class="polite-pop__modal-input" type="email" placeholder="Email" required>
-              <label for="polite-pop--email" class="polite-pop__modal-input-label">Email</label>
+              <input id="polite-pop--email" class="polite-pop__modal-input" type="email" placeholder="${modalShowNameField ? "Email" : "Your Email"}" required>
+              <label for="polite-pop--email" class="polite-pop__modal-input-label">${modalShowNameField ? "Email" : "Your Email"}</label>
             </div>
           </div>
           <div class="polite-pop__modal-button-container">
@@ -860,10 +860,12 @@
 
   // src/utils/set-styles.js
   function setStyles({ styles }) {
+    let stylesString = "";
     Object.entries(styles).forEach(([optionName, value]) => {
       let propName = "--polite-pop-" + dashCase(optionName);
-      document.documentElement.style.setProperty(propName, value);
+      stylesString += propName + ": " + value + ";";
     });
+    document.head.insertAdjacentHTML("beforeend", "<style class='polite-pop--css-variables'>:root {" + stylesString + "}</style>");
   }
   function dashCase(camelCaseText) {
     return camelCaseText.replace(/[A-Z]/g, (m) => "-" + m.toLowerCase());
@@ -1105,25 +1107,41 @@
   }
 
   // src/utils/async-assets.js
-  function loadStylesheet(link, callback) {
-    let stylesheetElem = document.createElement("link");
-    stylesheetElem.rel = "stylesheet";
-    stylesheetElem.href = link;
-    document.head.appendChild(stylesheetElem);
-    stylesheetElem.addEventListener("load", () => {
-      if (callback) {
-        callback();
+  function loadAssets({ links, debug }) {
+    return Promise.all(links.map((link) => loadAsset({ link, debug })));
+  }
+  function loadAsset({ link, debug }) {
+    if (link.endsWith(".js")) {
+      return loadScript({ link, debug });
+    } else if (link.endsWith(".css")) {
+      return loadStylesheet({ link, debug });
+    } else {
+      if (debug) {
+        console.error("Asset doesn't end with .js or .css:", link);
       }
+    }
+  }
+  function loadStylesheet({ link, debug }) {
+    return new Promise((resolve, reject) => {
+      let stylesheetElem = document.createElement("link");
+      let randomQueryParam = debug ? "?d=" + Date.now() : "";
+      stylesheetElem.rel = "stylesheet";
+      stylesheetElem.href = link + randomQueryParam;
+      document.head.appendChild(stylesheetElem);
+      stylesheetElem.addEventListener("load", () => {
+        resolve();
+      });
     });
   }
-  function loadScript(link, callback) {
-    let scriptElem = document.createElement("script");
-    scriptElem.setAttribute("src", link);
-    document.head.appendChild(scriptElem);
-    scriptElem.addEventListener("load", () => {
-      if (callback) {
-        callback();
-      }
+  function loadScript({ link, debug }) {
+    return new Promise((resolve, reject) => {
+      let scriptElem = document.createElement("script");
+      let randomQueryParam = debug ? "?d=" + Date.now() : "";
+      scriptElem.setAttribute("src", link + randomQueryParam);
+      document.head.appendChild(scriptElem);
+      scriptElem.addEventListener("load", () => {
+        resolve();
+      });
     });
   }
 
@@ -1768,24 +1786,23 @@
     fullStatsDisplayOptions: {},
     fullStatsAssetsUseLocalUrls: false
   };
-  window.PolitePop = function(options = {}) {
+  window.PolitePop = async function(options = {}) {
     (0, import_lodash.default)(politePopOptions, defaultOptions, options);
     setStyles(politePopOptions);
     let mainStylesheetUrl = politePopOptions.useLocalUrls ? "/v1.2.4-beta/polite-pop.min.css" : "https://cdn.politepop.com/v1.2.4-beta/polite-pop.min.css";
-    loadStylesheet(mainStylesheetUrl, () => {
-      if (politePopOptions.loadFullStatsDisplay) {
-        let circularProgressStylesheet = politePopOptions.fullStatsAssetsUseLocalUrls ? "/demo/circular-progress.css" : "https://cdn.politepop.com/demo/circular-progress.css?d=" + Date.now();
-        loadStylesheet(circularProgressStylesheet, () => {
-          let fullStatsScript = politePopOptions.fullStatsAssetsUseLocalUrls ? "/demo/demo.js" : "https://cdn.politepop.com/demo/demo.js?d=" + Date.now();
-          loadScript(fullStatsScript, () => {
-            PolitePop.fullStatsDisplay.init(politePopOptions);
-            finishPolitePopInit({ politePopOptions });
-          });
-        });
-      } else {
-        finishPolitePopInit({ politePopOptions });
-      }
-    });
+    let circularProgressStylesheet = politePopOptions.fullStatsAssetsUseLocalUrls ? "/demo/circular-progress.css" : "https://cdn.politepop.com/demo/circular-progress.css";
+    let fullStatsScript = politePopOptions.fullStatsAssetsUseLocalUrls ? "/demo/demo.js" : "https://cdn.politepop.com/demo/demo.js;";
+    let assetsToLoad;
+    if (politePopOptions.loadFullStatsDisplay) {
+      assetsToLoad = [mainStylesheetUrl, circularProgressStylesheet, fullStatsScript];
+    } else {
+      assetsToLoad = [mainStylesheetUrl];
+    }
+    await loadAssets({ links: assetsToLoad, debug: politePopOptions.debug });
+    if (politePopOptions.loadFullStatsDisplay) {
+      PolitePop.fullStatsDisplay.init(politePopOptions);
+    }
+    finishPolitePopInit({ politePopOptions });
   };
   Object.assign(window.PolitePop, {
     toastNotification,
@@ -1807,7 +1824,7 @@
     onScrollDistanceInPixelsRequirementMet: getEventCallbackCreator("onScrollDistanceInPixelsRequirementMet"),
     onPopped: getEventCallbackCreator("onPopped")
   });
-  function finishPolitePopInit({ politePopOptions: politePopOptions2 }) {
+  async function finishPolitePopInit({ politePopOptions: politePopOptions2 }) {
     let politePopLastSeenString = localStorage.getItem("POLITE_POP_LAST_SEEN_DATE");
     if (politePopLastSeenString) {
       let politePopLastSeenMs = parseInt(politePopLastSeenString);
@@ -1838,7 +1855,8 @@ Run PolitePop.reset() to reset it.`);
       });
     }
     if (politePopOptions2.character.toLowerCase() === "hedgehog") {
-      loadStylesheet(politePopOptions2.useLocalUrls ? "/v1.2.4-beta/hedgehog.min.css" : "https://cdn.politepop.com/v1.2.4-beta/hedgehog.min.css");
+      let hedgieStylesheet = politePopOptions2.useLocalUrls ? "/v1.2.4-beta/hedgehog.min.css" : "https://cdn.politepop.com/v1.2.4-beta/hedgehog.min.css";
+      await loadAsset({ link: hedgieStylesheet });
       if (politePopOptions2.debug) {
         console.log("Hedgehog character enabled! \u{1F994}");
       }

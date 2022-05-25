@@ -8,6 +8,10 @@
   text-shadow: var(--polite-pop-modal-text-shadow);
 }
 
+.polite-pop__modal.polite-pop__modal--no-name-field .polite-pop__modal-input-container--email {
+  width: 100%;
+}
+
 .polite-pop__modal-hedgie {
   display: none;
 }

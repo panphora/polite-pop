@@ -1,8 +1,10 @@
 export default function setStyles ({styles}) {
+  let stylesString = "";
   Object.entries(styles).forEach(([optionName, value]) => {
     let propName = "--polite-pop-" + dashCase(optionName);
-    document.documentElement.style.setProperty(propName, value);
+    stylesString += propName + ": " + value + ";";
   });
+  document.head.insertAdjacentHTML("beforeend", "<style class='polite-pop--css-variables'>:root {" + stylesString + "}</style>");
 }
 
 function dashCase (camelCaseText) {
