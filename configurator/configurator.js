@@ -137,6 +137,8 @@ function generateStyleOptionSection ({title, hint, optionName, value, index}) {
 </div>`;
 }
 
+// this is all hacky...
+// should be handled by calling a function on Polite Pop to re-initialize an option
 function whenOptionChanges ({name, value, elem}) {
   if (name === "character") {
     if (value === "none") {
@@ -145,6 +147,24 @@ function whenOptionChanges ({name, value, elem}) {
     } else {
       document.querySelectorAll(".polite-pop__pop-hedgie-row").forEach(el => el.style.display = "");
       document.querySelectorAll(".polite-pop__modal-hedgie").forEach(el => el.style.display = "");
+    }
+  }
+
+  if (name === "modalShowNameField") {
+    if (value === "false") {
+      document.querySelectorAll(".polite-pop__modal").forEach(el => el.classList.add("polite-pop__modal--no-name-field"));
+      document.querySelectorAll(".polite-pop__modal-input-container--name").forEach(el => el.required = false);
+      document.querySelectorAll(".polite-pop__modal-input-container--email").forEach(el => {
+        el.querySelector("input").placeholder = "Your Email";
+        el.querySelector("label").innerText = "Your Email";
+      });
+    } else {
+      document.querySelectorAll(".polite-pop__modal").forEach(el => el.classList.remove("polite-pop__modal--no-name-field"));
+      document.querySelectorAll(".polite-pop__modal-input-container--name").forEach(el => el.required = true);
+      document.querySelectorAll(".polite-pop__modal-input-container--email").forEach(el => {
+        el.querySelector("input").placeholder = "Email";
+        el.querySelector("label").innerText = "Email";
+      });
     }
   }
 }

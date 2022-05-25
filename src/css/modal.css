@@ -12,6 +12,10 @@
   width: 100%;
 }
 
+.polite-pop__modal.polite-pop__modal--no-name-field .polite-pop__modal-input-container--name {
+  display: none;
+}
+
 .polite-pop__modal-hedgie {
   display: none;
 }
