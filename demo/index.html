@@ -7,6 +7,25 @@
     <link rel="icon" href="https://fav.farm/💌" />
     <link rel="stylesheet" type="text/css" href="/v1.2.4-beta/polite-pop.min.css?v=15">
     <link rel="stylesheet" type="text/css" href="/demo/demo.css?v=15" />
+    <script>
+      let politeScript = document.createElement("script"); 
+      politeScript.src = "/v1.2.4-beta/polite-pop.min.js";
+      politeScript.onload = () => {
+        PolitePop({
+          debug: true,
+          useLocalUrls: true,
+          loadFullStatsDisplay: true,
+          fullStatsAssetsUseLocalUrls: true,
+          fullStatsDisplayOptions: {
+            allowArrowKeysBypass: true,
+            addFormSubmissionWontSubscribeNote: true,
+            showPolitePopLogo: true
+          },
+          modalHtml: `<h2>Go <em>beyond</em> social newsfeeds and explore the wild, undiscovered web.</h2><p>Join my weekly newsletter where you’ll see:</p><ul><li>Evolving ideas in techno-spirituality</li><li>Life-affirming art that will help you grow</li><li>New ways of communicating on the web</li></ul><p>My mission is to make the web more fun<em>!</em> 🤪</p>`
+        });
+      }
+      document.head.append(politeScript);
+    </script>
   </head>
   <body>
     <div class="container">
@@ -160,20 +179,5 @@
       <p>Only then can you stay focused on the big picture &mdash; the overall journey &mdash; and continue on even if everything doesn’t go exactly as planned. </p>
       <p>Something that can help a lot with this is to have a group of people (or at least one person) who you can show your writing to ahead of publishing it. This will slow you down and give you much needed perspective &mdash; a small, slow space to be vulnerable before you expose your inner world to the wider world.</p>
     </div>
-    <script src="/v1.2.4-beta/polite-pop.min.js?v=15"></script>
-    <script>
-      PolitePop({
-        debug: true,
-        useLocalUrls: true,
-        loadFullStatsDisplay: true,
-        fullStatsAssetsUseLocalUrls: true,
-        fullStatsDisplayOptions: {
-          allowArrowKeysBypass: true,
-          addFormSubmissionWontSubscribeNote: true,
-          showPolitePopLogo: true
-        },
-        modalHtml: `<h2>Go <em>beyond</em> social newsfeeds and explore the wild, undiscovered web.</h2><p>Join my weekly newsletter where you’ll see:</p><ul><li>Evolving ideas in techno-spirituality</li><li>Life-affirming art that will help you grow</li><li>New ways of communicating on the web</li></ul><p>My mission is to make the web more fun<em>!</em> 🤪</p>`
-      });
-    </script>
   </body>
 </html>

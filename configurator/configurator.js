@@ -184,12 +184,18 @@ function generateAndInsertCode () {
 
 }
 
+// <script>
+//   let politeScript = document.createElement("script"); 
+//   politeScript.src = "https://cdn.politepop.com/v1.2.4-beta/polite-pop.min.js";
+//   politeScript.onload = () => {
+//     PolitePop();
+//   }
+//   document.head.append(politeScript);
+// </script>
+
 // gets the code that will be inserted into the copy code area
 function generateCode () {
-  let politePopScript = `&lt;script src="https://cdn.politepop.com/v1.2.4-beta/polite-pop.min.js"&gt;&lt;/script&gt;`;
-
   let finalOptions = getGeneratedOptions();
-
   let optionsJson = JSON.stringify(finalOptions, null, 2);
   // remove double quotes from property names
   let optionsNoQuotes = optionsJson.replace(/"([^"]+)":/g, '$1:');
@@ -197,10 +203,16 @@ function generateCode () {
   if (optionsNoQuotes === "{}") {
     optionsNoQuotes = "";
   }
-  let inlineOptions = indentString(`PolitePop(${optionsNoQuotes});`);
+  let inlineOptions = indentString(`PolitePop(${optionsNoQuotes});`, 4);
 
-  let scriptWithInline = `&lt;script&gt;\n${inlineOptions}\n&lt;/script&gt;`;
-  return politePopScript + "\n" + scriptWithInline;
+  return escapeHTML(`<script>
+  let politeScript = document.createElement("script"); 
+  politeScript.src = "https://cdn.politepop.com/v1.2.4-beta/polite-pop.min.js";
+  politeScript.onload = () => {
+${inlineOptions}
+  }
+  document.head.append(politeScript);
+</script>`);
 }
 
 // gets the right values
