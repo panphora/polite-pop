@@ -55,12 +55,22 @@ function getSubscribeFunction (signupFormAction) {
 }
 
 function addSubscriberToConvertKit ({firstName, email, signupFormAction, onSuccess, onError}) {
+  let subscriberData = {};
+
+  if (firstName) {
+    subscriberData["first_name"] = firstName;
+  }
+
+  if (email) {
+    subscriberData["email_address"] = email;
+  } else {
+    onError({error: "No email"});
+    return;
+  }
+
   fetch(signupFormAction, {
     method: "POST",
-    body: JSON.stringify({
-      "first_name": firstName,
-      "email_address": email
-    }),
+    body: JSON.stringify(subscriberData),
     headers: {
       "Accept": "application/json",
       "Content-Type": "application/json"
@@ -71,7 +81,9 @@ function addSubscriberToConvertKit ({firstName, email, signupFormAction, onSucce
     if (res.status === "success") {
       onSuccess(res);
     } else {
-      onError(res); // TIP: trigger an "invalid email" error if res.errors.fields.includes("email_address")
+      // TIP for ConvertKit: 
+      // trigger an "invalid email" error if res.errors.fields.includes("email_address")
+      onError(res); 
     }
   })
   .catch(err => {
@@ -83,8 +95,18 @@ function addSubscriberToMailChimp ({firstName, email, signupFormAction, onSucces
   // Get url for mailchimp
   let url = (signupFormAction || "").replace('/post?', '/post-json?');
 
-  // add email and first name
-  url += `&EMAIL=${encodeURIComponent(email)}&FNAME=${encodeURIComponent(firstName)}`;
+  // add first name
+  if (firstName) {
+    url += `&FNAME=${encodeURIComponent(firstName)}`;
+  }
+
+  // add email
+  if (email) {
+    url += `&EMAIL=${encodeURIComponent(email)}`;
+  } else {
+    onError({error: "No email"});
+    return;
+  }
 
   // Create & add post script to the DOM
   let script = document.createElement('script');

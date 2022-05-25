@@ -29,9 +29,6 @@ import initWatchSubmitModalForm from "./core/watch-submit-modal-form";
 let politePopOptions = {};
 let defaultOptions = {
   debug: false,
-  loadFullStatsDisplay: false,
-  fullStatsDisplayOptions: {},
-  fullStatsAssetsUseLocalUrls: false,
   useLocalUrls: false,
   character: "hedgehog", // more coming soon!
   politePopEnabled: true, // not supported (yet!)
@@ -49,6 +46,7 @@ let defaultOptions = {
   exitIntentPopScrollPercentageRequired: 0,
   exitIntentPopTimeInSecondsRequired: 10,
   modalHtml: "<p>Go beyond social newsfeeds and explore the wild, undiscovered web.</p><p>Join my weekly newsletter where you’ll see:</p><ul><li>Evolving ideas in techno-spirituality</li><li>Life-affirming art that will help you grow</li><li>New ways of communicating on the web</li></ul><p>My mission is to make the web more fun<em>!</em> 🤪</p>",
+  modalShowNameField: true,
   modalSubscribeButtonText: "Subscribe",
   signupFormAction: "",
   newEmailSignupSuccessMessage: "Success! You signed up! 🎉",
@@ -81,7 +79,10 @@ let defaultOptions = {
     modalSubscribeButtonHoverBackground: "linear-gradient(180deg, #F768AF 0%, #F2499C 15.55%, #F2499C 100%)",
     modalSubscribeButtonTextShadow: "0 1px 2px rgba(156, 21, 88, .75)",
     modalOverlayBackground: "rgba(0,0,0,0.65)",
-  }
+  },
+  loadFullStatsDisplay: false,
+  fullStatsDisplayOptions: {},
+  fullStatsAssetsUseLocalUrls: false,
 };
 
 window.PolitePop = function (options = {}) {

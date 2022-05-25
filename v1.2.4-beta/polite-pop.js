@@ -1624,12 +1624,19 @@
     }
   }
   function addSubscriberToConvertKit({ firstName, email, signupFormAction, onSuccess, onError }) {
+    let subscriberData = {};
+    if (firstName) {
+      subscriberData["first_name"] = firstName;
+    }
+    if (email) {
+      subscriberData["email_address"] = email;
+    } else {
+      onError({ error: "No email" });
+      return;
+    }
     fetch(signupFormAction, {
       method: "POST",
-      body: JSON.stringify({
-        "first_name": firstName,
-        "email_address": email
-      }),
+      body: JSON.stringify(subscriberData),
       headers: {
         "Accept": "application/json",
         "Content-Type": "application/json"
@@ -1646,7 +1653,15 @@
   }
   function addSubscriberToMailChimp({ firstName, email, signupFormAction, onSuccess, onError }) {
     let url = (signupFormAction || "").replace("/post?", "/post-json?");
-    url += `&EMAIL=${encodeURIComponent(email)}&FNAME=${encodeURIComponent(firstName)}`;
+    if (firstName) {
+      url += `&FNAME=${encodeURIComponent(firstName)}`;
+    }
+    if (email) {
+      url += `&EMAIL=${encodeURIComponent(email)}`;
+    } else {
+      onError({ error: "No email" });
+      return;
+    }
     let script = document.createElement("script");
     script.src = url + "&c=politePopMailchimpCallback";
     document.body.appendChild(script);
@@ -1672,8 +1687,10 @@
       event.preventDefault();
       micromodal_es_default.close("polite-modal");
       let formElem = event.currentTarget;
-      let firstName = formElem.querySelector("#polite-pop--first-name").value;
-      let email = formElem.querySelector("#polite-pop--email").value;
+      let firstNameInputElem = formElem.querySelector("#polite-pop--first-name");
+      let emailInputElem = formElem.querySelector("#polite-pop--email");
+      let firstName = firstNameInputElem ? firstNameInputElem.value : "";
+      let email = emailInputElem ? emailInputElem.value : "";
       if (typeof signupFormAction === "string" && signupFormAction.length > 4) {
         sendToEmailPlatform({
           signupFormAction,
@@ -1697,9 +1714,6 @@
   var politePopOptions = {};
   var defaultOptions = {
     debug: false,
-    loadFullStatsDisplay: false,
-    fullStatsDisplayOptions: {},
-    fullStatsAssetsUseLocalUrls: false,
     useLocalUrls: false,
     character: "hedgehog",
     politePopEnabled: true,
@@ -1717,6 +1731,7 @@
     exitIntentPopScrollPercentageRequired: 0,
     exitIntentPopTimeInSecondsRequired: 10,
     modalHtml: "<p>Go beyond social newsfeeds and explore the wild, undiscovered web.</p><p>Join my weekly newsletter where you\u2019ll see:</p><ul><li>Evolving ideas in techno-spirituality</li><li>Life-affirming art that will help you grow</li><li>New ways of communicating on the web</li></ul><p>My mission is to make the web more fun<em>!</em> \u{1F92A}</p>",
+    modalShowNameField: true,
     modalSubscribeButtonText: "Subscribe",
     signupFormAction: "",
     newEmailSignupSuccessMessage: "Success! You signed up! \u{1F389}",
@@ -1748,7 +1763,10 @@
       modalSubscribeButtonHoverBackground: "linear-gradient(180deg, #F768AF 0%, #F2499C 15.55%, #F2499C 100%)",
       modalSubscribeButtonTextShadow: "0 1px 2px rgba(156, 21, 88, .75)",
       modalOverlayBackground: "rgba(0,0,0,0.65)"
-    }
+    },
+    loadFullStatsDisplay: false,
+    fullStatsDisplayOptions: {},
+    fullStatsAssetsUseLocalUrls: false
   };
   window.PolitePop = function(options = {}) {
     (0, import_lodash.default)(politePopOptions, defaultOptions, options);

@@ -13,8 +13,11 @@ export default function init ({
     MicroModal.close("polite-modal");
 
     let formElem = event.currentTarget;
-    let firstName = formElem.querySelector("#polite-pop--first-name").value;
-    let email = formElem.querySelector("#polite-pop--email").value;
+    let firstNameInputElem = formElem.querySelector("#polite-pop--first-name");
+    let emailInputElem = formElem.querySelector("#polite-pop--email");
+
+    let firstName = firstNameInputElem ? firstNameInputElem.value : "";
+    let email = emailInputElem ? emailInputElem.value : "";
 
     if (typeof signupFormAction === "string" && signupFormAction.length > 4) {
       sendToEmailPlatform({
