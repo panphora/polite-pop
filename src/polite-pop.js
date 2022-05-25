@@ -106,7 +106,7 @@ window.PolitePop = async function (options = {}) {
   await loadAssets({links: assetsToLoad, debug: politePopOptions.debug});
 
   if (politePopOptions.loadFullStatsDisplay) {
-    PolitePop.fullStatsDisplay.init(politePopOptions);
+    callEventCallbacks("onFullStatsScriptLoaded");
   }
 
   finishPolitePopInit({politePopOptions});
@@ -130,7 +130,8 @@ Object.assign(window.PolitePop, {
   onScrollProgress: getEventCallbackCreator("onScrollProgress"),
   onExitIntentRequirementsMet: getEventCallbackCreator("onExitIntentRequirementsMet"),
   onScrollDistanceInPixelsRequirementMet: getEventCallbackCreator("onScrollDistanceInPixelsRequirementMet"),
-  onPopped: getEventCallbackCreator("onPopped")
+  onPopped: getEventCallbackCreator("onPopped"),
+  onFullStatsScriptLoaded: getEventCallbackCreator("onFullStatsScriptLoaded")
 });
 
 async function finishPolitePopInit ({politePopOptions}) {

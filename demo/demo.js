@@ -187,12 +187,14 @@ PolitePop.fullStatsDisplay.circularProgressHtml = function ({
 </div>`;
 }
 
-PolitePop.fullStatsDisplay.init = function({
-  politePopScrollPercentageRequired,
-  politePopTimeInSecondsRequired,
-  minScrollDistanceInPixelsRequired,
-  fullStatsDisplayOptions
-} = {}) {
+PolitePop.fullStatsDisplay.init = function() {
+  let {
+    politePopScrollPercentageRequired,
+    politePopTimeInSecondsRequired,
+    minScrollDistanceInPixelsRequired,
+    fullStatsDisplayOptions
+  } = PolitePop.options;
+
   let {
     addFormSubmissionWontSubscribeNote = false,
     allowArrowKeysBypass = false,
@@ -263,6 +265,8 @@ PolitePop.fullStatsDisplay.init = function({
     PolitePop.fullStatsDisplay.initArrowKeyBypass();
   }
 }
+
+PolitePop.onFullStatsScriptLoaded(PolitePop.fullStatsDisplay.init);
 
 
 

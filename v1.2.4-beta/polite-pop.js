@@ -1800,7 +1800,7 @@
     }
     await loadAssets({ links: assetsToLoad, debug: politePopOptions.debug });
     if (politePopOptions.loadFullStatsDisplay) {
-      PolitePop.fullStatsDisplay.init(politePopOptions);
+      callEventCallbacks("onFullStatsScriptLoaded");
     }
     finishPolitePopInit({ politePopOptions });
   };
@@ -1822,7 +1822,8 @@
     onScrollProgress: getEventCallbackCreator("onScrollProgress"),
     onExitIntentRequirementsMet: getEventCallbackCreator("onExitIntentRequirementsMet"),
     onScrollDistanceInPixelsRequirementMet: getEventCallbackCreator("onScrollDistanceInPixelsRequirementMet"),
-    onPopped: getEventCallbackCreator("onPopped")
+    onPopped: getEventCallbackCreator("onPopped"),
+    onFullStatsScriptLoaded: getEventCallbackCreator("onFullStatsScriptLoaded")
   });
   async function finishPolitePopInit({ politePopOptions: politePopOptions2 }) {
     let politePopLastSeenString = localStorage.getItem("POLITE_POP_LAST_SEEN_DATE");
