@@ -1,5 +1,6 @@
 (function () {
-  let secretDashboardHtml = `<div class="polite-pop polite-pop__modal" id="polite-secret" aria-hidden="true">
+  function getSecretDashboardHtml ({wasSeenRecently} = {}) {
+    return `<div class="polite-pop polite-pop__modal ${wasSeenRecently ? "polite-pop__modal--was-seen-recently" : ""}" id="polite-secret" aria-hidden="true">
   <div class="polite-pop__modal-overlay" tabindex="-1" data-micromodal-close>
     <div class="polite-pop__modal-container" role="dialog" aria-modal="true">
       <div class="polite-pop__modal-content">
@@ -29,26 +30,66 @@
           <div class="polite-secret__show-buttons">
             <div class="polite-secret__show-buttons-heading">Trigger Pop or Modal:</div>
             <div class="polite-secret__show-buttons-row">
-              <button class="polite-secret__button">Show main pop</button>
+              <button class="polite-secret__button polite-secret__button--show-main-pop">Show main pop</button>
             </div>
             <div class="polite-secret__show-buttons-row">
-              <button class="polite-secret__button">Show exit-intent pop</button>
+              <button class="polite-secret__button polite-secret__button--show-exit-intent-pop">Show exit-intent pop</button>
             </div>
             <div class="polite-secret__show-buttons-row">
-              <button class="polite-secret__button">Show modal</button>
+              <button class="polite-secret__button polite-secret__button--show-modal">Show modal</button>
             </div>
           </div>
         </div>
       </div>
     </div>
   </div>
-</div>`;
+</div>`
+};
 
-  document.body.insertAdjacentHTML("beforeend", secretDashboardHtml);
+  let {wasSeenRecently} = PolitePop.getSeenRecentlyInfo(PolitePop.options);
+
+  document.body.insertAdjacentHTML("beforeend", getSecretDashboardHtml({
+    wasSeenRecently
+  }));
 
   MicroModal.show("polite-secret");
 
-  document.querySelector(".polite-secret__button-reset").addEventListener("click", () => {
+  // ----------
+  let resetButton = document.querySelector(".polite-secret__button-reset");
+  let showMainPopButton = document.querySelector(".polite-secret__button--show-main-pop");
+  let showExitIntentPopButton = document.querySelector(".polite-secret__button--show-exit-intent-pop");
+  let showModalButton = document.querySelector(".polite-secret__button--show-modal");
+
+  resetButton.addEventListener("click", () => {
     PolitePop.reset();
   });
+
+  showMainPopButton.addEventListener("click", () => {
+    PolitePop.showMainPop();
+  });
+  showExitIntentPopButton.addEventListener("click", () => {
+    PolitePop.showExitIntentPop();
+  });
+  showModalButton.addEventListener("click", () => {
+    MicroModal.close("polite-secret");
+    PolitePop.showModal();
+  });
+
 })();
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

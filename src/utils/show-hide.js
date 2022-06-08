@@ -51,6 +51,10 @@ export function showModal () {
   MicroModal.show("polite-modal", modalOptions);
 }
 
+export function hideModal () {
+  MicroModal.close("polite-modal");
+}
+
 
 
 

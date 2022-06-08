@@ -17,6 +17,7 @@ export default function watchSecretKeyboardPhrase (callback) {
 
     if (secretPhraseIndex === secretPhrase.length) {
       callback();
+      secretPhraseIndex = 0;
     }
   });
 }

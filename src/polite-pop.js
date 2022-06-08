@@ -23,9 +23,11 @@ import {
 import { 
   showMainPop,
   showExitIntentPop,
-  showModal
+  showModal,
+  hideModal
 } from "./utils/show-hide";
 import watchSecretKeyboardPhrase from "./utils/secret-dashboard";
+import getSeenRecentlyInfo from "./utils/seen-recently";
 
 import initWatchTiming from "./core/watch-timing";
 import initWatchPopEvents from "./core/watch-pop-events";
@@ -115,12 +117,6 @@ window.PolitePop = async function (options = {}) {
     callEventCallbacks("onFullStatsScriptLoaded");
   }
 
-  // watch for secret keyboard phrase
-  watchSecretKeyboardPhrase(() => {
-    let secretDashboardScript = politePopOptions.useLocalUrls ? "/secret/dashboard.js" : "https://cdn.politepop.com/secret/dashboard.js";
-    loadAsset({link: secretDashboardScript});
-  });
-
   finishPolitePopInit({politePopOptions});
 }
 
@@ -146,24 +142,26 @@ Object.assign(window.PolitePop, {
   onFullStatsScriptLoaded: getEventCallbackCreator("onFullStatsScriptLoaded"),
   showMainPop: showMainPop,
   showExitIntentPop: showExitIntentPop,
-  showModal: showModal
+  showModal: showModal,
+  getSeenRecentlyInfo: getSeenRecentlyInfo
 });
 
 async function finishPolitePopInit ({politePopOptions}) {
-  let politePopLastSeenString = localStorage.getItem("POLITE_POP_LAST_SEEN_DATE");
-  if (politePopLastSeenString) {
-    let politePopLastSeenMs = parseInt(politePopLastSeenString);
-    let dayMs = 86400000;
-    // is time between now and when Polite Pop was last seen within `daysToWaitBeforeDisplayingAgain`
-    let wasPolitePopSeenRecently = Date.now() - politePopLastSeenMs < (dayMs * politePopOptions.daysToWaitBeforeDisplayingAgain);
-    if (wasPolitePopSeenRecently) {
-      callEventCallbacks("onPopSeenRecently");
+  // watch for secret keyboard phrase
+  watchSecretKeyboardPhrase(() => {
+    let secretDashboardScript = politePopOptions.useLocalUrls ? "/secret/dashboard.js" : "https://cdn.politepop.com/secret/dashboard.js";
+    loadAsset({link: secretDashboardScript});
+  });
 
-      if (politePopOptions.debug) {
-        console.warn(`Polite Pop won't display for ${politePopOptions.daysToWaitBeforeDisplayingAgain} more days\n\nRun PolitePop.reset() to reset it.`);
-      }
-      return;
+  let {wasSeenRecently, hoursBeforeCanAppearAgain} = getSeenRecentlyInfo(politePopOptions);
+  if (wasSeenRecently) {
+    callEventCallbacks("onPopSeenRecently");
+
+    if (politePopOptions.debug) {
+      console.warn(`Polite Pop won't display for ${hoursBeforeCanAppearAgain} more hours\n\nRun PolitePop.reset() to reset it.`);
     }
+
+    return;
   }
 
   if (isBelowMinScreenWidth(politePopOptions)) {

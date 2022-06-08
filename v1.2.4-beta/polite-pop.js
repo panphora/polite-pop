@@ -1198,8 +1198,36 @@
       }
       if (secretPhraseIndex === secretPhrase.length) {
         callback();
+        secretPhraseIndex = 0;
       }
     });
+  }
+
+  // src/utils/seen-recently.js
+  function getSeenRecentlyInfo({ daysToWaitBeforeDisplayingAgain }) {
+    let wasSeenRecently = false;
+    let timeBeforeCanAppearAgainMs = void 0;
+    let hoursBeforeCanAppearAgain = void 0;
+    let daysBeforeCanAppearAgain = void 0;
+    let politePopLastSeenString = localStorage.getItem("POLITE_POP_LAST_SEEN_DATE");
+    if (politePopLastSeenString) {
+      let politePopLastSeenMs = parseInt(politePopLastSeenString);
+      let dayMs = 864e5;
+      let daysToWaitMs = dayMs * daysToWaitBeforeDisplayingAgain;
+      let timeSinceLastSeenMs = Date.now() - politePopLastSeenMs;
+      wasSeenRecently = timeSinceLastSeenMs < daysToWaitMs;
+      if (wasSeenRecently) {
+        timeBeforeCanAppearAgainMs = daysToWaitMs - timeSinceLastSeenMs;
+        hoursBeforeCanAppearAgain = Math.ceil(timeBeforeCanAppearAgainMs / 36e5);
+        daysBeforeCanAppearAgain = Math.ceil(hoursBeforeCanAppearAgain / 24);
+      }
+    }
+    return {
+      wasSeenRecently,
+      timeBeforeCanAppearAgainMs,
+      hoursBeforeCanAppearAgain,
+      daysBeforeCanAppearAgain
+    };
   }
 
   // src/utils/update-loop.js
@@ -1825,10 +1853,6 @@
     if (politePopOptions.loadFullStatsDisplay) {
       callEventCallbacks("onFullStatsScriptLoaded");
     }
-    watchSecretKeyboardPhrase(() => {
-      let secretDashboardScript = politePopOptions.useLocalUrls ? "/secret/dashboard.js" : "https://cdn.politepop.com/secret/dashboard.js";
-      loadAsset({ link: secretDashboardScript });
-    });
     finishPolitePopInit({ politePopOptions });
   };
   Object.assign(window.PolitePop, {
@@ -1853,23 +1877,23 @@
     onFullStatsScriptLoaded: getEventCallbackCreator("onFullStatsScriptLoaded"),
     showMainPop,
     showExitIntentPop,
-    showModal
+    showModal,
+    getSeenRecentlyInfo
   });
   async function finishPolitePopInit({ politePopOptions: politePopOptions2 }) {
-    let politePopLastSeenString = localStorage.getItem("POLITE_POP_LAST_SEEN_DATE");
-    if (politePopLastSeenString) {
-      let politePopLastSeenMs = parseInt(politePopLastSeenString);
-      let dayMs = 864e5;
-      let wasPolitePopSeenRecently = Date.now() - politePopLastSeenMs < dayMs * politePopOptions2.daysToWaitBeforeDisplayingAgain;
-      if (wasPolitePopSeenRecently) {
-        callEventCallbacks("onPopSeenRecently");
-        if (politePopOptions2.debug) {
-          console.warn(`Polite Pop won't display for ${politePopOptions2.daysToWaitBeforeDisplayingAgain} more days
+    watchSecretKeyboardPhrase(() => {
+      let secretDashboardScript = politePopOptions2.useLocalUrls ? "/secret/dashboard.js" : "https://cdn.politepop.com/secret/dashboard.js";
+      loadAsset({ link: secretDashboardScript });
+    });
+    let { wasSeenRecently, hoursBeforeCanAppearAgain } = getSeenRecentlyInfo(politePopOptions2);
+    if (wasSeenRecently) {
+      callEventCallbacks("onPopSeenRecently");
+      if (politePopOptions2.debug) {
+        console.warn(`Polite Pop won't display for ${hoursBeforeCanAppearAgain} more hours
 
 Run PolitePop.reset() to reset it.`);
-        }
-        return;
       }
+      return;
     }
     if (isBelowMinScreenWidth(politePopOptions2)) {
       callEventCallbacks("onBelowMinScreenWidth");
