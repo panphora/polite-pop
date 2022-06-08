@@ -1146,6 +1146,16 @@
   }
 
   // src/utils/show-hide.js
+  var modalOptions = {
+    disableScroll: true,
+    onShow: (modal) => {
+      let modalContainer = modal.querySelector(".polite-pop__modal-container");
+      let hedgieElems = modal.querySelectorAll(".polite-pop__modal-hedgie");
+      if (modalContainer.scrollHeight > modalContainer.clientHeight) {
+        hedgieElems.forEach((hedgie) => hedgie.style.display = "none");
+      }
+    }
+  };
   function showMainPop() {
     let mainPopElem = document.querySelector(".polite-pop__pop--main");
     global_variables_default.wasMainPopPopped = true;
@@ -1167,6 +1177,29 @@
   function hideExitIntentPop() {
     let exitIntentPopElem = document.querySelector(".polite-pop__pop--exit-intent.polite-pop__pop--right");
     exitIntentPopElem.classList.remove("animate");
+  }
+  function showModal() {
+    MicroModal.show("polite-modal", modalOptions);
+  }
+
+  // src/utils/secret-dashboard.js
+  function watchSecretKeyboardPhrase(callback) {
+    let secretPhrase = "/polite!/";
+    let secretPhraseIndex = 0;
+    document.addEventListener("keydown", (event) => {
+      let keyPressed = event.key.toLowerCase();
+      if (["shift", "control", "alt", "meta"].includes(keyPressed)) {
+        return;
+      }
+      if (keyPressed === secretPhrase[secretPhraseIndex]) {
+        secretPhraseIndex++;
+      } else {
+        secretPhraseIndex = 0;
+      }
+      if (secretPhraseIndex === secretPhrase.length) {
+        callback();
+      }
+    });
   }
 
   // src/utils/update-loop.js
@@ -1508,19 +1541,9 @@
 
   // src/core/watch-pop-events.js
   function init2() {
-    let modalOptions = {
-      disableScroll: true,
-      onShow: (modal) => {
-        let modalContainer = modal.querySelector(".polite-pop__modal-container");
-        let hedgieElems = modal.querySelectorAll(".polite-pop__modal-hedgie");
-        if (modalContainer.scrollHeight > modalContainer.clientHeight) {
-          hedgieElems.forEach((hedgie) => hedgie.style.display = "none");
-        }
-      }
-    };
     [].forEach.call(document.querySelectorAll(".polite-pop__pop-bubble-button--sure"), function(sureButtonElem) {
       sureButtonElem.addEventListener("click", function(event) {
-        micromodal_es_default.show("polite-modal", modalOptions);
+        showModal();
         hideMainPop();
         hideExitIntentPop();
       });
@@ -1802,6 +1825,10 @@
     if (politePopOptions.loadFullStatsDisplay) {
       callEventCallbacks("onFullStatsScriptLoaded");
     }
+    watchSecretKeyboardPhrase(() => {
+      let secretDashboardScript = politePopOptions.useLocalUrls ? "/secret/dashboard.js" : "https://cdn.politepop.com/secret/dashboard.js";
+      loadAsset({ link: secretDashboardScript });
+    });
     finishPolitePopInit({ politePopOptions });
   };
   Object.assign(window.PolitePop, {
@@ -1823,7 +1850,10 @@
     onExitIntentRequirementsMet: getEventCallbackCreator("onExitIntentRequirementsMet"),
     onScrollDistanceInPixelsRequirementMet: getEventCallbackCreator("onScrollDistanceInPixelsRequirementMet"),
     onPopped: getEventCallbackCreator("onPopped"),
-    onFullStatsScriptLoaded: getEventCallbackCreator("onFullStatsScriptLoaded")
+    onFullStatsScriptLoaded: getEventCallbackCreator("onFullStatsScriptLoaded"),
+    showMainPop,
+    showExitIntentPop,
+    showModal
   });
   async function finishPolitePopInit({ politePopOptions: politePopOptions2 }) {
     let politePopLastSeenString = localStorage.getItem("POLITE_POP_LAST_SEEN_DATE");
@@ -1857,7 +1887,7 @@ Run PolitePop.reset() to reset it.`);
     }
     if (politePopOptions2.character.toLowerCase() === "hedgehog") {
       let hedgieStylesheet = politePopOptions2.useLocalUrls ? "/v1.2.4-beta/hedgehog.min.css" : "https://cdn.politepop.com/v1.2.4-beta/hedgehog.min.css";
-      await loadAsset({ link: hedgieStylesheet });
+      loadAsset({ link: hedgieStylesheet });
       if (politePopOptions2.debug) {
         console.log("Hedgehog character enabled! \u{1F994}");
       }

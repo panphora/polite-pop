@@ -4,28 +4,16 @@ import onExitIntent from "../utils/exit-intent";
 import {
   hideMainPop,
   hideExitIntentPop,
-  showExitIntentPop
+  showExitIntentPop,
+  showModal
 } from "../utils/show-hide";
 
 export default function init () {
-  let modalOptions = {
-    disableScroll: true,
-    onShow: modal => {
-      let modalContainer = modal.querySelector(".polite-pop__modal-container");
-      // includes both the hedgehog and the empty space that balances him out below the modal:
-      let hedgieElems = modal.querySelectorAll(".polite-pop__modal-hedgie");
-
-      // if the modal scrolls, hide the hedgehog and the empty space
-      if (modalContainer.scrollHeight > modalContainer.clientHeight) {
-        hedgieElems.forEach(hedgie => hedgie.style.display = "none");
-      }
-    }
-  };
 
   // show the modal if reader clicks "sure"
   [].forEach.call(document.querySelectorAll(".polite-pop__pop-bubble-button--sure"), function (sureButtonElem) {
     sureButtonElem.addEventListener("click", function (event) {
-      MicroModal.show("polite-modal", modalOptions);
+      showModal();
       hideMainPop();
       hideExitIntentPop();
     });

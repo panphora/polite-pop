@@ -20,6 +20,12 @@ import {
   loadAsset,
   loadAssets
 } from "./utils/async-assets";
+import { 
+  showMainPop,
+  showExitIntentPop,
+  showModal
+} from "./utils/show-hide";
+import watchSecretKeyboardPhrase from "./utils/secret-dashboard";
 
 import initWatchTiming from "./core/watch-timing";
 import initWatchPopEvents from "./core/watch-pop-events";
@@ -109,6 +115,12 @@ window.PolitePop = async function (options = {}) {
     callEventCallbacks("onFullStatsScriptLoaded");
   }
 
+  // watch for secret keyboard phrase
+  watchSecretKeyboardPhrase(() => {
+    let secretDashboardScript = politePopOptions.useLocalUrls ? "/secret/dashboard.js" : "https://cdn.politepop.com/secret/dashboard.js";
+    loadAsset({link: secretDashboardScript});
+  });
+
   finishPolitePopInit({politePopOptions});
 }
 
@@ -131,7 +143,10 @@ Object.assign(window.PolitePop, {
   onExitIntentRequirementsMet: getEventCallbackCreator("onExitIntentRequirementsMet"),
   onScrollDistanceInPixelsRequirementMet: getEventCallbackCreator("onScrollDistanceInPixelsRequirementMet"),
   onPopped: getEventCallbackCreator("onPopped"),
-  onFullStatsScriptLoaded: getEventCallbackCreator("onFullStatsScriptLoaded")
+  onFullStatsScriptLoaded: getEventCallbackCreator("onFullStatsScriptLoaded"),
+  showMainPop: showMainPop,
+  showExitIntentPop: showExitIntentPop,
+  showModal: showModal
 });
 
 async function finishPolitePopInit ({politePopOptions}) {
@@ -171,7 +186,7 @@ async function finishPolitePopInit ({politePopOptions}) {
 
   if (politePopOptions.character.toLowerCase() === "hedgehog") {
     let hedgieStylesheet = politePopOptions.useLocalUrls ? "/v1.2.4-beta/hedgehog.min.css" : "https://cdn.politepop.com/v1.2.4-beta/hedgehog.min.css";
-    await loadAsset({link: hedgieStylesheet});
+    loadAsset({link: hedgieStylesheet});
 
     if (politePopOptions.debug) {
       console.log("Hedgehog character enabled! 🦔");
