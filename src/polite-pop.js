@@ -136,10 +136,13 @@ Object.assign(window.PolitePop, {
   onRendered: getEventCallbackCreator("onRendered"),
   onTimingProgress: getEventCallbackCreator("onTimingProgress"),
   onScrollProgress: getEventCallbackCreator("onScrollProgress"),
+  onExitIntentTimingProgress: getEventCallbackCreator("onTimingProgress"),
+  onExitIntentScrollProgress: getEventCallbackCreator("onScrollProgress"),
   onExitIntentRequirementsMet: getEventCallbackCreator("onExitIntentRequirementsMet"),
   onScrollDistanceInPixelsRequirementMet: getEventCallbackCreator("onScrollDistanceInPixelsRequirementMet"),
   onPopped: getEventCallbackCreator("onPopped"),
   onFullStatsScriptLoaded: getEventCallbackCreator("onFullStatsScriptLoaded"),
+  onSecretKeyboardPhrase: getEventCallbackCreator("onSecretKeyboardPhrase"),
   showMainPop: showMainPop,
   showExitIntentPop: showExitIntentPop,
   showModal: showModal,
@@ -148,9 +151,15 @@ Object.assign(window.PolitePop, {
 
 async function finishPolitePopInit ({politePopOptions}) {
   // watch for secret keyboard phrase
+  let isSecretDashboardScriptLoaded = false;
   watchSecretKeyboardPhrase(() => {
-    let secretDashboardScript = politePopOptions.useLocalUrls ? "/secret/dashboard.js" : "https://cdn.politepop.com/secret/dashboard.js";
-    loadAsset({link: secretDashboardScript});
+    if (!isSecretDashboardScriptLoaded) {
+      let secretDashboardScript = politePopOptions.useLocalUrls ? "/secret/dashboard.js" : "https://cdn.politepop.com/secret/dashboard.js";
+      isSecretDashboardScriptLoaded = true;
+      loadAsset({link: secretDashboardScript});
+    }
+
+    callEventCallbacks("onSecretKeyboardPhrase");
   });
 
   let {wasSeenRecently, hoursBeforeCanAppearAgain} = getSeenRecentlyInfo(politePopOptions);

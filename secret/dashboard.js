@@ -1,6 +1,6 @@
 (function () {
-  function getSecretDashboardHtml ({wasSeenRecently} = {}) {
-    return `<div class="polite-pop polite-pop__modal ${wasSeenRecently ? "polite-pop__modal--was-seen-recently" : ""}" id="polite-secret" aria-hidden="true">
+  function getSecretDashboardHtml () {
+    return `<div class="polite-pop polite-pop__modal" id="polite-secret" aria-hidden="true">
   <div class="polite-pop__modal-overlay" tabindex="-1" data-micromodal-close>
     <div class="polite-pop__modal-container" role="dialog" aria-modal="true">
       <div class="polite-pop__modal-content">
@@ -46,15 +46,9 @@
 </div>`
 };
 
-  let {wasSeenRecently} = PolitePop.getSeenRecentlyInfo(PolitePop.options);
+  document.body.insertAdjacentHTML("beforeend", getSecretDashboardHtml());
 
-  document.body.insertAdjacentHTML("beforeend", getSecretDashboardHtml({
-    wasSeenRecently
-  }));
-
-  MicroModal.show("polite-secret");
-
-  // ----------
+  let secretModal = document.querySelector("#polite-secret");
   let resetButton = document.querySelector(".polite-secret__button-reset");
   let showMainPopButton = document.querySelector(".polite-secret__button--show-main-pop");
   let showExitIntentPopButton = document.querySelector(".polite-secret__button--show-exit-intent-pop");
@@ -67,14 +61,33 @@
   showMainPopButton.addEventListener("click", () => {
     PolitePop.showMainPop();
   });
+
   showExitIntentPopButton.addEventListener("click", () => {
     PolitePop.showExitIntentPop();
   });
+
   showModalButton.addEventListener("click", () => {
     MicroModal.close("polite-secret");
     PolitePop.showModal();
   });
 
+  function triggerSecretModal () {
+    let {wasSeenRecently} = PolitePop.getSeenRecentlyInfo(PolitePop.options);
+
+    if (wasSeenRecently) {
+      secretModal.classList.add("polite-pop__modal--was-seen-recently");
+    } else {
+      secretModal.classList.remove("polite-pop__modal--was-seen-recently");
+    }
+
+    MicroModal.show("polite-secret");
+  }
+
+  PolitePop.onSecretKeyboardPhrase(() => {
+    triggerSecretModal();
+  });
+
+  triggerSecretModal();
 })();
 
 

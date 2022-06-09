@@ -1,5 +1,5 @@
 export default function watchSecretKeyboardPhrase (callback) {
-  let secretPhrase = "/polite!/";
+  let secretPhrase = "/!politepop";
   let secretPhraseIndex = 0;
   document.addEventListener('keydown', event => {
     let keyPressed = event.key.toLowerCase();

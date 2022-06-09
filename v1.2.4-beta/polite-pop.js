@@ -1184,7 +1184,7 @@
 
   // src/utils/secret-dashboard.js
   function watchSecretKeyboardPhrase(callback) {
-    let secretPhrase = "/polite!/";
+    let secretPhrase = "/!politepop";
     let secretPhraseIndex = 0;
     document.addEventListener("keydown", (event) => {
       let keyPressed = event.key.toLowerCase();
@@ -1871,19 +1871,27 @@
     onRendered: getEventCallbackCreator("onRendered"),
     onTimingProgress: getEventCallbackCreator("onTimingProgress"),
     onScrollProgress: getEventCallbackCreator("onScrollProgress"),
+    onExitIntentTimingProgress: getEventCallbackCreator("onTimingProgress"),
+    onExitIntentScrollProgress: getEventCallbackCreator("onScrollProgress"),
     onExitIntentRequirementsMet: getEventCallbackCreator("onExitIntentRequirementsMet"),
     onScrollDistanceInPixelsRequirementMet: getEventCallbackCreator("onScrollDistanceInPixelsRequirementMet"),
     onPopped: getEventCallbackCreator("onPopped"),
     onFullStatsScriptLoaded: getEventCallbackCreator("onFullStatsScriptLoaded"),
+    onSecretKeyboardPhrase: getEventCallbackCreator("onSecretKeyboardPhrase"),
     showMainPop,
     showExitIntentPop,
     showModal,
     getSeenRecentlyInfo
   });
   async function finishPolitePopInit({ politePopOptions: politePopOptions2 }) {
+    let isSecretDashboardScriptLoaded = false;
     watchSecretKeyboardPhrase(() => {
-      let secretDashboardScript = politePopOptions2.useLocalUrls ? "/secret/dashboard.js" : "https://cdn.politepop.com/secret/dashboard.js";
-      loadAsset({ link: secretDashboardScript });
+      if (!isSecretDashboardScriptLoaded) {
+        let secretDashboardScript = politePopOptions2.useLocalUrls ? "/secret/dashboard.js" : "https://cdn.politepop.com/secret/dashboard.js";
+        isSecretDashboardScriptLoaded = true;
+        loadAsset({ link: secretDashboardScript });
+      }
+      callEventCallbacks("onSecretKeyboardPhrase");
     });
     let { wasSeenRecently, hoursBeforeCanAppearAgain } = getSeenRecentlyInfo(politePopOptions2);
     if (wasSeenRecently) {
