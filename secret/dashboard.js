@@ -71,13 +71,14 @@
     PolitePop.showModal();
   });
 
+  PolitePop.onPopped(() => {
+    secretModal.classList.add("polite-pop__modal--was-seen-recently");
+  });
+
   function triggerSecretModal () {
     let {wasSeenRecently} = PolitePop.getSeenRecentlyInfo(PolitePop.options);
-
     if (wasSeenRecently) {
       secretModal.classList.add("polite-pop__modal--was-seen-recently");
-    } else {
-      secretModal.classList.remove("polite-pop__modal--was-seen-recently");
     }
 
     MicroModal.show("polite-secret");
