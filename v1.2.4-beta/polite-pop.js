@@ -1231,18 +1231,25 @@
   }
 
   // src/utils/update-loop.js
-  var timingPercentageProgress = 0;
   function updateTimingProgress({
     totalActiveSecondsOnPage = 0,
     politePopTimeInSecondsRequired,
     exitIntentPopTimeInSecondsRequired
   }) {
-    timingPercentageProgress = Math.min(1, totalActiveSecondsOnPage / politePopTimeInSecondsRequired) * 100;
+    let timingPercentageProgress = 100;
+    if (politePopTimeInSecondsRequired !== 0) {
+      timingPercentageProgress = Math.min(1, totalActiveSecondsOnPage / politePopTimeInSecondsRequired) * 100;
+    }
     let secondsProgress = Math.round(Math.max(0, politePopTimeInSecondsRequired - totalActiveSecondsOnPage));
     callEventCallbacks("onTimingProgress", {
       percentageNum: timingPercentageProgress,
       text: secondsProgress
     });
+    let timingPercentageProgressExitIntent = 100;
+    if (exitIntentPopTimeInSecondsRequired !== 0) {
+      timingPercentageProgressExitIntent = Math.min(1, totalActiveSecondsOnPage / exitIntentPopTimeInSecondsRequired) * 100;
+    }
+    callEventCallbacks("onExitIntentTimingProgress", { percentageNum: timingPercentageProgressExitIntent });
     if (timingPercentageProgress === 100) {
       global_variables_default.timingRequirementMet = true;
     }
@@ -1253,6 +1260,7 @@
   }
   function updateScrollPercentage({
     scrollPercentageRelativeToRequirement = 0,
+    scrollPercentageRelativeToExitIntentRequirement = 0,
     currentScrollPercentageRounded = 0,
     politePopScrollPercentageRequired,
     exitIntentPopScrollPercentageRequired,
@@ -1262,6 +1270,7 @@
       percentageNum: scrollPercentageRelativeToRequirement,
       text: currentScrollPercentageRounded
     });
+    callEventCallbacks("onExitIntentScrollProgress", { percentageNum: scrollPercentageRelativeToExitIntentRequirement });
     let isScrollDistanceInPixelsRequirementMet = window.scrollY >= minScrollDistanceInPixelsRequired;
     if (isScrollDistanceInPixelsRequirementMet && !global_variables_default.scrollDistanceInPixelsRequirementMet) {
       global_variables_default.scrollDistanceInPixelsRequirementMet = true;
@@ -1610,27 +1619,23 @@
     exitIntentPopScrollPercentageRequired,
     minScrollDistanceInPixelsRequired
   }) {
-    function getCurrentScrollPercentage() {
-      let scrollTop = window.scrollY;
-      let docHeight = document.body.offsetHeight;
-      let winHeight = window.innerHeight;
-      let pageBelowViewport = docHeight - scrollTop - winHeight;
-      let scrollPercent = scrollTop / (scrollTop + pageBelowViewport);
-      let scrollPercentRounded = Math.round(scrollPercent * 100);
-      if (isNaN(scrollPercentRounded)) {
-        return 100;
-      } else {
-        return scrollPercentRounded;
-      }
-    }
     let getCurrentScrollPercentageThrottled = throttle(function() {
-      let scrollPercentageRelativeToRequirement = Math.min(100, Math.round(getCurrentScrollPercentage() / politePopScrollPercentageRequired * 100));
-      let currentScrollPercentageRounded = Math.round(getCurrentScrollPercentage());
+      let currentScrollPercentage = getCurrentScrollPercentage();
+      let scrollPercentageRelativeToRequirement = 100;
+      if (politePopScrollPercentageRequired !== 0) {
+        scrollPercentageRelativeToRequirement = Math.min(100, Math.round(currentScrollPercentage / politePopScrollPercentageRequired * 100));
+      }
+      let scrollPercentageRelativeToExitIntentRequirement = 100;
+      if (exitIntentPopScrollPercentageRequired !== 0) {
+        scrollPercentageRelativeToExitIntentRequirement = Math.min(100, Math.round(currentScrollPercentage / exitIntentPopScrollPercentageRequired * 100));
+      }
+      let currentScrollPercentageRounded = Math.round(currentScrollPercentage);
       updateScrollPercentage({
         politePopScrollPercentageRequired,
         exitIntentPopScrollPercentageRequired,
         minScrollDistanceInPixelsRequired,
         scrollPercentageRelativeToRequirement,
+        scrollPercentageRelativeToExitIntentRequirement,
         currentScrollPercentageRounded
       });
       if (global_variables_default.scrollRequirementMet && global_variables_default.timingRequirementMet) {
@@ -1639,6 +1644,19 @@
     }, 50);
     window.addEventListener("scroll", getCurrentScrollPercentageThrottled);
     getCurrentScrollPercentageThrottled();
+  }
+  function getCurrentScrollPercentage() {
+    let scrollTop = window.scrollY;
+    let docHeight = document.body.offsetHeight;
+    let winHeight = window.innerHeight;
+    let pageBelowViewport = docHeight - scrollTop - winHeight;
+    let scrollPercent = scrollTop / (scrollTop + pageBelowViewport);
+    let scrollPercentRounded = Math.round(scrollPercent * 100);
+    if (isNaN(scrollPercentRounded)) {
+      return 100;
+    } else {
+      return scrollPercentRounded;
+    }
   }
 
   // src/utils/email-platform.js
@@ -1871,8 +1889,8 @@
     onRendered: getEventCallbackCreator("onRendered"),
     onTimingProgress: getEventCallbackCreator("onTimingProgress"),
     onScrollProgress: getEventCallbackCreator("onScrollProgress"),
-    onExitIntentTimingProgress: getEventCallbackCreator("onTimingProgress"),
-    onExitIntentScrollProgress: getEventCallbackCreator("onScrollProgress"),
+    onExitIntentTimingProgress: getEventCallbackCreator("onExitIntentTimingProgress"),
+    onExitIntentScrollProgress: getEventCallbackCreator("onExitIntentScrollProgress"),
     onExitIntentRequirementsMet: getEventCallbackCreator("onExitIntentRequirementsMet"),
     onScrollDistanceInPixelsRequirementMet: getEventCallbackCreator("onScrollDistanceInPixelsRequirementMet"),
     onPopped: getEventCallbackCreator("onPopped"),

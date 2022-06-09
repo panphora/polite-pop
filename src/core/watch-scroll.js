@@ -7,31 +7,30 @@ export default function init ({
   exitIntentPopScrollPercentageRequired, 
   minScrollDistanceInPixelsRequired
 }) {
-  function getCurrentScrollPercentage () {
-    let scrollTop = window.scrollY;
-    let docHeight = document.body.offsetHeight;
-    let winHeight = window.innerHeight;
-    let pageBelowViewport = docHeight - scrollTop - winHeight;
-    let scrollPercent = scrollTop / (scrollTop + pageBelowViewport);
-    let scrollPercentRounded = Math.round(scrollPercent * 100);
-
-    if (isNaN(scrollPercentRounded)) {
-      return 100;
-    } else {
-      return scrollPercentRounded;
-    }
-  }
-
   let getCurrentScrollPercentageThrottled = throttle(function () {
     // this fills the circular progress bar in the demo
-    let scrollPercentageRelativeToRequirement = Math.min(100, Math.round((getCurrentScrollPercentage() / politePopScrollPercentageRequired) * 100));
+    let currentScrollPercentage = getCurrentScrollPercentage();
+
+    let scrollPercentageRelativeToRequirement = 100;
+    // prevent dividing by 0
+    if (politePopScrollPercentageRequired !== 0) {
+      scrollPercentageRelativeToRequirement = Math.min(100, Math.round((currentScrollPercentage / politePopScrollPercentageRequired) * 100));
+    }
+
+    // prevent dividing by 0
+    let scrollPercentageRelativeToExitIntentRequirement = 100;
+    if (exitIntentPopScrollPercentageRequired !== 0) {
+      scrollPercentageRelativeToExitIntentRequirement = Math.min(100, Math.round((currentScrollPercentage / exitIntentPopScrollPercentageRequired) * 100));
+    }
+
     // this shows the % text inside the progress bar
-    let currentScrollPercentageRounded = Math.round(getCurrentScrollPercentage());
+    let currentScrollPercentageRounded = Math.round(currentScrollPercentage);
     updateScrollPercentage({
       politePopScrollPercentageRequired, 
       exitIntentPopScrollPercentageRequired, 
       minScrollDistanceInPixelsRequired,
-      scrollPercentageRelativeToRequirement, 
+      scrollPercentageRelativeToRequirement,
+      scrollPercentageRelativeToExitIntentRequirement,
       currentScrollPercentageRounded
     });
 
@@ -45,3 +44,19 @@ export default function init ({
   getCurrentScrollPercentageThrottled();
 }
 
+
+
+function getCurrentScrollPercentage () {
+  let scrollTop = window.scrollY;
+  let docHeight = document.body.offsetHeight;
+  let winHeight = window.innerHeight;
+  let pageBelowViewport = docHeight - scrollTop - winHeight;
+  let scrollPercent = scrollTop / (scrollTop + pageBelowViewport);
+  let scrollPercentRounded = Math.round(scrollPercent * 100);
+
+  if (isNaN(scrollPercentRounded)) {
+    return 100;
+  } else {
+    return scrollPercentRounded;
+  }
+}

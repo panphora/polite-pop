@@ -3,19 +3,29 @@ import { showMainPop } from "./show-hide";
 import {callEventCallbacks} from "./event-callbacks";
 
 
-let timingPercentageProgress = 0;
 export function updateTimingProgress ({
   totalActiveSecondsOnPage = 0, 
   politePopTimeInSecondsRequired, 
   exitIntentPopTimeInSecondsRequired
 }) {
-  timingPercentageProgress = Math.min(1, totalActiveSecondsOnPage / politePopTimeInSecondsRequired) * 100;
+  // prevent dividing by 0
+  let timingPercentageProgress = 100;
+  if (politePopTimeInSecondsRequired !== 0) {
+    timingPercentageProgress = Math.min(1, totalActiveSecondsOnPage / politePopTimeInSecondsRequired) * 100;
+  }
   let secondsProgress = Math.round(Math.max(0, politePopTimeInSecondsRequired - totalActiveSecondsOnPage));
 
   callEventCallbacks("onTimingProgress", {
     percentageNum: timingPercentageProgress, 
     text: secondsProgress
   });
+
+  // prevent dividing by 0
+  let timingPercentageProgressExitIntent = 100;
+  if (exitIntentPopTimeInSecondsRequired !== 0) {
+    timingPercentageProgressExitIntent = Math.min(1, totalActiveSecondsOnPage / exitIntentPopTimeInSecondsRequired) * 100;
+  }
+  callEventCallbacks("onExitIntentTimingProgress", {percentageNum: timingPercentageProgressExitIntent});
 
   if (timingPercentageProgress === 100) {    
     globalVariables.timingRequirementMet = true;
@@ -30,16 +40,19 @@ export function updateTimingProgress ({
 
 
 export function updateScrollPercentage ({
-  scrollPercentageRelativeToRequirement = 0, 
-  currentScrollPercentageRounded = 0, 
-  politePopScrollPercentageRequired, 
-  exitIntentPopScrollPercentageRequired, 
+  scrollPercentageRelativeToRequirement = 0,
+  scrollPercentageRelativeToExitIntentRequirement = 0,
+  currentScrollPercentageRounded = 0,
+  politePopScrollPercentageRequired,
+  exitIntentPopScrollPercentageRequired,
   minScrollDistanceInPixelsRequired
 }) {
   callEventCallbacks("onScrollProgress", {
     percentageNum: scrollPercentageRelativeToRequirement, 
     text: currentScrollPercentageRounded
   });
+
+  callEventCallbacks("onExitIntentScrollProgress", { percentageNum: scrollPercentageRelativeToExitIntentRequirement});
 
   let isScrollDistanceInPixelsRequirementMet = window.scrollY >= minScrollDistanceInPixelsRequired;
 
