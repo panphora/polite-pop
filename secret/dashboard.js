@@ -144,14 +144,14 @@
             <div class="polite-secret__stat-column">
               <div class="polite-secret__stat-sub-heading">PROGRESS</div>
               <div class="polite-secret__stat-heading">Main Pop</div>
-              <div><b>Scroll:</b> <span class="polite-secret__main-scroll-progress">15</span>%</div>
-              <div><b>Time:</b> <span class="polite-secret__main-time-progress">15</span>%</div>
+              <div><b>Scroll:</b> <span class="polite-secret__main-scroll-progress">0</span>%</div>
+              <div><b>Time:</b> <span class="polite-secret__main-time-progress">0</span>%</div>
             </div>
             <div class="polite-secret__stat-column">
               <div class="polite-secret__stat-sub-heading">PROGRESS</div>
               <div class="polite-secret__stat-heading">Exit-intent Pop</div>
-              <div><b>Scroll:</b> <span class="polite-secret__exit-scroll-progress">15</span>%</div>
-              <div><b>Time:</b> <span class="polite-secret__exit-time-progress">15</span>%</div>
+              <div><b>Scroll:</b> <span class="polite-secret__exit-scroll-progress">0</span>%</div>
+              <div><b>Time:</b> <span class="polite-secret__exit-time-progress">0</span>%</div>
             </div>
           </div>
           <div class="polite-secret__show-buttons">
@@ -228,12 +228,14 @@
     mainTimeProgressElem.innerText = Math.round(percentageNum);
   });
   PolitePop.onScrollProgress(({percentageNum}) => {
+    console.log("onScrollProgress", percentageNum);
     mainScrollProgressElem.innerText = Math.round(percentageNum);
   });
   PolitePop.onExitIntentTimingProgress(({percentageNum}) => {
     exitTimeProgressElem.innerText = Math.round(percentageNum);
   });
   PolitePop.onExitIntentScrollProgress(({percentageNum}) => {
+    console.log("onExitIntentScrollProgress", percentageNum);
     exitScrollProgressElem.innerText = Math.round(percentageNum);
   });
 })();
