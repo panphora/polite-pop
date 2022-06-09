@@ -228,14 +228,12 @@
     mainTimeProgressElem.innerText = Math.round(percentageNum);
   });
   PolitePop.onScrollProgress(({percentageNum}) => {
-    console.log("onScrollProgress", percentageNum);
     mainScrollProgressElem.innerText = Math.round(percentageNum);
   });
   PolitePop.onExitIntentTimingProgress(({percentageNum}) => {
     exitTimeProgressElem.innerText = Math.round(percentageNum);
   });
   PolitePop.onExitIntentScrollProgress(({percentageNum}) => {
-    console.log("onExitIntentScrollProgress", percentageNum);
     exitScrollProgressElem.innerText = Math.round(percentageNum);
   });
 })();
