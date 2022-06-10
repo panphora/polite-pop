@@ -1,4 +1,3 @@
-let politePopOptionElems = document.querySelectorAll("[data-polite-pop-option]");
 let generatedOptions = {};
 let copyTextSource = document.querySelector(".copy-code-source");
 let truthyPropNames = ["loadFullStatsDisplay", "debug", "modalShowNameField"];
@@ -16,7 +15,7 @@ document.querySelector(".reset-user-data").addEventListener("click", () => {
 function loadSavedUserData () {
   let userData = localLoad("USER_DATA");
 
-  politePopOptionElems.forEach(politePopOptionElem => {
+  document.querySelectorAll("[data-polite-pop-option]").forEach(politePopOptionElem => {
     let optionName = politePopOptionElem.getAttribute("data-polite-pop-option");
     let optionValue = userData[optionName];
 
@@ -29,9 +28,6 @@ function loadSavedUserData () {
     }
   });
 }
-
-loadSavedUserData();
-
 
 
 function escapeHTML (str) {
@@ -87,6 +83,7 @@ PolitePop({
 
 PolitePop.onRendered(() => {
   renderStyleOptions();
+  loadSavedUserData(); // needs to be called after style options are generated
 
   let mainPopElem = document.querySelector(".polite-pop__pop--main");
   let exitIntentPopElem = document.querySelector(".polite-pop__pop--exit-intent");
@@ -133,7 +130,7 @@ PolitePop.onRendered(() => {
 
   // set TEXT CONTENT inside polite pop elements
   // and then call generateCode()
-  politePopOptionElems.forEach(configInputElem => {
+  document.querySelectorAll("[data-polite-pop-option]").forEach(configInputElem => {
     configInputElem.addEventListener("input", event => {
       let optionName = configInputElem.getAttribute("data-polite-pop-option");
 
@@ -290,7 +287,7 @@ ${inlineOptions}
 function getGeneratedOptions () {
   let placeHolderOptions = {styles: {}};
 
-  politePopOptionElems.forEach(politePopOptionElem => {
+  document.querySelectorAll("[data-polite-pop-option]").forEach(politePopOptionElem => {
     let value;
     let optionName = politePopOptionElem.getAttribute("data-polite-pop-option");
     if (politePopOptionElem.classList.contains("quill-editor")) {
