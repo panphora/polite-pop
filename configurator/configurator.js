@@ -19,9 +19,8 @@ function loadSavedUserData () {
   politePopOptionElems.forEach(politePopOptionElem => {
     let optionName = politePopOptionElem.getAttribute("data-polite-pop-option");
     let optionValue = userData[optionName];
-    console.log(optionValue);
 
-    if (optionValue) {
+    if (typeof optionValue !== "undefined" && optionValue !== null) {
       if (politePopOptionElem.classList.contains("quill-editor")) {
         politePopOptionElem.innerHTML = optionValue;
       } else if (["select", "input"].includes(politePopOptionElem.nodeName.toLowerCase())) {
@@ -325,6 +324,8 @@ function getGeneratedOptions () {
 
       // this is used to look up the real value after syntax highlighting happens
       generatedOptions[optionName] = value;
+    } else {
+      delete generatedOptions[optionName];
     }
   });
 
