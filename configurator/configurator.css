@@ -4,6 +4,16 @@ body {
   margin: 8px;
 }
 
+.polite-pop .ocean-wave-button.reset-user-data {
+  float: right;
+  padding-left: 36px;
+  text-align: left;
+  line-height: 1.15;
+}
+.polite-pop .ocean-wave-button.reset-user-data svg {
+  top: 11px;
+}
+
 .configurator.polite-pop {
   max-width: 700px;
   margin: 0 auto;

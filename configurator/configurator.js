@@ -1,6 +1,39 @@
-let copyTextSource = document.querySelector(".copy-code-source");
+let politePopOptionElems = document.querySelectorAll("[data-polite-pop-option]");
 let generatedOptions = {};
+let copyTextSource = document.querySelector(".copy-code-source");
 let truthyPropNames = ["loadFullStatsDisplay", "debug", "modalShowNameField"];
+
+
+
+document.querySelector(".reset-user-data").addEventListener("click", () => {
+  if (confirm("Are you sure you want to delete your currently set options?")) {
+    localSave("USER_DATA", "{}");
+    window.location.reload();
+  }
+});
+
+// LOAD SAVED USER DATA
+function loadSavedUserData () {
+  let userData = localLoad("USER_DATA");
+
+  politePopOptionElems.forEach(politePopOptionElem => {
+    let optionName = politePopOptionElem.getAttribute("data-polite-pop-option");
+    let optionValue = userData[optionName];
+    console.log(optionValue);
+
+    if (optionValue) {
+      if (politePopOptionElem.classList.contains("quill-editor")) {
+        politePopOptionElem.innerHTML = optionValue;
+      } else if (["select", "input"].includes(politePopOptionElem.nodeName.toLowerCase())) {
+        politePopOptionElem.value = optionValue;
+      }
+    }
+  });
+}
+
+loadSavedUserData();
+
+
 
 function escapeHTML (str) {
   return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
@@ -101,7 +134,7 @@ PolitePop.onRendered(() => {
 
   // set TEXT CONTENT inside polite pop elements
   // and then call generateCode()
-  document.querySelectorAll("[data-polite-pop-option]").forEach(configInputElem => {
+  politePopOptionElems.forEach(configInputElem => {
     configInputElem.addEventListener("input", event => {
       let optionName = configInputElem.getAttribute("data-polite-pop-option");
 
@@ -258,7 +291,7 @@ ${inlineOptions}
 function getGeneratedOptions () {
   let placeHolderOptions = {styles: {}};
 
-  document.querySelectorAll("[data-polite-pop-option]").forEach(politePopOptionElem => {
+  politePopOptionElems.forEach(politePopOptionElem => {
     let value;
     let optionName = politePopOptionElem.getAttribute("data-polite-pop-option");
     if (politePopOptionElem.classList.contains("quill-editor")) {
@@ -295,10 +328,12 @@ function getGeneratedOptions () {
     }
   });
 
+  // removes styles object if there are no styles
   if (Object.keys(placeHolderOptions.styles).length === 0) {
     delete placeHolderOptions["styles"];
   }
 
+  localSave("USER_DATA", generatedOptions);
   return placeHolderOptions;
 }
 
@@ -388,7 +423,13 @@ expandableElements.forEach(expandableElement => {
   });
 });
 
+function localSave (name = "", data) {
+  localStorage.setItem("POLITE_POP_DATA" + name, JSON.stringify(data));
+}
 
+function localLoad (name = "") {
+  return JSON.parse(localStorage.getItem("POLITE_POP_DATA" + name) || "{}");
+}
 
 
 
