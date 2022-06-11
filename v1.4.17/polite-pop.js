@@ -1852,15 +1852,14 @@
       modalOverlayBackground: "rgba(0,0,0,0.65)"
     },
     loadFullStatsDisplay: false,
-    fullStatsDisplayOptions: {},
-    fullStatsAssetsUseLocalUrls: false
+    fullStatsDisplayOptions: {}
   };
   window.PolitePop = async function(options = {}) {
     (0, import_lodash.default)(politePopOptions, defaultOptions, options);
     setStyles(politePopOptions);
     let mainStylesheetUrl = politePopOptions.useLocalUrls ? "/v1.4.17/polite-pop.min.css" : "https://cdn.politepop.com/v1.4.17/polite-pop.min.css";
-    let circularProgressStylesheet = politePopOptions.fullStatsAssetsUseLocalUrls ? "/demo/circular-progress.css" : "https://cdn.politepop.com/demo/circular-progress.css";
-    let fullStatsScript = politePopOptions.fullStatsAssetsUseLocalUrls ? "/demo/demo.js" : "https://cdn.politepop.com/demo/demo.js";
+    let circularProgressStylesheet = politePopOptions.useLocalUrls ? "/demo/circular-progress.css" : "https://cdn.politepop.com/demo/circular-progress.css";
+    let fullStatsScript = politePopOptions.useLocalUrls ? "/demo/demo.js" : "https://cdn.politepop.com/demo/demo.js";
     let assetsToLoad;
     if (politePopOptions.loadFullStatsDisplay) {
       assetsToLoad = [mainStylesheetUrl, circularProgressStylesheet, fullStatsScript];
