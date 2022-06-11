@@ -253,7 +253,7 @@ function generateAndInsertCode () {
 
 // <script>
 //   let politeScript = document.createElement("script"); 
-//   politeScript.src = "https://cdn.politepop.com/v1.2.4-beta/polite-pop.min.js";
+//   politeScript.src = "https://cdn.politepop.com/v1.4.17/polite-pop.min.js";
 //   politeScript.onload = () => {
 //     PolitePop();
 //   }
@@ -274,7 +274,7 @@ function generateCode () {
 
   return escapeHTML(`<script>
   let politeScript = document.createElement("script"); 
-  politeScript.src = "https://cdn.politepop.com/v1.2.4-beta/polite-pop.min.js";
+  politeScript.src = "https://cdn.politepop.com/v1.4.17/polite-pop.min.js";
   politeScript.onload = () => {
 ${inlineOptions}
   }

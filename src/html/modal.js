@@ -3,7 +3,7 @@ export default function html ({modalHtml, modalSubscribeButtonText, modalShowNam
   <div class="polite-pop__modal-overlay" tabindex="-1" data-micromodal-close>
     <div class="polite-pop__modal-container" role="dialog" aria-modal="true">
       <div class="polite-pop__modal-hedgie">
-        <img src="https://cdn.politepop.com/v1.2.4-beta/images/hedgie/hug.png">
+        <img src="https://cdn.politepop.com/v1.4.17/images/hedgie/hug.png">
       </div>
       <div class="polite-pop__modal-content">
         <button class="polite-pop__modal-close" aria-label="Close modal" data-micromodal-close></button>

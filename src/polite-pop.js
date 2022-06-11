@@ -100,7 +100,7 @@ window.PolitePop = async function (options = {}) {
   setStyles(politePopOptions);
 
   // make sure stylesheets are added before HTML, so there's not a flash of unstyled content
-  let mainStylesheetUrl = politePopOptions.useLocalUrls ? "/v1.2.4-beta/polite-pop.min.css" : "https://cdn.politepop.com/v1.2.4-beta/polite-pop.min.css";
+  let mainStylesheetUrl = politePopOptions.useLocalUrls ? "/v1.4.17/polite-pop.min.css" : "https://cdn.politepop.com/v1.4.17/polite-pop.min.css";
   let circularProgressStylesheet = politePopOptions.fullStatsAssetsUseLocalUrls ? "/demo/circular-progress.css" : "https://cdn.politepop.com/demo/circular-progress.css";
   let fullStatsScript = politePopOptions.fullStatsAssetsUseLocalUrls ? "/demo/demo.js" : "https://cdn.politepop.com/demo/demo.js";
 
@@ -192,7 +192,7 @@ async function finishPolitePopInit ({politePopOptions}) {
   }
 
   if (politePopOptions.character.toLowerCase() === "hedgehog") {
-    let hedgieStylesheet = politePopOptions.useLocalUrls ? "/v1.2.4-beta/hedgehog.min.css" : "https://cdn.politepop.com/v1.2.4-beta/hedgehog.min.css";
+    let hedgieStylesheet = politePopOptions.useLocalUrls ? "/v1.4.17/hedgehog.min.css" : "https://cdn.politepop.com/v1.4.17/hedgehog.min.css";
     loadAsset({link: hedgieStylesheet});
 
     if (politePopOptions.debug) {
