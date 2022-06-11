@@ -6,6 +6,10 @@ a:hover {
   text-decoration: none;
 }
 
+img {
+  max-width: 100%;
+}
+
 .container {
   font-size: 20px;
   max-width: 690px;
@@ -49,4 +53,14 @@ a:hover {
 .ocean-wave-button--large svg {
   top: 8px;
   left: 11px;
+}
+
+code {
+  padding: 1px 3px 2px;
+  background-color: #233056;
+  font-size: .8em;
+  color: #d9e3f8;
+  font-weight: bold;
+  font-family: Menlo, Consolas, Monaco, Liberation Mono, Lucida Console, monospace;
+  border-radius: 3px;
 }
