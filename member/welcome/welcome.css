@@ -1,0 +1,52 @@
+a {
+  color: #fff;
+}
+
+a:hover {
+  text-decoration: none;
+}
+
+.container {
+  font-size: 20px;
+  max-width: 690px;
+}
+
+.ocean-wave-button {
+  position: relative;
+  display: inline-block;
+  margin-top: 10px;
+  margin-bottom: 4px;
+  padding: 5px 12px 7px 28px;
+  line-height: 1;
+  font-size: 15px;
+  font-weight: bold;
+  font-family: -apple-system, BlinkMacSystemFont, avenir next, avenir, segoe ui, helvetica neue, helvetica, Ubuntu, roboto, noto, arial, sans-serif;
+  color: #fff;
+  background-color: #1a73e8;
+  background: linear-gradient(180deg, #2e81ed, #0c66dc);
+  box-shadow: 1px 1px 3px rgb(0 0 0 / 40%);
+  border-radius: 5px;
+  text-shadow: none;
+  text-decoration: none;
+}
+
+.ocean-wave-button--large {
+  padding: 11px 19px 13px 40px;
+  font-size: 17px;
+}
+
+.ocean-wave-button:hover {
+  background-color: #185abc;
+  background: linear-gradient(180deg, #1353B1, #0C48A0);
+}
+
+.ocean-wave-button svg {
+  position: absolute;
+  top: 3px;
+  left: 6px;
+}
+
+.ocean-wave-button--large svg {
+  top: 8px;
+  left: 11px;
+}
