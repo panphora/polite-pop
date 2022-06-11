@@ -24,7 +24,7 @@ body {
   text-shadow: 1px 1px 1px rgba(0,0,0,.75);
 }
 
-.container h1, .container h2, .container h3 {
+.container h1, .container h2, .container h3, .container h4 {
   margin-top: 1.5em;
   margin-bottom: .75em;
 }
