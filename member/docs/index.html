@@ -13,8 +13,154 @@
       <h2 style="margin-bottom: 0px; color: #A8B7FF;">Technical Docs</h2>
       <h1 style="margin-top: 0;">Polite Pop Documentation</h1>
       <h3 style="color: #fde68a;">How to self-host Polite Pop</h3>
-      <p>Pass in this option to Polite Pop: <code>useLocalUrls: true</code></p>
-      <h3 style="color: #fde68a;">Working with Polite Pop's code</h3>
+      <ol>
+        <li><a href="/member/downloads/polite-pop-self-host-v1.4.17.zip" download>Download the self-hostable package</a></li>
+        <li>Unzip the .zip file</li>
+        <li>Follow the instructions in the <code>README.md</code></li>
+      </ol>
+      <h2 style="color: #A8B7FF;">API Docs:</h2>
+      <h3 style="color: #fde68a;">Polite Pop - Options</h3>
+      <ul>
+        <li>
+          <code>debug</code> boolean
+          <ul>
+            <li>Displays extra info in the console if set to <code>true</code></li>
+          </ul>
+        </li>
+        <li>
+          <code>useLocalUrls</code> boolean
+          <ul>
+            <li>Useful for self-hosting: loads all scripts and CSS locally instead of from the Polite Pop CDN if set to <code>true</code></li>
+          </ul>
+        </li>
+        <li>
+          <code>character</code> string
+          <ul>
+            <li>Two options (for now): "hedgehog" or "none"</li>
+          </ul>
+        </li>
+        <li>
+          <code>politePopHtml</code> string/html
+          <ul>
+            <li>The rendered HTML that appears in the main Polite Pop notice</li>
+          </ul>
+        </li>
+        <li>
+          <code>politePopYesText</code> string
+          <ul>
+            <li>The affirmative button text for the main Polite Pop notice</li>
+          </ul>
+        </li>
+        <li>
+          <code>politePopNoText</code> string
+          <ul>
+            <li>The negative button text for the main Polite Pop notice</li>
+          </ul>
+        </li>
+        <li>
+          <code>politePopScrollPercentageRequired</code> number
+          <ul>
+            <li>The minimum scroll percentage required to trigger the main Polite Pop notice</li>
+          </ul>
+        </li>
+        <li>
+          <code>politePopTimeInSecondsRequired</code> number
+          <ul>
+            <li>The minimum time in seconds required to trigger the main Polite Pop notice</li>
+          </ul>
+        </li>
+        <li>
+          <code>exitIntentPopHtml</code> string/html
+          <ul>
+            <li>The rendered HTML that appears in the exit-intent Polite Pop notice</li>
+          </ul>
+        </li>
+        <li>
+          <code>exitIntentPopYesText</code> string
+          <ul>
+            <li>The affirmative button text for the exit-intent Polite Pop notice</li>
+          </ul>
+        </li>
+        <li>
+          <code>exitIntentPopNoText</code> string
+          <ul>
+            <li>The negative button text for the exit-intent Polite Pop notice</li>
+          </ul>
+        </li>
+        <li>
+          <code>exitIntentPopScrollPercentageRequired</code> number
+          <ul>
+            <li>The minimum scroll percentage required to trigger the exit-intent Polite Pop notice</li>
+          </ul>
+        </li>
+        <li>
+          <code>exitIntentPopTimeInSecondsRequired</code> number
+          <ul>
+            <li>The minimum time in seconds required to trigger the exit-intent Polite Pop notice</li>
+          </ul>
+        </li>
+        <li>
+          <code>modalHtml</code> string/html
+          <ul>
+            <li>The rendered HTML that appears in the Polite Pop modal (i.e. the modal that pops up after a user clicks "Yes" in either the main or exit-intent pop)</li>
+          </ul>
+        </li>
+        <li>
+          <code>modalShowNameField</code> boolean
+          <ul>
+            <li>Will display a name field in the Polite Pop modal in addition to an email field if set to <code>true</code></li>
+          </ul>
+        </li>
+        <li>
+          <code>modalSubscribeButtonText</code> string
+          <ul>
+            <li>The text of the subscribe button in the Polite Pop modal</li>
+          </ul>
+        </li>
+        <li>
+          <code>signupFormAction</code> string/url
+          <ul>
+            <li>Either a Mailchimp or ConvertKit URL endpoint to send new subscribers</li>
+          </ul>
+        </li>
+        <li>
+          <code>newEmailSignupSuccessMessage</code> string
+          <ul>
+            <li>The message to show users after they sign up</li>
+          </ul>
+        </li>
+        <li>
+          <code>newEmailSignupErrorMessage</code> string
+          <ul>
+            <li>The error message to show if there's an issue with signing up a user</li>
+          </ul>
+        </li>
+        <li>
+          <code>daysToWaitBeforeDisplayingAgain</code> number
+          <ul>
+            <li>After Polite Pop appears, it waits 3 days by default before appearing again. You can overwrite that with this option</li>
+          </ul>
+        </li>
+        <li>
+          <code>minScreenWidthInPixelsRequired</code> number
+          <ul>
+            <li>This is set to <code>1000</code> by default to prevent Polite Pop from triggering on mobile, where there's very limited space, but you can set it lower if you want it to appear on smaller screen sizes</li>
+          </ul>
+        </li>
+        <li>
+          <code>minScrollDistanceInPixelsRequired</code> number
+          <ul>
+            <li>Set to <code>500</code> by default, this make it so that, no matter what other options you have set, Polite Pop cannot trigger until at least this many pixels has been scrolled</li>
+          </ul>
+        </li>
+        <li>
+          <code>loadFullStatsDisplay</code> boolean
+          <ul>
+            <li>This loads in a special dashboard with progress bars for both scroll position and time, so you can keep track of exactly how much is required to trigger Polite Pop</li>
+          </ul>
+        </li>
+      </ul>
+      <h3 style="color: #fde68a;">Polite Pop - Methods</h3>
     </div>
   </body>
 </html>

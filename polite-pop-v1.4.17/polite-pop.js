@@ -753,7 +753,7 @@
   <div class="polite-pop__modal-overlay" tabindex="-1" data-micromodal-close>
     <div class="polite-pop__modal-container" role="dialog" aria-modal="true">
       <div class="polite-pop__modal-hedgie">
-        <img src="https://cdn.politepop.com/v1.4.17/images/hedgie/hug.png">
+        <img src="https://cdn.politepop.com/polite-pop-v1.4.17/images/hedgie/hug.png">
       </div>
       <div class="polite-pop__modal-content">
         <button class="polite-pop__modal-close" aria-label="Close modal" data-micromodal-close></button>
@@ -788,11 +788,11 @@
   <div class="polite-pop__pop-hedgie-row">
     <img
       class="polite-pop__pop-hedgie polite-pop__pop-hedgie--plz-wait"
-      src="https://cdn.politepop.com/v1.4.17/images/hedgie/plz-wait-left-handed.png"
+      src="https://cdn.politepop.com/polite-pop-v1.4.17/images/hedgie/plz-wait-left-handed.png"
     />
     <img
       class="polite-pop__pop-hedgie polite-pop__pop-hedgie--got-bored"
-      src="https://cdn.politepop.com/v1.4.17/images/hedgie/got-bored-left-handed.png"
+      src="https://cdn.politepop.com/polite-pop-v1.4.17/images/hedgie/got-bored-left-handed.png"
     />
   </div>
   <div class="polite-pop__pop-bubble">
@@ -815,19 +815,19 @@
   <div class="polite-pop__pop-hedgie-row">
     <img
       class="polite-pop__pop-hedgie polite-pop__pop-hedgie--i-be-rolling"
-      src="https://cdn.politepop.com/v1.4.17/images/hedgie/i-be-rolling.png"
+      src="https://cdn.politepop.com/polite-pop-v1.4.17/images/hedgie/i-be-rolling.png"
     />
     <img
       class="polite-pop__pop-hedgie polite-pop__pop-hedgie--hey-whats-that"
-      src="https://cdn.politepop.com/v1.4.17/images/hedgie/hey-whats-that.png"
+      src="https://cdn.politepop.com/polite-pop-v1.4.17/images/hedgie/hey-whats-that.png"
     />
     <img
       class="polite-pop__pop-hedgie polite-pop__pop-hedgie--hi-there-waving-up"
-      src="https://cdn.politepop.com/v1.4.17/images/hedgie/hi-there-waving-up.png"
+      src="https://cdn.politepop.com/polite-pop-v1.4.17/images/hedgie/hi-there-waving-up.png"
     />
     <img
       class="polite-pop__pop-hedgie polite-pop__pop-hedgie--hi-there-waving-down"
-      src="https://cdn.politepop.com/v1.4.17/images/hedgie/hi-there-waving-down.png"
+      src="https://cdn.politepop.com/polite-pop-v1.4.17/images/hedgie/hi-there-waving-down.png"
     />
   </div>
   <div class="polite-pop__pop-bubble">
@@ -1857,7 +1857,7 @@
   window.PolitePop = async function(options = {}) {
     (0, import_lodash.default)(politePopOptions, defaultOptions, options);
     setStyles(politePopOptions);
-    let mainStylesheetUrl = politePopOptions.useLocalUrls ? "/v1.4.17/polite-pop.min.css" : "https://cdn.politepop.com/v1.4.17/polite-pop.min.css";
+    let mainStylesheetUrl = politePopOptions.useLocalUrls ? "/polite-pop-v1.4.17/polite-pop.min.css" : "https://cdn.politepop.com/polite-pop-v1.4.17/polite-pop.min.css";
     let circularProgressStylesheet = politePopOptions.useLocalUrls ? "/demo/circular-progress.css" : "https://cdn.politepop.com/demo/circular-progress.css";
     let fullStatsScript = politePopOptions.useLocalUrls ? "/demo/demo.js" : "https://cdn.politepop.com/demo/demo.js";
     let assetsToLoad;
@@ -1935,7 +1935,7 @@ Run PolitePop.reset() to reset it.`);
       });
     }
     if (politePopOptions2.character.toLowerCase() === "hedgehog") {
-      let hedgieStylesheet = politePopOptions2.useLocalUrls ? "/v1.4.17/hedgehog.min.css" : "https://cdn.politepop.com/v1.4.17/hedgehog.min.css";
+      let hedgieStylesheet = politePopOptions2.useLocalUrls ? "/polite-pop-v1.4.17/hedgehog.min.css" : "https://cdn.politepop.com/polite-pop-v1.4.17/hedgehog.min.css";
       loadAsset({ link: hedgieStylesheet });
       if (politePopOptions2.debug) {
         console.log("Hedgehog character enabled! \u{1F994}");
