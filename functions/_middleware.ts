@@ -21,8 +21,8 @@ export async function onRequest(context: {
   });
 
   if (
-    cookie.includes(cookieKeyValue) ||
     isAllowedPath ||
+    cookie.includes(cookieKeyValue) ||
     !env.CFP_PASSWORD
   ) {
     // Correct hash in cookie, allowed path, or no password set.
