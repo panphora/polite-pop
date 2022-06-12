@@ -1,5 +1,5 @@
-import { CFP_COOKIE_MAX_AGE } from './constants';
-import { sha256, getCookieKeyValue } from './utils';
+import { CFP_COOKIE_MAX_AGE } from './member/constants';
+import { sha256, getCookieKeyValue } from './member/utils';
 
 export async function onRequestPost(context: {
   request: Request;
