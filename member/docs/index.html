@@ -305,33 +305,142 @@
       <h3 style="color: #fde68a;">Polite Pop - Methods</h3>
       <p>You can call these options on the global <code>PolitePop</code> object, like this: <code>PolitePop.showModal()</code></p>
       <ul>
-toastNotification
-options
-defaultOptions
-reset
-globalVariables
-skipTimingRequirements
-onNewEmailSignup
-onPopSeenRecently
-onBelowMinScreenWidth
-onRendered
-onTimingProgress
-onScrollProgress
-onExitIntentTimingProgress
-onExitIntentScrollProgress
-onExitIntentRequirementsMet
-onScrollDistanceInPixelsRequirementMet
-onPopped
-onFullStatsScriptLoaded
-onSecretKeyboardPhrase
-showMainPop
-showExitIntentPop
-showModal
-getSeenRecentlyInfo
         <li>
-          <code>popTextColor</code> string/hex color
+          <code>toastNotification</code> function
           <ul>
-            <li>The color of the text inside the main and exit-intent pop</li>
+            <li>Pass in a message to this function to display it in a toast notification</li>
+          </ul>
+        </li>
+        <li>
+          <code>options</code> object
+          <ul>
+            <li>The options passed into Polite Pop (combined with the default options)</li>
+          </ul>
+        </li>
+        <li>
+          <code>defaultOptions</code> object
+          <ul>
+            <li>The default options that Polite Pop ships with</li>
+          </ul>
+        </li>
+        <li>
+          <code>reset</code> function
+          <ul>
+            <li>Call this to make Polite Pop forget it was seen recently, so it can pop up again</li>
+          </ul>
+        </li>
+        <li>
+          <code>globalVariables</code> object
+          <ul>
+            <li>The variables that Polite Pop uses to keep track of when it should pop up or not</li>
+          </ul>
+        </li>
+        <li>
+          <code>skipTimingRequirements</code> function
+          <ul>
+            <li>Call this to skip the normal timing requirements and let Polite Pop pop up without them (scroll requirement still needs to be met)</li>
+          </ul>
+        </li>
+        <li>
+          <code>onNewEmailSignup</code> function
+          <ul>
+            <li>Pass a function to this function: it will be called whenever someone subscribes through the modal</li>
+          </ul>
+        </li>
+        <li>
+          <code>onPopSeenRecently</code> function
+          <ul>
+            <li>Pass a function to this function: it will be called as soon as Polite Pop loads if Polite Pop was seen recently on a previous page load</li>
+          </ul>
+        </li>
+        <li>
+          <code>onBelowMinScreenWidth</code> function
+          <ul>
+            <li>Pass a function to this function: it will be called as soon as Polite Pop loads if Polite Pop is disabled because it's under the required screen width</li>
+          </ul>
+        </li>
+        <li>
+          <code>onRendered</code> function
+          <ul>
+            <li>Pass a function to this function: it will be called as soon as Polite Pop loads after all of its HTML (pops/modal) has been added to the page</li>
+          </ul>
+        </li>
+        <li>
+          <code>onTimingProgress</code> function
+          <ul>
+            <li>Pass a function to this function: it will be called whenever there's progress towards the main timing requirement, along with some details about the progress</li>
+          </ul>
+        </li>
+        <li>
+          <code>onScrollProgress</code> function
+          <ul>
+            <li>Pass a function to this function: it will be called whenever there's progress towards the main scroll requirement, along with some details about the progress</li>
+          </ul>
+        </li>
+        <li>
+          <code>onExitIntentTimingProgress</code> function
+          <ul>
+            <li>Pass a function to this function: it will be called whenever there's progress towards the exit-intent timing requirement, along with some details about the progress</li>
+          </ul>
+        </li>
+        <li>
+          <code>onExitIntentScrollProgress</code> function
+          <ul>
+            <li>Pass a function to this function: it will be called whenever there's progress towards the exit-intent scroll requirement, along with some details about the progress</li>
+          </ul>
+        </li>
+        <li>
+          <code>onExitIntentRequirementsMet</code> function
+          <ul>
+            <li>Pass a function to this function: it will be called whenever the exit-intent requirements have been met</li>
+          </ul>
+        </li>
+        <li>
+          <code>onScrollDistanceInPixelsRequirementMet</code> function
+          <ul>
+            <li>Pass a function to this function: it will be called when the <code>minScrollDistanceInPixelsRequired</code> requirement is met</li>
+          </ul>
+        </li>
+        <li>
+          <code>onPopped</code> function
+          <ul>
+            <li>Pass a function to this function: it will be called when either the main pop or the exit intent pop is triggered</li>
+          </ul>
+        </li>
+        <li>
+          <code>onFullStatsScriptLoaded</code> function
+          <ul>
+            <li>Pass a function to this function: it will be called whenever the full stats display is finished loading</li>
+          </ul>
+        </li>
+        <li>
+          <code>onSecretKeyboardPhrase</code> function
+          <ul>
+            <li>Pass a function to this function: it will be called whenever the special keyboard phrase <code>/!politepop</code> is typed on the page, triggering the secret dashboard</li>
+          </ul>
+        </li>
+        <li>
+          <code>showMainPop</code> function
+          <ul>
+            <li>Call this to trigger the main pop (must be called after Polite Pop is rendered)</li>
+          </ul>
+        </li>
+        <li>
+          <code>showExitIntentPop</code> function
+          <ul>
+            <li>Call this to trigger the exit-intent pop (must be called after Polite Pop is rendered)</li>
+          </ul>
+        </li>
+        <li>
+          <code>showModal</code> function
+          <ul>
+            <li>Call this to trigger the modal (must be called after Polite Pop is rendered)</li>
+          </ul>
+        </li>
+        <li>
+          <code>getSeenRecentlyInfo</code> function
+          <ul>
+            <li>Call this to get an object back with some information about how recently Polite Pop was last seen by the current user</li>
           </ul>
         </li>
       </ul>
