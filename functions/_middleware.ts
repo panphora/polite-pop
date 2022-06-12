@@ -14,6 +14,9 @@ export async function onRequest(context: {
   const cookieKeyValue = await getCookieKeyValue(env.CFP_PASSWORD);
   let isAllowedPath = false;
 
+  if (pathname === "/" || pathname === "") {
+    isAllowedPath = true;
+  }
   CFP_ALLOWED_PATHS.forEach(allowedPath => {
     if (pathname.startsWith(allowedPath)) {
       isAllowedPath = true;

@@ -14,7 +14,6 @@ export const CFP_COOKIE_MAX_AGE = 60 * 60 * 24 * 7;
  * The /cfp_login path must be included.
  */
 export const CFP_ALLOWED_PATHS = [
-  '/', 
   '/common',
   '/demo', 
   '/main-website-assets', 
