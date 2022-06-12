@@ -12,10 +12,17 @@ export async function onRequest(context: {
   const { error } = Object.fromEntries(searchParams);
   const cookie = request.headers.get('cookie') || '';
   const cookieKeyValue = await getCookieKeyValue(env.CFP_PASSWORD);
+  const isAllowedPath = false;
+
+  CFP_ALLOWED_PATHS.forEach(allowedPath => {
+    if (pathname.startsWith(allowedPath)) {
+      isAllowedPath = true;
+    }
+  });
 
   if (
     cookie.includes(cookieKeyValue) ||
-    CFP_ALLOWED_PATHS.includes(pathname) ||
+    isAllowedPath ||
     !env.CFP_PASSWORD
   ) {
     // Correct hash in cookie, allowed path, or no password set.
