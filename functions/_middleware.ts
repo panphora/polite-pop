@@ -12,7 +12,7 @@ export async function onRequest(context: {
   const { error } = Object.fromEntries(searchParams);
   const cookie = request.headers.get('cookie') || '';
   const cookieKeyValue = await getCookieKeyValue(env.CFP_PASSWORD);
-  const isAllowedPath = false;
+  let isAllowedPath = false;
 
   CFP_ALLOWED_PATHS.forEach(allowedPath => {
     if (pathname.startsWith(allowedPath)) {
