@@ -1,3 +1,4 @@
+import { CFP_ALLOWED_PATHS } from './constants';
 import { getCookieKeyValue } from './utils';
 import { getTemplate } from './template';
 
@@ -14,6 +15,7 @@ export async function onRequest(context: {
 
   if (
     cookie.includes(cookieKeyValue) ||
+    CFP_ALLOWED_PATHS.includes(pathname) ||
     !env.CFP_PASSWORD
   ) {
     // Correct hash in cookie, allowed path, or no password set.
