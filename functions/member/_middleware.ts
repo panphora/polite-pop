@@ -1,4 +1,3 @@
-import { CFP_DISALLOWED_PATHS } from './constants';
 import { getCookieKeyValue } from './utils';
 import { getTemplate } from './template';
 
@@ -12,16 +11,8 @@ export async function onRequest(context: {
   const { error } = Object.fromEntries(searchParams);
   const cookie = request.headers.get('cookie') || '';
   const cookieKeyValue = await getCookieKeyValue(env.CFP_PASSWORD);
-  let isAllowedPath = true;
-
-  CFP_DISALLOWED_PATHS.forEach(disallowedPath => {
-    if (pathname.startsWith(disallowedPath)) {
-      isAllowedPath = false;
-    }
-  });
 
   if (
-    isAllowedPath ||
     cookie.includes(cookieKeyValue) ||
     !env.CFP_PASSWORD
   ) {
