@@ -7,6 +7,10 @@
   display: block;
 }
 
+.inline-block {
+  display: inline-block;
+}
+
 .absolute {
   position: absolute;
   top: 0;
@@ -184,12 +188,19 @@
   padding: 24px;
 }
 
+.standard-padding {
+  padding-left: 24px;
+  padding-right: 24px;
+  padding-top: clamp(1rem, 2vw, 2rem);
+  padding-bottom: clamp(1rem, 2vw, 2rem);
+}
+
 .w100 {
   width: 100%;
 }
 
 .space-v {
-  height: clamp(0.5rem, 1vw, 1rem);;
+  height: clamp(0.5rem, 1vw, 1rem);
 }
 
 .space-h {
@@ -199,6 +210,11 @@
 
 .text-center {
   text-align: center;
+}
+
+
+.big {
+  font-size: 110%;
 }
 
 .b {
@@ -259,7 +275,7 @@
 
 
 
-.desktop, .desktop-inline {
+.desktop, .desktop-inline, .desktop-inline-block {
   display: none;
 }
 
@@ -267,8 +283,12 @@
   display: block;
 }
 
+.mobile-inline {
+  display: inline;
+}
+
 @media (min-width: 1000px) {
-  .mobile {
+  .mobile, .mobile-inline {
     display: none;
   }
 
@@ -278,6 +298,10 @@
 
   .desktop-inline {
     display: inline;
+  }
+
+  .desktop-inline-block {
+    display: inline-block;
   }
 }
 

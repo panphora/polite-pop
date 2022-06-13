@@ -111,13 +111,19 @@ body {
   text-align: center;
 }
 
-.profile-testimonails {
+.profile-testimonails, .main-benefits {
   flex-wrap: wrap;
 }
 
 .profile-testimonails > div {
   width: 50%;
-  margin-bottom: 1.5rem;
+  margin-bottom: 2.5rem;
+}
+
+.main-benefits > div {
+  min-width: 220px;
+  width: 36%;
+  margin-bottom: 2.5rem;
 }
 
 @media (min-width: 440px) {
@@ -143,6 +149,13 @@ body {
 @media (min-width: 680px) {
   .profile-testimonails > div {
     width: auto;
+    margin-bottom: 0;
+  }
+}
+
+@media (min-width: 1000px) {
+  .main-benefits > div {
+    width: 28%;
     margin-bottom: 0;
   }
 }
