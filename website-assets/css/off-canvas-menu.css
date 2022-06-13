@@ -1,0 +1,33 @@
+.off-canvas-menu {
+  display: none;
+  position: fixed;
+  z-index: 100;
+  top: 0;
+  right: 0;
+  height: 100%;
+  width: 300px;
+  background-color: #111723;
+  overflow-x: hidden;
+  transform: translateX(300px);
+  transition: 0.3s;
+}
+
+.off-canvas-menu a {
+  color: #fff;
+}
+
+.off-canvas-menu a:hover {
+  background-color: rgba(255,255,255,.12);
+}
+
+.off-canvas-menu--open {
+  transform: translateX(0px);
+}
+
+.off-canvas-menu .off-canvas-menu__close {
+  position: absolute;
+  top: .25rem;
+  right: 1.25rem;
+  font-size: 42px;
+  color: #fff;
+}
