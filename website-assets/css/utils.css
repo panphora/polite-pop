@@ -249,6 +249,10 @@
   overflow: hidden;
 }
 
+.user-select-none {
+  user-select: none;
+}
+
 
 
 .desktop {
