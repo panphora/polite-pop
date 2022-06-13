@@ -26,8 +26,11 @@
 
 .off-canvas-menu .off-canvas-menu__close {
   position: absolute;
-  top: .25rem;
+  top: .75rem;
   right: 1.25rem;
+  width: 36px;
+  height: 36px;
+  line-height: 36px;
   font-size: 42px;
   color: #fff;
 }

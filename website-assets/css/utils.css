@@ -68,6 +68,10 @@
   margin-top: -8px;
 }
 
+.mt32 {
+  margin-top: 32px;
+}
+
 .mr2 {
   margin-right: 2px;
 }
@@ -255,7 +259,7 @@
 
 
 
-.desktop {
+.desktop, .desktop-inline {
   display: none;
 }
 
@@ -270,6 +274,10 @@
 
   .desktop {
     display: block;
+  }
+
+  .desktop-inline {
+    display: inline;
   }
 }
 
