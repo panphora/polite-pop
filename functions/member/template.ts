@@ -7,7 +7,13 @@ export function getTemplate({ withError }: { withError: boolean }): string {
       <meta name="viewport" content="width=device-width, initial-scale=1">
       <title>Sign in | Polite Pop</title>
       <meta name="description" content="Polite Pop is password protected.">
-      <link rel="icon" href="https://fav.farm/💌" />
+      
+      <!-- favicon -->
+      <link rel="apple-touch-icon" sizes="180x180" href="/website-assets/apple-touch-icon.png">
+      <link rel="icon" type="image/png" sizes="32x32" href="/website-assets/favicon-32x32.png">
+      <link rel="icon" type="image/png" sizes="16x16" href="/website-assets/favicon-16x16.png">
+      <link rel="manifest" href="/website-assets/site.webmanifest">
+
       <link rel="stylesheet" href="https://unpkg.com/@picocss/pico@latest/css/pico.min.css">
       <style>
         body > main {
