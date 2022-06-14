@@ -5,13 +5,50 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Configurator | Polite Pop</title>
     <link rel="icon" href="https://fav.farm/💌">
+
     <link href="/member/configurator/quill.snow.css" rel="stylesheet">
+    <link rel="stylesheet" type="text/css" href="/website-assets/css/off-canvas-menu.css">
+    <!-- for button reset: -->
+    <link rel="stylesheet" type="text/css" href="/website-assets/css/base.css">
     <link rel="stylesheet" type="text/css" href="/member/configurator/dracula-prism.min.css">
     <link rel="stylesheet" type="text/css" href="/common/hint.css">
     <link rel="stylesheet" type="text/css" href="/member/configurator/configurator.css?v=16">
+
+    <script defer src="/website-assets/js/classmatic.min.js"></script>
+    <script defer src="/website-assets/js/off-canvas-menu.js"></script>
+    <script defer src="/member/configurator/quill.min.js"></script>
+    <script defer src="/member/configurator/prism.js"></script>
+    <!-- includes polite pop css and html when initialized: -->
+    <script defer src="/polite-pop-v1.4.17/polite-pop.min.js?v=16"></script>
+    <script defer src="/member/configurator/style-option-hint-lookup.js?v=16"></script>
+    <script defer src="/member/configurator/configurator.js?v=16"></script>
   </head>
   <body>
     <div class="configurator polite-pop">
+      <div class="off-canvas-menu" style="padding: 3rem 0;">
+        <button class="off-canvas-menu__close">&times;</button>
+        <div data-show-if=".editing--pop-styles">
+          <h2 class="configurator__item-heading" style="margin-left: 1.75rem;">Pop Styles</h2>
+          <div style="margin: 1rem 1.75rem 0; padding: 1rem 1.25rem; border-radius: 5px; font-size: 16px; color: #fff; background-color: #0F172A;">
+            <div style="margin-bottom: .5rem;">These styles apply to:</div>
+            <ul style="margin-bottom: 0;">
+              <li style="color: #fff;">The main pop</li>
+              <li style="color: #fff;">The exit-intent pop</li>
+            </ul>
+          </div>
+          <div class="configurator__item-container" style="box-shadow: none;">
+            <div class="configurator__item-edit-container" data-polite-pop-styles="pop" style="padding-top: 1.5rem;">
+            </div>
+          </div>
+        </div>
+        <div data-show-if=".editing--modal-styles">
+          <h2 class="configurator__item-heading" style="margin-left: 1.75rem;">Modal Styles</h2>
+          <div class="configurator__item-container" style="box-shadow: none;">
+            <div class="configurator__item-edit-container" data-polite-pop-styles="modal" style="padding-top: 1.5rem;">
+            </div>
+          </div>
+        </div>
+      </div>
       <button class="reset-user-data ocean-wave-button"><svg xmlns="http://www.w3.org/2000/svg" height="20" width="20" fill="none" viewBox="0 0 24 24" stroke="#ffffff" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg><span>Reset options<br>to defaults</span></button>
       <div class="page-heading">
         <img src="/member/configurator/logo.png" alt="Polite Pop's Configurator">
@@ -38,6 +75,7 @@
             <div class="configurator__item-editor-heading">No button text</div>
             <input class="configurator__item-input" type="text" value="No thanks" data-polite-pop-option="politePopNoText" data-polite-pop-edit-target=".configurator .polite-pop__pop--main .polite-pop__pop-bubble-button--nope">
           </div>
+          <button data-click-to-add-class="editing--pop-styles" data-click-to-remove-class="editing--modal-styles" class="ocean-wave-button ocean-wave-button--large off-canvas-menu__toggle" style="margin: 2rem 0 0 0;" href="/member/configurator"><svg xmlns="http://www.w3.org/2000/svg" height="24" width="24" fill="none" viewBox="0 0 24 24" stroke="#ffffff" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" /></svg> Customize Pop Styles</button>
         </div>
       </div>
 
@@ -59,6 +97,7 @@
             <div class="configurator__item-editor-heading">No button text</div>
             <input class="configurator__item-input" type="text" value="No thanks" data-polite-pop-option="exitIntentPopNoText" data-polite-pop-edit-target=".configurator .polite-pop__pop--exit-intent .polite-pop__pop-bubble-button--nope">
           </div>
+          <button data-click-to-add-class="editing--pop-styles" data-click-to-remove-class="editing--modal-styles" class="ocean-wave-button ocean-wave-button--large off-canvas-menu__toggle" style="margin: 2rem 0 0 0;" href="/member/configurator"><svg xmlns="http://www.w3.org/2000/svg" height="24" width="24" fill="none" viewBox="0 0 24 24" stroke="#ffffff" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" /></svg> Customize Pop Styles</button>
         </div>
       </div>
 
@@ -85,6 +124,7 @@
                 </select>
               </div>
           </div>
+          <button data-click-to-add-class="editing--modal-styles" data-click-to-remove-class="editing--pop-styles" class="ocean-wave-button ocean-wave-button--large off-canvas-menu__toggle" style="margin: 2rem 0 0 0;" href="/member/configurator"><svg xmlns="http://www.w3.org/2000/svg" height="24" width="24" fill="none" viewBox="0 0 24 24" stroke="#ffffff" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" /></svg> Customize Modal Styles</button>
         </div>
       </div>
 
@@ -96,28 +136,6 @@
             <div class="configurator__item-editor-heading">form action<span class="icon hint--top hint--no-animate hint--no-arrow hint--rounded hint--top-right" aria-label="The URL Polite Pop calls to send new subscribers to your email list">i</span></div>
             <input class="configurator__item-input" type="text" placeholder="https://example.com/forms/example" data-polite-pop-option="signupFormAction">
             <a href="/form-action-how-to/" target="_blank" style="display: inline-block; margin-top: 0.75rem; color: #98BBFF; font-weight: 500;">How do I find this?</a> 🧐
-          </div>
-        </div>
-      </div>
-
-      <div class="expandable">
-        <h2 class="configurator__item-heading">
-          <div class="expand-icon"><img src="/member/configurator/caret.svg"></div>
-          <span>Pop Styles</span>
-        </h2>
-        <div class="configurator__item-container">
-          <div class="configurator__item-edit-container" data-polite-pop-styles="pop">
-          </div>
-        </div>
-      </div>
-
-      <div class="expandable">
-        <h2 class="configurator__item-heading configurator__item-heading--expandable">
-          <div class="expand-icon"><img src="/member/configurator/caret.svg"></div>
-          <span>Modal Styles</span>
-        </h2>
-        <div class="configurator__item-container configurator__item-container--expandable">
-          <div class="configurator__item-edit-container" data-polite-pop-styles="modal">
           </div>
         </div>
       </div>
@@ -199,18 +217,13 @@
       </div>
 
       <h2 class="configurator__item-heading configurator__item-heading--add-to-website">Add Polite Pop to your website! 🦔</h2>
-      <h4 style="margin-bottom: 12px; color: #98BBFF;">Copy and paste this code into the <span style="padding: 1px 3px 2px; background-color: #233056; font-size: 15px; color: #d9e3f8; font-weight: bold; font-family: Menlo, Consolas, Monaco, Liberation Mono, Lucida Console, monospace; border-radius: 3px;">&lt;head&gt;</span> of your site.</h4>
-      <h4 style="margin-bottom: 21px; color: #98BBFF;">This code is highly optimized and has a small footprint <span style="padding: 1px 3px 2px; background-color: #233056; font-size: 15px; color: #d9e3f8; font-weight: bold; font-family: Menlo, Consolas, Monaco, Liberation Mono, Lucida Console, monospace; border-radius: 3px;">(11.2 KB gzipped)</span>.</h4>
+      <h4 style="margin-bottom: 12px; font-weight: bold; color: #98BBFF;">Copy and paste this code into the <span style="padding: 1px 3px 2px; background-color: #233056; font-size: 15px; color: #d9e3f8; font-weight: bold; font-family: Menlo, Consolas, Monaco, Liberation Mono, Lucida Console, monospace; border-radius: 3px;">&lt;head&gt;</span> of your site.</h4>
+      <h4 style="margin-bottom: 21px; font-weight: bold; color: #98BBFF;">This code is highly optimized and has a small footprint <span style="padding: 1px 3px 2px; background-color: #233056; font-size: 15px; color: #d9e3f8; font-weight: bold; font-family: Menlo, Consolas, Monaco, Liberation Mono, Lucida Console, monospace; border-radius: 3px;">(11.2 KB gzipped)</span>.</h4>
 <pre><code class="language-html copy-code-source"></code></pre>
     <div style="display: flex;">
       <button class="copy-code ocean-wave-button"><svg xmlns="http://www.w3.org/2000/svg" height="20" width="20" fill="none" viewBox="0 0 24 24" stroke="#ffffff" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" /></svg>Copy code</button>
       <a style="margin-left: auto; color: #D0D4E0;" href="https://politepop.com/license-agreement/">License agreement</a>
     </div>
     </div>
-    <script src="/member/configurator/quill.min.js"></script>
-    <script src="/member/configurator/prism.js"></script>
-    <script src="/polite-pop-v1.4.17/polite-pop.min.js?v=16"></script>
-    <script src="/member/configurator/style-option-hint-lookup.js?v=16"></script>
-    <script src="/member/configurator/configurator.js?v=16"></script>
   </body>
 </html>

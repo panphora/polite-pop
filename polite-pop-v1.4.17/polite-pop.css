@@ -182,6 +182,16 @@
   left: 6px;
 }
 
+.polite-pop .ocean-wave-button--large {
+  padding: 11px 19px 13px 40px;
+  font-size: 17px;
+}
+
+.polite-pop .ocean-wave-button--large svg {
+  top: 8px;
+  left: 11px;
+}
+
 
 
 /* icon */

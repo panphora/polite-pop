@@ -161,7 +161,7 @@ PolitePop.onRendered(() => {
 
 function generateStyleOptionSection ({title, hint, optionName, value, index}) {
   return `<div class="configurator__item-editor">
-  <div class="configurator__item-editor-heading">${title}<span class="icon hint--top hint--no-animate hint--no-arrow hint--rounded ${index === 0 ? `hint--top-right` : `hint--large`}" aria-label="${hint}">i</span></div>
+  <div class="configurator__item-editor-heading"><span class="icon hint--top hint--no-animate hint--no-arrow hint--rounded hint--top-right hint--large" aria-label="${hint}">i</span>${title}</div>
   <input class="configurator__item-input" type="text" value="${value}" data-polite-pop-option="${optionName}" data-polite-pop-is-css-variable>
 </div>`;
 }

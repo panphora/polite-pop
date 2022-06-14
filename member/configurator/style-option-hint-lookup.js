@@ -2,7 +2,7 @@ let styleOptionHintLookup = {
   popTextColor: "Text color in main & exit intent pops",
   popBackgroundColor: "Background color of main & exit intent pops",
   popBorder: "Border width, style, and color of main & exit intent pops",
-  popRoundedBorder: "Border radius of main & exit intent pops",
+  popRoundedCorners: "Border radius of main & exit intent pops",
   popYesButtonTextColor: "Text color for Yes button of main & exit intent pops",
   popYesButtonHoverTextColor: "Hover text color for Yes button of main & exit intent pops",
   popYesButtonBackgroundColor: "Background color for Yes button of main & exit intent pops",

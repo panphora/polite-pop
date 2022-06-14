@@ -22,7 +22,7 @@
   background-color: rgba(255,255,255,.12);
 }
 
-.off-canvas-menu--open {
+.off-canvas-menu-is-open .off-canvas-menu {
   transform: translateX(0px);
 }
 
