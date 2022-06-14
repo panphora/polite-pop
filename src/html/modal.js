@@ -1,9 +1,9 @@
-export default function html ({modalHtml, modalSubscribeButtonText, modalShowNameField}) {
+export default function html ({useLocalUrls, modalHtml, modalSubscribeButtonText, modalShowNameField}) {
   return `<div class="polite-pop polite-pop__modal ${modalShowNameField ? "" : "polite-pop__modal--no-name-field"}" id="polite-modal" aria-hidden="true">
   <div class="polite-pop__modal-overlay" tabindex="-1" data-micromodal-close>
     <div class="polite-pop__modal-container" role="dialog" aria-modal="true">
       <div class="polite-pop__modal-hedgie">
-        <img src="https://cdn.politepop.com/polite-pop-v1.4.17/images/hedgie/hug.png">
+        <img src="${useLocalUrls ? "/polite-pop-v1.4.17/images/hedgie/hug.png" : "https://cdn.politepop.com/polite-pop-v1.4.17/images/hedgie/hug.png"}">
       </div>
       <div class="polite-pop__modal-content">
         <button class="polite-pop__modal-close" aria-label="Close modal" data-micromodal-close></button>

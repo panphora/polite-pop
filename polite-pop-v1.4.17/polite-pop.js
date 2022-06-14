@@ -761,12 +761,12 @@
   var import_lodash = __toESM(require_lodash());
 
   // src/html/modal.js
-  function html({ modalHtml, modalSubscribeButtonText, modalShowNameField }) {
+  function html({ useLocalUrls, modalHtml, modalSubscribeButtonText, modalShowNameField }) {
     return `<div class="polite-pop polite-pop__modal ${modalShowNameField ? "" : "polite-pop__modal--no-name-field"}" id="polite-modal" aria-hidden="true">
   <div class="polite-pop__modal-overlay" tabindex="-1" data-micromodal-close>
     <div class="polite-pop__modal-container" role="dialog" aria-modal="true">
       <div class="polite-pop__modal-hedgie">
-        <img src="https://cdn.politepop.com/polite-pop-v1.4.17/images/hedgie/hug.png">
+        <img src="${useLocalUrls ? "/polite-pop-v1.4.17/images/hedgie/hug.png" : "https://cdn.politepop.com/polite-pop-v1.4.17/images/hedgie/hug.png"}">
       </div>
       <div class="polite-pop__modal-content">
         <button class="polite-pop__modal-close" aria-label="Close modal" data-micromodal-close></button>
@@ -796,16 +796,16 @@
   }
 
   // src/html/exit-intent-pop.js
-  function html2({ exitIntentPopHtml, exitIntentPopYesText, exitIntentPopNoText }) {
+  function html2({ useLocalUrls, exitIntentPopHtml, exitIntentPopYesText, exitIntentPopNoText }) {
     return `<div class="polite-pop polite-pop__pop polite-pop__pop--exit-intent polite-pop__pop--right">
   <div class="polite-pop__pop-hedgie-row">
     <img
       class="polite-pop__pop-hedgie polite-pop__pop-hedgie--plz-wait"
-      src="https://cdn.politepop.com/polite-pop-v1.4.17/images/hedgie/plz-wait-left-handed.png"
+      src="${useLocalUrls ? "/polite-pop-v1.4.17/images/hedgie/plz-wait-left-handed.png" : "https://cdn.politepop.com/polite-pop-v1.4.17/images/hedgie/plz-wait-left-handed.png"}"
     />
     <img
       class="polite-pop__pop-hedgie polite-pop__pop-hedgie--got-bored"
-      src="https://cdn.politepop.com/polite-pop-v1.4.17/images/hedgie/got-bored-left-handed.png"
+      src="${useLocalUrls ? "/polite-pop-v1.4.17/images/hedgie/got-bored-left-handed.png" : "https://cdn.politepop.com/polite-pop-v1.4.17/images/hedgie/got-bored-left-handed.png"}"
     />
   </div>
   <div class="polite-pop__pop-bubble">
@@ -823,24 +823,24 @@
   }
 
   // src/html/main-pop.js
-  function html3({ politePopHtml, politePopYesText, politePopNoText }) {
+  function html3({ useLocalUrls, politePopHtml, politePopYesText, politePopNoText }) {
     return `<div class="polite-pop polite-pop__pop polite-pop__pop--main">
   <div class="polite-pop__pop-hedgie-row">
     <img
       class="polite-pop__pop-hedgie polite-pop__pop-hedgie--i-be-rolling"
-      src="https://cdn.politepop.com/polite-pop-v1.4.17/images/hedgie/i-be-rolling.png"
+      src="${useLocalUrls ? "/polite-pop-v1.4.17/images/hedgie/i-be-rolling.png" : "https://cdn.politepop.com/polite-pop-v1.4.17/images/hedgie/i-be-rolling.png"}"
     />
     <img
       class="polite-pop__pop-hedgie polite-pop__pop-hedgie--hey-whats-that"
-      src="https://cdn.politepop.com/polite-pop-v1.4.17/images/hedgie/hey-whats-that.png"
+      src="${useLocalUrls ? "/polite-pop-v1.4.17/images/hedgie/hey-whats-that.png" : "https://cdn.politepop.com/polite-pop-v1.4.17/images/hedgie/hey-whats-that.png"}"
     />
     <img
       class="polite-pop__pop-hedgie polite-pop__pop-hedgie--hi-there-waving-up"
-      src="https://cdn.politepop.com/polite-pop-v1.4.17/images/hedgie/hi-there-waving-up.png"
+      src="${useLocalUrls ? "/polite-pop-v1.4.17/images/hedgie/hi-there-waving-up.png" : "https://cdn.politepop.com/polite-pop-v1.4.17/images/hedgie/hi-there-waving-up.png"}"
     />
     <img
       class="polite-pop__pop-hedgie polite-pop__pop-hedgie--hi-there-waving-down"
-      src="https://cdn.politepop.com/polite-pop-v1.4.17/images/hedgie/hi-there-waving-down.png"
+      src="${useLocalUrls ? "/polite-pop-v1.4.17/images/hedgie/hi-there-waving-down.png" : "https://cdn.politepop.com/polite-pop-v1.4.17/images/hedgie/hi-there-waving-down.png"}"
     />
   </div>
   <div class="polite-pop__pop-bubble">

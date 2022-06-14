@@ -1,0 +1,125 @@
+* {
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, avenir next, avenir, segoe ui, helvetica neue, helvetica, Ubuntu, roboto, noto, arial, sans-serif;
+  background-color: #fff;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.container {
+  position: static;
+  margin: 0 auto;
+  max-width: 720px;
+  height: auto;
+  padding: 6.5rem 3rem;
+  line-height: 1.44;
+  font-size: 22px;
+  font-family: Iowan Old Style, Apple Garamond, Baskerville, Times New Roman, Droid Serif, Times, Source Serif Pro, serif, Apple Color Emoji, Segoe UI Emoji, Segoe UI Symbol;
+  color: #272C38;
+  font-weight: 600;
+}
+
+.container h1, .container h2, .container h3, .container h4 {
+  margin-top: 1.5em;
+  margin-bottom: .75em;
+}
+
+.container h1 {
+  margin-bottom: .5em;
+  line-height: 1.2;
+  font-size: 3.5rem;
+}
+
+.container h3 {
+  color: #FF80AB;
+}
+
+.container p {
+  margin-bottom: 1.1em;
+}
+
+.container ul, .container ol {
+  margin-left: 34px;
+  margin-bottom: 1.1em;
+}
+
+.container ul ul, .container ol ol {
+  margin-top: .75em;
+  margin-bottom: .75em;
+}
+
+.container ol {
+  margin-left: 36px;
+}
+
+.container li {
+  margin-bottom: 8px;
+}
+
+
+
+/*.animate .polite-pop__pop-hedgie {
+  animation: none !important;
+}
+
+.animate .polite-pop__pop-hedgie--i-be-rolling {
+  display: none !important;
+}
+
+.animate .polite-pop__pop-hedgie--hi-there-waving-up {
+  display: block !important;
+  opacity: 1 !important;
+}*/
+
+.circular-progress.polite-pop > * {
+  display: none !important;
+}
+
+.circular-progress.polite-pop > .circular-progress__main-container {
+  display: block !important;
+}
+
+.circular-progress.polite-pop .circular-progress__note-heading {
+  display: none;
+}
+
+.polite-pop.polite-pop__pop.polite-pop__pop--exit-intent {
+  display: none;
+}
+
+/* double size */
+
+.polite-pop.polite-pop__pop {
+  width: 720px;
+  font-size: 36px;
+}
+
+.polite-pop.polite-pop__pop .polite-pop__pop-bubble-button {
+  font-size: 32px;
+}
+
+.polite-pop.polite-pop__pop .polite-pop__pop-bubble {
+  padding: 3rem 3.5rem 2.25rem;
+}
+
+.polite-pop.polite-pop__pop .polite-pop__pop-hedgie {
+  position: absolute;
+  bottom: 4px;
+  right: 20px;
+  width: 128px;
+  height: 128px;
+  will-change: transform,opacity;
+}
+
+
+
+
+
+
+
+
+

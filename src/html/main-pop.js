@@ -1,21 +1,21 @@
-export default function html ({politePopHtml, politePopYesText, politePopNoText}) {
+export default function html ({useLocalUrls, politePopHtml, politePopYesText, politePopNoText}) {
   return `<div class="polite-pop polite-pop__pop polite-pop__pop--main">
   <div class="polite-pop__pop-hedgie-row">
     <img
       class="polite-pop__pop-hedgie polite-pop__pop-hedgie--i-be-rolling"
-      src="https://cdn.politepop.com/polite-pop-v1.4.17/images/hedgie/i-be-rolling.png"
+      src="${useLocalUrls ? "/polite-pop-v1.4.17/images/hedgie/i-be-rolling.png" : "https://cdn.politepop.com/polite-pop-v1.4.17/images/hedgie/i-be-rolling.png"}"
     />
     <img
       class="polite-pop__pop-hedgie polite-pop__pop-hedgie--hey-whats-that"
-      src="https://cdn.politepop.com/polite-pop-v1.4.17/images/hedgie/hey-whats-that.png"
+      src="${useLocalUrls ? "/polite-pop-v1.4.17/images/hedgie/hey-whats-that.png" : "https://cdn.politepop.com/polite-pop-v1.4.17/images/hedgie/hey-whats-that.png"}"
     />
     <img
       class="polite-pop__pop-hedgie polite-pop__pop-hedgie--hi-there-waving-up"
-      src="https://cdn.politepop.com/polite-pop-v1.4.17/images/hedgie/hi-there-waving-up.png"
+      src="${useLocalUrls ? "/polite-pop-v1.4.17/images/hedgie/hi-there-waving-up.png" : "https://cdn.politepop.com/polite-pop-v1.4.17/images/hedgie/hi-there-waving-up.png"}"
     />
     <img
       class="polite-pop__pop-hedgie polite-pop__pop-hedgie--hi-there-waving-down"
-      src="https://cdn.politepop.com/polite-pop-v1.4.17/images/hedgie/hi-there-waving-down.png"
+      src="${useLocalUrls ? "/polite-pop-v1.4.17/images/hedgie/hi-there-waving-down.png" : "https://cdn.politepop.com/polite-pop-v1.4.17/images/hedgie/hi-there-waving-down.png"}"
     />
   </div>
   <div class="polite-pop__pop-bubble">
