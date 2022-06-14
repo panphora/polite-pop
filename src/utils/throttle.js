@@ -1,4 +1,4 @@
-// underscore.js throttle
+// underscore.js throttle, MIT license
 export default function throttle(func, wait, options) {
   var context, args, result;
   var timeout = null;
