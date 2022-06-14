@@ -25,7 +25,14 @@ function loadSavedUserData () {
       } else if (["select", "input"].includes(politePopOptionElem.nodeName.toLowerCase())) {
         politePopOptionElem.value = optionValue;
       }
+
+      // insert css variables when loading saved options
+      if (politePopOptionElem.hasAttribute("data-polite-pop-is-css-variable")) {
+        let propName = "--polite-pop-" + dashCase(optionName);
+        document.documentElement.style.setProperty(propName, optionValue);
+      }
     }
+
   });
 }
 
@@ -141,7 +148,7 @@ PolitePop.onRendered(() => {
         targetElem.innerText = configInputElem.value;
       }
 
-      // check if it edits a CSS variable
+      // insert CSS variable if it's a style option
       if (configInputElem.hasAttribute("data-polite-pop-is-css-variable")) {
         let propName = "--polite-pop-" + dashCase(optionName);
         document.documentElement.style.setProperty(propName, configInputElem.value);
