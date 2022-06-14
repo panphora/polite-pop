@@ -16,16 +16,16 @@
   --midnight: #000c13;
 }
 
+.bg-midnight-light {
+  background-color: var(--midnight-light);
+}
+
 .white {
   color: #fff;
 }
 
 .green {
   color: var(--green);
-}
-
-.midnight-dark-text {
-  color: var(--midnight-dark-text);
 }
 
 .midnight-light-text {
@@ -98,12 +98,12 @@ body {
   margin: 2rem 0 0 2rem;
 }
 
-.main-heading {
-  margin-bottom: .15em;
-}
-
 .site-nav {
 
+}
+
+.main-heading {
+  margin-bottom: .1em;
 }
 
 .main-buttons {
@@ -111,7 +111,7 @@ body {
   text-align: center;
 }
 
-.profile-testimonails, .main-benefits {
+.profile-testimonails, .main-benefits, .how-it-works-items {
   flex-wrap: wrap;
 }
 
@@ -121,10 +121,34 @@ body {
 }
 
 .main-benefits > div {
-  min-width: 220px;
+  min-width: 260px;
+  max-width: 300px;
   width: 36%;
   margin-bottom: 2.5rem;
 }
+
+.how-it-works-items > div {
+  min-width: 200px;
+  max-width: 250px;
+  width: 24%;
+  margin-bottom: 2.5rem;
+}
+
+.how-it-works-items__arrow-pointing-left {
+  position: absolute;
+  top: 12%;
+  left: 50%;
+  width: 56%;
+}
+
+.how-it-works-items__pop {
+  position: absolute;
+  top: 52%;
+  left: -11%;
+  width: 50%;
+}
+
+
 
 @media (min-width: 440px) {
   .main-buttons {
@@ -156,6 +180,10 @@ body {
 @media (min-width: 1000px) {
   .main-benefits > div {
     width: 28%;
+    margin-bottom: 0;
+  }
+
+  .how-it-works-items > div {
     margin-bottom: 0;
   }
 }

@@ -25,26 +25,36 @@
 }
 
 .h2 {
-  font-size: clamp(1.85rem, 2.8vw + 1.2rem, 3.4rem);
-  line-height: clamp(2.25rem, 2.8vw + 1.6rem, 3.8rem);
-}
-
-.h3 {
-  font-size: clamp(1.75rem, 2.6vw + 1.1rem, 3.2rem);
-  line-height: clamp(2.15rem, 2.6vw + 1.5rem, 3.6rem);
-}
-
-.h4 {
-  font-size: clamp(1.55rem, 2.4vw + 1rem, 3rem);
+  font-size: clamp(1.5rem, 2.4vw + 1rem, 2.8rem);
   line-height: clamp(2.15rem, 2.4vw + 1.7rem, 3.8rem);
 }
 
-.h5 {
-  font-size: clamp(1.333rem, 1.5vw + 1rem, 2.667rem);
+.h3 {
+  font-size: clamp(1.4rem, 2.1vw + 1rem, 2.2rem);
   line-height: clamp(1.833rem, 1.5vw + 1.2rem, 3.167rem);
 }
 
-.h6 {
-  font-size: clamp(1.167rem, 1vw + 1rem, 2.333rem);
+.h4 {
+  font-size: clamp(1.3rem, 1.6vw + 1rem, 1.7rem);
   line-height: clamp(1.667rem, 1vw + 1.5rem, 2.833rem);
 }
+
+.h5 {
+  font-size: clamp(1.2rem, 1.3vw + 1rem, 1.4rem);
+  line-height: clamp(1.667rem, 1vw + 1.5rem, 2.833rem);
+}
+
+.h6 {
+  font-size: clamp(1.1rem, 1vw + 1rem, 1.2rem);
+  line-height: clamp(1.667rem, 1vw + 1.5rem, 2.833rem);
+}
+
+
+
+
+
+
+
+
+
+

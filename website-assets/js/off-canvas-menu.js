@@ -30,5 +30,5 @@
     }
   });
 
-  offCanvasMenu.style.display = "block";
+  offCanvasMenu.classList.add("off-canvas-menu--can-transition");
 })();
