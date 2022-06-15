@@ -1,7 +1,7 @@
 
 # instructions 
 
-create new folder: polite-pop-self-host-v1.4.17
+GO TO ./member/downloads/polite-pop-self-host-v1.4.17
 
 copy files from ./polite-pop-v1.4.17 into ./polite-pop-v1.4.17
   hedgehog.min.css
