@@ -518,6 +518,38 @@ body {
 
 
 
+.faq {
+  max-width: 800px;
+  margin: 0 auto;
+  line-height: 1.44;
+}
+
+.faq details {
+  margin-bottom: 2rem;
+}
+
+.faq summary {
+  font-size: 24px;
+  cursor: pointer;
+}
+
+.faq summary::before {
+  content: "\00a0";
+}
+
+.faq details[open] {
+  margin-bottom: 3rem;
+}
+
+.faq p, .faq ul {
+  margin-left: 1.8rem;
+}
+
+.faq li {
+  margin-bottom: .5rem;
+}
+
+
 
 
 
