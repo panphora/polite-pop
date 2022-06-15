@@ -7,8 +7,9 @@ if (promo) {
     el.href = el.href.replace("?promo=LAUNCHDEAL", "?promo=" + promo);
   });
 
-  console.log
   if (promo.toUpperCase() === "POLITEST") {
     document.querySelector(".polite-deal-price").innerText = "$25 early adopter special";
+    document.querySelector(".purchase-please__launch-price").innerText = "$25";
+    document.querySelector(".purchase-please__launch-deal").innerText = "for early adopters";
   }
 }
