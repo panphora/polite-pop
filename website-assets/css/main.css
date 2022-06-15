@@ -121,6 +121,7 @@ body {
 
 .profile-testimonails > div {
   width: 50%;
+  min-width: 160px;
   margin-bottom: 2.5rem;
 }
 
@@ -189,6 +190,12 @@ body {
 
   .how-it-works-items > div {
     margin-bottom: 0;
+  }
+}
+
+@media (max-width: 1140px) {
+  .hide-below-1140 {
+    display: none;
   }
 }
 
