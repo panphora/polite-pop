@@ -183,7 +183,7 @@ PolitePop.fullStatsDisplay.circularProgressHtml = function ({
     RESTART DEMO
   </button>
 </div>
-<div class="circular-progress__no-mobile-support-note"><span class="circular-progress__no-mobile-support-note-heading">NO POPS ON MOBILE</span> Polite Pop doesn't activate on mobile because of the limited space.</div>
+<div class="circular-progress__no-mobile-support-note"><span class="circular-progress__no-mobile-support-note-heading">NO POPS ON MOBILE YET</span> Support for mobile is coming soon (<a href="/website-assets/images/features/mobile-support-preview.png">see a preview</a>).</div>
 </div>`;
 }
 

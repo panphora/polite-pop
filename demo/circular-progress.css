@@ -16,6 +16,13 @@
   -moz-osx-font-smoothing: grayscale;
 }
 
+.circular-progress a {
+  color: #fff;
+}
+.circular-progress a:hover {
+  opacity: .8;
+}
+
 .circular-progress .circular-progress__main-container {
   margin-bottom: .75rem;
   padding: 1rem;
