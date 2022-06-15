@@ -48,6 +48,10 @@
   left: 0;
 }
 
+.hide {
+  display: none !important;
+}
+
 .relative {
   position: relative;
 }
