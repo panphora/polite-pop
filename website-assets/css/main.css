@@ -288,6 +288,60 @@ body {
 
 
 
+.features .features__image-container {
+  width: 50%;
+  max-width: 45%;
+}
+
+.features .features__text-container {
+  width: 50%;
+  max-width: 38%;
+}
+
+@media (max-width: 1100px) {
+  .features {
+    display: block;
+  }
+
+  .features__text-container {
+    text-align: center;
+  }
+
+  .features > .features__text-container, .features > .features__image-container {
+    width: auto;
+    max-width: 100%;
+  }
+
+  .features__items {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-around;
+    justify-content: space-evenly;
+  }
+
+  .features__items > div {
+    min-width: 200px;
+    max-width: 320px;
+    margin-left: 21px;
+    margin-right: 21px;
+    margin-bottom: 3rem;
+  }
+
+  .features .features__image-container {
+    overflow: hidden;
+    height: 50%;
+  }
+}
+
+
+
+
+
+
+
+
+
+
 
 
 

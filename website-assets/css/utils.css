@@ -17,6 +17,15 @@
 }
 
 
+.soft-shadow {
+  box-shadow:
+    0.2px 0.3px 1.4px rgba(0, 0, 0, 0.012),
+    0.6px 0.7px 3.5px rgba(0, 0, 0, 0.018),
+    1.2px 1.4px 7.1px rgba(0, 0, 0, 0.022),
+    2.6px 2.9px 14.6px rgba(0, 0, 0, 0.028),
+    7px 8px 40px rgba(0, 0, 0, 0.04);
+}
+
 
 .flex {
   display: flex;
@@ -187,6 +196,10 @@
   margin-bottom: 4px;
 }
 
+.mb6 {
+  margin-bottom: 6px;
+}
+
 .mb8 {
   margin-bottom: 8px;
 }
@@ -201,6 +214,10 @@
 
 .mb32 {
   margin-bottom: 32px;
+}
+
+.mb36 {
+  margin-bottom: 36px;
 }
 
 .mb40 {
@@ -385,6 +402,11 @@
 
 .small-rounded {
   border-radius: 8px;
+  overflow: hidden;
+}
+
+.slight-rounded {
+  border-radius: 3px;
   overflow: hidden;
 }
 
