@@ -11,9 +11,8 @@ body {
 }
 
 .container {
+  display: flex;
   position: static;
-  margin: 0 auto;
-  max-width: 720px;
   height: auto;
   padding: 6.5rem 3rem;
   line-height: 1.44;
@@ -61,8 +60,37 @@ body {
   margin-bottom: 8px;
 }
 
+.column-space {
+  width: 284px;
+  height: 10px;
+}
 
+.column-space--left {
+  flex: 1 0 auto;
+}
 
+.column-space--right {
+  flex: 1 1 auto;
+}
+
+@media (max-width: 880px) {
+  .column-space {
+    display: none;
+  }
+
+  .container {
+    margin: 0 auto;
+    padding-top: 12rem;
+  }
+
+  .container h1 {
+    font-size: 2.25rem;
+  }
+
+  .container h2 {
+    font-size: 1.25em;
+  }
+}
 
 
 
