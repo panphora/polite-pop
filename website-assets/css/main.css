@@ -16,6 +16,10 @@
   --midnight: #000c13;
 }
 
+.border-mightnight-light {
+  border: 2px solid var(--midnight-light);
+}
+
 .bg-midnight-light {
   background-color: var(--midnight-light);
 }
@@ -255,6 +259,30 @@ body {
 
 
 
+.pops {
+  flex-wrap: wrap;
+}
+
+.pops > div {
+  min-width: 330px;
+  max-width: 350px;
+  width: 32%;
+  margin-bottom: 4.5rem;
+}
+
+@media (min-width: 1045px) {
+  .pops > div {
+    margin-bottom: 0;
+  }
+}
+
+@media (max-width: 640px) {
+  .pops > div {
+    min-width: auto;
+    max-width: 380px;
+    width: 100%;
+  }
+}
 
 
 
