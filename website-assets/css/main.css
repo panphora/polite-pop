@@ -190,8 +190,68 @@ body {
 
 
 
+.quote-entity {
+  font-family: 'Work Sans', 'Georgia', serif; font-weight: 400;
+}
+
+.quote-entity--large {
+  font-size: 90px;
+}
 
 
+
+.testimonials {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.testimonial {
+  position: relative;
+  right: -1rem;
+  min-width: 340px;
+  max-width: 435px;
+}
+
+.testimonial .quote-entity {
+  position: absolute;
+  top: -5px;
+  left: -50px;
+  width: 50px;
+  height: 50px;
+  line-height: 1;
+}
+
+.testimonial__image {
+  width: 56px;
+  height: 56px;
+  border: 3px solid #fff;
+}
+
+@media (max-width: 550px) {
+  .testimonials {
+    padding-left: 48px;
+    padding-right: 48px;
+  }
+
+  .testimonials .testimonial {
+    min-width: auto;
+  }
+}
+
+@media (max-width: 1180px) {
+  .testimonials {
+    display: block;
+  }
+
+  .testimonials .testimonial {
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .testimonial + .testimonial {
+    margin-top: 4rem;
+  }
+}
 
 
 
