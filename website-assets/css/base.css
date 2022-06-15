@@ -16,10 +16,6 @@ a {
   color: #007CBE;
 }
 
-a:hover {
-  opacity: .8;
-}
-
 img, svg {
   max-width: 100%;
 }
