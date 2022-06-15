@@ -163,6 +163,7 @@ body {
 
 @media (min-width: 590px) {
   .container {
+    overflow: hidden;
     border: 6px solid #FBAF00;
     border-radius: 2rem;
     box-shadow:
