@@ -298,7 +298,23 @@ body {
   max-width: 38%;
 }
 
+.features--desktop {
+  display: block;
+}
+
+.features--mobile {
+  display: none;
+}
+
 @media (max-width: 1100px) {
+  .features--desktop {
+    display: none;
+  }
+
+  .features--mobile {
+    display: block;
+  }
+
   .features {
     display: block;
   }
@@ -329,7 +345,10 @@ body {
 
   .features .features__image-container {
     overflow: hidden;
+    max-width: calc(100% + 48px);
     height: 50%;
+    margin-left: -24px;
+    margin-right: -24px;
   }
 }
 
