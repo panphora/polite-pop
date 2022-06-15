@@ -6,4 +6,9 @@ if (promo) {
   buyPolitePopButtons.forEach(el => {
     el.href = el.href.replace("?promo=LAUNCHDEAL", "?promo=" + promo);
   });
+
+  console.log
+  if (promo.toUpperCase() === "POLITEST") {
+    document.querySelector(".polite-deal-price").innerText = "$25 early adopter special";
+  }
 }
