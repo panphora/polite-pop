@@ -16,7 +16,7 @@
     <meta name="author" content="David Miranda">
 
     <!-- social: other -->
-    <meta property="og:url" content="https://politepop.com.com/">
+    <meta property="og:url" content="https://politepop.com/">
     <meta property="og:type" content="website">
     <meta property="og:title" content="Demo | Polite Pop">
     <meta property="og:description" content="Try Polite Pop and see what email capture could be like!">
@@ -35,12 +35,13 @@
     <link rel="stylesheet" type="text/css" href="/demo/demo.css?cache=22" />
     <script>
       let politeScript = document.createElement("script"); 
-      politeScript.src = "/polite-pop-v1.4.17/polite-pop.min.js?cache=22";
+      politeScript.src = "/polite-pop-v1.4.18/polite-pop.min.js?cache=22";
       politeScript.onload = () => {
         PolitePop({
           debug: true,
           useLocalUrls: true,
           loadFullStatsDisplay: true,
+          signupFormAction: "https://artisfy.us8.list-manage.com/subscribe/post?u=8c105c744b1173122d5fdf4e0&amp;id=3782d45537",
           fullStatsDisplayOptions: {
             allowArrowKeysBypass: true,
             addFormSubmissionWontSubscribeNote: true,

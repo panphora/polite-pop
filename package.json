@@ -4,12 +4,12 @@
   "description": "Polite Pop",
   "scripts": {
     "server": "http-server ./ -p 8000",
-    "concat-css": "cat LICENSE src/css/polite-pop-shared.css src/css/pop.css src/css/modal.css > polite-pop-v1.4.17/polite-pop.css",
-    "minify-hedgie-css": "postcss src/css/hedgehog.css > polite-pop-v1.4.17/hedgehog.min.css",
-    "minify-css": "postcss polite-pop-v1.4.17/polite-pop.css > polite-pop-v1.4.17/polite-pop.min.css",
+    "concat-css": "cat LICENSE src/css/polite-pop-shared.css src/css/pop.css src/css/modal.css > polite-pop-v1.4.18/polite-pop.css",
+    "minify-hedgie-css": "postcss src/css/hedgehog.css > polite-pop-v1.4.18/hedgehog.min.css",
+    "minify-css": "postcss polite-pop-v1.4.18/polite-pop.css > polite-pop-v1.4.18/polite-pop.min.css",
     "build-css": "npm run concat-css && npm run minify-css && npm run minify-hedgie-css",
-    "build-js-unminified": "esbuild src/polite-pop.js --bundle --format=iife --target=edge79,chrome58,firefox57,ios11 --outfile=TEMP-UNMINIFIED.js && cat LICENSE TEMP-UNMINIFIED.js > polite-pop-v1.4.17/polite-pop.js",
-    "build-js-minified": "esbuild src/polite-pop.js --bundle --minify --format=iife --target=edge79,chrome58,firefox57,ios11 --outfile=TEMP-MINIFIED.js && cat LICENSE TEMP-MINIFIED.js > polite-pop-v1.4.17/polite-pop.min.js",
+    "build-js-unminified": "esbuild src/polite-pop.js --bundle --format=iife --target=edge79,chrome58,firefox57,ios11 --outfile=TEMP-UNMINIFIED.js && cat LICENSE TEMP-UNMINIFIED.js > polite-pop-v1.4.18/polite-pop.js",
+    "build-js-minified": "esbuild src/polite-pop.js --bundle --minify --format=iife --target=edge79,chrome58,firefox57,ios11 --outfile=TEMP-MINIFIED.js && cat LICENSE TEMP-MINIFIED.js > polite-pop-v1.4.18/polite-pop.min.js",
     "build-js": "npm run build-js-unminified && npm run build-js-minified",
     "build": "npm run build-css && npm run build-js",
     "watch": "chokidar 'src/**/*.js' 'src/**/*.css' -c 'npm run build'"
