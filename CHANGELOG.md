@@ -34,14 +34,10 @@
 
   <!-- styles -->
   <link rel="stylesheet" type="text/css" href="/website-assets/css/new.min.css?cache=22">
+  <link rel="stylesheet" type="text/css" href="/website-assets/css/changelog.css?cache=22">
 </head>
 
 # Polite Pop's Changelog
-
-## v1.5.0
-
-- support for MailerLite (with documentation)
-- support for ConvertKit's quarantined status
 
 
 ## v1.4.7
@@ -59,6 +55,11 @@
 - ability to show the full demo on ANY site polite pop is embedded on
 - made it harder for host site to interfere with polite pop styles
 - license agreement
+
+#### Updated on 6/21/22
+
+- support for MailerLite (with documentation)
+- support for ConvertKit's quarantined status
 
 
 ## v1.2.4-beta
