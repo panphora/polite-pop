@@ -102,7 +102,7 @@ PolitePop.fullStatsDisplay.circularProgressHtml = function ({
 }) {
   return `<div class="circular-progress polite-pop">
   ${showPolitePopLogo ? `<div class="circular-progress__heading">
-    <img src="${useLocalUrls ? "/polite-pop-v1.5.0/images/demo-logo.png?v=11" : "https://cdn.politepop.com/polite-pop-v1.5.0/images/demo-logo.png?v=11"}">
+    <img src="${useLocalUrls ? "/polite-pop-v1.4.17/images/demo-logo.png?v=11" : "https://cdn.politepop.com/polite-pop-v1.4.17/images/demo-logo.png?v=11"}">
   </div>` : ``}
   <div class="circular-progress__main-container">
   <div class="circular-progress__note">
