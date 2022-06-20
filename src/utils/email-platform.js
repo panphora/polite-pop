@@ -84,6 +84,8 @@ function addSubscriberToConvertKit ({firstName, email, signupFormAction, onSucce
   .then(res => {
     if (res.status === "success") {
       onSuccess(res);
+    } else if (res.status === "quarantined") {
+      window.open(res.url, '_blank');
     } else {
       // TIP for ConvertKit: 
       // trigger an "invalid email" error if res.errors.fields.includes("email_address")
