@@ -76,12 +76,16 @@
 
 ## v1.0.0-beta
 
-- initial version
-  - support for pops
-  - support for modal
-  - keeps track of scroll percentage (relative to requirement)
-  - keeps track of time percentage (relative to requirement)
-
+- support for pops
+- support for modal
+- keeps track of scroll percentage (relative to requirement)
+- keeps track of time percentage (relative to requirement)
+- toast notification when subscribed successfully
+- started creating the configurator
+  - editing basic options
+  - copyable code
+  - synax highlighting code
+- CDN setup
 
 
 
