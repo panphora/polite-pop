@@ -40,7 +40,7 @@
 # Polite Pop's Changelog
 
 
-## v1.4.7
+## v1.4.17
 
 - demo doesn't overlap content any more
 - paid subscribers
