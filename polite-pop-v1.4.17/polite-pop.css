@@ -644,6 +644,19 @@
   will-change: transform;
 }
 
+.polite-pop__modal .polite-pop__modal-form-submission-note {
+  background-color: #fcd34d;
+  color: #0f172a;
+  text-shadow: none;
+  margin-top: 20px;
+  border-radius: 8px;
+  padding: 6px 8px;
+  font-size: 17px;
+  text-align: center;
+}
+
+
+
 @keyframes modalFadeIn {
   from { opacity: 0; }
   to { opacity: 1; }
