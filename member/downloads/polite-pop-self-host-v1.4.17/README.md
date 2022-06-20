@@ -7,7 +7,7 @@ Great, let's get set up!
 1. Upload the following folders to your server:
 
 - demo/
-- polite-pop-v1.4.17/
+- polite-pop-v1.5.0/
 - secret/
 
 (You only need the demo/ folder if you're planning to turn on the `loadFullStatsDisplay` option)
@@ -23,11 +23,11 @@ Recommended: https://politepop.com/member/configurator/
 
 If you use the configurator, make sure to replace this script:
 
-https://cdn.politepop.com/polite-pop-v1.4.17/polite-pop.min.js
+https://cdn.politepop.com/polite-pop-v1.5.0/polite-pop.min.js
 
 With your local version:
 
-/polite-pop-v1.4.17/polite-pop.min.js
+/polite-pop-v1.5.0/polite-pop.min.js
 
 ---
 

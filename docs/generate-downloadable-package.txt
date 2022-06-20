@@ -3,7 +3,7 @@
 
 GO TO ./member/downloads/polite-pop-self-host-v1.4.17
 
-copy files from ./polite-pop-v1.4.17 into ./polite-pop-v1.4.17
+copy files from ./polite-pop-v1.5.0 into ./polite-pop-v1.5.0
   hedgehog.min.css
   images
   polite-pop.min.css
@@ -26,7 +26,7 @@ make README.md
   1. Upload the following folders to your server:
 
   - demo/
-  - polite-pop-v1.4.17/
+  - polite-pop-v1.5.0/
   - secret/
 
   (You only need the demo/ folder if you're planning to turn on the `loadFullStatsDisplay` option)
@@ -42,11 +42,11 @@ make README.md
 
   If you use the configurator, make sure to replace this script:
 
-  https://cdn.politepop.com/polite-pop-v1.4.17/polite-pop.min.js
+  https://cdn.politepop.com/polite-pop-v1.5.0/polite-pop.min.js
 
   With your local version:
 
-  /polite-pop-v1.4.17/polite-pop.min.js
+  /polite-pop-v1.5.0/polite-pop.min.js
 
   ---
 
