@@ -60,6 +60,8 @@
 
 - support for MailerLite (with documentation)
 - support for ConvertKit's quarantined status
+- support for loading Polite Pop only when the URL matches certain patterns
+- created this changelog
 
 
 ## v1.2.4-beta

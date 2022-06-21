@@ -165,6 +165,19 @@
             <li>This loads in a special dashboard with progress bars for both scroll position and time, so you can keep track of exactly how much is required to trigger Polite Pop</li>
           </ul>
         </li>
+
+        <li>
+          <code>requireUrlSegment</code> string
+          <ul>
+            <li>Requires part of the URL to match this string or Polite Pop will not load. For example, use "blog" to make Polite Pop load on https://example.com/blog but not on https://example.com/about</li>
+          </ul>
+        </li>
+        <li>
+          <code>requirePageInsideUrlSegment</code> string
+          <ul>
+            <li>Requires the current page to be inside this part of the URL or Polite Pop will not load. For example, use "blog" to make Polite Pop load on https://example.com/blog/my-first-post but not on https://example.com/blog</li>
+          </ul>
+        </li>
       </ul>
       <h3 style="color: #fde68a;">Polite Pop - Styles</h3>
       <p>You must nest each of these options under the <code>styles</code> options, for example: <code>styles: {popTextColor: "#555555"}</code></p>

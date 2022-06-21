@@ -1876,6 +1876,8 @@
     daysToWaitBeforeDisplayingAgain: 3,
     minScreenWidthInPixelsRequired: 1e3,
     minScrollDistanceInPixelsRequired: 500,
+    requireUrlSegment: null,
+    requirePageInsideUrlSegment: null,
     styles: {
       popTextColor: "#111827",
       popBackgroundColor: "#ffffff",
@@ -1976,6 +1978,19 @@ Run PolitePop.reset() to reset it.`);
         console.warn("Polite Pop won't display because screen width is below " + politePopOptions2.minScreenWidthInPixelsRequired + "px");
       }
       return;
+    }
+    if (politePopOptions2.requireUrlSegment || politePopOptions2.requirePageInsideUrlSegment) {
+      let pathname = window.location.pathname;
+      let pathSegmentRegex;
+      if (politePopOptions2.requireUrlSegment) {
+        pathSegmentRegex = new RegExp(`/${politePopOptions2.requireUrlSegment}/|/${politePopOptions2.requireUrlSegment}`, "i");
+      } else {
+        pathSegmentRegex = new RegExp(`/${politePopOptions2.requirePageInsideUrlSegment}/.+`, "i");
+      }
+      let isPathValid = pathSegmentRegex.test(pathname);
+      if (!isPathValid) {
+        return;
+      }
     }
     if (politePopOptions2.debug) {
       onEvent("onNewEmailSignup", ({ wasSuccessful, email, firstName }) => {

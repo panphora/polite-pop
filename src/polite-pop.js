@@ -62,6 +62,8 @@ let defaultOptions = {
   daysToWaitBeforeDisplayingAgain: 3,
   minScreenWidthInPixelsRequired: 1000,
   minScrollDistanceInPixelsRequired: 500,
+  requireUrlSegment: null,
+  requirePageInsideUrlSegment: null,
   styles: {
     popTextColor: "#111827",
     popBackgroundColor: "#ffffff",
@@ -180,6 +182,21 @@ async function finishPolitePopInit ({politePopOptions}) {
     }
 
     return;
+  }
+
+  if (politePopOptions.requireUrlSegment || politePopOptions.requirePageInsideUrlSegment) {
+    let pathname = window.location.pathname;
+    let pathSegmentRegex;
+    if (politePopOptions.requireUrlSegment) {
+      pathSegmentRegex = new RegExp(`\/${politePopOptions.requireUrlSegment}\/|\/${politePopOptions.requireUrlSegment}`, "i");
+    } else {
+      pathSegmentRegex = new RegExp(`\/${politePopOptions.requirePageInsideUrlSegment}\/.+`, "i");
+    }
+
+    let isPathValid = pathSegmentRegex.test(pathname);
+    if (!isPathValid) {
+      return;
+    }
   }
 
   if (politePopOptions.debug) {
