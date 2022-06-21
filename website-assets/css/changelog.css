@@ -1,0 +1,12 @@
+h1, h2, h3, h4, h5, h6 {
+  border-bottom-width: 0;
+  padding-top: 1em;
+}
+
+h2 {
+  color: #f9a8d4;
+}
+
+h4 {
+  color: #a5b4fc;
+}

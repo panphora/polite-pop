@@ -6,67 +6,58 @@
     <title>Form Actions Guide | Polite Pop</title>
     
     <!-- favicon -->
-    <link rel="apple-touch-icon" sizes="180x180" href="/website-assets/apple-touch-icon.png">
-    <link rel="icon" type="image/png" sizes="32x32" href="/website-assets/favicon-32x32.png">
-    <link rel="icon" type="image/png" sizes="16x16" href="/website-assets/favicon-16x16.png">
-    <link rel="manifest" href="/website-assets/site.webmanifest">
+    <link rel="apple-touch-icon" sizes="180x180" href="/website-assets/apple-touch-icon.png?cache=22">
+    <link rel="icon" type="image/png" sizes="32x32" href="/website-assets/favicon-32x32.png?cache=22">
+    <link rel="icon" type="image/png" sizes="16x16" href="/website-assets/favicon-16x16.png?cache=22">
+    <link rel="manifest" href="/website-assets/site.webmanifest?cache=22">
 
     <style>
-      body {
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        flex-wrap: wrap;
-        min-height: 100vh;
-        margin: 0;
-        padding: 0;
-        background-color: #0F172A;
-      }
-
       * {
         box-sizing: border-box;
         margin: 0;
         padding: 0;
       }
 
-      .img-container {
-        max-width: 600px;
+      body {
+        min-height: 100vh;
+        padding: 6rem 1.5rem 0;
+        background-color: #0F172A;
       }
 
-      .separator {
-        width: 8px;
-        height: 100vh;
-        background-color: #212E50;
+      h1 {
+        margin-bottom: 6rem;
+        text-align: center;
+        font-size: 60px;
+        color: #fff;
+        font-family: -apple-system, BlinkMacSystemFont, avenir next, avenir, segoe ui, helvetica neue, helvetica, Ubuntu, roboto, noto, arial, sans-serif;
       }
 
       img {
         max-width: 100%;
       }
 
-      @media (max-width: 1208px) {
-        body {
-          display: block;;
-        }
+      .container {
+        max-width: 700px;
+        margin: 0 auto;
+      }
 
-        .img-container {
-          margin: 0 auto 20px;
-        }
-
-        .separator {
-          width: 100%;
-          height: 8px;
-          margin-bottom: 40px;
-        }
+      .img-container {
+        margin-bottom: 6rem;
       }
     </style>
   </head>
   <body>
-    <div class="img-container">
-      <img src="/form-action-how-to/convertkit.png">
-    </div>
-    <div class="separator"></div>
-    <div class="img-container">
-      <img src="/form-action-how-to/mailchimp.png">
+    <div class="container">
+      <h1>Finding a form's action attribute</h1>
+      <div class="img-container">
+        <img id="convertkit" src="/form-action-how-to/convertkit.png">
+      </div>
+      <div class="img-container">
+        <img id="mailchimp" src="/form-action-how-to/mailchimp.png">
+      </div>
+      <div class="img-container">
+        <img id="mailerlite" src="/form-action-how-to/mailerlite.png">
+      </div>
     </div>
   </body>
 </html>

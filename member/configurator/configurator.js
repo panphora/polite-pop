@@ -258,15 +258,6 @@ function generateAndInsertCode () {
 
 }
 
-// <script>
-//   let politeScript = document.createElement("script"); 
-//   politeScript.src = "https://cdn.politepop.com/polite-pop-v1.4.17/polite-pop.min.js";
-//   politeScript.onload = () => {
-//     PolitePop();
-//   }
-//   document.head.append(politeScript);
-// </script>
-
 // gets the code that will be inserted into the copy code area
 function generateCode () {
   let finalOptions = getGeneratedOptions();

@@ -94,6 +94,7 @@ PolitePop.fullStatsDisplay.initCircularProgress = function (progressElem) {
 }
 
 PolitePop.fullStatsDisplay.circularProgressHtml = function ({
+  useLocalUrls,
   politePopScrollPercentageRequired, 
   politePopTimeInSecondsRequired,
   minScrollDistanceInPixelsRequired,
@@ -101,7 +102,7 @@ PolitePop.fullStatsDisplay.circularProgressHtml = function ({
 }) {
   return `<div class="circular-progress polite-pop">
   ${showPolitePopLogo ? `<div class="circular-progress__heading">
-    <img src="https://cdn.politepop.com/polite-pop-v1.4.17/images/demo-logo.png?v=11">
+    <img src="${useLocalUrls ? "/polite-pop-v1.4.17/images/demo-logo.png?v=11" : "https://cdn.politepop.com/polite-pop-v1.4.17/images/demo-logo.png?v=11"}">
   </div>` : ``}
   <div class="circular-progress__main-container">
   <div class="circular-progress__note">
@@ -189,6 +190,7 @@ PolitePop.fullStatsDisplay.circularProgressHtml = function ({
 
 PolitePop.fullStatsDisplay.init = function() {
   let {
+    useLocalUrls,
     politePopScrollPercentageRequired,
     politePopTimeInSecondsRequired,
     minScrollDistanceInPixelsRequired,
@@ -203,6 +205,7 @@ PolitePop.fullStatsDisplay.init = function() {
 
   // insert circular progress html
   document.body.insertAdjacentHTML("beforeend", PolitePop.fullStatsDisplay.circularProgressHtml({
+    useLocalUrls,
     politePopScrollPercentageRequired,
     politePopTimeInSecondsRequired,
     minScrollDistanceInPixelsRequired,

@@ -9,6 +9,10 @@ let emailPlatforms = [
   {
     urlIncludes: ".list-manage.com/subscribe",
     subscribeFunction: addSubscriberToMailChimp
+  },
+  {
+    urlIncludes: ".mailerlite.com/webforms",
+    subscribeFunction: addSubscriberToMailerLite
   }
 ];
 
@@ -80,6 +84,8 @@ function addSubscriberToConvertKit ({firstName, email, signupFormAction, onSucce
   .then(res => {
     if (res.status === "success") {
       onSuccess(res);
+    } else if (res.status === "quarantined") {
+      window.open(res.url, '_blank');
     } else {
       // TIP for ConvertKit: 
       // trigger an "invalid email" error if res.errors.fields.includes("email_address")
@@ -108,25 +114,64 @@ function addSubscriberToMailChimp ({firstName, email, signupFormAction, onSucces
     return;
   }
 
-  // Create & add post script to the DOM
-  let script = document.createElement('script');
-  script.src = url + "&c=politePopMailchimpCallback";
-  document.body.appendChild(script);
-
-  // Callback function
-  let callback = 'politePopMailchimpCallback';
-  window[callback] = function(res) {
-
-    // Remove script from the DOM after it's called
-    delete window[callback];
-    document.body.removeChild(script);
-
-    // Display notices
+  jsonp(url, "c", res => {
     if (res.result === "success") {
       onSuccess(res);
     } else {
       onError(res);
-    } 
+    }
+  });
+}
+
+function addSubscriberToMailerLite ({firstName, email, signupFormAction, onSuccess, onError}) {
+  let url = "https://static.mailerlite.com/webforms/submit/a1p0p0?&fields%5Bemail%5D=sammy%40storylog.com&fields%5Bname%5D=sammy&ml-submit=1&anticsrf=true&ajax=1&guid=a6da0574-d30a-c521-74a3-40c611af0853";
+
+  // add first name
+  if (firstName) {
+    url += `&fields%5Bname%5D=${encodeURIComponent(firstName)}`;
+  }
+
+  // add email
+  if (email) {
+    url += `&fields%5Bemail%5D=${encodeURIComponent(email)}`;
+  } else {
+    onError({error: "No email"});
+    return;
+  }
+
+  url += `&ml-submit=1&anticsrf=true&ajax=1&guid=${guid()}`;
+
+  jsonp(url, "callback", res => {
+    if (res.success === true) {
+      onSuccess(res);
+    } else {
+      onError(res);
+    }
+  });
+}
+
+function jsonp (url, callbackName = "callback", callback) {
+  // Create & add post script to the DOM
+  let emailSubscriberScript = document.createElement('script');
+  emailSubscriberScript.src = url + `&${callbackName}=politePopEmailSubscriberCallback`;
+  document.body.appendChild(emailSubscriberScript);
+
+  // Callback function
+  let emailSubscriberCallback = 'politePopEmailSubscriberCallback';
+  window[emailSubscriberCallback] = function(res) {
+
+    // Remove script from the DOM after it's called
+    delete window[emailSubscriberCallback];
+    document.body.removeChild(emailSubscriberScript);
+
+    callback(res);
   };
+}
+
+function guid () {
+  function a() {
+    return Math.floor(65536 * (1 + Math.random())).toString(16).substring(1);
+  }
+  return a() + a() + "-" + a() + "-" + a() + "-" + a() + "-" + a() + a() + a();
 }
 
