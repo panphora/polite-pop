@@ -62,8 +62,8 @@ let defaultOptions = {
   daysToWaitBeforeDisplayingAgain: 3,
   minScreenWidthInPixelsRequired: 1000,
   minScrollDistanceInPixelsRequired: 500,
-  requireUrlSegment: null,
-  requirePageInsideUrlSegment: null,
+  pageMustHaveUrlSegment: null,
+  pageMustBeInsideUrlSegment: null,
   styles: {
     popTextColor: "#111827",
     popBackgroundColor: "#ffffff",
@@ -184,13 +184,13 @@ async function finishPolitePopInit ({politePopOptions}) {
     return;
   }
 
-  if (politePopOptions.requireUrlSegment || politePopOptions.requirePageInsideUrlSegment) {
+  if (politePopOptions.pageMustHaveUrlSegment || politePopOptions.pageMustBeInsideUrlSegment) {
     let pathname = window.location.pathname;
     let pathSegmentRegex;
-    if (politePopOptions.requireUrlSegment) {
-      pathSegmentRegex = new RegExp(`\/${politePopOptions.requireUrlSegment}\/|\/${politePopOptions.requireUrlSegment}`, "i");
+    if (politePopOptions.pageMustHaveUrlSegment) {
+      pathSegmentRegex = new RegExp(`\/${politePopOptions.pageMustHaveUrlSegment}\/|\/${politePopOptions.pageMustHaveUrlSegment}`, "i");
     } else {
-      pathSegmentRegex = new RegExp(`\/${politePopOptions.requirePageInsideUrlSegment}\/.+`, "i");
+      pathSegmentRegex = new RegExp(`\/${politePopOptions.pageMustBeInsideUrlSegment}\/.+`, "i");
     }
 
     let isPathValid = pathSegmentRegex.test(pathname);

@@ -1876,8 +1876,8 @@
     daysToWaitBeforeDisplayingAgain: 3,
     minScreenWidthInPixelsRequired: 1e3,
     minScrollDistanceInPixelsRequired: 500,
-    requireUrlSegment: null,
-    requirePageInsideUrlSegment: null,
+    pageMustHaveUrlSegment: null,
+    pageMustBeInsideUrlSegment: null,
     styles: {
       popTextColor: "#111827",
       popBackgroundColor: "#ffffff",
@@ -1979,13 +1979,13 @@ Run PolitePop.reset() to reset it.`);
       }
       return;
     }
-    if (politePopOptions2.requireUrlSegment || politePopOptions2.requirePageInsideUrlSegment) {
+    if (politePopOptions2.pageMustHaveUrlSegment || politePopOptions2.pageMustBeInsideUrlSegment) {
       let pathname = window.location.pathname;
       let pathSegmentRegex;
-      if (politePopOptions2.requireUrlSegment) {
-        pathSegmentRegex = new RegExp(`/${politePopOptions2.requireUrlSegment}/|/${politePopOptions2.requireUrlSegment}`, "i");
+      if (politePopOptions2.pageMustHaveUrlSegment) {
+        pathSegmentRegex = new RegExp(`/${politePopOptions2.pageMustHaveUrlSegment}/|/${politePopOptions2.pageMustHaveUrlSegment}`, "i");
       } else {
-        pathSegmentRegex = new RegExp(`/${politePopOptions2.requirePageInsideUrlSegment}/.+`, "i");
+        pathSegmentRegex = new RegExp(`/${politePopOptions2.pageMustBeInsideUrlSegment}/.+`, "i");
       }
       let isPathValid = pathSegmentRegex.test(pathname);
       if (!isPathValid) {
