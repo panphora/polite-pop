@@ -26,6 +26,9 @@
     "marked": "^4.0.17",
     "micromodal": "^0.4.10",
     "postcss": "^8.4.14",
-    "postcss-cli": "^9.1.0"
+    "postcss-cli": "^9.1.0",
+    "rimraf": "^3.0.2",
+    "shelljs": "^0.8.5",
+    "upath": "^2.0.1"
   }
 }

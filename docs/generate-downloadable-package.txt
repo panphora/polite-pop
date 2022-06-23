@@ -1,6 +1,9 @@
 
 # instructions 
 
+DELETE ./member/downloads/polite-pop-self-host-v1.4.17
+DELETE ./member/downloads/polite-pop-self-host-v1.4.17.zip
+
 GO TO ./member/downloads/polite-pop-self-host-v1.4.17
 
 copy files from ./polite-pop-v1.4.17 into ./polite-pop-v1.4.17
