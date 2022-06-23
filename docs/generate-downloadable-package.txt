@@ -1,4 +1,13 @@
 
+
+Obsolete since I made /scripts/generate-downloadable-package.js
+
+
+
+
+
+
+
 # instructions 
 
 DELETE ./member/downloads/polite-pop-self-host-v1.4.17
