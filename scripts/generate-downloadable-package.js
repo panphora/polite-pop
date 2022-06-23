@@ -1,6 +1,7 @@
 let shell = require("shelljs");
 let rimraf = require("rimraf");
 let path = require("upath");
+let zipAFolder = require("zip-a-folder");
 
 let mainPolitePopDir = path.join(__dirname, "../polite-pop-v1.4.17");
 let mainDemoDir = path.join(__dirname, "../demo");
@@ -40,5 +41,7 @@ rimraf(selfHostDir, {glob:false}, res => {
 
   // copy and rename the readme
   shell.cp(path.join(downloadsDir, "README-self-host-src.md"), path.join(selfHostDir, "README.md"));
+
+  zipAFolder.zip(selfHostDir, selfHostZip);
 });
 

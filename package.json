@@ -29,6 +29,7 @@
     "postcss-cli": "^9.1.0",
     "rimraf": "^3.0.2",
     "shelljs": "^0.8.5",
-    "upath": "^2.0.1"
+    "upath": "^2.0.1",
+    "zip-a-folder": "^1.1.3"
   }
 }
