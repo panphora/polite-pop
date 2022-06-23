@@ -26,7 +26,7 @@ rimraf(selfHostDir, {glob:false}, res => {
   shell.mkdir(selfHostSecretDir);
 
   // copy everything from polite pop dist dir to polite pop downloads dir
-  shell.cp("-R", mainPolitePopDir, selfHostPolitePopDir);
+  shell.cp("-R", mainPolitePopDir, selfHostDir);
   // remove unminified source files from this dir
   shell.rm(path.join(selfHostPolitePopDir, "polite-pop.css"));
   shell.rm(path.join(selfHostPolitePopDir, "polite-pop.js"));
