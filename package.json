@@ -3,6 +3,7 @@
   "version": "1.5.0",
   "description": "Polite Pop",
   "scripts": {
+    "downloadable-package": "node ./scripts/generate-downloadable-package.js",
     "changelog": "marked -i CHANGELOG.md -o ./changelog/index.html",
     "server": "http-server ./ -p 8000",
     "concat-css": "cat LICENSE src/css/polite-pop-shared.css src/css/pop.css src/css/modal.css > polite-pop-v1.4.17/polite-pop.css",
