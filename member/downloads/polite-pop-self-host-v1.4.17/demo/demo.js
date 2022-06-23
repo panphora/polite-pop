@@ -94,6 +94,7 @@ PolitePop.fullStatsDisplay.initCircularProgress = function (progressElem) {
 }
 
 PolitePop.fullStatsDisplay.circularProgressHtml = function ({
+  useLocalUrls,
   politePopScrollPercentageRequired, 
   politePopTimeInSecondsRequired,
   minScrollDistanceInPixelsRequired,
@@ -101,7 +102,7 @@ PolitePop.fullStatsDisplay.circularProgressHtml = function ({
 }) {
   return `<div class="circular-progress polite-pop">
   ${showPolitePopLogo ? `<div class="circular-progress__heading">
-    <img src="https://cdn.politepop.com/polite-pop-v1.4.17/images/demo-logo.png?v=11">
+    <img src="${useLocalUrls ? "/polite-pop-v1.4.17/images/demo-logo.png?v=11" : "https://cdn.politepop.com/polite-pop-v1.4.17/images/demo-logo.png?v=11"}">
   </div>` : ``}
   <div class="circular-progress__main-container">
   <div class="circular-progress__note">
@@ -183,12 +184,13 @@ PolitePop.fullStatsDisplay.circularProgressHtml = function ({
     RESTART DEMO
   </button>
 </div>
-<div class="circular-progress__no-mobile-support-note"><span class="circular-progress__no-mobile-support-note-heading">NO POPS ON MOBILE</span> Polite Pop doesn't activate on mobile because of the limited space.</div>
+<div class="circular-progress__no-mobile-support-note"><span class="circular-progress__no-mobile-support-note-heading">NO POPS ON MOBILE YET</span> Support for mobile is coming soon (<a href="/website-assets/images/features/mobile-support-preview.png">see a preview</a>).</div>
 </div>`;
 }
 
 PolitePop.fullStatsDisplay.init = function() {
   let {
+    useLocalUrls,
     politePopScrollPercentageRequired,
     politePopTimeInSecondsRequired,
     minScrollDistanceInPixelsRequired,
@@ -203,6 +205,7 @@ PolitePop.fullStatsDisplay.init = function() {
 
   // insert circular progress html
   document.body.insertAdjacentHTML("beforeend", PolitePop.fullStatsDisplay.circularProgressHtml({
+    useLocalUrls,
     politePopScrollPercentageRequired,
     politePopTimeInSecondsRequired,
     minScrollDistanceInPixelsRequired,

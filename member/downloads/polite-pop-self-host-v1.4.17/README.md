@@ -10,9 +10,9 @@ Great, let's get set up!
 - polite-pop-v1.4.17/
 - secret/
 
-(You only need the demo/ folder if you're planning to turn on the `loadFullStatsDisplay` option)
+(You only need the `demo/` folder if you're planning to turn on the `loadFullStatsDisplay` option)
 
-(You only need the secret/ folder if you're planning to use the "/!politepop" keyboard shortcut to pop up the secret dashboard)
+(You only need the `secret/` folder if you're planning to use the "/!politepop" keyboard shortcut to pop up the secret dashboard)
 
 ---
 
@@ -21,13 +21,13 @@ Great, let's get set up!
 Recommended: https://politepop.com/member/configurator/
 (But you can also use the offical developer docs: https://politepop.com/member/docs/)
 
-If you use the configurator, make sure to replace this script:
+If you use the configurator, make sure to replace this script in its output:
 
-https://cdn.politepop.com/polite-pop-v1.4.17/polite-pop.min.js
+`https://cdn.politepop.com/polite-pop-v1.4.17/polite-pop.min.js`
 
 With your local version:
 
-/polite-pop-v1.4.17/polite-pop.min.js
+`/polite-pop-v1.4.17/polite-pop.min.js`
 
 ---
 

@@ -16,6 +16,13 @@
   -moz-osx-font-smoothing: grayscale;
 }
 
+.circular-progress a {
+  color: #fff;
+}
+.circular-progress a:hover {
+  opacity: .8;
+}
+
 .circular-progress .circular-progress__main-container {
   margin-bottom: .75rem;
   padding: 1rem;
@@ -198,21 +205,6 @@
   color: #fff;
   border-radius: 3px;
 }
-
-.polite-pop .polite-pop__modal-form-submission-note {
-  background-color: #fcd34d;
-  color: #552409;
-  text-shadow: none;
-  margin-top: 18px;
-  border-radius: 12px;
-  padding: 6px 8px;
-  font-size: 17px;
-  text-align: center;
-}
-
-
-
-
 
 
 
