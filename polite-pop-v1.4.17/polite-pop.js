@@ -872,13 +872,17 @@
   var global_variables_default = globalVariables;
 
   // src/utils/set-styles.js
+  var previousStylesString = "";
   function setStyles({ styles }) {
     let stylesString = "";
     Object.entries(styles).forEach(([optionName, value]) => {
       let propName = "--polite-pop-" + dashCase(optionName);
       stylesString += propName + ": " + value + ";";
     });
-    document.head.insertAdjacentHTML("beforeend", "<style class='polite-pop--css-variables'>:root {" + stylesString + "}</style>");
+    if (stylesString !== previousStylesString) {
+      document.head.insertAdjacentHTML("beforeend", "<style class='polite-pop--css-variables'>:root {" + stylesString + "}</style>");
+    }
+    previousStylesString = stylesString;
   }
   function dashCase(camelCaseText) {
     return camelCaseText.replace(/[A-Z]/g, (m) => "-" + m.toLowerCase());
@@ -1909,18 +1913,20 @@
   window.PolitePop = async function(options = {}) {
     (0, import_lodash.default)(politePopOptions, defaultOptions, options);
     setStyles(politePopOptions);
-    let mainStylesheetUrl = politePopOptions.useLocalUrls ? "/polite-pop-v1.4.17/polite-pop.min.css" : "https://cdn.politepop.com/polite-pop-v1.4.17/polite-pop.min.css";
-    let circularProgressStylesheet = politePopOptions.useLocalUrls ? "/demo/circular-progress.css" : "https://cdn.politepop.com/demo/circular-progress.css";
-    let fullStatsScript = politePopOptions.useLocalUrls ? "/demo/demo.js" : "https://cdn.politepop.com/demo/demo.js";
-    let assetsToLoad;
-    if (politePopOptions.loadFullStatsDisplay) {
-      assetsToLoad = [mainStylesheetUrl, circularProgressStylesheet, fullStatsScript];
-    } else {
-      assetsToLoad = [mainStylesheetUrl];
-    }
-    await loadAssets({ links: assetsToLoad, debug: politePopOptions.debug });
-    if (politePopOptions.loadFullStatsDisplay) {
-      callEventCallbacks("onFullStatsScriptLoaded");
+    if (!window.__PolitePopInitialized) {
+      let mainStylesheetUrl = politePopOptions.useLocalUrls ? "/polite-pop-v1.4.17/polite-pop.min.css" : "https://cdn.politepop.com/polite-pop-v1.4.17/polite-pop.min.css";
+      let circularProgressStylesheet = politePopOptions.useLocalUrls ? "/demo/circular-progress.css" : "https://cdn.politepop.com/demo/circular-progress.css";
+      let fullStatsScript = politePopOptions.useLocalUrls ? "/demo/demo.js" : "https://cdn.politepop.com/demo/demo.js";
+      let assetsToLoad;
+      if (politePopOptions.loadFullStatsDisplay) {
+        assetsToLoad = [mainStylesheetUrl, circularProgressStylesheet, fullStatsScript];
+      } else {
+        assetsToLoad = [mainStylesheetUrl];
+      }
+      await loadAssets({ links: assetsToLoad, debug: politePopOptions.debug });
+      if (politePopOptions.loadFullStatsDisplay) {
+        callEventCallbacks("onFullStatsScriptLoaded");
+      }
     }
     finishPolitePopInit({ politePopOptions });
   };
@@ -1938,6 +1944,7 @@
     onPopSeenRecently: getEventCallbackCreator("onPopSeenRecently"),
     onBelowMinScreenWidth: getEventCallbackCreator("onBelowMinScreenWidth"),
     onRendered: getEventCallbackCreator("onRendered"),
+    onInitialized: getEventCallbackCreator("onInitialized"),
     onTimingProgress: getEventCallbackCreator("onTimingProgress"),
     onScrollProgress: getEventCallbackCreator("onScrollProgress"),
     onExitIntentTimingProgress: getEventCallbackCreator("onExitIntentTimingProgress"),
@@ -1952,16 +1959,21 @@
     showModal,
     getSeenRecentlyInfo
   });
+  var previousModalHtmlString = "";
+  var previousMainPolitePopHtmlString = "";
+  var previousExitIntentPopHtmlString = "";
   async function finishPolitePopInit({ politePopOptions: politePopOptions2 }) {
-    let isSecretDashboardScriptLoaded = false;
-    watchSecretKeyboardPhrase(() => {
-      if (!isSecretDashboardScriptLoaded) {
-        let secretDashboardScript = politePopOptions2.useLocalUrls ? "/secret/dashboard.js" : "https://cdn.politepop.com/secret/dashboard.js";
-        isSecretDashboardScriptLoaded = true;
-        loadAsset({ link: secretDashboardScript });
-      }
-      callEventCallbacks("onSecretKeyboardPhrase");
-    });
+    if (!window.__PolitePopInitialized) {
+      let isSecretDashboardScriptLoaded = false;
+      watchSecretKeyboardPhrase(() => {
+        if (!isSecretDashboardScriptLoaded) {
+          let secretDashboardScript = politePopOptions2.useLocalUrls ? "/secret/dashboard.js" : "https://cdn.politepop.com/secret/dashboard.js";
+          isSecretDashboardScriptLoaded = true;
+          loadAsset({ link: secretDashboardScript });
+        }
+        callEventCallbacks("onSecretKeyboardPhrase");
+      });
+    }
     let { wasSeenRecently, hoursBeforeCanAppearAgain } = getSeenRecentlyInfo(politePopOptions2);
     if (wasSeenRecently) {
       callEventCallbacks("onPopSeenRecently");
@@ -1989,41 +2001,70 @@ Run PolitePop.reset() to reset it.`);
       }
       let isPathValid = pathSegmentRegex.test(pathname);
       if (!isPathValid) {
+        console.warn("Polite Pop won't display because page doesn't match url segment option: " + (politePopOptions2.pageMustHaveUrlSegment || politePopOptions2.pageMustBeInsideUrlSegment));
         return;
       }
     }
-    if (politePopOptions2.debug) {
+    if (politePopOptions2.debug && !window.__PolitePopInitialized) {
       onEvent("onNewEmailSignup", ({ wasSuccessful, email, firstName }) => {
         if (politePopOptions2.debug) {
           console.log(`${firstName ? firstName + " signed up" : "New sign up"} with email ${email}`);
         }
       });
     }
-    if (politePopOptions2.character.toLowerCase() === "hedgehog") {
-      let hedgieStylesheet = politePopOptions2.useLocalUrls ? "/polite-pop-v1.4.17/hedgehog.min.css" : "https://cdn.politepop.com/polite-pop-v1.4.17/hedgehog.min.css";
-      loadAsset({ link: hedgieStylesheet });
-      if (politePopOptions2.debug) {
-        console.log("Hedgehog character enabled! \u{1F994}");
-      }
-    } else {
-      if (politePopOptions2.debug) {
-        console.warn("No character enabled");
+    if (!window.__PolitePopInitialized) {
+      if (politePopOptions2.character.toLowerCase() === "hedgehog") {
+        let hedgieStylesheet = politePopOptions2.useLocalUrls ? "/polite-pop-v1.4.17/hedgehog.min.css" : "https://cdn.politepop.com/polite-pop-v1.4.17/hedgehog.min.css";
+        loadAsset({ link: hedgieStylesheet });
+        if (politePopOptions2.debug) {
+          console.log("Hedgehog character enabled! \u{1F994}");
+        }
+      } else {
+        if (politePopOptions2.debug) {
+          console.warn("No character enabled");
+        }
       }
     }
     let modalHtmlString = html(politePopOptions2);
     let mainPolitePopHtmlString = html3(politePopOptions2);
     let exitIntentPopHtmlString = html2(politePopOptions2);
     domReady(() => {
-      document.querySelector(politePopOptions2.renderModalInto).insertAdjacentHTML("beforeend", modalHtmlString);
-      document.querySelector(politePopOptions2.renderMainPopInto).insertAdjacentHTML("beforeend", mainPolitePopHtmlString);
-      document.querySelector(politePopOptions2.renderExitIntentPopInto).insertAdjacentHTML("beforeend", exitIntentPopHtmlString);
-      if (!politePopOptions2.staticRenderMode) {
+      if (modalHtmlString !== previousModalHtmlString) {
+        let modalElem = document.querySelector(".polite-pop__modal");
+        if (modalElem) {
+          modalElem.outerHTML = modalHtmlString;
+        } else {
+          document.querySelector(politePopOptions2.renderModalInto).insertAdjacentHTML("beforeend", modalHtmlString);
+        }
+      }
+      if (mainPolitePopHtmlString !== previousMainPolitePopHtmlString) {
+        let mainPopElem = document.querySelector(".polite-pop__pop--main");
+        if (mainPopElem) {
+          mainPopElem.outerHTML = mainPolitePopHtmlString;
+        } else {
+          document.querySelector(politePopOptions2.renderMainPopInto).insertAdjacentHTML("beforeend", mainPolitePopHtmlString);
+        }
+      }
+      if (exitIntentPopHtmlString !== previousExitIntentPopHtmlString) {
+        let exitIntentPopElem = document.querySelector(".polite-pop__pop--exit-intent");
+        if (exitIntentPopElem) {
+          exitIntentPopElem.outerHTML = exitIntentPopHtmlString;
+        } else {
+          document.querySelector(politePopOptions2.renderExitIntentPopInto).insertAdjacentHTML("beforeend", exitIntentPopHtmlString);
+        }
+      }
+      if (!politePopOptions2.staticRenderMode && !window.__PolitePopInitialized) {
         init(politePopOptions2);
         init2(politePopOptions2);
         init3(politePopOptions2);
         init4(politePopOptions2);
       }
+      let alreadyInitialized = window.__PolitePopInitialized;
+      window.__PolitePopInitialized = true;
       callEventCallbacks("onRendered");
+      if (!alreadyInitialized) {
+        callEventCallbacks("onInitialized");
+      }
     });
   }
 })();
