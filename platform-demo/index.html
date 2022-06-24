@@ -74,6 +74,7 @@
       renderModalInto: "#politeModal",
     };
 
+    // all the options users can edit to cause a visual change to Polite Pop
     var userEditableOptions = [
       "character",
       "politePopHtml",
@@ -123,6 +124,9 @@
       }
     }
 
+    // renders the <textarea>s users can use to edit Polite Pop's options
+    // <textarea>s aren't the best approach for every option, but this page
+    // is just meant as an example/demo
     function renderEditableOptions () {
       let editableAreasElem = document.querySelector(".box--editable-areas");
       editableAreasElem.innerHTML = userEditableOptions.map(optionName => {
@@ -159,6 +163,14 @@
       return data;
     }
 
+    // every time a user changes an option by typing into a <textarea>
+    // we get all the options that were changed from their default values
+    // and extend the default options with them
+    // and then re-initialize Polite Pop
+    // Polite Pop then re-renders the HTML and CSS variables required
+    // TIP: in production, you might want to consider throttling this function
+    //      so it runs every ~200ms instead of on every keypress
+    //      e.g. lodash.throttle(func, 200, {leading: true, trailing: true})
     document.addEventListener("input", event => {
       let optionsChanged = getUserOptionsChangedFromDefault();
       
@@ -174,6 +186,9 @@
     politeScript.onload = () => {
       PolitePop(politePopOptions);
 
+      // we need to wait for Polite Pop to be set up before rendering
+      // the user editable options since we use PolitePop.defaultOptions 
+      // in our render script
       PolitePop.onInitialized(() => {
         renderEditableOptions();
       });
