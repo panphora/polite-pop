@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Polite Pop - Platform Demo</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      padding: 1.5rem;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol";
+    }
+
+    main {
+      max-width: 500px;
+      margin: 0 auto;
+    }
+
+    .download {
+      float: right;
+      margin-bottom: 2rem;
+    }
+
+    h1 {
+      clear: both;
+      margin-bottom: 4rem;
+      text-align: center;
+    }
+
+    .box {
+      margin-bottom: 4rem;
+      padding: 2rem;
+      background: #000;
+      border-radius: 16px;
+    }
+
+    .box--main-pop {
+
+    }
+
+    .box--exit-intent-pop {
+      padding-top: 6rem;
+    }
+
+    .box--modal {
+      padding: 0 2rem;
+    }
+  </style>
+  <script>
+    let politeScript = document.createElement("script"); 
+    politeScript.src = "/polite-pop-v1.4.17/polite-pop.min.js";
+    politeScript.onload = () => {
+      PolitePop({
+        debug: true,
+        useLocalUrls: true,
+        staticRenderMode: true,
+        daysToWaitBeforeDisplayingAgain: 0,
+        minScreenWidthInPixelsRequired: 0,
+        renderMainPopInto: "#politeMainPop",
+        renderExitIntentPopInto: "#politeExitIntentPop",
+        renderModalInto: "#politeModal",
+      });
+    }
+    document.head.append(politeScript);
+  </script>
+</head>
+<body>
+  <main>
+    <a class="download" href="" download>Download Page</a>
+    <h1>Platform Demo</h1>
+    <div id="politeMainPop" class="box box--main-pop"></div>
+    <div id="politeExitIntentPop" class="box box--exit-intent-pop"></div>
+    <div id="politeModal" class="box box--modal"></div>
+  </main>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+</body>
+</html>

@@ -56,12 +56,18 @@
 - made it harder for host site to interfere with polite pop styles
 - license agreement
 
-#### Updated on 6/21/22
+#### Updated 6/21/22
 
 - support for MailerLite (with documentation)
 - support for ConvertKit's quarantined status
-- support for loading Polite Pop only when the URL matches certain patterns
+- support for loading Polite Pop only on certain pages (URL matcher)
 - created this changelog
+
+#### Updated 6/25/22
+
+- ability to render Polite Pop's elements where you want (instead of just into `document.body`)
+- new `staticRenderMode` option, which prevents Polite Pop's animations and just renders its elements as static, unchanging HTML
+- 
 
 
 ## v1.2.4-beta

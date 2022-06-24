@@ -1,4 +1,5 @@
 
 render where you want
-turn on staticRenderMode
 set minScreenWidthInPixelsRequired to 0
+set daysToWaitBeforeDisplayingAgain to 0
+turn on staticRenderMode
