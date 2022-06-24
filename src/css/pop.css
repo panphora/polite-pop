@@ -54,7 +54,7 @@
 
 .polite-pop__pop .polite-pop__pop-bubble {
   padding: 1.5rem 1.75rem .85rem 1.75rem;
-  background-color: var(--polite-pop-pop-background-color);
+  background: var(--polite-pop-pop-background-color);
   border: var(--polite-pop-pop-border);
   border-radius: var(--polite-pop-pop-rounded-corners);
   /* https://shadows.brumm.af/ */
@@ -91,22 +91,22 @@
 .polite-pop__pop .polite-pop__pop-bubble-button--sure {
   margin-right: .5rem;
   color: var(--polite-pop-pop-yes-button-text-color);
-  background-color: var(--polite-pop-pop-yes-button-background-color);
+  background: var(--polite-pop-pop-yes-button-background-color);
 }
 
 .polite-pop__pop .polite-pop__pop-bubble-button--sure:hover {
   color: var(--polite-pop-pop-yes-button-hover-text-color);
-  background-color: var(--polite-pop-pop-yes-button-hover-background-color);
+  background: var(--polite-pop-pop-yes-button-hover-background-color);
 }
 
 .polite-pop__pop .polite-pop__pop-bubble-button--nope {
   color: var(--polite-pop-pop-no-button-text-color);
-  background-color: var(--polite-pop-pop-no-button-background-color);
+  background: var(--polite-pop-pop-no-button-background-color);
 }
 
 .polite-pop__pop .polite-pop__pop-bubble-button--nope:hover {
   color: var(--polite-pop-pop-no-button-hover-text-color);
-  background-color: var(--polite-pop-pop-no-button-hover-background-color);
+  background: var(--polite-pop-pop-no-button-hover-background-color);
 }
 
 .polite-pop__pop.polite-pop__pop--exit-intent {
