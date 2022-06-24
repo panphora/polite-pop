@@ -26,6 +26,24 @@
   will-change: transform, opacity;
 }
 
+.polite-pop__pop p,
+.polite-pop__pop h1,
+.polite-pop__pop h2,
+.polite-pop__pop h3,
+.polite-pop__pop ul,
+.polite-pop__pop ol,
+.polite-pop__pop img,
+.polite-pop__pop svg,
+.polite-pop__pop form,
+.polite-pop__pop input,
+.polite-pop__pop button,
+.polite-pop__pop b,
+.polite-pop__pop strong,
+.polite-pop__pop i,
+.polite-pop__pop em {
+  color: var(--polite-pop-pop-text-color);
+}
+
 .polite-pop__pop--main {
   bottom: 128px;
 }

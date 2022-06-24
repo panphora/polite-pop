@@ -7,7 +7,14 @@ export default function setStyles ({styles}) {
   });
 
   if (stylesString !== previousStylesString) {
-    document.head.insertAdjacentHTML("beforeend", "<style class='polite-pop--css-variables'>:root {" + stylesString + "}</style>");
+    let stylesElem = document.querySelector(".polite-pop--css-variables");
+    let htmlString = ":root {" + stylesString + "}";
+
+    if (stylesElem) {
+      stylesElem.innerHTML = htmlString;
+    } else {
+      document.head.insertAdjacentHTML("beforeend", "<style class='polite-pop--css-variables'>" + htmlString + "</style>");
+    }
   }
 
   previousStylesString = stylesString;
