@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Polite Pop - Platform Demo</title>
   <style>
+    /* just some basic styles to make the page look okay */
+
     * {
       box-sizing: border-box;
       margin: 0;
@@ -63,15 +65,17 @@
     }
   </style>
   <script>
+    // the default options we pass in to PolitePop when it's
+    // initialized or re-initialized
     var politePopOptions = {
       debug: true,
-      useLocalUrls: true,
-      staticRenderMode: true,
-      daysToWaitBeforeDisplayingAgain: 0,
-      minScreenWidthInPixelsRequired: 0,
-      renderMainPopInto: "#politeMainPop",
-      renderExitIntentPopInto: "#politeExitIntentPop",
-      renderModalInto: "#politeModal",
+      useLocalUrls: true, // not necessary, you can turn this off if you don't want to host PolitePop's assets locally
+      staticRenderMode: true, // necessary in order to force PolitePop to render its elements without any animations or event handlers attached
+      daysToWaitBeforeDisplayingAgain: 0, // necessary in order for PolitePop to render even if one of its pop elements has been seen recently
+      minScreenWidthInPixelsRequired: 0, // necessary in order for PolitePop to render even on smaller screens
+      renderMainPopInto: "#politeMainPop", // tell PolitePop where to render
+      renderExitIntentPopInto: "#politeExitIntentPop", // tell PolitePop where to render
+      renderModalInto: "#politeModal", // tell PolitePop where to render
     };
 
     // all the options users can edit to cause a visual change to Polite Pop
