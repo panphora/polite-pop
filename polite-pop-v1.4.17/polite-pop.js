@@ -1853,18 +1853,17 @@
     debug: false,
     useLocalUrls: false,
     character: "hedgehog",
-    politePopEnabled: true,
+    renderMainPopInto: "body",
+    renderExitIntentPopInto: "body",
+    renderModalInto: "body",
     politePopHtml: "<p>Hey, I've been cooking up something cool. Want to get a peek?</p>",
     politePopYesText: "Yeah sure!",
     politePopNoText: "No thanks",
-    politePopPosition: "left",
     politePopScrollPercentageRequired: 50,
     politePopTimeInSecondsRequired: 10,
-    exitIntentPopEnabled: true,
     exitIntentPopHtml: "<p>Want to hear about the next awesome thing I\u2019m working on?</p>",
     exitIntentPopYesText: "Yeah sure!",
     exitIntentPopNoText: "No thanks",
-    exitIntentPopPosition: "right",
     exitIntentPopScrollPercentageRequired: 0,
     exitIntentPopTimeInSecondsRequired: 10,
     modalHtml: "<p>Go beyond social newsfeeds and explore the wild, undiscovered web.</p><p>Join my weekly newsletter where you\u2019ll see:</p><ul><li>Evolving ideas in techno-spirituality</li><li>Life-affirming art that will help you grow</li><li>New ways of communicating on the web</li></ul><p>My mission is to make the web more fun<em>!</em> \u{1F92A}</p>",
@@ -2010,9 +2009,13 @@ Run PolitePop.reset() to reset it.`);
         console.warn("No character enabled");
       }
     }
-    let politePopFullHtml = html(politePopOptions2) + html2(politePopOptions2) + html3(politePopOptions2);
+    let modalHtmlString = html(politePopOptions2);
+    let mainPolitePopHtmlString = html3(politePopOptions2);
+    let exitIntentPopHtmlString = html2(politePopOptions2);
     domReady(() => {
-      document.body.insertAdjacentHTML("beforeend", politePopFullHtml);
+      document.querySelector(politePopOptions2.renderModalInto).insertAdjacentHTML("beforeend", modalHtmlString);
+      document.querySelector(politePopOptions2.renderMainPopInto).insertAdjacentHTML("beforeend", mainPolitePopHtmlString);
+      document.querySelector(politePopOptions2.renderExitIntentPopInto).insertAdjacentHTML("beforeend", exitIntentPopHtmlString);
       init(politePopOptions2);
       init2(politePopOptions2);
       init3(politePopOptions2);
