@@ -159,24 +159,20 @@
       return data;
     }
 
-    function initializePolitePop () {
-      PolitePop(politePopOptions);
-    }
-
     document.addEventListener("input", event => {
       let optionsChanged = getUserOptionsChangedFromDefault();
       
       Object.assign(politePopOptions, optionsChanged);
       Object.assign(politePopOptions.styles, optionsChanged.styles);
 
-      initializePolitePop(politePopOptions);
+      PolitePop(politePopOptions);
     });
   </script>
   <script>
     let politeScript = document.createElement("script"); 
     politeScript.src = "/polite-pop-v1.4.17/polite-pop.min.js";
     politeScript.onload = () => {
-      initializePolitePop();
+      PolitePop(politePopOptions);
 
       PolitePop.onInitialized(() => {
         renderEditableOptions();
