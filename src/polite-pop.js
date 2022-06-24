@@ -28,6 +28,7 @@ import {
 } from "./utils/show-hide";
 import watchSecretKeyboardPhrase from "./utils/secret-dashboard";
 import getSeenRecentlyInfo from "./utils/seen-recently";
+import throttle from "./utils/throttle";
 
 import initWatchTiming from "./core/watch-timing";
 import initWatchPopEvents from "./core/watch-pop-events";
@@ -151,7 +152,8 @@ Object.assign(window.PolitePop, {
   showMainPop: showMainPop,
   showExitIntentPop: showExitIntentPop,
   showModal: showModal,
-  getSeenRecentlyInfo: getSeenRecentlyInfo
+  getSeenRecentlyInfo: getSeenRecentlyInfo,
+  throttle: throttle
 });
 
 
@@ -219,18 +221,21 @@ async function finishPolitePopInit ({politePopOptions}) {
     });
   }
 
-  if (!window.__PolitePopInitialized) {
-    if (politePopOptions.character.toLowerCase() === "hedgehog") {
-      let hedgieStylesheet = politePopOptions.useLocalUrls ? "/polite-pop-v1.4.17/hedgehog.min.css" : "https://cdn.politepop.com/polite-pop-v1.4.17/hedgehog.min.css";
-      loadAsset({link: hedgieStylesheet});
+  if (politePopOptions.character.toLowerCase() === "hedgehog") {
+    let hedgieStylesheet = politePopOptions.useLocalUrls ? "/polite-pop-v1.4.17/hedgehog.min.css" : "https://cdn.politepop.com/polite-pop-v1.4.17/hedgehog.min.css";
+    loadAsset({link: hedgieStylesheet});
 
-      if (politePopOptions.debug) {
-        console.log("Hedgehog character enabled! 🦔");
-      }
-    } else {
-      if (politePopOptions.debug) {
-        console.warn("No character enabled");
-      }
+    if (politePopOptions.debug) {
+      console.log("Hedgehog character enabled! 🦔");
+    }
+  } else {
+    let hedgieStylesheet = document.querySelector("link[href*='/polite-pop-v1.4.17/hedgehog.min.css']");
+    if (hedgieStylesheet) {
+      hedgieStylesheet.remove();
+    }
+
+    if (politePopOptions.debug) {
+      console.warn("No character enabled");
     }
   }
 

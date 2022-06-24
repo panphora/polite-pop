@@ -50,20 +50,144 @@
     .box--modal {
       padding: 0 2rem;
     }
+
+    .box--editable-areas {
+
+    }
+
+    .box--editable-areas .editable-area {
+      margin-bottom: 2rem;
+    }
+
+    .box--editable-areas h5 {
+      margin-bottom: .5rem;
+      color: #fff;
+    }
+
+    .box--editable-areas textarea {
+      display: block;
+      width: 100%;
+      height: 4rem;
+    }
   </style>
+  <script>
+    var politePopOptions = {
+      debug: true,
+      useLocalUrls: true,
+      staticRenderMode: true,
+      daysToWaitBeforeDisplayingAgain: 0,
+      minScreenWidthInPixelsRequired: 0,
+      renderMainPopInto: "#politeMainPop",
+      renderExitIntentPopInto: "#politeExitIntentPop",
+      renderModalInto: "#politeModal",
+    };
+
+    var userEditableOptions = [
+      "character",
+      "politePopHtml",
+      "politePopYesText",
+      "politePopNoText",
+      "exitIntentPopHtml",
+      "exitIntentPopYesText",
+      "exitIntentPopNoText",
+      "modalHtml",
+      "modalSubscribeButtonText",
+      "newEmailSignupSuccessMessage",
+      "newEmailSignupErrorMessage",
+      "popTextColor",
+      "popBackgroundColor",
+      "popBorder",
+      "popRoundedCorners",
+      "popYesButtonTextColor",
+      "popYesButtonHoverTextColor",
+      "popYesButtonBackgroundColor",
+      "popYesButtonHoverBackgroundColor",
+      "popNoButtonTextColor",
+      "popNoButtonHoverTextColor",
+      "popNoButtonBackgroundColor",
+      "popNoButtonHoverBackgroundColor",
+      "modalTextColor",
+      "modalBackgroundColor",
+      "modalBorder",
+      "modalRoundedCorners",
+      "modalTextShadow",
+      "modalSubscribeButtonTextColor",
+      "modalSubscribeButtonHoverTextColor",
+      "modalSubscribeButtonBackground",
+      "modalSubscribeButtonHoverBackground",
+      "modalSubscribeButtonTextShadow",
+      "modalOverlayBackground",
+    ];
+
+    function isStyleOption (optionName) {
+      return !!PolitePop.defaultOptions.styles[optionName];
+    }
+
+    function getDefaultOptionValue (optionName) {
+      if (isStyleOption(optionName)) {
+        return PolitePop.defaultOptions.styles[optionName];
+      } else {
+        return PolitePop.defaultOptions[optionName];
+      }
+    }
+
+    function renderEditableOptions () {
+      let editableAreasElem = document.querySelector(".box--editable-areas");
+      editableAreasElem.innerHTML = userEditableOptions.map(optionName => {
+        return `<div class="editable-area"><h5>${optionName}</h5><textarea data-edits="${optionName}">${getDefaultOptionValue(optionName)}</textarea></div>`;
+      });
+    }
+
+    function getUserOptionValue (optionName) {
+      return document.querySelector(`[data-edits="${optionName}"]`).value;
+    }
+
+    function wasUserOptionChangedFromDefault (optionName, value) {
+      if (isStyleOption(optionName)) {
+        return PolitePop.defaultOptions.styles[optionName] !== value;
+      } else {
+        return PolitePop.defaultOptions[optionName] !== value;
+      }
+    }
+
+    function getUserOptionsChangedFromDefault () {
+      let data = {styles: {}};
+      document.querySelectorAll("[data-edits]").forEach(elem => {
+        let optionName = elem.getAttribute("data-edits");
+        let optionValue = elem.value;
+
+        if (wasUserOptionChangedFromDefault(optionName, optionValue)) {
+          if (isStyleOption(optionName)) {
+            data.styles[optionName] = optionValue;
+          } else {
+            data[optionName] = optionValue;
+          }
+        }
+      });
+      return data;
+    }
+
+    function initializePolitePop () {
+      PolitePop(politePopOptions);
+    }
+
+    document.addEventListener("input", event => {
+      let optionsChanged = getUserOptionsChangedFromDefault();
+      
+      Object.assign(politePopOptions, optionsChanged);
+      Object.assign(politePopOptions.styles, optionsChanged.styles);
+
+      initializePolitePop(politePopOptions);
+    });
+  </script>
   <script>
     let politeScript = document.createElement("script"); 
     politeScript.src = "/polite-pop-v1.4.17/polite-pop.min.js";
     politeScript.onload = () => {
-      PolitePop({
-        debug: true,
-        useLocalUrls: true,
-        staticRenderMode: true,
-        daysToWaitBeforeDisplayingAgain: 0,
-        minScreenWidthInPixelsRequired: 0,
-        renderMainPopInto: "#politeMainPop",
-        renderExitIntentPopInto: "#politeExitIntentPop",
-        renderModalInto: "#politeModal",
+      initializePolitePop();
+
+      PolitePop.onInitialized(() => {
+        renderEditableOptions();
       });
     }
     document.head.append(politeScript);
@@ -76,6 +200,7 @@
     <div id="politeMainPop" class="box box--main-pop"></div>
     <div id="politeExitIntentPop" class="box box--exit-intent-pop"></div>
     <div id="politeModal" class="box box--modal"></div>
+    <div class="box box--editable-areas"></div>
   </main>
 
 

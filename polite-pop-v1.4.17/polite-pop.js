@@ -1247,6 +1247,43 @@
     };
   }
 
+  // src/utils/throttle.js
+  function throttle(func, wait, options) {
+    var context, args, result;
+    var timeout = null;
+    var previous = 0;
+    if (!options)
+      options = {};
+    var later = function() {
+      previous = options.leading === false ? 0 : Date.now();
+      timeout = null;
+      result = func.apply(context, args);
+      if (!timeout)
+        context = args = null;
+    };
+    return function() {
+      var now = Date.now();
+      if (!previous && options.leading === false)
+        previous = now;
+      var remaining = wait - (now - previous);
+      context = this;
+      args = arguments;
+      if (remaining <= 0 || remaining > wait) {
+        if (timeout) {
+          clearTimeout(timeout);
+          timeout = null;
+        }
+        previous = now;
+        result = func.apply(context, args);
+        if (!timeout)
+          context = args = null;
+      } else if (!timeout && options.trailing !== false) {
+        timeout = setTimeout(later, remaining);
+      }
+      return result;
+    };
+  }
+
   // src/utils/update-loop.js
   function updateTimingProgress({
     totalActiveSecondsOnPage = 0,
@@ -1316,43 +1353,6 @@
     } else if (global_variables_default.exitIntentTimingRequirementMet && global_variables_default.exitIntentScrollRequirementMet) {
       callEventCallbacks("onExitIntentRequirementsMet");
     }
-  }
-
-  // src/utils/throttle.js
-  function throttle(func, wait, options) {
-    var context, args, result;
-    var timeout = null;
-    var previous = 0;
-    if (!options)
-      options = {};
-    var later = function() {
-      previous = options.leading === false ? 0 : Date.now();
-      timeout = null;
-      result = func.apply(context, args);
-      if (!timeout)
-        context = args = null;
-    };
-    return function() {
-      var now = Date.now();
-      if (!previous && options.leading === false)
-        previous = now;
-      var remaining = wait - (now - previous);
-      context = this;
-      args = arguments;
-      if (remaining <= 0 || remaining > wait) {
-        if (timeout) {
-          clearTimeout(timeout);
-          timeout = null;
-        }
-        previous = now;
-        result = func.apply(context, args);
-        if (!timeout)
-          context = args = null;
-      } else if (!timeout && options.trailing !== false) {
-        timeout = setTimeout(later, remaining);
-      }
-      return result;
-    };
   }
 
   // src/core/watch-timing.js
@@ -1957,7 +1957,8 @@
     showMainPop,
     showExitIntentPop,
     showModal,
-    getSeenRecentlyInfo
+    getSeenRecentlyInfo,
+    throttle
   });
   var previousModalHtmlString = "";
   var previousMainPolitePopHtmlString = "";
@@ -2012,17 +2013,19 @@ Run PolitePop.reset() to reset it.`);
         }
       });
     }
-    if (!window.__PolitePopInitialized) {
-      if (politePopOptions2.character.toLowerCase() === "hedgehog") {
-        let hedgieStylesheet = politePopOptions2.useLocalUrls ? "/polite-pop-v1.4.17/hedgehog.min.css" : "https://cdn.politepop.com/polite-pop-v1.4.17/hedgehog.min.css";
-        loadAsset({ link: hedgieStylesheet });
-        if (politePopOptions2.debug) {
-          console.log("Hedgehog character enabled! \u{1F994}");
-        }
-      } else {
-        if (politePopOptions2.debug) {
-          console.warn("No character enabled");
-        }
+    if (politePopOptions2.character.toLowerCase() === "hedgehog") {
+      let hedgieStylesheet = politePopOptions2.useLocalUrls ? "/polite-pop-v1.4.17/hedgehog.min.css" : "https://cdn.politepop.com/polite-pop-v1.4.17/hedgehog.min.css";
+      loadAsset({ link: hedgieStylesheet });
+      if (politePopOptions2.debug) {
+        console.log("Hedgehog character enabled! \u{1F994}");
+      }
+    } else {
+      let hedgieStylesheet = document.querySelector("link[href*='/polite-pop-v1.4.17/hedgehog.min.css']");
+      if (hedgieStylesheet) {
+        hedgieStylesheet.remove();
+      }
+      if (politePopOptions2.debug) {
+        console.warn("No character enabled");
       }
     }
     let modalHtmlString = html(politePopOptions2);

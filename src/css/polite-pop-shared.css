@@ -223,6 +223,9 @@
 .polite-pop.polite-pop--static-render-mode .polite-pop__modal-form-submission-note {
   display: none !important;
 }
+.polite-pop.polite-pop--static-render-mode .polite-pop__modal-empty-space {
+  display: none;
+}
 
 
 
