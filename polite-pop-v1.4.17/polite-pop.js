@@ -761,8 +761,8 @@
   var import_lodash = __toESM(require_lodash());
 
   // src/html/modal.js
-  function html({ useLocalUrls, modalHtml, modalSubscribeButtonText, modalShowNameField }) {
-    return `<div class="polite-pop polite-pop__modal ${modalShowNameField ? "" : "polite-pop__modal--no-name-field"}" id="polite-modal" aria-hidden="true">
+  function html({ useLocalUrls, staticRenderMode, modalHtml, modalSubscribeButtonText, modalShowNameField }) {
+    return `<div class="polite-pop polite-pop__modal ${modalShowNameField ? "" : "polite-pop__modal--no-name-field"} ${staticRenderMode ? "polite-pop--static-render-mode" : ""}" id="polite-modal" aria-hidden="true">
   <div class="polite-pop__modal-overlay" tabindex="-1" data-micromodal-close>
     <div class="polite-pop__modal-container" role="dialog" aria-modal="true">
       <div class="polite-pop__modal-hedgie">
@@ -796,8 +796,8 @@
   }
 
   // src/html/exit-intent-pop.js
-  function html2({ useLocalUrls, exitIntentPopHtml, exitIntentPopYesText, exitIntentPopNoText }) {
-    return `<div class="polite-pop polite-pop__pop polite-pop__pop--exit-intent polite-pop__pop--right">
+  function html2({ useLocalUrls, staticRenderMode, exitIntentPopHtml, exitIntentPopYesText, exitIntentPopNoText }) {
+    return `<div class="polite-pop polite-pop__pop polite-pop__pop--exit-intent polite-pop__pop--right ${staticRenderMode ? "polite-pop--static-render-mode" : ""}">
   <div class="polite-pop__pop-hedgie-row">
     <img
       class="polite-pop__pop-hedgie polite-pop__pop-hedgie--plz-wait"
@@ -823,8 +823,8 @@
   }
 
   // src/html/main-pop.js
-  function html3({ useLocalUrls, politePopHtml, politePopYesText, politePopNoText }) {
-    return `<div class="polite-pop polite-pop__pop polite-pop__pop--main">
+  function html3({ useLocalUrls, staticRenderMode, politePopHtml, politePopYesText, politePopNoText }) {
+    return `<div class="polite-pop polite-pop__pop polite-pop__pop--main  ${staticRenderMode ? "polite-pop--static-render-mode" : ""}">
   <div class="polite-pop__pop-hedgie-row">
     <img
       class="polite-pop__pop-hedgie polite-pop__pop-hedgie--i-be-rolling"
@@ -1853,6 +1853,7 @@
     debug: false,
     useLocalUrls: false,
     character: "hedgehog",
+    staticRenderMode: false,
     renderMainPopInto: "body",
     renderExitIntentPopInto: "body",
     renderModalInto: "body",
@@ -2016,10 +2017,12 @@ Run PolitePop.reset() to reset it.`);
       document.querySelector(politePopOptions2.renderModalInto).insertAdjacentHTML("beforeend", modalHtmlString);
       document.querySelector(politePopOptions2.renderMainPopInto).insertAdjacentHTML("beforeend", mainPolitePopHtmlString);
       document.querySelector(politePopOptions2.renderExitIntentPopInto).insertAdjacentHTML("beforeend", exitIntentPopHtmlString);
-      init(politePopOptions2);
-      init2(politePopOptions2);
-      init3(politePopOptions2);
-      init4(politePopOptions2);
+      if (!politePopOptions2.staticRenderMode) {
+        init(politePopOptions2);
+        init2(politePopOptions2);
+        init3(politePopOptions2);
+        init4(politePopOptions2);
+      }
       callEventCallbacks("onRendered");
     });
   }

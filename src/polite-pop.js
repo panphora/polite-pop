@@ -39,6 +39,7 @@ let defaultOptions = {
   debug: false,
   useLocalUrls: false,
   character: "hedgehog",
+  staticRenderMode: false,
   renderMainPopInto: "body",
   renderExitIntentPopInto: "body",
   renderModalInto: "body",
@@ -228,10 +229,12 @@ async function finishPolitePopInit ({politePopOptions}) {
     document.querySelector(politePopOptions.renderMainPopInto).insertAdjacentHTML("beforeend", mainPolitePopHtmlString);
     document.querySelector(politePopOptions.renderExitIntentPopInto).insertAdjacentHTML("beforeend", exitIntentPopHtmlString);
 
-    initWatchTiming(politePopOptions);
-    initWatchPopEvents(politePopOptions);
-    initWatchScroll(politePopOptions);
-    initWatchSubmitModalForm(politePopOptions);
+    if (!politePopOptions.staticRenderMode) {
+      initWatchTiming(politePopOptions);
+      initWatchPopEvents(politePopOptions);
+      initWatchScroll(politePopOptions);
+      initWatchSubmitModalForm(politePopOptions);
+    }
 
     callEventCallbacks("onRendered");
   });

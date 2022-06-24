@@ -1,0 +1,4 @@
+
+render where you want
+turn on staticRenderMode
+set minScreenWidthInPixelsRequired to 0

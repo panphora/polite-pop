@@ -1,5 +1,5 @@
-export default function html ({useLocalUrls, modalHtml, modalSubscribeButtonText, modalShowNameField}) {
-  return `<div class="polite-pop polite-pop__modal ${modalShowNameField ? "" : "polite-pop__modal--no-name-field"}" id="polite-modal" aria-hidden="true">
+export default function html ({useLocalUrls, staticRenderMode, modalHtml, modalSubscribeButtonText, modalShowNameField}) {
+  return `<div class="polite-pop polite-pop__modal ${modalShowNameField ? "" : "polite-pop__modal--no-name-field"} ${staticRenderMode ? "polite-pop--static-render-mode" : ""}" id="polite-modal" aria-hidden="true">
   <div class="polite-pop__modal-overlay" tabindex="-1" data-micromodal-close>
     <div class="polite-pop__modal-container" role="dialog" aria-modal="true">
       <div class="polite-pop__modal-hedgie">

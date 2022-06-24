@@ -218,6 +218,37 @@
 
 
 
+.polite-pop.polite-pop--static-render-mode, 
+.polite-pop.polite-pop--static-render-mode * {
+  animation: none !important;
+}
+.polite-pop.polite-pop--static-render-mode {
+  display: block;
+  position: static;
+  transform: none;
+}
+.polite-pop.polite-pop--static-render-mode .polite-pop__pop-hedgie {
+  display: none;
+}
+.polite-pop.polite-pop--static-render-mode .polite-pop__pop-hedgie--hi-there-waving-up, 
+.polite-pop.polite-pop--static-render-mode .polite-pop__pop-hedgie--plz-wait {
+  display: block;
+  opacity: 1;
+  transform: rotate(-0deg);
+}
+.polite-pop.polite-pop--static-render-mode.polite-pop__pop--exit-intent .polite-pop__pop-hedgie-row {
+  transform: translate(0px, 0px);
+}
+.polite-pop.polite-pop--static-render-mode .polite-pop__modal-overlay {
+  position: static;
+  padding-top: 3rem;
+}
+.polite-pop.polite-pop--static-render-mode .polite-pop__modal-form-submission-note {
+  display: none;
+}
+
+
+
 
 
 
