@@ -177,6 +177,12 @@
       Object.assign(politePopOptions, optionsChanged);
       Object.assign(politePopOptions.styles, optionsChanged.styles);
 
+      // we initialize Polite Pop again here, which is 100% fine to do
+      // it will cause Polite Pop to re-render HTML and CSS variables
+      // it won't, however, change any of the timing/scroll requirements
+      // you need to pass those in on the initial call to Polite Pop
+      // but that shouldn't be an issue, since this page is mostly just
+      // for editing HTML/CSS and seeing it update live
       PolitePop(politePopOptions);
     });
   </script>
