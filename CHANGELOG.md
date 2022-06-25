@@ -65,9 +65,10 @@
 
 #### Updated 6/25/22
 
-- ability to render Polite Pop's elements where you want (instead of just into `document.body`)
-- new `staticRenderMode` option, which prevents Polite Pop's animations and just renders its elements as static, unchanging HTML
-- 
+- ability to render Polite Pop's elements where you want (instead of just into `document.body`) using `renderMainPopInto`, `renderExitIntentPopInto`, and `renderModalInto`
+- fixed bug: now you're able to change a pop's text color
+- new `staticRenderMode` option, which prevents Polite Pop's default behavior and just renders its elements as unchanging HTML &mdash; useful for customers who've purchased the Platform License
+- allow PolitePop to be called more than once (will simply re-render with new options) &mdash; useful for customers who've purchased the Platform License
 
 
 ## v1.2.4-beta
