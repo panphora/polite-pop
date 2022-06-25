@@ -1,10 +1,23 @@
+let previousStylesString = "";
 export default function setStyles ({styles}) {
   let stylesString = "";
   Object.entries(styles).forEach(([optionName, value]) => {
     let propName = "--polite-pop-" + dashCase(optionName);
     stylesString += propName + ": " + value + ";";
   });
-  document.head.insertAdjacentHTML("beforeend", "<style class='polite-pop--css-variables'>:root {" + stylesString + "}</style>");
+
+  if (stylesString !== previousStylesString) {
+    let stylesElem = document.querySelector(".polite-pop--css-variables");
+    let htmlString = ":root {" + stylesString + "}";
+
+    if (stylesElem) {
+      stylesElem.innerHTML = htmlString;
+    } else {
+      document.head.insertAdjacentHTML("beforeend", "<style class='polite-pop--css-variables'>" + htmlString + "</style>");
+    }
+  }
+
+  previousStylesString = stylesString;
 }
 
 function dashCase (camelCaseText) {

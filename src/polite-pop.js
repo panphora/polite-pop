@@ -28,6 +28,7 @@ import {
 } from "./utils/show-hide";
 import watchSecretKeyboardPhrase from "./utils/secret-dashboard";
 import getSeenRecentlyInfo from "./utils/seen-recently";
+import throttle from "./utils/throttle";
 
 import initWatchTiming from "./core/watch-timing";
 import initWatchPopEvents from "./core/watch-pop-events";
@@ -38,19 +39,19 @@ let politePopOptions = {};
 let defaultOptions = {
   debug: false,
   useLocalUrls: false,
-  character: "hedgehog", // more coming soon!
-  politePopEnabled: true, // not supported (yet!)
+  character: "hedgehog",
+  staticRenderMode: false,
+  renderMainPopInto: "body",
+  renderExitIntentPopInto: "body",
+  renderModalInto: "body",
   politePopHtml: "<p>Hey, I've been cooking up something cool. Want to get a peek?</p>",
   politePopYesText: "Yeah sure!",
   politePopNoText: "No thanks",
-  politePopPosition: "left", // not supported (yet!)
   politePopScrollPercentageRequired: 50,
   politePopTimeInSecondsRequired: 10,
-  exitIntentPopEnabled: true, // not supported (yet!)
   exitIntentPopHtml: "<p>Want to hear about the next awesome thing I’m working on?</p>",
   exitIntentPopYesText: "Yeah sure!",
   exitIntentPopNoText: "No thanks",
-  exitIntentPopPosition: "right", // not supported (yet!)
   exitIntentPopScrollPercentageRequired: 0,
   exitIntentPopTimeInSecondsRequired: 10,
   modalHtml: "<p>Go beyond social newsfeeds and explore the wild, undiscovered web.</p><p>Join my weekly newsletter where you’ll see:</p><ul><li>Evolving ideas in techno-spirituality</li><li>Life-affirming art that will help you grow</li><li>New ways of communicating on the web</li></ul><p>My mission is to make the web more fun<em>!</em> 🤪</p>",
@@ -100,22 +101,25 @@ window.PolitePop = async function (options = {}) {
   // set up css variables
   setStyles(politePopOptions);
 
-  // make sure stylesheets are added before HTML, so there's not a flash of unstyled content
-  let mainStylesheetUrl = politePopOptions.useLocalUrls ? "/polite-pop-v1.4.17/polite-pop.min.css" : "https://cdn.politepop.com/polite-pop-v1.4.17/polite-pop.min.css";
-  let circularProgressStylesheet = politePopOptions.useLocalUrls ? "/demo/circular-progress.css" : "https://cdn.politepop.com/demo/circular-progress.css";
-  let fullStatsScript = politePopOptions.useLocalUrls ? "/demo/demo.js" : "https://cdn.politepop.com/demo/demo.js";
+  // load css assets and demo
+  if (!window.__PolitePopInitialized) {
+    // make sure stylesheets are added before HTML, so there's not a flash of unstyled content
+    let mainStylesheetUrl = politePopOptions.useLocalUrls ? "/polite-pop-v1.4.17/polite-pop.min.css" : "https://cdn.politepop.com/polite-pop-v1.4.17/polite-pop.min.css";
+    let circularProgressStylesheet = politePopOptions.useLocalUrls ? "/demo/circular-progress.css" : "https://cdn.politepop.com/demo/circular-progress.css";
+    let fullStatsScript = politePopOptions.useLocalUrls ? "/demo/demo.js" : "https://cdn.politepop.com/demo/demo.js";
 
-  let assetsToLoad;
-  if (politePopOptions.loadFullStatsDisplay) {
-    assetsToLoad = [mainStylesheetUrl, circularProgressStylesheet, fullStatsScript];
-  } else {
-    assetsToLoad = [mainStylesheetUrl];
-  }
+    let assetsToLoad;
+    if (politePopOptions.loadFullStatsDisplay) {
+      assetsToLoad = [mainStylesheetUrl, circularProgressStylesheet, fullStatsScript];
+    } else {
+      assetsToLoad = [mainStylesheetUrl];
+    }
 
-  await loadAssets({links: assetsToLoad, debug: politePopOptions.debug});
+    await loadAssets({links: assetsToLoad, debug: politePopOptions.debug});
 
-  if (politePopOptions.loadFullStatsDisplay) {
-    callEventCallbacks("onFullStatsScriptLoaded");
+    if (politePopOptions.loadFullStatsDisplay) {
+      callEventCallbacks("onFullStatsScriptLoaded");
+    }
   }
 
   finishPolitePopInit({politePopOptions});
@@ -135,6 +139,7 @@ Object.assign(window.PolitePop, {
   onPopSeenRecently: getEventCallbackCreator("onPopSeenRecently"),
   onBelowMinScreenWidth: getEventCallbackCreator("onBelowMinScreenWidth"),
   onRendered: getEventCallbackCreator("onRendered"),
+  onInitialized: getEventCallbackCreator("onInitialized"),
   onTimingProgress: getEventCallbackCreator("onTimingProgress"),
   onScrollProgress: getEventCallbackCreator("onScrollProgress"),
   onExitIntentTimingProgress: getEventCallbackCreator("onExitIntentTimingProgress"),
@@ -147,21 +152,29 @@ Object.assign(window.PolitePop, {
   showMainPop: showMainPop,
   showExitIntentPop: showExitIntentPop,
   showModal: showModal,
-  getSeenRecentlyInfo: getSeenRecentlyInfo
+  getSeenRecentlyInfo: getSeenRecentlyInfo,
+  throttle: throttle
 });
 
-async function finishPolitePopInit ({politePopOptions}) {
-  // watch for secret keyboard phrase
-  let isSecretDashboardScriptLoaded = false;
-  watchSecretKeyboardPhrase(() => {
-    if (!isSecretDashboardScriptLoaded) {
-      let secretDashboardScript = politePopOptions.useLocalUrls ? "/secret/dashboard.js" : "https://cdn.politepop.com/secret/dashboard.js";
-      isSecretDashboardScriptLoaded = true;
-      loadAsset({link: secretDashboardScript});
-    }
 
-    callEventCallbacks("onSecretKeyboardPhrase");
-  });
+let previousModalHtmlString = "";
+let previousMainPolitePopHtmlString = "";
+let previousExitIntentPopHtmlString = "";
+async function finishPolitePopInit ({politePopOptions}) {
+
+  if (!window.__PolitePopInitialized) {
+    // watch for secret keyboard phrase
+    let isSecretDashboardScriptLoaded = false;
+    watchSecretKeyboardPhrase(() => {
+      if (!isSecretDashboardScriptLoaded) {
+        let secretDashboardScript = politePopOptions.useLocalUrls ? "/secret/dashboard.js" : "https://cdn.politepop.com/secret/dashboard.js";
+        isSecretDashboardScriptLoaded = true;
+        loadAsset({link: secretDashboardScript});
+      }
+
+      callEventCallbacks("onSecretKeyboardPhrase");
+    });
+  }
 
   let {wasSeenRecently, hoursBeforeCanAppearAgain} = getSeenRecentlyInfo(politePopOptions);
   if (wasSeenRecently) {
@@ -195,11 +208,12 @@ async function finishPolitePopInit ({politePopOptions}) {
 
     let isPathValid = pathSegmentRegex.test(pathname);
     if (!isPathValid) {
+      console.warn("Polite Pop won't display because page doesn't match url segment option: " + (politePopOptions.pageMustHaveUrlSegment || politePopOptions.pageMustBeInsideUrlSegment));
       return;
     }
   }
 
-  if (politePopOptions.debug) {
+  if (politePopOptions.debug && !window.__PolitePopInitialized) {
     onEvent("onNewEmailSignup", ({wasSuccessful, email, firstName}) => {
       if (politePopOptions.debug) {
         console.log(`${firstName ? firstName + " signed up" : "New sign up"} with email ${email}`);
@@ -215,25 +229,66 @@ async function finishPolitePopInit ({politePopOptions}) {
       console.log("Hedgehog character enabled! 🦔");
     }
   } else {
+    let hedgieStylesheet = document.querySelector("link[href*='/polite-pop-v1.4.17/hedgehog.min.css']");
+    if (hedgieStylesheet) {
+      hedgieStylesheet.remove();
+    }
+
     if (politePopOptions.debug) {
       console.warn("No character enabled");
     }
   }
 
-  let politePopFullHtml = 
-    modalHtml(politePopOptions) 
-    + exitIntentPopHtml(politePopOptions) 
-    + mainPolitePopHtml(politePopOptions);
+  let modalHtmlString = modalHtml(politePopOptions);
+  let mainPolitePopHtmlString = mainPolitePopHtml(politePopOptions);
+  let exitIntentPopHtmlString = exitIntentPopHtml(politePopOptions);
 
   domReady(() => {
-    document.body.insertAdjacentHTML("beforeend", politePopFullHtml);
+    if (modalHtmlString !== previousModalHtmlString) {
+      let modalElem = document.querySelector(".polite-pop__modal");
+      if (modalElem) {
+        modalElem.outerHTML = modalHtmlString;
+      } else {
+        document.querySelector(politePopOptions.renderModalInto).insertAdjacentHTML("beforeend", modalHtmlString);
+      }
+    }
 
-    initWatchTiming(politePopOptions);
-    initWatchPopEvents(politePopOptions);
-    initWatchScroll(politePopOptions);
-    initWatchSubmitModalForm(politePopOptions);
+    if (mainPolitePopHtmlString !== previousMainPolitePopHtmlString) {
+      let mainPopElem = document.querySelector(".polite-pop__pop--main");
+      if (mainPopElem) {
+        mainPopElem.outerHTML = mainPolitePopHtmlString;
+      } else {
+        document.querySelector(politePopOptions.renderMainPopInto).insertAdjacentHTML("beforeend", mainPolitePopHtmlString);
+      }
+    }
 
+    if (exitIntentPopHtmlString !== previousExitIntentPopHtmlString) {
+      let exitIntentPopElem = document.querySelector(".polite-pop__pop--exit-intent");
+      if (exitIntentPopElem) {
+        exitIntentPopElem.outerHTML = exitIntentPopHtmlString;
+      } else {
+        document.querySelector(politePopOptions.renderExitIntentPopInto).insertAdjacentHTML("beforeend", exitIntentPopHtmlString);
+      }
+    }
+
+    if (!politePopOptions.staticRenderMode && !window.__PolitePopInitialized) {
+      initWatchTiming(politePopOptions);
+      initWatchPopEvents(politePopOptions);
+      initWatchScroll(politePopOptions);
+      initWatchSubmitModalForm(politePopOptions);
+    }
+
+    let alreadyInitialized = window.__PolitePopInitialized;
+
+    window.__PolitePopInitialized = true;
+
+    // called on every render -- and only after window.__PolitePopInitialized is set
     callEventCallbacks("onRendered");
+
+    if (!alreadyInitialized) {
+      // can only be called once
+      callEventCallbacks("onInitialized");
+    }
   });
 }
 

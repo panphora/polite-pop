@@ -1,5 +1,5 @@
-export default function html ({useLocalUrls, politePopHtml, politePopYesText, politePopNoText}) {
-  return `<div class="polite-pop polite-pop__pop polite-pop__pop--main">
+export default function html ({useLocalUrls, staticRenderMode, politePopHtml, politePopYesText, politePopNoText}) {
+  return `<div class="polite-pop polite-pop__pop polite-pop__pop--main  ${staticRenderMode ? "polite-pop--static-render-mode" : ""}">
   <div class="polite-pop__pop-hedgie-row">
     <img
       class="polite-pop__pop-hedgie polite-pop__pop-hedgie--i-be-rolling"

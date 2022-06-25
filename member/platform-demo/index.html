@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Polite Pop - Platform Demo</title>
+  <style>
+    /* just some basic styles to make the page look okay */
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      padding: 1.5rem;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol";
+    }
+
+    main {
+      max-width: 500px;
+      margin: 0 auto;
+    }
+
+    .download {
+      float: right;
+      margin-bottom: 2rem;
+    }
+
+    h1 {
+      clear: both;
+      margin-bottom: 4rem;
+      text-align: center;
+    }
+
+    .box {
+      margin-bottom: 4rem;
+      padding: 2rem;
+      background: #000;
+      border-radius: 16px;
+    }
+
+    .box--exit-intent-pop {
+      padding-top: 6rem;
+    }
+
+    .box--modal {
+      padding: 0 2rem 3rem 2rem;
+    }
+
+    .box--editable-areas .editable-area {
+      margin-bottom: 2rem;
+    }
+
+    .box--editable-areas h5 {
+      margin-bottom: .5rem;
+      color: #fff;
+    }
+
+    .box--editable-areas textarea {
+      display: block;
+      width: 100%;
+      height: 4rem;
+    }
+  </style>
+  <script>
+    // the default options we pass in to PolitePop when it's
+    // initialized or re-initialized
+    var politePopOptions = {
+      debug: true,
+      useLocalUrls: true, // not necessary, you can turn this off if you don't want to host PolitePop's assets locally
+      staticRenderMode: true, // necessary in order to force PolitePop to render its elements without any animations or event handlers attached
+      daysToWaitBeforeDisplayingAgain: 0, // necessary in order for PolitePop to render even if one of its pop elements has been seen recently
+      minScreenWidthInPixelsRequired: 0, // necessary in order for PolitePop to render even on smaller screens
+      renderMainPopInto: "#politeMainPop", // tell PolitePop where to render
+      renderExitIntentPopInto: "#politeExitIntentPop", // tell PolitePop where to render
+      renderModalInto: "#politeModal", // tell PolitePop where to render
+    };
+
+    // all the options users can edit to cause a visual change to Polite Pop
+    var userEditableOptions = [
+      "character",
+      "politePopHtml",
+      "politePopYesText",
+      "politePopNoText",
+      "exitIntentPopHtml",
+      "exitIntentPopYesText",
+      "exitIntentPopNoText",
+      "modalHtml",
+      "modalSubscribeButtonText",
+      "newEmailSignupSuccessMessage",
+      "newEmailSignupErrorMessage",
+      "popTextColor",
+      "popBackgroundColor",
+      "popBorder",
+      "popRoundedCorners",
+      "popYesButtonTextColor",
+      "popYesButtonHoverTextColor",
+      "popYesButtonBackgroundColor",
+      "popYesButtonHoverBackgroundColor",
+      "popNoButtonTextColor",
+      "popNoButtonHoverTextColor",
+      "popNoButtonBackgroundColor",
+      "popNoButtonHoverBackgroundColor",
+      "modalTextColor",
+      "modalBackgroundColor",
+      "modalBorder",
+      "modalRoundedCorners",
+      "modalTextShadow",
+      "modalSubscribeButtonTextColor",
+      "modalSubscribeButtonHoverTextColor",
+      "modalSubscribeButtonBackground",
+      "modalSubscribeButtonHoverBackground",
+      "modalSubscribeButtonTextShadow",
+      "modalOverlayBackground",
+    ];
+
+    function isStyleOption (optionName) {
+      return !!PolitePop.defaultOptions.styles[optionName];
+    }
+
+    function getDefaultOptionValue (optionName) {
+      if (isStyleOption(optionName)) {
+        return PolitePop.defaultOptions.styles[optionName];
+      } else {
+        return PolitePop.defaultOptions[optionName];
+      }
+    }
+
+    // renders the <textarea>s users can use to edit Polite Pop's options
+    // <textarea>s aren't the best approach for every option, but this page
+    // is just meant as an example/demo
+    function renderEditableOptions () {
+      let editableAreasElem = document.querySelector(".box--editable-areas");
+      editableAreasElem.innerHTML = userEditableOptions.map(optionName => {
+        return `<div class="editable-area"><h5>${optionName}</h5><textarea data-edits="${optionName}">${getDefaultOptionValue(optionName)}</textarea></div>`;
+      });
+    }
+
+    function getUserOptionValue (optionName) {
+      return document.querySelector(`[data-edits="${optionName}"]`).value;
+    }
+
+    function wasUserOptionChangedFromDefault (optionName, value) {
+      if (isStyleOption(optionName)) {
+        return PolitePop.defaultOptions.styles[optionName] !== value;
+      } else {
+        return PolitePop.defaultOptions[optionName] !== value;
+      }
+    }
+
+    function getUserOptionsChangedFromDefault () {
+      let data = {styles: {}};
+      document.querySelectorAll("[data-edits]").forEach(elem => {
+        let optionName = elem.getAttribute("data-edits");
+        let optionValue = elem.value;
+
+        if (wasUserOptionChangedFromDefault(optionName, optionValue)) {
+          if (isStyleOption(optionName)) {
+            data.styles[optionName] = optionValue;
+          } else {
+            data[optionName] = optionValue;
+          }
+        }
+      });
+      return data;
+    }
+
+    // every time a user changes an option by typing into a <textarea>
+    // we get all the options that were changed from their default values
+    // and extend the default options with them
+    // and then re-initialize Polite Pop
+    // Polite Pop then re-renders the HTML and CSS variables required
+    // TIP: in production, you might want to consider throttling this function
+    //      so it runs every ~200ms instead of on every keypress
+    //      e.g. lodash.throttle(func, 200, {leading: true, trailing: true})
+    document.addEventListener("input", event => {
+      let optionsChanged = getUserOptionsChangedFromDefault();
+      
+      Object.assign(politePopOptions, optionsChanged);
+      Object.assign(politePopOptions.styles, optionsChanged.styles);
+
+      // we initialize Polite Pop again here, which is 100% fine to do
+      // it will cause Polite Pop to re-render HTML and CSS variables
+      // it won't, however, change any of the timing/scroll requirements
+      // you need to pass those in on the initial call to Polite Pop
+      // but that shouldn't be an issue, since this page is mostly just
+      // for editing HTML/CSS and seeing it update live
+      PolitePop(politePopOptions);
+    });
+  </script>
+  <script>
+    let politeScript = document.createElement("script"); 
+    politeScript.src = "/polite-pop-v1.4.17/polite-pop.min.js";
+    politeScript.onload = () => {
+      PolitePop(politePopOptions);
+
+      // we need to wait for Polite Pop to be set up before rendering
+      // the user editable options since we use PolitePop.defaultOptions 
+      // in our render script
+      PolitePop.onInitialized(() => {
+        renderEditableOptions();
+      });
+    }
+    document.head.append(politeScript);
+  </script>
+</head>
+<body>
+  <main>
+    <a class="download" href="" download>Download Page</a>
+    <h1>Platform Demo<br><small style="opacity: .65;">for Polite Pop</small></h1>
+    <div id="politeMainPop" class="box box--main-pop"></div>
+    <div id="politeExitIntentPop" class="box box--exit-intent-pop"></div>
+    <div id="politeModal" class="box box--modal"></div>
+    <div class="box box--editable-areas"></div>
+  </main>
+</body>
+</html>

@@ -218,6 +218,40 @@
 
 
 
+.polite-pop.polite-pop--static-render-mode, 
+.polite-pop.polite-pop--static-render-mode * {
+  animation: none !important;
+}
+.polite-pop.polite-pop--static-render-mode {
+  display: block !important;
+  position: static !important;
+  transform: none !important;
+}
+.polite-pop.polite-pop--static-render-mode .polite-pop__pop-hedgie {
+  display: none !important;
+}
+.polite-pop.polite-pop--static-render-mode .polite-pop__pop-hedgie--hi-there-waving-up, 
+.polite-pop.polite-pop--static-render-mode .polite-pop__pop-hedgie--plz-wait {
+  display: block !important;
+  opacity: 1 !important;
+  transform: rotate(-0deg) !important;
+}
+.polite-pop.polite-pop--static-render-mode.polite-pop__pop--exit-intent .polite-pop__pop-hedgie-row {
+  transform: translate(0px, 0px) !important;
+}
+.polite-pop.polite-pop--static-render-mode .polite-pop__modal-overlay {
+  position: static !important;
+  padding-top: 3rem !important;
+}
+.polite-pop.polite-pop--static-render-mode .polite-pop__modal-form-submission-note {
+  display: none !important;
+}
+.polite-pop.polite-pop--static-render-mode .polite-pop__modal-empty-space {
+  display: none;
+}
+
+
+
 
 
 
@@ -252,6 +286,24 @@
   will-change: transform, opacity;
 }
 
+.polite-pop__pop p,
+.polite-pop__pop h1,
+.polite-pop__pop h2,
+.polite-pop__pop h3,
+.polite-pop__pop ul,
+.polite-pop__pop ol,
+.polite-pop__pop img,
+.polite-pop__pop svg,
+.polite-pop__pop form,
+.polite-pop__pop input,
+.polite-pop__pop button,
+.polite-pop__pop b,
+.polite-pop__pop strong,
+.polite-pop__pop i,
+.polite-pop__pop em {
+  color: var(--polite-pop-pop-text-color);
+}
+
 .polite-pop__pop--main {
   bottom: 128px;
 }
@@ -262,7 +314,7 @@
 
 .polite-pop__pop .polite-pop__pop-bubble {
   padding: 1.5rem 1.75rem .85rem 1.75rem;
-  background-color: var(--polite-pop-pop-background-color);
+  background: var(--polite-pop-pop-background-color);
   border: var(--polite-pop-pop-border);
   border-radius: var(--polite-pop-pop-rounded-corners);
   /* https://shadows.brumm.af/ */
@@ -299,22 +351,22 @@
 .polite-pop__pop .polite-pop__pop-bubble-button--sure {
   margin-right: .5rem;
   color: var(--polite-pop-pop-yes-button-text-color);
-  background-color: var(--polite-pop-pop-yes-button-background-color);
+  background: var(--polite-pop-pop-yes-button-background-color);
 }
 
 .polite-pop__pop .polite-pop__pop-bubble-button--sure:hover {
   color: var(--polite-pop-pop-yes-button-hover-text-color);
-  background-color: var(--polite-pop-pop-yes-button-hover-background-color);
+  background: var(--polite-pop-pop-yes-button-hover-background-color);
 }
 
 .polite-pop__pop .polite-pop__pop-bubble-button--nope {
   color: var(--polite-pop-pop-no-button-text-color);
-  background-color: var(--polite-pop-pop-no-button-background-color);
+  background: var(--polite-pop-pop-no-button-background-color);
 }
 
 .polite-pop__pop .polite-pop__pop-bubble-button--nope:hover {
   color: var(--polite-pop-pop-no-button-hover-text-color);
-  background-color: var(--polite-pop-pop-no-button-hover-background-color);
+  background: var(--polite-pop-pop-no-button-hover-background-color);
 }
 
 .polite-pop__pop.polite-pop__pop--exit-intent {
@@ -503,7 +555,7 @@
   padding: 32px 32px 34px 32px;
   border: var(--polite-pop-modal-border);
   box-shadow: 0 3px 3px rgba(5, 21, 66, .25);
-  background-color: var(--polite-pop-modal-background-color);
+  background: var(--polite-pop-modal-background-color);
   border-radius: var(--polite-pop-modal-rounded-corners);
 }
 

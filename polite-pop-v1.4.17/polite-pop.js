@@ -761,8 +761,8 @@
   var import_lodash = __toESM(require_lodash());
 
   // src/html/modal.js
-  function html({ useLocalUrls, modalHtml, modalSubscribeButtonText, modalShowNameField }) {
-    return `<div class="polite-pop polite-pop__modal ${modalShowNameField ? "" : "polite-pop__modal--no-name-field"}" id="polite-modal" aria-hidden="true">
+  function html({ useLocalUrls, staticRenderMode, modalHtml, modalSubscribeButtonText, modalShowNameField }) {
+    return `<div class="polite-pop polite-pop__modal ${modalShowNameField ? "" : "polite-pop__modal--no-name-field"} ${staticRenderMode ? "polite-pop--static-render-mode" : ""}" id="polite-modal" aria-hidden="true">
   <div class="polite-pop__modal-overlay" tabindex="-1" data-micromodal-close>
     <div class="polite-pop__modal-container" role="dialog" aria-modal="true">
       <div class="polite-pop__modal-hedgie">
@@ -796,8 +796,8 @@
   }
 
   // src/html/exit-intent-pop.js
-  function html2({ useLocalUrls, exitIntentPopHtml, exitIntentPopYesText, exitIntentPopNoText }) {
-    return `<div class="polite-pop polite-pop__pop polite-pop__pop--exit-intent polite-pop__pop--right">
+  function html2({ useLocalUrls, staticRenderMode, exitIntentPopHtml, exitIntentPopYesText, exitIntentPopNoText }) {
+    return `<div class="polite-pop polite-pop__pop polite-pop__pop--exit-intent polite-pop__pop--right ${staticRenderMode ? "polite-pop--static-render-mode" : ""}">
   <div class="polite-pop__pop-hedgie-row">
     <img
       class="polite-pop__pop-hedgie polite-pop__pop-hedgie--plz-wait"
@@ -823,8 +823,8 @@
   }
 
   // src/html/main-pop.js
-  function html3({ useLocalUrls, politePopHtml, politePopYesText, politePopNoText }) {
-    return `<div class="polite-pop polite-pop__pop polite-pop__pop--main">
+  function html3({ useLocalUrls, staticRenderMode, politePopHtml, politePopYesText, politePopNoText }) {
+    return `<div class="polite-pop polite-pop__pop polite-pop__pop--main  ${staticRenderMode ? "polite-pop--static-render-mode" : ""}">
   <div class="polite-pop__pop-hedgie-row">
     <img
       class="polite-pop__pop-hedgie polite-pop__pop-hedgie--i-be-rolling"
@@ -872,13 +872,23 @@
   var global_variables_default = globalVariables;
 
   // src/utils/set-styles.js
+  var previousStylesString = "";
   function setStyles({ styles }) {
     let stylesString = "";
     Object.entries(styles).forEach(([optionName, value]) => {
       let propName = "--polite-pop-" + dashCase(optionName);
       stylesString += propName + ": " + value + ";";
     });
-    document.head.insertAdjacentHTML("beforeend", "<style class='polite-pop--css-variables'>:root {" + stylesString + "}</style>");
+    if (stylesString !== previousStylesString) {
+      let stylesElem = document.querySelector(".polite-pop--css-variables");
+      let htmlString = ":root {" + stylesString + "}";
+      if (stylesElem) {
+        stylesElem.innerHTML = htmlString;
+      } else {
+        document.head.insertAdjacentHTML("beforeend", "<style class='polite-pop--css-variables'>" + htmlString + "</style>");
+      }
+    }
+    previousStylesString = stylesString;
   }
   function dashCase(camelCaseText) {
     return camelCaseText.replace(/[A-Z]/g, (m) => "-" + m.toLowerCase());
@@ -1243,6 +1253,43 @@
     };
   }
 
+  // src/utils/throttle.js
+  function throttle(func, wait, options) {
+    var context, args, result;
+    var timeout = null;
+    var previous = 0;
+    if (!options)
+      options = {};
+    var later = function() {
+      previous = options.leading === false ? 0 : Date.now();
+      timeout = null;
+      result = func.apply(context, args);
+      if (!timeout)
+        context = args = null;
+    };
+    return function() {
+      var now = Date.now();
+      if (!previous && options.leading === false)
+        previous = now;
+      var remaining = wait - (now - previous);
+      context = this;
+      args = arguments;
+      if (remaining <= 0 || remaining > wait) {
+        if (timeout) {
+          clearTimeout(timeout);
+          timeout = null;
+        }
+        previous = now;
+        result = func.apply(context, args);
+        if (!timeout)
+          context = args = null;
+      } else if (!timeout && options.trailing !== false) {
+        timeout = setTimeout(later, remaining);
+      }
+      return result;
+    };
+  }
+
   // src/utils/update-loop.js
   function updateTimingProgress({
     totalActiveSecondsOnPage = 0,
@@ -1312,43 +1359,6 @@
     } else if (global_variables_default.exitIntentTimingRequirementMet && global_variables_default.exitIntentScrollRequirementMet) {
       callEventCallbacks("onExitIntentRequirementsMet");
     }
-  }
-
-  // src/utils/throttle.js
-  function throttle(func, wait, options) {
-    var context, args, result;
-    var timeout = null;
-    var previous = 0;
-    if (!options)
-      options = {};
-    var later = function() {
-      previous = options.leading === false ? 0 : Date.now();
-      timeout = null;
-      result = func.apply(context, args);
-      if (!timeout)
-        context = args = null;
-    };
-    return function() {
-      var now = Date.now();
-      if (!previous && options.leading === false)
-        previous = now;
-      var remaining = wait - (now - previous);
-      context = this;
-      args = arguments;
-      if (remaining <= 0 || remaining > wait) {
-        if (timeout) {
-          clearTimeout(timeout);
-          timeout = null;
-        }
-        previous = now;
-        result = func.apply(context, args);
-        if (!timeout)
-          context = args = null;
-      } else if (!timeout && options.trailing !== false) {
-        timeout = setTimeout(later, remaining);
-      }
-      return result;
-    };
   }
 
   // src/core/watch-timing.js
@@ -1853,18 +1863,18 @@
     debug: false,
     useLocalUrls: false,
     character: "hedgehog",
-    politePopEnabled: true,
+    staticRenderMode: false,
+    renderMainPopInto: "body",
+    renderExitIntentPopInto: "body",
+    renderModalInto: "body",
     politePopHtml: "<p>Hey, I've been cooking up something cool. Want to get a peek?</p>",
     politePopYesText: "Yeah sure!",
     politePopNoText: "No thanks",
-    politePopPosition: "left",
     politePopScrollPercentageRequired: 50,
     politePopTimeInSecondsRequired: 10,
-    exitIntentPopEnabled: true,
     exitIntentPopHtml: "<p>Want to hear about the next awesome thing I\u2019m working on?</p>",
     exitIntentPopYesText: "Yeah sure!",
     exitIntentPopNoText: "No thanks",
-    exitIntentPopPosition: "right",
     exitIntentPopScrollPercentageRequired: 0,
     exitIntentPopTimeInSecondsRequired: 10,
     modalHtml: "<p>Go beyond social newsfeeds and explore the wild, undiscovered web.</p><p>Join my weekly newsletter where you\u2019ll see:</p><ul><li>Evolving ideas in techno-spirituality</li><li>Life-affirming art that will help you grow</li><li>New ways of communicating on the web</li></ul><p>My mission is to make the web more fun<em>!</em> \u{1F92A}</p>",
@@ -1909,18 +1919,20 @@
   window.PolitePop = async function(options = {}) {
     (0, import_lodash.default)(politePopOptions, defaultOptions, options);
     setStyles(politePopOptions);
-    let mainStylesheetUrl = politePopOptions.useLocalUrls ? "/polite-pop-v1.4.17/polite-pop.min.css" : "https://cdn.politepop.com/polite-pop-v1.4.17/polite-pop.min.css";
-    let circularProgressStylesheet = politePopOptions.useLocalUrls ? "/demo/circular-progress.css" : "https://cdn.politepop.com/demo/circular-progress.css";
-    let fullStatsScript = politePopOptions.useLocalUrls ? "/demo/demo.js" : "https://cdn.politepop.com/demo/demo.js";
-    let assetsToLoad;
-    if (politePopOptions.loadFullStatsDisplay) {
-      assetsToLoad = [mainStylesheetUrl, circularProgressStylesheet, fullStatsScript];
-    } else {
-      assetsToLoad = [mainStylesheetUrl];
-    }
-    await loadAssets({ links: assetsToLoad, debug: politePopOptions.debug });
-    if (politePopOptions.loadFullStatsDisplay) {
-      callEventCallbacks("onFullStatsScriptLoaded");
+    if (!window.__PolitePopInitialized) {
+      let mainStylesheetUrl = politePopOptions.useLocalUrls ? "/polite-pop-v1.4.17/polite-pop.min.css" : "https://cdn.politepop.com/polite-pop-v1.4.17/polite-pop.min.css";
+      let circularProgressStylesheet = politePopOptions.useLocalUrls ? "/demo/circular-progress.css" : "https://cdn.politepop.com/demo/circular-progress.css";
+      let fullStatsScript = politePopOptions.useLocalUrls ? "/demo/demo.js" : "https://cdn.politepop.com/demo/demo.js";
+      let assetsToLoad;
+      if (politePopOptions.loadFullStatsDisplay) {
+        assetsToLoad = [mainStylesheetUrl, circularProgressStylesheet, fullStatsScript];
+      } else {
+        assetsToLoad = [mainStylesheetUrl];
+      }
+      await loadAssets({ links: assetsToLoad, debug: politePopOptions.debug });
+      if (politePopOptions.loadFullStatsDisplay) {
+        callEventCallbacks("onFullStatsScriptLoaded");
+      }
     }
     finishPolitePopInit({ politePopOptions });
   };
@@ -1938,6 +1950,7 @@
     onPopSeenRecently: getEventCallbackCreator("onPopSeenRecently"),
     onBelowMinScreenWidth: getEventCallbackCreator("onBelowMinScreenWidth"),
     onRendered: getEventCallbackCreator("onRendered"),
+    onInitialized: getEventCallbackCreator("onInitialized"),
     onTimingProgress: getEventCallbackCreator("onTimingProgress"),
     onScrollProgress: getEventCallbackCreator("onScrollProgress"),
     onExitIntentTimingProgress: getEventCallbackCreator("onExitIntentTimingProgress"),
@@ -1950,18 +1963,24 @@
     showMainPop,
     showExitIntentPop,
     showModal,
-    getSeenRecentlyInfo
+    getSeenRecentlyInfo,
+    throttle
   });
+  var previousModalHtmlString = "";
+  var previousMainPolitePopHtmlString = "";
+  var previousExitIntentPopHtmlString = "";
   async function finishPolitePopInit({ politePopOptions: politePopOptions2 }) {
-    let isSecretDashboardScriptLoaded = false;
-    watchSecretKeyboardPhrase(() => {
-      if (!isSecretDashboardScriptLoaded) {
-        let secretDashboardScript = politePopOptions2.useLocalUrls ? "/secret/dashboard.js" : "https://cdn.politepop.com/secret/dashboard.js";
-        isSecretDashboardScriptLoaded = true;
-        loadAsset({ link: secretDashboardScript });
-      }
-      callEventCallbacks("onSecretKeyboardPhrase");
-    });
+    if (!window.__PolitePopInitialized) {
+      let isSecretDashboardScriptLoaded = false;
+      watchSecretKeyboardPhrase(() => {
+        if (!isSecretDashboardScriptLoaded) {
+          let secretDashboardScript = politePopOptions2.useLocalUrls ? "/secret/dashboard.js" : "https://cdn.politepop.com/secret/dashboard.js";
+          isSecretDashboardScriptLoaded = true;
+          loadAsset({ link: secretDashboardScript });
+        }
+        callEventCallbacks("onSecretKeyboardPhrase");
+      });
+    }
     let { wasSeenRecently, hoursBeforeCanAppearAgain } = getSeenRecentlyInfo(politePopOptions2);
     if (wasSeenRecently) {
       callEventCallbacks("onPopSeenRecently");
@@ -1989,10 +2008,11 @@ Run PolitePop.reset() to reset it.`);
       }
       let isPathValid = pathSegmentRegex.test(pathname);
       if (!isPathValid) {
+        console.warn("Polite Pop won't display because page doesn't match url segment option: " + (politePopOptions2.pageMustHaveUrlSegment || politePopOptions2.pageMustBeInsideUrlSegment));
         return;
       }
     }
-    if (politePopOptions2.debug) {
+    if (politePopOptions2.debug && !window.__PolitePopInitialized) {
       onEvent("onNewEmailSignup", ({ wasSuccessful, email, firstName }) => {
         if (politePopOptions2.debug) {
           console.log(`${firstName ? firstName + " signed up" : "New sign up"} with email ${email}`);
@@ -2006,18 +2026,54 @@ Run PolitePop.reset() to reset it.`);
         console.log("Hedgehog character enabled! \u{1F994}");
       }
     } else {
+      let hedgieStylesheet = document.querySelector("link[href*='/polite-pop-v1.4.17/hedgehog.min.css']");
+      if (hedgieStylesheet) {
+        hedgieStylesheet.remove();
+      }
       if (politePopOptions2.debug) {
         console.warn("No character enabled");
       }
     }
-    let politePopFullHtml = html(politePopOptions2) + html2(politePopOptions2) + html3(politePopOptions2);
+    let modalHtmlString = html(politePopOptions2);
+    let mainPolitePopHtmlString = html3(politePopOptions2);
+    let exitIntentPopHtmlString = html2(politePopOptions2);
     domReady(() => {
-      document.body.insertAdjacentHTML("beforeend", politePopFullHtml);
-      init(politePopOptions2);
-      init2(politePopOptions2);
-      init3(politePopOptions2);
-      init4(politePopOptions2);
+      if (modalHtmlString !== previousModalHtmlString) {
+        let modalElem = document.querySelector(".polite-pop__modal");
+        if (modalElem) {
+          modalElem.outerHTML = modalHtmlString;
+        } else {
+          document.querySelector(politePopOptions2.renderModalInto).insertAdjacentHTML("beforeend", modalHtmlString);
+        }
+      }
+      if (mainPolitePopHtmlString !== previousMainPolitePopHtmlString) {
+        let mainPopElem = document.querySelector(".polite-pop__pop--main");
+        if (mainPopElem) {
+          mainPopElem.outerHTML = mainPolitePopHtmlString;
+        } else {
+          document.querySelector(politePopOptions2.renderMainPopInto).insertAdjacentHTML("beforeend", mainPolitePopHtmlString);
+        }
+      }
+      if (exitIntentPopHtmlString !== previousExitIntentPopHtmlString) {
+        let exitIntentPopElem = document.querySelector(".polite-pop__pop--exit-intent");
+        if (exitIntentPopElem) {
+          exitIntentPopElem.outerHTML = exitIntentPopHtmlString;
+        } else {
+          document.querySelector(politePopOptions2.renderExitIntentPopInto).insertAdjacentHTML("beforeend", exitIntentPopHtmlString);
+        }
+      }
+      if (!politePopOptions2.staticRenderMode && !window.__PolitePopInitialized) {
+        init(politePopOptions2);
+        init2(politePopOptions2);
+        init3(politePopOptions2);
+        init4(politePopOptions2);
+      }
+      let alreadyInitialized = window.__PolitePopInitialized;
+      window.__PolitePopInitialized = true;
       callEventCallbacks("onRendered");
+      if (!alreadyInitialized) {
+        callEventCallbacks("onInitialized");
+      }
     });
   }
 })();

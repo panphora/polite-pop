@@ -1,5 +1,5 @@
-export default function html ({useLocalUrls, exitIntentPopHtml, exitIntentPopYesText, exitIntentPopNoText}) {
-  return `<div class="polite-pop polite-pop__pop polite-pop__pop--exit-intent polite-pop__pop--right">
+export default function html ({useLocalUrls, staticRenderMode, exitIntentPopHtml, exitIntentPopYesText, exitIntentPopNoText}) {
+  return `<div class="polite-pop polite-pop__pop polite-pop__pop--exit-intent polite-pop__pop--right ${staticRenderMode ? "polite-pop--static-render-mode" : ""}">
   <div class="polite-pop__pop-hedgie-row">
     <img
       class="polite-pop__pop-hedgie polite-pop__pop-hedgie--plz-wait"

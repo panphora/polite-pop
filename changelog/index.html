@@ -58,12 +58,19 @@
 <li>made it harder for host site to interfere with polite pop styles</li>
 <li>license agreement</li>
 </ul>
-<h4 id="updated-on-62122">Updated on 6/21/22</h4>
+<h4 id="updated-62122">Updated 6/21/22</h4>
 <ul>
 <li>support for MailerLite (with documentation)</li>
 <li>support for ConvertKit&#39;s quarantined status</li>
-<li>support for loading Polite Pop only when the URL matches certain patterns</li>
+<li>support for loading Polite Pop only on certain pages (URL matcher)</li>
 <li>created this changelog</li>
+</ul>
+<h4 id="updated-62522">Updated 6/25/22</h4>
+<ul>
+<li>ability to render Polite Pop&#39;s elements where you want (instead of just into <code>document.body</code>) using <code>renderMainPopInto</code>, <code>renderExitIntentPopInto</code>, and <code>renderModalInto</code></li>
+<li>fixed bug: now you&#39;re able to change a pop&#39;s text color</li>
+<li>new <code>staticRenderMode</code> option, which prevents Polite Pop&#39;s default behavior and just renders its elements as unchanging HTML &mdash; useful for customers who&#39;ve purchased the Platform License</li>
+<li>allow PolitePop to be called more than once (will simply re-render with new options) &mdash; useful for customers who&#39;ve purchased the Platform License</li>
 </ul>
 <h2 id="v124-beta">v1.2.4-beta</h2>
 <ul>

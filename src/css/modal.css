@@ -86,7 +86,7 @@
   padding: 32px 32px 34px 32px;
   border: var(--polite-pop-modal-border);
   box-shadow: 0 3px 3px rgba(5, 21, 66, .25);
-  background-color: var(--polite-pop-modal-background-color);
+  background: var(--polite-pop-modal-background-color);
   border-radius: var(--polite-pop-modal-rounded-corners);
 }
 
