@@ -1695,6 +1695,10 @@
     {
       urlIncludes: ".mailerlite.com/webforms",
       subscribeFunction: addSubscriberToMailerLite
+    },
+    {
+      urlIncludes: "sendfox.com/form",
+      subscribeFunction: addSubscriberToSendFox
     }
   ];
   function sendToEmailPlatform({
@@ -1760,6 +1764,37 @@
         onSuccess(res);
       } else if (res.status === "quarantined") {
         window.open(res.url, "_blank");
+      } else {
+        onError(res);
+      }
+    }).catch((err) => {
+      onError(err);
+    });
+  }
+  function addSubscriberToSendFox({ firstName, email, signupFormAction, onSuccess, onError }) {
+    var formData = new FormData();
+    if (firstName) {
+      formData.append("first_name", firstName);
+    }
+    if (email) {
+      formData.append("email", email);
+    } else {
+      onError({ error: "No email" });
+      return;
+    }
+    formData.append("a_password", "");
+    fetch(signupFormAction, {
+      method: "POST",
+      body: formData,
+      headers: {
+        "X-Requested-With": "XMLHttpRequest"
+      }
+    }).then((res) => res.json()).then((res) => {
+      if (!res.errors) {
+        onSuccess(res);
+        if (res.redirect_url) {
+          window.location.href = res.redirect_url;
+        }
       } else {
         onError(res);
       }
