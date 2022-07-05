@@ -127,9 +127,10 @@ function addSubscriberToSendFox ({firstName, email, signupFormAction, onSuccess,
   .then(res => res.json())
   .then(res => {
     if (!res.errors) {
-      onSuccess(res);
       if (res.redirect_url) {
         window.location.href = res.redirect_url;
+      } else {
+        onSuccess(res);
       }
     } else {
       onError(res); 
