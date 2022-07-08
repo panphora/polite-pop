@@ -80,6 +80,10 @@
   opacity: .8;
 }
 
+.hover-opacity-children:hover > * {
+  opacity: .8;
+}
+
 .full {
   position: absolute;
   top: 0;
