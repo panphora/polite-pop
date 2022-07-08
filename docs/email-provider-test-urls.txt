@@ -1,7 +1,3 @@
-
-
-
-
 CONVERT KIT
 https://app.convertkit.com/forms/2891053/subscriptions
 
@@ -12,3 +8,11 @@ https://artisfy.us8.list-manage.com/subscribe/post?u=8c105c744b1173122d5fdf4e0&a
 
 MAILER LITE
 https://static.mailerlite.com/webforms/submit/a1p0p0
+
+
+SENDFOX
+https://sendfox.com/form/m4zown/19lxnd
+
+
+EMAIL OCTOPUS
+https://eocampaign1.com/form/0c82caa3-f104-11ec-9258-0241b9615763.js

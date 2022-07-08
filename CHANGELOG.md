@@ -58,7 +58,7 @@
 
 #### Updated 6/21/22
 
-- support for MailerLite (with documentation)
+- support for MailerLite's email platform (with documentation)
 - support for ConvertKit's quarantined status
 - support for loading Polite Pop only on certain pages (URL matcher)
 - created this changelog
@@ -69,6 +69,11 @@
 - fixed bug: now you're able to change a pop's text color
 - new `staticRenderMode` option, which prevents Polite Pop's default behavior and just renders its elements as unchanging HTML &mdash; useful for customers who've purchased the Platform License
 - allow PolitePop to be called more than once (will simply re-render with new options) &mdash; useful for customers who've purchased the Platform License
+
+#### Updated 7/7/22
+
+- support for SendFox's email platform (with documentation)
+- support for EmailOctopus' email platform (with documentation)
 
 
 ## v1.2.4-beta

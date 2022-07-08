@@ -1699,6 +1699,10 @@
     {
       urlIncludes: "sendfox.com/form",
       subscribeFunction: addSubscriberToSendFox
+    },
+    {
+      urlIncludes: "eocampaign1.com/form",
+      subscribeFunction: addSubscriberToEmailOctopus
     }
   ];
   function sendToEmailPlatform({
@@ -1796,6 +1800,34 @@
         } else {
           onSuccess(res);
         }
+      } else {
+        onError(res);
+      }
+    }).catch((err) => {
+      onError(err);
+    });
+  }
+  function addSubscriberToEmailOctopus({ firstName, email, signupFormAction, onSuccess, onError }) {
+    signupFormAction = (signupFormAction || "").replace(/\.js$/, "");
+    let data = "";
+    if (email) {
+      data += `field_0=${encodeURIComponent(email)}`;
+    } else {
+      onError({ error: "No email" });
+      return;
+    }
+    if (firstName) {
+      data += `&field_1=${encodeURIComponent(firstName)}`;
+    }
+    fetch(signupFormAction, {
+      method: "POST",
+      body: data,
+      headers: {
+        "content-type": "application/x-www-form-urlencoded"
+      }
+    }).then((res) => res.json()).then((res) => {
+      if (res.success) {
+        onSuccess(res);
       } else {
         onError(res);
       }
