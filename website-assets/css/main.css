@@ -562,8 +562,9 @@ body {
 
 
 
-
-
+.show-if-dense-discovery {
+  display: none;
+}
 
 
 

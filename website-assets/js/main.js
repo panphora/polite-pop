@@ -13,3 +13,11 @@ if (promo) {
     document.querySelector(".purchase-please__launch-deal").innerText = "for early adopters";
   }
 }
+
+
+
+let utmSource = params && params.get("utm_source");
+
+if (utmSource && utmSource === "densediscovery") {
+  document.querySelectorAll(".show-if-dense-discovery").forEach(el => el.style.display = "inline");
+}
