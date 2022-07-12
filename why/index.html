@@ -65,6 +65,25 @@
         h1 {
           font-size: 42px;
         }
+
+        .more-less {
+          flex-direction: column;
+          border: none !important;
+        }
+
+        .more-less img {
+          width: 100% !important;
+          max-width: 500px;
+          margin: 0 auto;
+        }
+
+        .more-less img:first-child {
+          margin-bottom: 1.5rem;
+        }
+
+        .more-less div {
+          display: none;
+        }
       }
     </style>
   </head>
@@ -75,10 +94,14 @@
         <p>I'm tired of businesses that just want to make a quick buck.</p>
         <p>They use whatever tactics "work" in the short term, even if it hurts their brand and people's trust in independent projects in the long term.</p>
         <p style="margin-bottom: 4rem;">This short-sighted thinking doesn't work.</p>
-        <img style="margin-bottom: 4rem;" src="/website-assets/images/why.png">
+        <div class="more-less" style="overflow: hidden; display: flex; margin-bottom: 4rem; border: 2px solid #CED4DA; border-radius: 24px;">
+          <img style="width: calc(50% - 4px);" src="/website-assets/images/why/more.png">
+          <div style="width: 8px; margin: 32px 0; background: #343A40;"></div>
+          <img style="width: calc(50% - 4px);" src="/website-assets/images/why/less.png">
+        </div>
         <p>Small creators who are in business for the love of it shouldn't have to fight against the tidal wave of noise immoral businesses create just to reach a few customers.</p>
         <p>I built Polite Pop for them, so they have a way of reaching customers and building relationships over time without contributing to the noise.</p>
-        <p style="margin-bottom: 7rem;">&mdash; <a href="https://twitter.com/panphora">David Miranda</a></p>
+        <p style="margin-bottom: 7rem;">&mdash; David Miranda (<a href="https://twitter.com/panphora">@panphora</a>)</p>
       </div>
     </div>
   </body>
