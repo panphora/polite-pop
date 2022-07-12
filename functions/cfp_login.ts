@@ -20,7 +20,7 @@ export async function onRequestPost(context: {
       headers: {
         'Set-Cookie': `${cookieKeyValue}; Max-Age=${CFP_COOKIE_MAX_AGE}; Path=/; HttpOnly; Secure`,
         'Cache-Control': 'no-cache',
-        Location: request.headers.path
+        Location: request.headers.get('referer') || '/member/welcome'
       }
     });
   } else {
