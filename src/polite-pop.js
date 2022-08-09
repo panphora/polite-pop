@@ -46,11 +46,13 @@ let defaultOptions = {
   renderModalInto: "body",
   politePopHtml: "<p>Hey, I've been cooking up something cool. Want to get a peek?</p>",
   politePopYesText: "Yeah sure!",
+  politePopYesLink: null,
   politePopNoText: "No thanks",
   politePopScrollPercentageRequired: 50,
   politePopTimeInSecondsRequired: 10,
   exitIntentPopHtml: "<p>Want to hear about the next awesome thing I’m working on?</p>",
   exitIntentPopYesText: "Yeah sure!",
+  exitIntentPopYesLink: null,
   exitIntentPopNoText: "No thanks",
   exitIntentPopScrollPercentageRequired: 0,
   exitIntentPopTimeInSecondsRequired: 10,
@@ -102,6 +104,7 @@ window.PolitePop = async function (options = {}) {
   setStyles(politePopOptions);
 
   // load css assets and demo
+  // allow polite pop to be initialized more than once
   if (!window.__PolitePopInitialized) {
     // make sure stylesheets are added before HTML, so there's not a flash of unstyled content
     let mainStylesheetUrl = politePopOptions.useLocalUrls ? "/polite-pop-v1.4.17/polite-pop.min.css" : "https://cdn.politepop.com/polite-pop-v1.4.17/polite-pop.min.css";

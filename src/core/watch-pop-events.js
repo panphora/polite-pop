@@ -8,12 +8,19 @@ import {
   showModal
 } from "../utils/show-hide";
 
-export default function init () {
+export default function init ({politePopYesLink, exitIntentPopYesLink}) {
 
   // show the modal if reader clicks "sure"
   [].forEach.call(document.querySelectorAll(".polite-pop__pop-bubble-button--sure"), function (sureButtonElem) {
     sureButtonElem.addEventListener("click", function (event) {
-      showModal();
+      let isMainPop = sureButtonElem.closest(".polite-pop__pop--main");
+      let isExitIntentPop = sureButtonElem.closest(".polite-pop__pop--exit-intent");
+
+      // only show modal (default action) if yes button doesn't have a link associated with it
+      if ((isMainPop && !politePopYesLink) || (isExitIntentPop && !exitIntentPopYesLink)) {
+        showModal();
+      }
+
       hideMainPop();
       hideExitIntentPop();
     });

@@ -1,4 +1,4 @@
-export default function html ({useLocalUrls, staticRenderMode, politePopHtml, politePopYesText, politePopNoText}) {
+export default function html ({useLocalUrls, staticRenderMode, politePopHtml, politePopYesText, politePopNoText, politePopYesLink}) {
   return `<div class="polite-pop polite-pop__pop polite-pop__pop--main  ${staticRenderMode ? "polite-pop--static-render-mode" : ""}">
   <div class="polite-pop__pop-hedgie-row">
     <img
@@ -21,9 +21,13 @@ export default function html ({useLocalUrls, staticRenderMode, politePopHtml, po
   <div class="polite-pop__pop-bubble">
     <div class="polite-pop__pop-bubble-text">${politePopHtml}</div>
     <div class="polite-pop__pop-bubble-buttons">
-      <button
+      ${politePopYesLink ? `<a
+        href="${politePopYesLink}"
+        target="_blank"
         class="polite-pop__pop-bubble-button polite-pop__pop-bubble-button--sure"
-      >${politePopYesText}</button>
+      >${politePopYesText}</a>` : `<button
+        class="polite-pop__pop-bubble-button polite-pop__pop-bubble-button--sure"
+      >${politePopYesText}</button>`}
       <button
         class="polite-pop__pop-bubble-button polite-pop__pop-bubble-button--nope"
       >${politePopNoText}</button>

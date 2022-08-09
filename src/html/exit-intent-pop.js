@@ -1,4 +1,4 @@
-export default function html ({useLocalUrls, staticRenderMode, exitIntentPopHtml, exitIntentPopYesText, exitIntentPopNoText}) {
+export default function html ({useLocalUrls, staticRenderMode, exitIntentPopHtml, exitIntentPopYesText, exitIntentPopNoText, exitIntentPopYesLink}) {
   return `<div class="polite-pop polite-pop__pop polite-pop__pop--exit-intent polite-pop__pop--right ${staticRenderMode ? "polite-pop--static-render-mode" : ""}">
   <div class="polite-pop__pop-hedgie-row">
     <img
@@ -13,9 +13,13 @@ export default function html ({useLocalUrls, staticRenderMode, exitIntentPopHtml
   <div class="polite-pop__pop-bubble">
     <div class="polite-pop__pop-bubble-text">${exitIntentPopHtml}</div>
     <div class="polite-pop__pop-bubble-buttons">
-      <button
+      ${exitIntentPopYesLink ? `<a
+        href="${exitIntentPopYesLink}"
+        target="_blank"
         class="polite-pop__pop-bubble-button polite-pop__pop-bubble-button--sure"
-      >${exitIntentPopYesText}</button>
+      >${exitIntentPopYesText}</a>` : `<button
+        class="polite-pop__pop-bubble-button polite-pop__pop-bubble-button--sure"
+      >${exitIntentPopYesText}</button>`}
       <button
         class="polite-pop__pop-bubble-button polite-pop__pop-bubble-button--nope"
       >${exitIntentPopNoText}</button>

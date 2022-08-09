@@ -796,7 +796,7 @@
   }
 
   // src/html/exit-intent-pop.js
-  function html2({ useLocalUrls, staticRenderMode, exitIntentPopHtml, exitIntentPopYesText, exitIntentPopNoText }) {
+  function html2({ useLocalUrls, staticRenderMode, exitIntentPopHtml, exitIntentPopYesText, exitIntentPopNoText, exitIntentPopYesLink }) {
     return `<div class="polite-pop polite-pop__pop polite-pop__pop--exit-intent polite-pop__pop--right ${staticRenderMode ? "polite-pop--static-render-mode" : ""}">
   <div class="polite-pop__pop-hedgie-row">
     <img
@@ -811,9 +811,13 @@
   <div class="polite-pop__pop-bubble">
     <div class="polite-pop__pop-bubble-text">${exitIntentPopHtml}</div>
     <div class="polite-pop__pop-bubble-buttons">
-      <button
+      ${exitIntentPopYesLink ? `<a
+        href="${exitIntentPopYesLink}"
+        target="_blank"
         class="polite-pop__pop-bubble-button polite-pop__pop-bubble-button--sure"
-      >${exitIntentPopYesText}</button>
+      >${exitIntentPopYesText}</a>` : `<button
+        class="polite-pop__pop-bubble-button polite-pop__pop-bubble-button--sure"
+      >${exitIntentPopYesText}</button>`}
       <button
         class="polite-pop__pop-bubble-button polite-pop__pop-bubble-button--nope"
       >${exitIntentPopNoText}</button>
@@ -823,7 +827,7 @@
   }
 
   // src/html/main-pop.js
-  function html3({ useLocalUrls, staticRenderMode, politePopHtml, politePopYesText, politePopNoText }) {
+  function html3({ useLocalUrls, staticRenderMode, politePopHtml, politePopYesText, politePopNoText, politePopYesLink }) {
     return `<div class="polite-pop polite-pop__pop polite-pop__pop--main  ${staticRenderMode ? "polite-pop--static-render-mode" : ""}">
   <div class="polite-pop__pop-hedgie-row">
     <img
@@ -846,9 +850,13 @@
   <div class="polite-pop__pop-bubble">
     <div class="polite-pop__pop-bubble-text">${politePopHtml}</div>
     <div class="polite-pop__pop-bubble-buttons">
-      <button
+      ${politePopYesLink ? `<a
+        href="${politePopYesLink}"
+        target="_blank"
         class="polite-pop__pop-bubble-button polite-pop__pop-bubble-button--sure"
-      >${politePopYesText}</button>
+      >${politePopYesText}</a>` : `<button
+        class="polite-pop__pop-bubble-button polite-pop__pop-bubble-button--sure"
+      >${politePopYesText}</button>`}
       <button
         class="polite-pop__pop-bubble-button polite-pop__pop-bubble-button--nope"
       >${politePopNoText}</button>
@@ -1600,10 +1608,14 @@
   }
 
   // src/core/watch-pop-events.js
-  function init2() {
+  function init2({ politePopYesLink, exitIntentPopYesLink }) {
     [].forEach.call(document.querySelectorAll(".polite-pop__pop-bubble-button--sure"), function(sureButtonElem) {
       sureButtonElem.addEventListener("click", function(event) {
-        showModal();
+        let isMainPop = sureButtonElem.closest(".polite-pop__pop--main");
+        let isExitIntentPop = sureButtonElem.closest(".polite-pop__pop--exit-intent");
+        if (isMainPop && !politePopYesLink || isExitIntentPop && !exitIntentPopYesLink) {
+          showModal();
+        }
         hideMainPop();
         hideExitIntentPop();
       });
@@ -1937,11 +1949,13 @@
     renderModalInto: "body",
     politePopHtml: "<p>Hey, I've been cooking up something cool. Want to get a peek?</p>",
     politePopYesText: "Yeah sure!",
+    politePopYesLink: null,
     politePopNoText: "No thanks",
     politePopScrollPercentageRequired: 50,
     politePopTimeInSecondsRequired: 10,
     exitIntentPopHtml: "<p>Want to hear about the next awesome thing I\u2019m working on?</p>",
     exitIntentPopYesText: "Yeah sure!",
+    exitIntentPopYesLink: null,
     exitIntentPopNoText: "No thanks",
     exitIntentPopScrollPercentageRequired: 0,
     exitIntentPopTimeInSecondsRequired: 10,

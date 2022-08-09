@@ -75,6 +75,10 @@
 - support for SendFox's email platform (with documentation)
 - support for EmailOctopus' email platform (with documentation)
 
+#### Updated 8/8/22
+
+- ability to make popover's YES button open a URL instead of triggering the signup modal: pass in URL(s) to `politePopYesLink` and/or `exitIntentPopYesLink`
+
 
 ## v1.2.4-beta
 
