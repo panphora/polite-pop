@@ -1609,8 +1609,10 @@
 
   // src/core/watch-pop-events.js
   function init2({ politePopYesLink, exitIntentPopYesLink }) {
-    [].forEach.call(document.querySelectorAll(".polite-pop__pop-bubble-button--sure"), function(sureButtonElem) {
-      sureButtonElem.addEventListener("click", function(event) {
+    document.addEventListener("click", (event) => {
+      let sureButtonElem = event.target.closest(".polite-pop__pop-bubble-button--sure");
+      let nopeButtonElem = event.target.closest(".polite-pop__pop-bubble-button--nope");
+      if (sureButtonElem) {
         let isMainPop = sureButtonElem.closest(".polite-pop__pop--main");
         let isExitIntentPop = sureButtonElem.closest(".polite-pop__pop--exit-intent");
         if (isMainPop && !politePopYesLink || isExitIntentPop && !exitIntentPopYesLink) {
@@ -1618,13 +1620,10 @@
         }
         hideMainPop();
         hideExitIntentPop();
-      });
-    });
-    [].forEach.call(document.querySelectorAll(".polite-pop__pop-bubble-button--nope"), function(nopeButtonElem) {
-      nopeButtonElem.addEventListener("click", function(event) {
+      } else if (nopeButtonElem) {
         hideMainPop();
         hideExitIntentPop();
-      });
+      }
     });
     document.addEventListener("keydown", (event) => {
       if (event.key === "Escape") {
@@ -1910,29 +1909,31 @@
     newEmailSignupSuccessMessage,
     newEmailSignupErrorMessage
   }) {
-    document.querySelector(".polite-pop__modal-form").addEventListener("submit", function(event) {
-      event.preventDefault();
-      micromodal_es_default.close("polite-modal");
-      let formElem = event.currentTarget;
-      let firstNameInputElem = formElem.querySelector("#polite-pop--first-name");
-      let emailInputElem = formElem.querySelector("#polite-pop--email");
-      let firstName = firstNameInputElem ? firstNameInputElem.value : "";
-      let email = emailInputElem ? emailInputElem.value : "";
-      if (typeof signupFormAction === "string" && signupFormAction.length > 4) {
-        sendToEmailPlatform({
-          signupFormAction,
-          newEmailSignupSuccessMessage,
-          newEmailSignupErrorMessage,
-          firstName,
-          email
-        });
-      } else {
-        toastNotification(newEmailSignupSuccessMessage);
-        callEventCallbacks("onNewEmailSignup", {
-          firstName,
-          email,
-          wasSuccessful: false
-        });
+    document.addEventListener("submit", (event) => {
+      let formElem = event.target.closest(".polite-pop__modal-form");
+      if (formElem) {
+        event.preventDefault();
+        micromodal_es_default.close("polite-modal");
+        let firstNameInputElem = formElem.querySelector("#polite-pop--first-name");
+        let emailInputElem = formElem.querySelector("#polite-pop--email");
+        let firstName = firstNameInputElem ? firstNameInputElem.value : "";
+        let email = emailInputElem ? emailInputElem.value : "";
+        if (typeof signupFormAction === "string" && signupFormAction.length > 4) {
+          sendToEmailPlatform({
+            signupFormAction,
+            newEmailSignupSuccessMessage,
+            newEmailSignupErrorMessage,
+            firstName,
+            email
+          });
+        } else {
+          toastNotification(newEmailSignupSuccessMessage);
+          callEventCallbacks("onNewEmailSignup", {
+            firstName,
+            email,
+            wasSuccessful: false
+          });
+        }
       }
     });
   }

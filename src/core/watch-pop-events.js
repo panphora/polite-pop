@@ -10,9 +10,12 @@ import {
 
 export default function init ({politePopYesLink, exitIntentPopYesLink}) {
 
-  // show the modal if reader clicks "sure"
-  [].forEach.call(document.querySelectorAll(".polite-pop__pop-bubble-button--sure"), function (sureButtonElem) {
-    sureButtonElem.addEventListener("click", function (event) {
+  document.addEventListener("click", event => {
+    let sureButtonElem = event.target.closest(".polite-pop__pop-bubble-button--sure");
+    let nopeButtonElem = event.target.closest(".polite-pop__pop-bubble-button--nope");
+
+    // show the modal if reader clicks "sure"
+    if (sureButtonElem) {
       let isMainPop = sureButtonElem.closest(".polite-pop__pop--main");
       let isExitIntentPop = sureButtonElem.closest(".polite-pop__pop--exit-intent");
 
@@ -23,15 +26,12 @@ export default function init ({politePopYesLink, exitIntentPopYesLink}) {
 
       hideMainPop();
       hideExitIntentPop();
-    });
-  });
-
-  // dismiss pop if reader clicks "nope"
-  [].forEach.call(document.querySelectorAll(".polite-pop__pop-bubble-button--nope"), function (nopeButtonElem) {
-    nopeButtonElem.addEventListener("click", function (event) {
+    } 
+    // dismiss pop if reader clicks "nope"
+    else if (nopeButtonElem) {
       hideMainPop();
       hideExitIntentPop();
-    });
+    }
   });
 
   // hide pops on ESC
