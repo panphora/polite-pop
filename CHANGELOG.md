@@ -4,10 +4,10 @@
   <title>Changelog | Polite Pop</title>
 
   <!-- favicon -->
-  <link rel="apple-touch-icon" sizes="180x180" href="/website-assets/apple-touch-icon.png?cache=23">
-  <link rel="icon" type="image/png" sizes="32x32" href="/website-assets/favicon-32x32.png?cache=23">
-  <link rel="icon" type="image/png" sizes="16x16" href="/website-assets/favicon-16x16.png?cache=23">
-  <link rel="manifest" href="/website-assets/site.webmanifest?cache=23">
+  <link rel="apple-touch-icon" sizes="180x180" href="/website-assets/apple-touch-icon.png?cache=24">
+  <link rel="icon" type="image/png" sizes="32x32" href="/website-assets/favicon-32x32.png?cache=24">
+  <link rel="icon" type="image/png" sizes="16x16" href="/website-assets/favicon-16x16.png?cache=24">
+  <link rel="manifest" href="/website-assets/site.webmanifest?cache=24">
 
   <!-- seo -->
   <meta name="description" content="Polite Pop's Changelog.">
@@ -18,7 +18,7 @@
   <meta property="og:type" content="website">
   <meta property="og:title" content="Changelog | Polite Pop">
   <meta property="og:description" content="Polite Pop's Changelog.">
-  <meta property="og:image" content="https://politepop.com/website-assets/og.png?cache=23">
+  <meta property="og:image" content="https://politepop.com/website-assets/og.png?cache=24">
 
   <!-- social: twitter -->
   <meta name="twitter:card" content="summary_large_image">
@@ -27,14 +27,14 @@
   <meta name="twitter:title" content="Changelog | Polite Pop">
   <meta name="twitter:description" content="Polite Pop's Changelog.">
   <meta name="twitter:creator" content="@panphora">
-  <meta name="twitter:image" content="https://politepop.com/website-assets/og.png?cache=23">
+  <meta name="twitter:image" content="https://politepop.com/website-assets/og.png?cache=24">
 
   <!-- fonts -->
   <link rel="stylesheet" href="https://fonts.xz.style/serve/inter.css">
 
   <!-- styles -->
-  <link rel="stylesheet" type="text/css" href="/website-assets/css/new.min.css?cache=23">
-  <link rel="stylesheet" type="text/css" href="/website-assets/css/changelog.css?cache=23">
+  <link rel="stylesheet" type="text/css" href="/website-assets/css/new.min.css?cache=24">
+  <link rel="stylesheet" type="text/css" href="/website-assets/css/changelog.css?cache=24">
 </head>
 
 # Polite Pop's Changelog
