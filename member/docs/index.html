@@ -201,17 +201,16 @@
             <li>This loads in a special dashboard with progress bars for both scroll position and time, so you can keep track of exactly how much is required to trigger Polite Pop</li>
           </ul>
         </li>
-
-        <li>
-          <code>pageMustHaveUrlSegment</code> string
+        <li id="loadWhenPageIs">
+          <code>loadWhenPageIs</code> string
           <ul>
-            <li>Requires part of the URL to match this string or Polite Pop will not load. For example, use "blog" to make Polite Pop load on https://example.com/blog but not on https://example.com/about</li>
+            <li>Requires part of the URL to match this string or Polite Pop will not load. For example, use <code>"blog"</code> to make Polite Pop load on <code>https://example.com/blog</code> but not on <code>https://example.com/about</code> nor on <code>https://example.com/</code></li>
           </ul>
         </li>
         <li>
-          <code>pageMustBeInsideUrlSegment</code> string
+          <code>loadWhenPageIsInside</code> string
           <ul>
-            <li>Requires the current page to be inside this part of the URL or Polite Pop will not load. For example, use "blog" to make Polite Pop load on https://example.com/blog/my-first-post but not on https://example.com/blog</li>
+            <li>Requires the current page to be inside this part of the URL or Polite Pop will not load. For example, use <code>"blog"</code> to make Polite Pop load on <code>https://example.com/blog/my-first-post</code> but not on <code>https://example.com/blog</code> nor on <code>https://example.com/</code></li>
           </ul>
         </li>
       </ul>
