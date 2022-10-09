@@ -65,8 +65,8 @@ let defaultOptions = {
   daysToWaitBeforeDisplayingAgain: 3,
   minScreenWidthInPixelsRequired: 1000,
   minScrollDistanceInPixelsRequired: 500,
-  pageMustHaveUrlSegment: null,
-  pageMustBeInsideUrlSegment: null,
+  loadWhenPageIs: null,
+  loadWhenPageIsInside: null,
   styles: {
     popTextColor: "#111827",
     popBackgroundColor: "#ffffff",
@@ -200,18 +200,20 @@ async function finishPolitePopInit ({politePopOptions}) {
     return;
   }
 
-  if (politePopOptions.pageMustHaveUrlSegment || politePopOptions.pageMustBeInsideUrlSegment) {
+  if (politePopOptions.loadWhenPageIs || politePopOptions.loadWhenPageIsInside) {
     let pathname = window.location.pathname;
     let pathSegmentRegex;
-    if (politePopOptions.pageMustHaveUrlSegment) {
-      pathSegmentRegex = new RegExp(`\/${politePopOptions.pageMustHaveUrlSegment}\/|\/${politePopOptions.pageMustHaveUrlSegment}`, "i");
+    if (politePopOptions.loadWhenPageIs) {
+      pathSegmentRegex = new RegExp(`\/${politePopOptions.loadWhenPageIs}\/|\/${politePopOptions.loadWhenPageIs}`, "i");
     } else {
-      pathSegmentRegex = new RegExp(`\/${politePopOptions.pageMustBeInsideUrlSegment}\/.+`, "i");
+      pathSegmentRegex = new RegExp(`\/${politePopOptions.loadWhenPageIsInside}\/.+`, "i");
     }
 
     let isPathValid = pathSegmentRegex.test(pathname);
     if (!isPathValid) {
-      console.warn("Polite Pop won't display because page doesn't match url segment option: " + (politePopOptions.pageMustHaveUrlSegment || politePopOptions.pageMustBeInsideUrlSegment));
+      if (politePopOptions.debug) {
+        console.warn("Polite Pop won't display because page doesn't match url segment option: " + (politePopOptions.loadWhenPageIs || politePopOptions.loadWhenPageIsInside));
+      }
       return;
     }
   }

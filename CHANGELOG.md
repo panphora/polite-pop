@@ -79,6 +79,24 @@
 
 - ability to make popover's YES button open a URL instead of triggering the signup modal: pass in URL(s) to `politePopYesLink` and/or `exitIntentPopYesLink`
 
+#### Updated 10/9/22
+
+- ability to load Polite Pop only when on a certain page or group of pages
+  - `loadWhenPageIs`
+    - use when you want to use Polite Pop on a certain page and all of its descendent pages
+    - e.g. `loadWhenPageIs: "blog"` will cause Polite Pop to load whenever `blog` is part of the url
+      - ❌ `https://example.com/about`
+      - ✅ `https://example.com/blog`
+      - ✅ `https://example.com/blog/my-first-post`
+      - ✅ `https://example.com/blog/my-second-post`
+  - `loadWhenPageIsInside`
+    - use when you want to use Polite Pop only on a page's descendent pages
+    - e.g. `loadWhenPageIsInside: "blog"` will cause Polite Pop to load ONLY WHEN then current page is inside the `blog` part of the url
+      - ❌ `https://example.com/about`
+      - ❌ `https://example.com/blog`
+      - ✅ `https://example.com/blog/my-first-post`
+      - ✅ `https://example.com/blog/my-second-post`
+
 
 ## v1.2.4-beta
 

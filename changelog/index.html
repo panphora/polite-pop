@@ -81,6 +81,34 @@
 <ul>
 <li>ability to make popover&#39;s YES button open a URL instead of triggering the signup modal: pass in URL(s) to <code>politePopYesLink</code> and/or <code>exitIntentPopYesLink</code></li>
 </ul>
+<h4 id="updated-10922">Updated 10/9/22</h4>
+<ul>
+<li>ability to load Polite Pop only when on a certain page or group of pages<ul>
+<li><code>loadWhenPageIs</code><ul>
+<li>use when you want to use Polite Pop on a certain page and all of its descendent pages</li>
+<li>e.g. <code>loadWhenPageIs: &quot;blog&quot;</code> will cause Polite Pop to load whenever <code>blog</code> is part of the url<ul>
+<li>❌ <code>https://example.com/about</code></li>
+<li>✅ <code>https://example.com/blog</code></li>
+<li>✅ <code>https://example.com/blog/my-first-post</code></li>
+<li>✅ <code>https://example.com/blog/my-second-post</code></li>
+</ul>
+</li>
+</ul>
+</li>
+<li><code>loadWhenPageIsInside</code><ul>
+<li>use when you want to use Polite Pop only on a page&#39;s descendent pages</li>
+<li>e.g. <code>loadWhenPageIsInside: &quot;blog&quot;</code> will cause Polite Pop to load ONLY WHEN then current page is inside the <code>blog</code> part of the url<ul>
+<li>❌ <code>https://example.com/about</code></li>
+<li>❌ <code>https://example.com/blog</code></li>
+<li>✅ <code>https://example.com/blog/my-first-post</code></li>
+<li>✅ <code>https://example.com/blog/my-second-post</code></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
 <h2 id="v124-beta">v1.2.4-beta</h2>
 <ul>
 <li>paid subscribers<ul>
