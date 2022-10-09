@@ -50,9 +50,9 @@
     politeScript.src = "https://cdn.politepop.com/polite-pop-v1.4.17/polite-pop.min.js";
     politeScript.onload = () => {
       PolitePop({
-        politePopHtml: `<p>This is a polite pop, where you could offer something cool to your visitors.</p>`,
-        exitIntentPopHtml: `<p>This is a polite pop, where you could offer something cool to your visitors.</p>`,
-        modalHtml: `<h1>The Polite Web</h1><p>Running a business isn&rsquo;t just about making money. It&rsquo;s about making a positive difference.</p><p>Subscribe for tips on how to create a positive difference in your customers&rsquo; lives.</p>`,
+        politePopHtml: `<p>This is a polite pop, which you could use to offer something cool to your visitors.</p>`,
+        exitIntentPopHtml: `<p>This is a polite pop, which you could use to offer something cool to your visitors.</p>`,
+        modalHtml: `<h1>The Polite Web</h1><p>Building a business is about making a positive difference in your customer&rsquo;s lives.</p><p>Subscribe to be reminded of things you can do to be polite to your customers.</p>`,
         signupFormAction: `https://app.convertkit.com/forms/3683139/subscriptions`,
         politePopYesText: `I&rsquo;m interested`,
         exitIntentPopYesText: `I&rsquo;m interested`,
@@ -504,9 +504,15 @@
     <div class="flex p24">
       <div>
         <div class="h4 b">Polite Pop</div>
-        <div class="opacity-low">Artisfy LLC &copy; 2022</div>
+        <div class="opacity-low mb2">Artisfy LLC &copy; 2022</div>
+        <div>by <a class="hover-opacity" href="https://twitter.com/panphora">@panphora</a></div>
       </div>
-      <div class="mlauto">by <a class="hover-opacity" href="https://twitter.com/panphora">@panphora</a></div>
+      <div class="mlauto">
+        <div class="ml16 mobile-children-block">
+          <a class="mr16" href="/license-agreement/">License</a>
+          <a class="mr16" href="/changelog/">Changlog</a>
+        </div>
+      </div>
     </div>
   </div>
 </body>

@@ -444,6 +444,10 @@
   display: inline;
 }
 
+.mobile-children-block > * {
+  display: block;
+}
+
 @media (min-width: 1000px) {
   .mobile, .mobile-inline {
     display: none;
@@ -459,6 +463,10 @@
 
   .desktop-inline-block {
     display: inline-block;
+  }
+
+  .mobile-children-block > * {
+    display: inline;
   }
 }
 
