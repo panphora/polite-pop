@@ -376,7 +376,6 @@ body {
   color: #fff;
 }
 .purchase-please__price {
-  float: right;
   font-size: 48px;
   text-align: right;
 }
@@ -419,7 +418,7 @@ body {
 }
 .purchase-please__benefits {
   margin-bottom: 2.5rem;
-  font-size: 25px;
+  font-size: 24px;
 }
 .purchase-please__benefits > li {
   margin-bottom: .9rem;
@@ -438,8 +437,16 @@ body {
   text-shadow: none;
   text-decoration: none;
 }
+.purchase-please .purchase-please__get--small {
+  padding: 15px 30px;
+  font-size: 21px;
+  box-shadow: 10px 10px 0 #0F0F0F;
+}
 .purchase-please .purchase-please__get:hover {
   box-shadow: 12px 12px 0 #FDB612;
+}
+.purchase-please .purchase-please__get--small:hover {
+  box-shadow: 10px 10px 0 #FDB612;
 }
 .purchase-please__license {
   font-size: 19px;
