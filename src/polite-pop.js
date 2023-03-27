@@ -107,7 +107,7 @@ window.PolitePop = async function (options = {}) {
   // allow polite pop to be initialized more than once
   if (!window.__PolitePopInitialized) {
     // make sure stylesheets are added before HTML, so there's not a flash of unstyled content
-    let mainStylesheetUrl = politePopOptions.useLocalUrls ? "/polite-pop-v1.4.17/polite-pop.min.css" : "https://cdn.politepop.com/polite-pop-v1.4.17/polite-pop.min.css";
+    let mainStylesheetUrl = politePopOptions.useLocalUrls ? "/polite-pop-v1.5.0/polite-pop.min.css" : "https://cdn.politepop.com/polite-pop-v1.5.0/polite-pop.min.css";
     let circularProgressStylesheet = politePopOptions.useLocalUrls ? "/demo/circular-progress.css" : "https://cdn.politepop.com/demo/circular-progress.css";
     let fullStatsScript = politePopOptions.useLocalUrls ? "/demo/demo.js" : "https://cdn.politepop.com/demo/demo.js";
 
@@ -227,14 +227,14 @@ async function finishPolitePopInit ({politePopOptions}) {
   }
 
   if (politePopOptions.character.toLowerCase() === "hedgehog") {
-    let hedgieStylesheet = politePopOptions.useLocalUrls ? "/polite-pop-v1.4.17/hedgehog.min.css" : "https://cdn.politepop.com/polite-pop-v1.4.17/hedgehog.min.css";
+    let hedgieStylesheet = politePopOptions.useLocalUrls ? "/polite-pop-v1.5.0/hedgehog.min.css" : "https://cdn.politepop.com/polite-pop-v1.5.0/hedgehog.min.css";
     loadAsset({link: hedgieStylesheet});
 
     if (politePopOptions.debug) {
       console.log("Hedgehog character enabled! 🦔");
     }
   } else {
-    let hedgieStylesheet = document.querySelector("link[href*='/polite-pop-v1.4.17/hedgehog.min.css']");
+    let hedgieStylesheet = document.querySelector("link[href*='/polite-pop-v1.5.0/hedgehog.min.css']");
     if (hedgieStylesheet) {
       hedgieStylesheet.remove();
     }

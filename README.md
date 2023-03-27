@@ -10,7 +10,9 @@ npm run changelog
 
 # make a new verison of Polite Pop
 
-make a new directory (e.g. "polite-pop-v2.0.0")
+make a new branch (e.g. `polite-pop-v2.0.0`)
+
+make a new directory (e.g. `polite-pop-v2.0.0`)
 
 change the directories in `package.json`
   e.g. from `polite-pop-v1.7.0` to `polite-pop-v2.0.0`
@@ -24,7 +26,10 @@ do a find and replace for previous version for new version
     find: `polite-pop-v1.7.0`
     replace: `polite-pop-v2.0.0`
   ignore previous version directories, e.g.:
-    `, -*/node_modules/*, -*/v1.0.0-beta/*, -*/v1.2.4-beta/*, -*/polite-pop-v1.4.17/*, -*/docs/NEW VERSION CREATION.txt`
+    `, -*/node_modules/*, -*/v1.0.0-beta/*, -*/v1.2.4-beta/*, -*/polite-pop-v1.5.0/*, -*/docs/NEW VERSION CREATION.txt`
+  ‼️ don't update these until you're ready
+    - `index.html`
+    - anything in `/member`
 
 **MAKE CHANGES THAT YOU WANT**
 

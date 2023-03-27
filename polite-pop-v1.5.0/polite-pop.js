@@ -766,7 +766,7 @@
   <div class="polite-pop__modal-overlay" tabindex="-1" data-micromodal-close>
     <div class="polite-pop__modal-container" role="dialog" aria-modal="true">
       <div class="polite-pop__modal-hedgie">
-        <img src="${useLocalUrls ? "/polite-pop-v1.4.17/images/hedgie/hug.png" : "https://cdn.politepop.com/polite-pop-v1.4.17/images/hedgie/hug.png"}">
+        <img src="${useLocalUrls ? "/polite-pop-v1.5.0/images/hedgie/hug.png" : "https://cdn.politepop.com/polite-pop-v1.5.0/images/hedgie/hug.png"}">
       </div>
       <div class="polite-pop__modal-content">
         <button class="polite-pop__modal-close" aria-label="Close modal" data-micromodal-close></button>
@@ -801,11 +801,11 @@
   <div class="polite-pop__pop-hedgie-row">
     <img
       class="polite-pop__pop-hedgie polite-pop__pop-hedgie--plz-wait"
-      src="${useLocalUrls ? "/polite-pop-v1.4.17/images/hedgie/plz-wait-left-handed.png" : "https://cdn.politepop.com/polite-pop-v1.4.17/images/hedgie/plz-wait-left-handed.png"}"
+      src="${useLocalUrls ? "/polite-pop-v1.5.0/images/hedgie/plz-wait-left-handed.png" : "https://cdn.politepop.com/polite-pop-v1.5.0/images/hedgie/plz-wait-left-handed.png"}"
     />
     <img
       class="polite-pop__pop-hedgie polite-pop__pop-hedgie--got-bored"
-      src="${useLocalUrls ? "/polite-pop-v1.4.17/images/hedgie/got-bored-left-handed.png" : "https://cdn.politepop.com/polite-pop-v1.4.17/images/hedgie/got-bored-left-handed.png"}"
+      src="${useLocalUrls ? "/polite-pop-v1.5.0/images/hedgie/got-bored-left-handed.png" : "https://cdn.politepop.com/polite-pop-v1.5.0/images/hedgie/got-bored-left-handed.png"}"
     />
   </div>
   <div class="polite-pop__pop-bubble">
@@ -832,19 +832,19 @@
   <div class="polite-pop__pop-hedgie-row">
     <img
       class="polite-pop__pop-hedgie polite-pop__pop-hedgie--i-be-rolling"
-      src="${useLocalUrls ? "/polite-pop-v1.4.17/images/hedgie/i-be-rolling.png" : "https://cdn.politepop.com/polite-pop-v1.4.17/images/hedgie/i-be-rolling.png"}"
+      src="${useLocalUrls ? "/polite-pop-v1.5.0/images/hedgie/i-be-rolling.png" : "https://cdn.politepop.com/polite-pop-v1.5.0/images/hedgie/i-be-rolling.png"}"
     />
     <img
       class="polite-pop__pop-hedgie polite-pop__pop-hedgie--hey-whats-that"
-      src="${useLocalUrls ? "/polite-pop-v1.4.17/images/hedgie/hey-whats-that.png" : "https://cdn.politepop.com/polite-pop-v1.4.17/images/hedgie/hey-whats-that.png"}"
+      src="${useLocalUrls ? "/polite-pop-v1.5.0/images/hedgie/hey-whats-that.png" : "https://cdn.politepop.com/polite-pop-v1.5.0/images/hedgie/hey-whats-that.png"}"
     />
     <img
       class="polite-pop__pop-hedgie polite-pop__pop-hedgie--hi-there-waving-up"
-      src="${useLocalUrls ? "/polite-pop-v1.4.17/images/hedgie/hi-there-waving-up.png" : "https://cdn.politepop.com/polite-pop-v1.4.17/images/hedgie/hi-there-waving-up.png"}"
+      src="${useLocalUrls ? "/polite-pop-v1.5.0/images/hedgie/hi-there-waving-up.png" : "https://cdn.politepop.com/polite-pop-v1.5.0/images/hedgie/hi-there-waving-up.png"}"
     />
     <img
       class="polite-pop__pop-hedgie polite-pop__pop-hedgie--hi-there-waving-down"
-      src="${useLocalUrls ? "/polite-pop-v1.4.17/images/hedgie/hi-there-waving-down.png" : "https://cdn.politepop.com/polite-pop-v1.4.17/images/hedgie/hi-there-waving-down.png"}"
+      src="${useLocalUrls ? "/polite-pop-v1.5.0/images/hedgie/hi-there-waving-down.png" : "https://cdn.politepop.com/polite-pop-v1.5.0/images/hedgie/hi-there-waving-down.png"}"
     />
   </div>
   <div class="polite-pop__pop-bubble">
@@ -2003,7 +2003,7 @@
     (0, import_lodash.default)(politePopOptions, defaultOptions, options);
     setStyles(politePopOptions);
     if (!window.__PolitePopInitialized) {
-      let mainStylesheetUrl = politePopOptions.useLocalUrls ? "/polite-pop-v1.4.17/polite-pop.min.css" : "https://cdn.politepop.com/polite-pop-v1.4.17/polite-pop.min.css";
+      let mainStylesheetUrl = politePopOptions.useLocalUrls ? "/polite-pop-v1.5.0/polite-pop.min.css" : "https://cdn.politepop.com/polite-pop-v1.5.0/polite-pop.min.css";
       let circularProgressStylesheet = politePopOptions.useLocalUrls ? "/demo/circular-progress.css" : "https://cdn.politepop.com/demo/circular-progress.css";
       let fullStatsScript = politePopOptions.useLocalUrls ? "/demo/demo.js" : "https://cdn.politepop.com/demo/demo.js";
       let assetsToLoad;
@@ -2105,13 +2105,13 @@ Run PolitePop.reset() to reset it.`);
       });
     }
     if (politePopOptions2.character.toLowerCase() === "hedgehog") {
-      let hedgieStylesheet = politePopOptions2.useLocalUrls ? "/polite-pop-v1.4.17/hedgehog.min.css" : "https://cdn.politepop.com/polite-pop-v1.4.17/hedgehog.min.css";
+      let hedgieStylesheet = politePopOptions2.useLocalUrls ? "/polite-pop-v1.5.0/hedgehog.min.css" : "https://cdn.politepop.com/polite-pop-v1.5.0/hedgehog.min.css";
       loadAsset({ link: hedgieStylesheet });
       if (politePopOptions2.debug) {
         console.log("Hedgehog character enabled! \u{1F994}");
       }
     } else {
-      let hedgieStylesheet = document.querySelector("link[href*='/polite-pop-v1.4.17/hedgehog.min.css']");
+      let hedgieStylesheet = document.querySelector("link[href*='/polite-pop-v1.5.0/hedgehog.min.css']");
       if (hedgieStylesheet) {
         hedgieStylesheet.remove();
       }

@@ -3,13 +3,13 @@ let rimraf = require("rimraf");
 let path = require("upath");
 let zipAFolder = require("zip-a-folder");
 
-let mainPolitePopDir = path.join(__dirname, "../polite-pop-v1.4.17");
+let mainPolitePopDir = path.join(__dirname, "../polite-pop-v1.5.0");
 let mainDemoDir = path.join(__dirname, "../demo");
 let mainSecretDir = path.join(__dirname, "../secret");
 
 let downloadsDir = path.join(__dirname, "../member/downloads/");
 let selfHostDir = path.join(downloadsDir, "polite-pop-self-host-v1.4.17");
-let selfHostPolitePopDir = path.join(selfHostDir, "polite-pop-v1.4.17");
+let selfHostPolitePopDir = path.join(selfHostDir, "polite-pop-v1.5.0");
 let selfHostDemoDir = path.join(selfHostDir, "demo");
 let selfHostSecretDir = path.join(selfHostDir, "secret");
 
