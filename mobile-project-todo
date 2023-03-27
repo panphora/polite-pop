@@ -40,10 +40,12 @@ behavior
 
 configurator
   add new tabs: Main Pop mobile tab
+    switch desktop pop and inputs for mobile when mobile tab selected
     MOBILE POP TEXT
     add mobile styles to sidebar
       (two sections: Desktop, Mobile)
   add new tabs: Exit Intent Pop mobile tab
+    switch desktop pop and inputs for mobile when mobile tab selected
     MOBILE POP TEXT
     add mobile styles to sidebar
       (two sections: Desktop, Mobile)
