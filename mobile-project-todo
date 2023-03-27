@@ -1,0 +1,73 @@
+√ design
+customizations
+  mobilePolitePopHtml: defaults to pop
+  mobileExitIntentPopHtml: defaults to pop
+  ✋ mobilePolitePopPosition: defaults to top
+  ✋ mobileExitIntentPosition: defaults to top
+
+  screenWidthWhereMobileBecomesDesktop: defaults to 900
+  mobileShowCloseButton: defaults to true
+  renderMobileMainPopInto: defaults to body
+  renderMobileExitIntentPopInto: defaults to body
+  disableOnMobile
+
+  REMOVE: minScreenWidthInPixelsRequired
+
+  styles
+    mobilePopTextColor
+    mobilePopBackgroundColor
+    ❌ mobilePopBorder
+    ❌ mobilePopRoundedCorners
+    mobilePopYesButtonTextColor
+    mobilePopYesButtonHoverTextColor
+    mobilePopYesButtonBackgroundColor
+    mobilePopYesButtonHoverBackgroundColor
+    mobilePopNoButtonTextColor
+    mobilePopNoButtonHoverTextColor
+    mobilePopNoButtonBackgroundColor
+    mobilePopNoButtonHoverBackgroundColor
+
+behavior
+  hedgehog
+    no hedgehog animation
+    uses hedgehog picture if hedgehog enabled
+  regular pop can't trigger except on desktop
+  mobile pop counts as a pop
+    mobile pop popping makes it so regular pop can't pop for 3 days
+    desktop pop popping makes it so mobile pop can't pop for 3 days
+  mobile pop uses same scroll/timing rules
+  mobile exit intent is defined as
+
+configurator
+  add new tabs: Main Pop mobile tab
+    MOBILE POP TEXT
+    add mobile styles to sidebar
+      (two sections: Desktop, Mobile)
+  add new tabs: Exit Intent Pop mobile tab
+    MOBILE POP TEXT
+    add mobile styles to sidebar
+      (two sections: Desktop, Mobile)
+
+
+✋ modal
+  ✋ smaller padding
+  ✋ smaller close button
+  ✋ smaller text
+  ✋ smaller hedgehog
+  ✋ smaller inputs
+  ✋ smaller button text
+  ✋ smaller button padding
+
+
+
+
+
+
+
+
+
+
+
+
+
+
