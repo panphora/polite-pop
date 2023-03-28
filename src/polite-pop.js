@@ -156,7 +156,7 @@ Object.assign(window.PolitePop, {
   throttle: throttle
 });
 
-// previous* variables used to determine if they've changed and need to be set again
+// "previous" variables used to determine if they've changed and need to be set again
 let previousModalHtmlString = "";
 let previousMainPolitePopHtmlString = "";
 let previousExitIntentPopHtmlString = "";
