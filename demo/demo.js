@@ -219,17 +219,6 @@ PolitePop.fullStatsDisplay.init = function() {
     PolitePop.fullStatsDisplay.showMinDistanceScrollNote();
   }
 
-  PolitePop.onBelowMinScreenWidth(() => {
-    // hide main progress bar
-    document.querySelector(".circular-progress__main-container").style.display = "none";
-
-    // set up correct notes
-    PolitePop.fullStatsDisplay.hidePopDescriptionNote();
-    PolitePop.fullStatsDisplay.hideMinDistanceScrollNote();
-    PolitePop.fullStatsDisplay.hidePopExitDescriptionNote();
-    PolitePop.fullStatsDisplay.showNoMobileSupportNote();
-  });
-
   PolitePop.onRendered(() => {
     if (addFormSubmissionWontSubscribeNote) {
       document.querySelector(".polite-pop__modal-form").insertAdjacentHTML("beforeend", `<div class="polite-pop__modal-form-submission-note">This form won't subscribe you to anything</div>`);
