@@ -30,6 +30,8 @@ function throttle(func, wait, options) {
   };
 };
 
+/* exit intent scroll */
+
 function triggerMobileExitIntent () {
   console.log("show mobile exit intent");
 }
@@ -49,6 +51,25 @@ let trackScrollThrottled = throttle(trackScroll, 300);
 
 document.addEventListener("scroll", trackScrollThrottled);
 
+
+
+/* is mobile device */
+
+let screenWidthWhereMobileBecomesDesktop = 900;
+let checkIfDesktopMatcher = window.matchMedia(`(min-width: ${screenWidthWhereMobileBecomesDesktop}px)`);
+
+let isMobile = false;
+if (!checkIfDesktopMatcher.matches) {
+  isMobile = true;
+}
+
+checkIfDesktopMatcher.addEventListener('change', event => {
+  if (checkIfDesktopMatcher.matches) {
+    isMobile = false;
+  } else {
+    isMobile = true;
+  }
+})
 
 
 

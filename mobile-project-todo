@@ -1,4 +1,21 @@
 √ design
+
+
+console.log("is mobile")
+  should be dynamic, allow resizing of page
+console.log("mobile pop popped")
+  trigger rules are the same as desktop pop
+console.log("mobile exit intent popped")
+  trigger rules are the same as desktop pop
+    ❗️ except exit intent, which can be combined
+      add new watcher to exit intent that watches scroll as well as the screen width
+
+
+
+
+
+
+
 customizations
   mobilePolitePopHtml: defaults to pop html
   mobileExitIntentPopHtml: defaults to exit intent pop html
