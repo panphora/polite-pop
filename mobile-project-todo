@@ -1,7 +1,7 @@
 √ design
 customizations
-  mobilePolitePopHtml: defaults to pop
-  mobileExitIntentPopHtml: defaults to pop
+  mobilePolitePopHtml: defaults to pop html
+  mobileExitIntentPopHtml: defaults to exit intent pop html
   ✋ mobilePolitePopPosition: defaults to top
   ✋ mobileExitIntentPosition: defaults to top
 
@@ -28,6 +28,13 @@ customizations
     mobilePopNoButtonHoverBackgroundColor
 
 behavior
+  mobile exit intent pop triggers when
+    scrolled at least `exitIntentPopScrollPercentageRequired`
+    time elapsed at least `exitIntentPopTimeInSecondsRequired`
+    if they scroll up fast NEED TESTING ON THIS
+      -100y in 300ms?
+
+
   hedgehog
     no hedgehog animation
     uses hedgehog picture if hedgehog enabled
