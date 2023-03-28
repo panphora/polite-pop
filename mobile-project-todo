@@ -57,6 +57,10 @@ configurator
     add mobile styles to sidebar
       (two sections: Desktop, Mobile)
 
+docs
+  remove `minScreenWidthInPixelsRequired`
+  remove `onBelowMinScreenWidth`
+
 
 ✋ modal
   ✋ smaller padding

@@ -31,7 +31,7 @@ function throttle(func, wait, options) {
 };
 
 function triggerMobileExitIntent () {
-  console.log("mobile exit intent");
+  console.log("show mobile exit intent");
 }
 
 let previousScrollY = 0;

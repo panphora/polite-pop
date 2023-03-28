@@ -911,11 +911,6 @@
     }
   }
 
-  // src/utils/is-below-min-screen-width.js
-  function isBelowMinScreenWidth({ minScreenWidthInPixelsRequired }) {
-    return !window.matchMedia(`(min-width: ${minScreenWidthInPixelsRequired}px)`).matches;
-  }
-
   // node_modules/crostini/dist/crostini.module.js
   var n = false;
   function i(i3, o3) {
@@ -1967,7 +1962,6 @@
     newEmailSignupSuccessMessage: "Success! You signed up! \u{1F389}",
     newEmailSignupErrorMessage: "Error. Signup failed.",
     daysToWaitBeforeDisplayingAgain: 3,
-    minScreenWidthInPixelsRequired: 1e3,
     minScrollDistanceInPixelsRequired: 500,
     loadWhenPageIs: null,
     loadWhenPageIsInside: null,
@@ -2031,7 +2025,6 @@
     },
     onNewEmailSignup: getEventCallbackCreator("onNewEmailSignup"),
     onPopSeenRecently: getEventCallbackCreator("onPopSeenRecently"),
-    onBelowMinScreenWidth: getEventCallbackCreator("onBelowMinScreenWidth"),
     onRendered: getEventCallbackCreator("onRendered"),
     onInitialized: getEventCallbackCreator("onInitialized"),
     onTimingProgress: getEventCallbackCreator("onTimingProgress"),
@@ -2071,13 +2064,6 @@
         console.warn(`Polite Pop won't display for ${hoursBeforeCanAppearAgain} more hours
 
 Run PolitePop.reset() to reset it.`);
-      }
-      return;
-    }
-    if (isBelowMinScreenWidth(politePopOptions2)) {
-      callEventCallbacks("onBelowMinScreenWidth");
-      if (politePopOptions2.debug) {
-        console.warn("Polite Pop won't display because screen width is below " + politePopOptions2.minScreenWidthInPixelsRequired + "px");
       }
       return;
     }

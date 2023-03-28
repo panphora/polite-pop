@@ -8,7 +8,6 @@ import globalVariables from "./global-variables";
 
 import setStyles from "./utils/set-styles";
 import domReady from "./utils/dom-ready";
-import isBelowMinScreenWidth from "./utils/is-below-min-screen-width";
 import toastNotification from "./utils/toast-notification";
 import reset from "./utils/reset";
 import {
@@ -63,7 +62,6 @@ let defaultOptions = {
   newEmailSignupSuccessMessage: "Success! You signed up! 🎉",
   newEmailSignupErrorMessage: "Error. Signup failed.",
   daysToWaitBeforeDisplayingAgain: 3,
-  minScreenWidthInPixelsRequired: 1000,
   minScrollDistanceInPixelsRequired: 500,
   loadWhenPageIs: null,
   loadWhenPageIsInside: null,
@@ -140,7 +138,6 @@ Object.assign(window.PolitePop, {
   },
   onNewEmailSignup: getEventCallbackCreator("onNewEmailSignup"),
   onPopSeenRecently: getEventCallbackCreator("onPopSeenRecently"),
-  onBelowMinScreenWidth: getEventCallbackCreator("onBelowMinScreenWidth"),
   onRendered: getEventCallbackCreator("onRendered"),
   onInitialized: getEventCallbackCreator("onInitialized"),
   onTimingProgress: getEventCallbackCreator("onTimingProgress"),
@@ -159,7 +156,7 @@ Object.assign(window.PolitePop, {
   throttle: throttle
 });
 
-
+// previous* variables used to determine if they've changed and need to be set again
 let previousModalHtmlString = "";
 let previousMainPolitePopHtmlString = "";
 let previousExitIntentPopHtmlString = "";
@@ -185,16 +182,6 @@ async function finishPolitePopInit ({politePopOptions}) {
 
     if (politePopOptions.debug) {
       console.warn(`Polite Pop won't display for ${hoursBeforeCanAppearAgain} more hours\n\nRun PolitePop.reset() to reset it.`);
-    }
-
-    return;
-  }
-
-  if (isBelowMinScreenWidth(politePopOptions)) {
-    callEventCallbacks("onBelowMinScreenWidth");
-
-    if (politePopOptions.debug) {
-      console.warn("Polite Pop won't display because screen width is below " + politePopOptions.minScreenWidthInPixelsRequired + "px");
     }
 
     return;
