@@ -4,6 +4,8 @@ import throttle from "../utils/throttle";
 
 /* 
 
+GOAL: ONLY measure ACTIVE time on page
+
 every 200ms
   if page is active
     get the time between now and the last active time and add it to the total active time
@@ -56,7 +58,6 @@ export default function init ({
 
 
   // visibility change watcher
-
   function initVisibilityChangeListener () {
     let hiddenProp, visibilityChangeEventName;
     if (typeof document.hidden !== "undefined") { // Opera 12.10 and Firefox 18 and later support
@@ -85,7 +86,8 @@ export default function init ({
 
 
 
-  // user event watcher
+  // WATCH USER EVENTS
+  // any of which would mean the user is active on the page
 
   window.addEventListener('focus', function() {
     isPageActive = true;

@@ -16,12 +16,15 @@ let modalOptions = {
 };
 
 export function showMainPop () {
-  let mainPopElem = document.querySelector(".polite-pop__pop--main");
+  if (globalVariables.isMobile) {
+    console.log("mobile pop popped");
+  } else {
+    let mainPopElem = document.querySelector(".polite-pop__pop--main");
+    mainPopElem.classList.add("animate");
+  }
 
   globalVariables.wasMainPopPopped = true;
-  mainPopElem.classList.add("animate");
   callEventCallbacks("onPopped");
-
   localStorage.setItem("POLITE_POP_LAST_SEEN_DATE", Date.now());
 }
 

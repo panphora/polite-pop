@@ -1184,9 +1184,13 @@
     }
   };
   function showMainPop() {
-    let mainPopElem = document.querySelector(".polite-pop__pop--main");
+    if (global_variables_default.isMobile) {
+      console.log("mobile pop popped");
+    } else {
+      let mainPopElem = document.querySelector(".polite-pop__pop--main");
+      mainPopElem.classList.add("animate");
+    }
     global_variables_default.wasMainPopPopped = true;
-    mainPopElem.classList.add("animate");
     callEventCallbacks("onPopped");
     localStorage.setItem("POLITE_POP_LAST_SEEN_DATE", Date.now());
   }

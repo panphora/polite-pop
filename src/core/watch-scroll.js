@@ -35,6 +35,7 @@ export default function init ({
     });
 
     if (globalVariables.scrollRequirementMet && globalVariables.timingRequirementMet) {
+      // if BOTH scroll and timing requirements met, can safely stop watching scroll
       window.removeEventListener("scroll", getCurrentScrollPercentageThrottled);
     }
   }, 50);
