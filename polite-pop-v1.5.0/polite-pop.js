@@ -874,6 +874,7 @@
     wasMainPopPopped: false,
     wasExitIntentPopPopped: false,
     scrollDistanceInPixelsRequirementMet: false,
+    isMobile: false,
     validCharacters: ["hedgehog"],
     eventCallbacks: {}
   };
@@ -1225,6 +1226,27 @@
       if (secretPhraseIndex === secretPhrase.length) {
         callback();
         secretPhraseIndex = 0;
+      }
+    });
+  }
+
+  // src/utils/watch-and-set-is-mobile.js
+  function watchAndSetIsMobile({ debug, screenWidthWhereMobileBecomesDesktop }) {
+    let desktopViewportMatcher = window.matchMedia(`(min-width: ${screenWidthWhereMobileBecomesDesktop}px)`);
+    if (!desktopViewportMatcher.matches) {
+      global_variables_default.isMobile = true;
+    }
+    if (debug) {
+      console.log("Mobile viewport:", global_variables_default.isMobile);
+    }
+    desktopViewportMatcher.addEventListener("change", (event) => {
+      if (desktopViewportMatcher.matches) {
+        global_variables_default.isMobile = false;
+      } else {
+        global_variables_default.isMobile = true;
+      }
+      if (debug) {
+        console.log("Mobile viewport:", global_variables_default.isMobile);
       }
     });
   }
@@ -1965,6 +1987,13 @@
     minScrollDistanceInPixelsRequired: 500,
     loadWhenPageIs: null,
     loadWhenPageIsInside: null,
+    mobilePolitePopHtml: null,
+    mobileExitIntentPopHtml: null,
+    screenWidthWhereMobileBecomesDesktop: 850,
+    showPopCloseButtonOnMobile: true,
+    renderMobileMainPopInto: "body",
+    renderMobileExitIntentPopInto: "body",
+    disableOnMobile: false,
     styles: {
       popTextColor: "#111827",
       popBackgroundColor: "#ffffff",
@@ -2105,6 +2134,7 @@ Run PolitePop.reset() to reset it.`);
         console.warn("No character enabled");
       }
     }
+    watchAndSetIsMobile(politePopOptions2);
     let modalHtmlString = html(politePopOptions2);
     let mainPolitePopHtmlString = html3(politePopOptions2);
     let exitIntentPopHtmlString = html2(politePopOptions2);

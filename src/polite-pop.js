@@ -26,6 +26,7 @@ import {
   hideModal
 } from "./utils/show-hide";
 import watchSecretKeyboardPhrase from "./utils/secret-dashboard";
+import watchAndSetIsMobile from "./utils/watch-and-set-is-mobile";
 import getSeenRecentlyInfo from "./utils/seen-recently";
 import throttle from "./utils/throttle";
 
@@ -65,6 +66,14 @@ let defaultOptions = {
   minScrollDistanceInPixelsRequired: 500,
   loadWhenPageIs: null,
   loadWhenPageIsInside: null,
+  // mobile
+  mobilePolitePopHtml: null, // defaults to `politePopHtml`
+  mobileExitIntentPopHtml: null, // defaults to `exitIntentPopHtml`
+  screenWidthWhereMobileBecomesDesktop: 850,
+  showPopCloseButtonOnMobile: true,
+  renderMobileMainPopInto: "body",
+  renderMobileExitIntentPopInto: "body",
+  disableOnMobile: false,
   styles: {
     popTextColor: "#111827",
     popBackgroundColor: "#ffffff",
@@ -102,7 +111,7 @@ window.PolitePop = async function (options = {}) {
   setStyles(politePopOptions);
 
   // load css assets and demo
-  // allow polite pop to be initialized more than once
+  // checking `window.__PolitePopInitialized` here allows polite pop to be initialized more than once
   if (!window.__PolitePopInitialized) {
     // make sure stylesheets are added before HTML, so there's not a flash of unstyled content
     let mainStylesheetUrl = politePopOptions.useLocalUrls ? "/polite-pop-v1.5.0/polite-pop.min.css" : "https://cdn.politepop.com/polite-pop-v1.5.0/polite-pop.min.css";
@@ -230,6 +239,9 @@ async function finishPolitePopInit ({politePopOptions}) {
       console.warn("No character enabled");
     }
   }
+
+  // watch to see if viewport becomes mobile and set global isMobile variable
+  watchAndSetIsMobile(politePopOptions);
 
   let modalHtmlString = modalHtml(politePopOptions);
   let mainPolitePopHtmlString = mainPolitePopHtml(politePopOptions);

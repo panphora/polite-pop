@@ -1,3 +1,6 @@
+// these are used across Polite Pop
+// they can be set/unset from anywhere
+
 let globalVariables = {
   scrollRequirementMet: false,
   timingRequirementMet: false,
@@ -6,6 +9,7 @@ let globalVariables = {
   wasMainPopPopped: false,
   wasExitIntentPopPopped: false,
   scrollDistanceInPixelsRequirementMet: false,
+  isMobile: false,
   validCharacters: ["hedgehog"],
   eventCallbacks: {}
 };

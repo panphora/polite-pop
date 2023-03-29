@@ -22,8 +22,8 @@ customizations
   ✋ mobilePolitePopPosition: defaults to top
   ✋ mobileExitIntentPosition: defaults to top
 
-  screenWidthWhereMobileBecomesDesktop: defaults to 900
-  mobileShowCloseButton: defaults to true
+  screenWidthWhereMobileBecomesDesktop: defaults to 850
+  showPopCloseButtonOnMobile: defaults to true
   renderMobileMainPopInto: defaults to body
   renderMobileExitIntentPopInto: defaults to body
   disableOnMobile
