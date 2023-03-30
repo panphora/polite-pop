@@ -23,9 +23,20 @@ build HTML and CSS for mobile pop based on design
     .polite-pop__pop
     .polite-pop__pop--mobile
 animate HTML and CSS in on correct event
+change polite pop bubble on homepage to:
+  bait: "In the age of AI, automation, and manipulation, I'm working on making the world more human."
+    "I'm interested" / "No, thanks"
+  cincher: "A more human world"
+    "So many businesses are focused on raw numbers: conversion rates, page views, keyword rankings, cost per acquisition."
+    "They lose sight of the bigger picture."
+    "Human beings are browsing your sites. And human beings cannot be captured by numbers. Let's explore what a more human world looks like together:"
+switch backend of it to formspree
+add same bubble to demo page
 record demo
 send email to current customers asking for feedback
+  (convertkit-export-2022-12-24-2791169.csv)
   show demo
+  (consider reaching out to platform customers too, ask if they got it integrated)
 test to make sure timing/events feel right
 hook up yes, no buttons
 hook up close button
@@ -111,7 +122,9 @@ docs
 
 
 
-
+consider next
+  add support for beehiv/substack/ghost, maybe by triggering their popup after a user clicks "sure"
+  allow replacing content inside modal
 
 
 
