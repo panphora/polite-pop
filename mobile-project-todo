@@ -10,9 +10,23 @@
 
 
 
-
+research how .polite-pop and .polite-pop__pop classes are used
+improve classes so they work with mobile
+  classes 
+    make .polite-pop__pop generic
+    add .polite-pop__pop--desktop
+    add .polite-pop__pop--mobile
+  add classes to existing html
 build HTML and CSS for mobile pop based on design
+  use classes
+    .polite-pop
+    .polite-pop__pop
+    .polite-pop__pop--mobile
 animate HTML and CSS in on correct event
+record demo
+send email to current customers asking for feedback
+  show demo
+test to make sure timing/events feel right
 hook up yes, no buttons
 hook up close button
 get style options working

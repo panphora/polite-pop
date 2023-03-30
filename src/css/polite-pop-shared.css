@@ -1,4 +1,11 @@
-/*! POLITE POP - SHARED STYLES */
+/*! 
+
+  A CSS reset for Polite Pop pages and components
+  - used on main and exit intent pops (desktop & mobile)
+  - used near root of configurator page
+  - used near root of circular progress component
+
+*/
 
 .polite-pop, .polite-pop * {
   box-sizing: border-box;
@@ -171,7 +178,12 @@
 
 
 
-/* icon */
+/* 
+
+  icon
+  - used on configurator page for info icons in sidebar
+
+*/
 
 .polite-pop .icon {
   position: relative;
