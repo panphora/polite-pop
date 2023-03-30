@@ -3,19 +3,22 @@
   √ should be dynamic, allow resizing of page
 √ console.log("mobile pop popped")
   √ trigger rules are the same as desktop pop
+√ console.log("mobile exit intent popped")
+  √ except exit intent event, which can be combined into a single event
+     √ add new watcher to exit intent that watches scroll as well as the screen width
+√ don't allow desktop pop to trigger if mobile pop has
 
 
 
 
-
-console.log("mobile exit intent popped")
-  trigger rules are the same as desktop pop
-    ❗️ except exit intent, which can be combined
-      add new watcher to exit intent that watches scroll as well as the screen width
-don't allow desktop pop to trigger if mobile pop has
 build HTML and CSS for mobile pop based on design
-
-
+animate HTML and CSS in on correct event
+hook up yes, no buttons
+hook up close button
+get style options working
+get other options working
+  without hedgehog
+  + all NEW OPTIONS
 
 
 
@@ -31,7 +34,7 @@ customizations
   renderMobileExitIntentPopInto: defaults to body
   disableOnMobile
 
-  REMOVE: minScreenWidthInPixelsRequired
+  √ REMOVE: minScreenWidthInPixelsRequired
 
   styles
     mobilePopTextColor
@@ -80,6 +83,7 @@ configurator
 docs
   remove `minScreenWidthInPixelsRequired`
   remove `onBelowMinScreenWidth`
+  add ALL NEW OPTIONS
 
 
 ✋ modal

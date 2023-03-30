@@ -35,12 +35,15 @@ export function hideMainPop () {
 }
 
 export function showExitIntentPop () {
-  let exitIntentPopElem = document.querySelector(".polite-pop__pop--exit-intent.polite-pop__pop--right");
+  if (globalVariables.isMobile) {
+    console.log("mobile exit intent pop popped");
+  } else {
+    let exitIntentPopElem = document.querySelector(".polite-pop__pop--exit-intent.polite-pop__pop--right");
+    exitIntentPopElem.classList.add("animate");
+  }
 
   globalVariables.wasExitIntentPopPopped = true;
-  exitIntentPopElem.classList.add("animate");
   callEventCallbacks("onPopped");
-
   localStorage.setItem("POLITE_POP_LAST_SEEN_DATE", Date.now());
 }
 

@@ -1199,9 +1199,13 @@
     mainPopElem.classList.remove("animate");
   }
   function showExitIntentPop() {
-    let exitIntentPopElem = document.querySelector(".polite-pop__pop--exit-intent.polite-pop__pop--right");
+    if (global_variables_default.isMobile) {
+      console.log("mobile exit intent pop popped");
+    } else {
+      let exitIntentPopElem = document.querySelector(".polite-pop__pop--exit-intent.polite-pop__pop--right");
+      exitIntentPopElem.classList.add("animate");
+    }
     global_variables_default.wasExitIntentPopPopped = true;
-    exitIntentPopElem.classList.add("animate");
     callEventCallbacks("onPopped");
     localStorage.setItem("POLITE_POP_LAST_SEEN_DATE", Date.now());
   }
@@ -1620,12 +1624,23 @@
       let mouseDidntEnterAnotherElement = event.relatedTarget === null;
       let mouseEventIsNotInsideAnInputElement = event.target.nodeName.toLowerCase() !== "select" && event.target.nodeName.toLowerCase() !== "input";
       if (mouseNearTopOfPage && mouseDidntEnterAnotherElement && mouseEventIsNotInsideAnInputElement) {
-        if (exitIntentCallback) {
+        if (!global_variables_default.isMobile && exitIntentCallback) {
           exitIntentCallback();
         }
       }
     }
     document.addEventListener("mouseout", onMouseOut);
+    let previousScrollY = 0;
+    function trackScroll() {
+      let newScrollY = window.scrollY;
+      let isFastScrollUp = previousScrollY - newScrollY > 100;
+      if (global_variables_default.isMobile && isFastScrollUp) {
+        exitIntentCallback();
+      }
+      previousScrollY = newScrollY;
+    }
+    let trackScrollThrottled = throttle(trackScroll, 300);
+    document.addEventListener("scroll", trackScrollThrottled);
   }
 
   // src/core/watch-pop-events.js
