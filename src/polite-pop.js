@@ -1,8 +1,9 @@
 import merge from 'lodash.merge';
 
 import modalHtml from "./html/modal";
-import exitIntentPopHtml from "./html/exit-intent-pop";
 import mainPolitePopHtml from "./html/main-pop";
+import mainMobilePolitePopHtml from "./html/main-pop--mobile";
+import exitIntentPopHtml from "./html/exit-intent-pop";
 
 import globalVariables from "./global-variables";
 
@@ -42,7 +43,9 @@ let defaultOptions = {
   character: "hedgehog",
   staticRenderMode: false,
   renderMainPopInto: "body",
+  renderMainMobilePopInto: "body",
   renderExitIntentPopInto: "body",
+  renderExitIntentMobilePopInto: "body",
   renderModalInto: "body",
   politePopHtml: "<p>Hey, I've been cooking up something cool. Want to get a peek?</p>",
   politePopYesText: "Yeah sure!",
@@ -71,8 +74,6 @@ let defaultOptions = {
   mobileExitIntentPopHtml: null, // defaults to `exitIntentPopHtml`
   screenWidthWhereMobileBecomesDesktop: 850,
   showPopCloseButtonOnMobile: true,
-  renderMobileMainPopInto: "body",
-  renderMobileExitIntentPopInto: "body",
   disableOnMobile: false,
   styles: {
     popTextColor: "#111827",
@@ -168,6 +169,7 @@ Object.assign(window.PolitePop, {
 // "previous" variables used to determine if they've changed and need to be set again
 let previousModalHtmlString = "";
 let previousMainPolitePopHtmlString = "";
+let previousMainMobilePolitePopHtmlString = "";
 let previousExitIntentPopHtmlString = "";
 async function finishPolitePopInit ({politePopOptions}) {
 
@@ -245,6 +247,7 @@ async function finishPolitePopInit ({politePopOptions}) {
 
   let modalHtmlString = modalHtml(politePopOptions);
   let mainPolitePopHtmlString = mainPolitePopHtml(politePopOptions);
+  let mainMobilePolitePopHtmlString = mainMobilePolitePopHtml(politePopOptions);
   let exitIntentPopHtmlString = exitIntentPopHtml(politePopOptions);
 
   domReady(() => {
@@ -258,11 +261,20 @@ async function finishPolitePopInit ({politePopOptions}) {
     }
 
     if (mainPolitePopHtmlString !== previousMainPolitePopHtmlString) {
-      let mainPopElem = document.querySelector(".polite-pop__pop--main");
+      let mainPopElem = document.querySelector(".polite-pop__pop--main.polite-pop__pop--desktop");
       if (mainPopElem) {
         mainPopElem.outerHTML = mainPolitePopHtmlString;
       } else {
         document.querySelector(politePopOptions.renderMainPopInto).insertAdjacentHTML("beforeend", mainPolitePopHtmlString);
+      }
+    }
+
+    if (mainMobilePolitePopHtmlString !== previousMainMobilePolitePopHtmlString) {
+      let mainMobilePopElem = document.querySelector(".polite-pop__pop--main.polite-pop__pop--mobile");
+      if (mainMobilePopElem) {
+        mainMobilePopElem.outerHTML = mainMobilePolitePopHtmlString;
+      } else {
+        document.querySelector(politePopOptions.renderMainMobilePopInto).insertAdjacentHTML("beforeend", mainMobilePolitePopHtmlString);
       }
     }
 

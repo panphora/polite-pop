@@ -8,19 +8,27 @@
      √ add new watcher to exit intent that watches scroll as well as the screen width
 √ don't allow desktop pop to trigger if mobile pop has
 √ research how .polite-pop and .polite-pop__pop classes are used
+√ improve classes so they work with mobile
+  √ classes 
+    √ make .polite-pop__pop generic
+    √ add .polite-pop__pop--desktop
+    √ add .polite-pop__pop--mobile
+  √ add classes to existing html
 
 
 
-improve classes so they work with mobile
-  classes 
-    make .polite-pop__pop generic
-    add .polite-pop__pop--desktop
-    add .polite-pop__pop--mobile
-  add classes to existing html
+if viewport changes after bubble pops, display the correct pop: mobile vs desktop
+  move `.animate` up to `body` and have a specific class
+    `.polite-popped-main` and `.polite-popped-exit-intent`
+    display the right one depending on the breakpoint
+generate breakpoint variable for css when `screenWidthWhereMobileBecomesDesktop` is passed in
+
+
 build HTML and CSS for mobile pop based on design
   use classes
     .polite-pop
     .polite-pop__pop
+    .polite-pop__pop--main
     .polite-pop__pop--mobile
 animate HTML and CSS in on correct event
 change polite pop bubble on homepage to:
@@ -59,8 +67,8 @@ customizations
 
   screenWidthWhereMobileBecomesDesktop: defaults to 850
   showPopCloseButtonOnMobile: defaults to true
-  renderMobileMainPopInto: defaults to body
-  renderMobileExitIntentPopInto: defaults to body
+  renderMainMobilePopInto: defaults to body
+  renderExitIntentMobilePopInto: defaults to body
   disableOnMobile
 
   √ REMOVE: minScreenWidthInPixelsRequired

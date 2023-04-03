@@ -19,7 +19,7 @@ export function showMainPop () {
   if (globalVariables.isMobile) {
     console.log("mobile pop popped");
   } else {
-    let mainPopElem = document.querySelector(".polite-pop__pop--main");
+    let mainPopElem = document.querySelector(".polite-pop__pop--desktop.polite-pop__pop--main");
     mainPopElem.classList.add("animate");
   }
 
@@ -29,7 +29,7 @@ export function showMainPop () {
 }
 
 export function hideMainPop () {
-  let mainPopElem = document.querySelector(".polite-pop__pop--main");
+  let mainPopElem = document.querySelector(".polite-pop__pop--desktop.polite-pop__pop--main");
 
   mainPopElem.classList.remove("animate");
 }

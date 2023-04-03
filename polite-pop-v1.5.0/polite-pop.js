@@ -795,40 +795,9 @@
 </div>`;
   }
 
-  // src/html/exit-intent-pop.js
-  function html2({ useLocalUrls, staticRenderMode, exitIntentPopHtml, exitIntentPopYesText, exitIntentPopNoText, exitIntentPopYesLink }) {
-    return `<div class="polite-pop polite-pop__pop polite-pop__pop--exit-intent polite-pop__pop--right ${staticRenderMode ? "polite-pop--static-render-mode" : ""}">
-  <div class="polite-pop__pop-hedgie-row">
-    <img
-      class="polite-pop__pop-hedgie polite-pop__pop-hedgie--plz-wait"
-      src="${useLocalUrls ? "/polite-pop-v1.5.0/images/hedgie/plz-wait-left-handed.png" : "https://cdn.politepop.com/polite-pop-v1.5.0/images/hedgie/plz-wait-left-handed.png"}"
-    />
-    <img
-      class="polite-pop__pop-hedgie polite-pop__pop-hedgie--got-bored"
-      src="${useLocalUrls ? "/polite-pop-v1.5.0/images/hedgie/got-bored-left-handed.png" : "https://cdn.politepop.com/polite-pop-v1.5.0/images/hedgie/got-bored-left-handed.png"}"
-    />
-  </div>
-  <div class="polite-pop__pop-bubble">
-    <div class="polite-pop__pop-bubble-text">${exitIntentPopHtml}</div>
-    <div class="polite-pop__pop-bubble-buttons">
-      ${exitIntentPopYesLink ? `<a
-        href="${exitIntentPopYesLink}"
-        target="_blank"
-        class="polite-pop__pop-bubble-button polite-pop__pop-bubble-button--sure"
-      >${exitIntentPopYesText}</a>` : `<button
-        class="polite-pop__pop-bubble-button polite-pop__pop-bubble-button--sure"
-      >${exitIntentPopYesText}</button>`}
-      <button
-        class="polite-pop__pop-bubble-button polite-pop__pop-bubble-button--nope"
-      >${exitIntentPopNoText}</button>
-    </div>
-  </div>
-</div>`;
-  }
-
   // src/html/main-pop.js
-  function html3({ useLocalUrls, staticRenderMode, politePopHtml, politePopYesText, politePopNoText, politePopYesLink }) {
-    return `<div class="polite-pop polite-pop__pop polite-pop__pop--main  ${staticRenderMode ? "polite-pop--static-render-mode" : ""}">
+  function html2({ useLocalUrls, staticRenderMode, politePopHtml, politePopYesText, politePopNoText, politePopYesLink }) {
+    return `<div class="polite-pop polite-pop__pop polite-pop__pop--desktop polite-pop__pop--main  ${staticRenderMode ? "polite-pop--static-render-mode" : ""}">
   <div class="polite-pop__pop-hedgie-row">
     <img
       class="polite-pop__pop-hedgie polite-pop__pop-hedgie--i-be-rolling"
@@ -860,6 +829,59 @@
       <button
         class="polite-pop__pop-bubble-button polite-pop__pop-bubble-button--nope"
       >${politePopNoText}</button>
+    </div>
+  </div>
+</div>`;
+  }
+
+  // src/html/main-pop--mobile.js
+  function html3({ useLocalUrls, staticRenderMode, mobilePolitePopHtml, politePopHtml, politePopYesText, politePopNoText, politePopYesLink }) {
+    let contentHTML = mobilePolitePopHtml || politePopHtml;
+    return `<div class="polite-pop polite-pop__pop polite-pop__pop--mobile polite-pop__pop--main  ${staticRenderMode ? "polite-pop--static-render-mode" : ""}">
+  <div class="polite-pop__pop-bubble">
+    <div class="polite-pop__pop-bubble-text">${politePopHtml}</div>
+    <div class="polite-pop__pop-bubble-buttons">
+      ${politePopYesLink ? `<a
+        href="${politePopYesLink}"
+        target="_blank"
+        class="polite-pop__pop-bubble-button polite-pop__pop-bubble-button--sure"
+      >${politePopYesText}</a>` : `<button
+        class="polite-pop__pop-bubble-button polite-pop__pop-bubble-button--sure"
+      >${politePopYesText}</button>`}
+      <button
+        class="polite-pop__pop-bubble-button polite-pop__pop-bubble-button--nope"
+      >${politePopNoText}</button>
+    </div>
+  </div>
+</div>`;
+  }
+
+  // src/html/exit-intent-pop.js
+  function html4({ useLocalUrls, staticRenderMode, exitIntentPopHtml, exitIntentPopYesText, exitIntentPopNoText, exitIntentPopYesLink }) {
+    return `<div class="polite-pop polite-pop__pop polite-pop__pop--desktop polite-pop__pop--exit-intent polite-pop__pop--right ${staticRenderMode ? "polite-pop--static-render-mode" : ""}">
+  <div class="polite-pop__pop-hedgie-row">
+    <img
+      class="polite-pop__pop-hedgie polite-pop__pop-hedgie--plz-wait"
+      src="${useLocalUrls ? "/polite-pop-v1.5.0/images/hedgie/plz-wait-left-handed.png" : "https://cdn.politepop.com/polite-pop-v1.5.0/images/hedgie/plz-wait-left-handed.png"}"
+    />
+    <img
+      class="polite-pop__pop-hedgie polite-pop__pop-hedgie--got-bored"
+      src="${useLocalUrls ? "/polite-pop-v1.5.0/images/hedgie/got-bored-left-handed.png" : "https://cdn.politepop.com/polite-pop-v1.5.0/images/hedgie/got-bored-left-handed.png"}"
+    />
+  </div>
+  <div class="polite-pop__pop-bubble">
+    <div class="polite-pop__pop-bubble-text">${exitIntentPopHtml}</div>
+    <div class="polite-pop__pop-bubble-buttons">
+      ${exitIntentPopYesLink ? `<a
+        href="${exitIntentPopYesLink}"
+        target="_blank"
+        class="polite-pop__pop-bubble-button polite-pop__pop-bubble-button--sure"
+      >${exitIntentPopYesText}</a>` : `<button
+        class="polite-pop__pop-bubble-button polite-pop__pop-bubble-button--sure"
+      >${exitIntentPopYesText}</button>`}
+      <button
+        class="polite-pop__pop-bubble-button polite-pop__pop-bubble-button--nope"
+      >${exitIntentPopNoText}</button>
     </div>
   </div>
 </div>`;
@@ -1187,7 +1209,7 @@
     if (global_variables_default.isMobile) {
       console.log("mobile pop popped");
     } else {
-      let mainPopElem = document.querySelector(".polite-pop__pop--main");
+      let mainPopElem = document.querySelector(".polite-pop__pop--desktop.polite-pop__pop--main");
       mainPopElem.classList.add("animate");
     }
     global_variables_default.wasMainPopPopped = true;
@@ -1195,7 +1217,7 @@
     localStorage.setItem("POLITE_POP_LAST_SEEN_DATE", Date.now());
   }
   function hideMainPop() {
-    let mainPopElem = document.querySelector(".polite-pop__pop--main");
+    let mainPopElem = document.querySelector(".polite-pop__pop--desktop.polite-pop__pop--main");
     mainPopElem.classList.remove("animate");
   }
   function showExitIntentPop() {
@@ -1982,7 +2004,9 @@
     character: "hedgehog",
     staticRenderMode: false,
     renderMainPopInto: "body",
+    renderMainMobilePopInto: "body",
     renderExitIntentPopInto: "body",
+    renderExitIntentMobilePopInto: "body",
     renderModalInto: "body",
     politePopHtml: "<p>Hey, I've been cooking up something cool. Want to get a peek?</p>",
     politePopYesText: "Yeah sure!",
@@ -2010,8 +2034,6 @@
     mobileExitIntentPopHtml: null,
     screenWidthWhereMobileBecomesDesktop: 850,
     showPopCloseButtonOnMobile: true,
-    renderMobileMainPopInto: "body",
-    renderMobileExitIntentPopInto: "body",
     disableOnMobile: false,
     styles: {
       popTextColor: "#111827",
@@ -2092,6 +2114,7 @@
   });
   var previousModalHtmlString = "";
   var previousMainPolitePopHtmlString = "";
+  var previousMainMobilePolitePopHtmlString = "";
   var previousExitIntentPopHtmlString = "";
   async function finishPolitePopInit({ politePopOptions: politePopOptions2 }) {
     if (!window.__PolitePopInitialized) {
@@ -2155,8 +2178,9 @@ Run PolitePop.reset() to reset it.`);
     }
     watchAndSetIsMobile(politePopOptions2);
     let modalHtmlString = html(politePopOptions2);
-    let mainPolitePopHtmlString = html3(politePopOptions2);
-    let exitIntentPopHtmlString = html2(politePopOptions2);
+    let mainPolitePopHtmlString = html2(politePopOptions2);
+    let mainMobilePolitePopHtmlString = html3(politePopOptions2);
+    let exitIntentPopHtmlString = html4(politePopOptions2);
     domReady(() => {
       if (modalHtmlString !== previousModalHtmlString) {
         let modalElem = document.querySelector(".polite-pop__modal");
@@ -2167,11 +2191,19 @@ Run PolitePop.reset() to reset it.`);
         }
       }
       if (mainPolitePopHtmlString !== previousMainPolitePopHtmlString) {
-        let mainPopElem = document.querySelector(".polite-pop__pop--main");
+        let mainPopElem = document.querySelector(".polite-pop__pop--main.polite-pop__pop--desktop");
         if (mainPopElem) {
           mainPopElem.outerHTML = mainPolitePopHtmlString;
         } else {
           document.querySelector(politePopOptions2.renderMainPopInto).insertAdjacentHTML("beforeend", mainPolitePopHtmlString);
+        }
+      }
+      if (mainMobilePolitePopHtmlString !== previousMainMobilePolitePopHtmlString) {
+        let mainMobilePopElem = document.querySelector(".polite-pop__pop--main.polite-pop__pop--mobile");
+        if (mainMobilePopElem) {
+          mainMobilePopElem.outerHTML = mainMobilePolitePopHtmlString;
+        } else {
+          document.querySelector(politePopOptions2.renderMainMobilePopInto).insertAdjacentHTML("beforeend", mainMobilePolitePopHtmlString);
         }
       }
       if (exitIntentPopHtmlString !== previousExitIntentPopHtmlString) {

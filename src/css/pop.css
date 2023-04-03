@@ -17,13 +17,21 @@
 
 .polite-pop__pop {
   position: fixed;
+  color: var(--polite-pop-pop-text-color);
+  z-index: 999999;
+}
+
+.polite-pop__pop--desktop {
   left: 0;
   width: 360px;
   transform: translateX(-380px);
-  z-index: 999999;
-  color: var(--polite-pop-pop-text-color);
   font-size: 18px;
   will-change: transform, opacity;
+}
+
+.polite-pop__pop--mobile {
+  top: 0;
+  left: 0;
 }
 
 .polite-pop__pop p,
@@ -44,15 +52,15 @@
   color: var(--polite-pop-pop-text-color);
 }
 
-.polite-pop__pop--main {
+.polite-pop__pop--desktop.polite-pop__pop--main {
   bottom: 128px;
 }
 
-.polite-pop__pop .polite-pop__pop-hedgie-row {
+.polite-pop__pop--desktop.polite-pop__pop .polite-pop__pop-hedgie-row {
   display: none;
 }
 
-.polite-pop__pop .polite-pop__pop-bubble {
+.polite-pop__pop--desktop.polite-pop__pop .polite-pop__pop-bubble {
   padding: 1.5rem 1.75rem .85rem 1.75rem;
   background: var(--polite-pop-pop-background-color);
   border: var(--polite-pop-pop-border);
@@ -110,13 +118,13 @@
   background: var(--polite-pop-pop-no-button-hover-background-color);
 }
 
-.polite-pop__pop.polite-pop__pop--exit-intent {
+.polite-pop__pop--desktop.polite-pop__pop.polite-pop__pop--exit-intent {
   top: 128px;
 }
 
 /* right main popover */
 
-.polite-pop__pop.polite-pop__pop--right {
+.polite-pop__pop--desktop.polite-pop__pop.polite-pop__pop--right {
   left: auto;
   right: 0;
   transform: translateX(380px);
@@ -124,7 +132,7 @@
 
 /* -- animations -- */
 
-.animate.polite-pop__pop {
+.animate.polite-pop__pop--desktop.polite-pop__pop {
   animation-name: slideIn;
   animation-duration: 1.3s;
   animation-timing-function: linear;
@@ -133,7 +141,7 @@
 
 /* -- main: right side -- */
 
-.animate.polite-pop__pop--right {
+.animate.polite-pop__pop--desktop.polite-pop__pop--right {
   animation-name: slideInReverse;
   animation-duration: 1.3s;
   animation-timing-function: linear;
@@ -142,12 +150,12 @@
 
 /* -- exit intent -- */
 
-.animate.polite-pop__pop--exit-intent {
+.animate.polite-pop__pop--desktop.polite-pop__pop--exit-intent {
   animation-duration: 1.3s;
   animation-timing-function: cubic-bezier(0.445, 0.130, 0.560, 0.845);
 }
 
-.animate.polite-pop__pop--right.polite-pop__pop--exit-intent {
+.animate.polite-pop__pop--desktop.polite-pop__pop--right.polite-pop__pop--exit-intent {
   animation-name: slideInReverse;
   animation-duration: 1.3s;
   animation-timing-function: cubic-bezier(0.445, 0.130, 0.560, 0.845);
