@@ -19,7 +19,7 @@
 
 if viewport changes after bubble pops, display the correct pop: mobile vs desktop
   move `.animate` up to `body` and have a specific class
-    `.polite-popped-main` and `.polite-popped-exit-intent`
+    `.polite-popped-active--main` and `.polite-popped-active--exit-intent`
     display the right one depending on the breakpoint
 generate breakpoint variable for css when `screenWidthWhereMobileBecomesDesktop` is passed in
 
