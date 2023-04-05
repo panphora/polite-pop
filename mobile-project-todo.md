@@ -14,31 +14,21 @@
     √ add .polite-pop__pop--desktop
     √ add .polite-pop__pop--mobile
   √ add classes to existing html
-
-
-
-if viewport changes after bubble pops, display the correct pop: mobile vs desktop
-  move `.animate` up to `body` and have a specific class
-    `.polite-popped-active--main` and `.polite-popped-active--exit-intent`
-    display the right one depending on the breakpoint
-generate breakpoint variable for css when `screenWidthWhereMobileBecomesDesktop` is passed in
-
-
-build HTML and CSS for mobile pop based on design
-  use classes
-    .polite-pop
-    .polite-pop__pop
-    .polite-pop__pop--main
-    .polite-pop__pop--mobile
-animate HTML and CSS in on correct event
+√ build HTML and CSS for mobile pop based on design
+  √ use classes
+    √ .polite-pop
+    √ .polite-pop__pop
+    √ .polite-pop__pop--main
+    √ .polite-pop__pop--mobile
+√ animate HTML and CSS in on correct event
 
 change polite pop bubble on homepage to:
-  bait: "In the age of AI, automation, and manipulation, I'm working on making the world more human."
-    "I'm interested" / "No, thanks"
-  cincher: "A more human world"
-    "So many businesses are focused on raw numbers: conversion rates, page views, keyword rankings, cost per acquisition."
-    "They lose sight of the bigger picture."
-    "Human beings are browsing your sites. And human beings cannot be captured by numbers. Let's explore what a more human world looks like together:"
+  bait: "In the age of AI, automation, and mass manipulation, I think one-on-one human relationships are more important than ever."
+    "I agree" / "No thanks"
+  cincher: "What does a more human world look like?"
+    "The default of most websites is trying to get you to click one more time / stay on the page one more minute / spend just $1 of your money."
+    "What if we could change the default to be genuinely caring of the human visitors to our sites?"
+    "I think it's time to slow down and focus on real human relationships, one at a time. And to acknowledge the damage that moving fast has done to our ability to create meaning and trust."
 bubble on homepage
   arrow pointing to bubble: this is polite pop
   arrow pointing to hedgehog: you can remove this
@@ -50,7 +40,8 @@ send email to current customers asking for feedback
   (convertkit-export-2022-12-24-2791169.csv AND LemonSqueezy)
   show demo
   (consider reaching out to platform customers too, ask if they got it integrated)
-  
+
+get exit intent working
 test to make sure timing/events feel right
 hook up yes, no buttons
 hook up close button
