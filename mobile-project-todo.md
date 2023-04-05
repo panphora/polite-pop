@@ -31,6 +31,7 @@ build HTML and CSS for mobile pop based on design
     .polite-pop__pop--main
     .polite-pop__pop--mobile
 animate HTML and CSS in on correct event
+
 change polite pop bubble on homepage to:
   bait: "In the age of AI, automation, and manipulation, I'm working on making the world more human."
     "I'm interested" / "No, thanks"
@@ -49,6 +50,7 @@ send email to current customers asking for feedback
   (convertkit-export-2022-12-24-2791169.csv AND LemonSqueezy)
   show demo
   (consider reaching out to platform customers too, ask if they got it integrated)
+  
 test to make sure timing/events feel right
 hook up yes, no buttons
 hook up close button

@@ -61,6 +61,12 @@ export function hideModal () {
   MicroModal.close("polite-modal");
 }
 
+export function hideAllPops () {
+  hideMainPop();
+  hideExitIntentPop();
+  hideModal();
+}
+
 
 
 

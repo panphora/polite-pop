@@ -2,8 +2,7 @@ import globalVariables from "../global-variables";
 import MicroModal from 'micromodal';
 import onExitIntent from "../utils/exit-intent";
 import {
-  hideMainPop,
-  hideExitIntentPop,
+  hideAllPops,
   showExitIntentPop,
   showModal
 } from "../utils/show-hide";
@@ -13,6 +12,7 @@ export default function init ({politePopYesLink, exitIntentPopYesLink}) {
   document.addEventListener("click", event => {
     let sureButtonElem = event.target.closest(".polite-pop__pop-bubble-button--sure");
     let nopeButtonElem = event.target.closest(".polite-pop__pop-bubble-button--nope");
+    let closeButtonElem = event.target.closest(".polite-pop__pop-bubble-close-button");
 
     // show the modal if reader clicks "sure"
     if (sureButtonElem) {
@@ -23,22 +23,17 @@ export default function init ({politePopYesLink, exitIntentPopYesLink}) {
       if ((isMainPop && !politePopYesLink) || (isExitIntentPop && !exitIntentPopYesLink)) {
         showModal();
       }
-
-      hideMainPop();
-      hideExitIntentPop();
     } 
-    // dismiss pop if reader clicks "nope"
-    else if (nopeButtonElem) {
-      hideMainPop();
-      hideExitIntentPop();
+    // dismiss pop if reader clicks "nope" or close button (close button is only on mobile, for now)
+    if (sureButtonElem || nopeButtonElem || closeButtonElem) {
+      hideAllPops();
     }
   });
 
   // hide pops on ESC
   document.addEventListener('keydown', event => {
     if (event.key === "Escape") {
-      hideMainPop();
-      hideExitIntentPop();
+      hideAllPops();
     }
   });
 

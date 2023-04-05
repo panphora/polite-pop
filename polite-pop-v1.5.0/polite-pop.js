@@ -1247,6 +1247,14 @@
   function showModal() {
     MicroModal.show("polite-modal", modalOptions);
   }
+  function hideModal() {
+    MicroModal.close("polite-modal");
+  }
+  function hideAllPops() {
+    hideMainPop();
+    hideExitIntentPop();
+    hideModal();
+  }
 
   // src/utils/secret-dashboard.js
   function watchSecretKeyboardPhrase(callback) {
@@ -1679,23 +1687,21 @@
     document.addEventListener("click", (event) => {
       let sureButtonElem = event.target.closest(".polite-pop__pop-bubble-button--sure");
       let nopeButtonElem = event.target.closest(".polite-pop__pop-bubble-button--nope");
+      let closeButtonElem = event.target.closest(".polite-pop__pop-bubble-close-button");
       if (sureButtonElem) {
         let isMainPop = sureButtonElem.closest(".polite-pop__pop--main");
         let isExitIntentPop = sureButtonElem.closest(".polite-pop__pop--exit-intent");
         if (isMainPop && !politePopYesLink || isExitIntentPop && !exitIntentPopYesLink) {
           showModal();
         }
-        hideMainPop();
-        hideExitIntentPop();
-      } else if (nopeButtonElem) {
-        hideMainPop();
-        hideExitIntentPop();
+      }
+      if (sureButtonElem || nopeButtonElem || closeButtonElem) {
+        hideAllPops();
       }
     });
     document.addEventListener("keydown", (event) => {
       if (event.key === "Escape") {
-        hideMainPop();
-        hideExitIntentPop();
+        hideAllPops();
       }
     });
     window.addEventListener("storage", (e2) => {
