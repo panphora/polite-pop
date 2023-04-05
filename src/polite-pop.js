@@ -4,6 +4,7 @@ import modalHtml from "./html/modal";
 import mainPolitePopHtml from "./html/main-pop";
 import mainMobilePolitePopHtml from "./html/main-pop--mobile";
 import exitIntentPopHtml from "./html/exit-intent-pop";
+import exitIntentMobilePopHtml from "./html/exit-intent-pop--mobile";
 
 import globalVariables from "./global-variables";
 
@@ -171,6 +172,7 @@ let previousModalHtmlString = "";
 let previousMainPolitePopHtmlString = "";
 let previousMainMobilePolitePopHtmlString = "";
 let previousExitIntentPopHtmlString = "";
+let previousExitIntentMobilePopHtmlString = "";
 async function finishPolitePopInit ({politePopOptions}) {
 
   if (!window.__PolitePopInitialized) {
@@ -249,6 +251,7 @@ async function finishPolitePopInit ({politePopOptions}) {
   let mainPolitePopHtmlString = mainPolitePopHtml(politePopOptions);
   let mainMobilePolitePopHtmlString = mainMobilePolitePopHtml(politePopOptions);
   let exitIntentPopHtmlString = exitIntentPopHtml(politePopOptions);
+  let exitIntentMobilePopHtmlString = exitIntentMobilePopHtml(politePopOptions);
 
   domReady(() => {
     if (modalHtmlString !== previousModalHtmlString) {
@@ -261,7 +264,7 @@ async function finishPolitePopInit ({politePopOptions}) {
     }
 
     if (mainPolitePopHtmlString !== previousMainPolitePopHtmlString) {
-      let mainPopElem = document.querySelector(".polite-pop__pop--main.polite-pop__pop--desktop");
+      let mainPopElem = document.querySelector(".polite-pop__pop--desktop.polite-pop__pop--main");
       if (mainPopElem) {
         mainPopElem.outerHTML = mainPolitePopHtmlString;
       } else {
@@ -270,7 +273,7 @@ async function finishPolitePopInit ({politePopOptions}) {
     }
 
     if (mainMobilePolitePopHtmlString !== previousMainMobilePolitePopHtmlString) {
-      let mainMobilePopElem = document.querySelector(".polite-pop__pop--main.polite-pop__pop--mobile");
+      let mainMobilePopElem = document.querySelector(".polite-pop__pop--mobile.polite-pop__pop--main");
       if (mainMobilePopElem) {
         mainMobilePopElem.outerHTML = mainMobilePolitePopHtmlString;
       } else {
@@ -279,11 +282,20 @@ async function finishPolitePopInit ({politePopOptions}) {
     }
 
     if (exitIntentPopHtmlString !== previousExitIntentPopHtmlString) {
-      let exitIntentPopElem = document.querySelector(".polite-pop__pop--exit-intent");
+      let exitIntentPopElem = document.querySelector(".polite-pop__pop--desktop.polite-pop__pop--exit-intent");
       if (exitIntentPopElem) {
         exitIntentPopElem.outerHTML = exitIntentPopHtmlString;
       } else {
         document.querySelector(politePopOptions.renderExitIntentPopInto).insertAdjacentHTML("beforeend", exitIntentPopHtmlString);
+      }
+    }
+
+    if (exitIntentMobilePopHtmlString !== previousExitIntentMobilePopHtmlString) {
+      let exitIntentMobilePopElem = document.querySelector(".polite-pop__pop--mobile.polite-pop__pop--exit-intent");
+      if (exitIntentMobilePopElem) {
+        exitIntentMobilePopElem.outerHTML = exitIntentMobilePopHtmlString;
+      } else {
+        document.querySelector(politePopOptions.renderExitIntentMobilePopInto).insertAdjacentHTML("beforeend", exitIntentMobilePopHtmlString);
       }
     }
 

@@ -37,9 +37,10 @@ export function hideMainPop () {
 
 export function showExitIntentPop () {
   if (globalVariables.isMobile) {
-    console.log("mobile exit intent pop popped");
+    let exitIntentMobilePopElem = document.querySelector(".polite-pop__pop--mobile.polite-pop__pop--exit-intent");
+    exitIntentMobilePopElem.classList.add("animate");
   } else {
-    let exitIntentPopElem = document.querySelector(".polite-pop__pop--exit-intent");
+    let exitIntentPopElem = document.querySelector(".polite-pop__pop--desktop.polite-pop__pop--exit-intent");
     exitIntentPopElem.classList.add("animate");
   }
 

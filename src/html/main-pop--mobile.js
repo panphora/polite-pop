@@ -10,7 +10,7 @@ export default function html ({useLocalUrls, staticRenderMode, mobilePolitePopHt
       />
     </div>
     <div class="polite-pop__pop-bubble-content">
-      <div class="polite-pop__pop-bubble-text">${politePopHtml}</div>
+      <div class="polite-pop__pop-bubble-text">${contentHTML}</div>
       <div class="polite-pop__pop-bubble-buttons">
         ${politePopYesLink ? `<a
           href="${politePopYesLink}"
