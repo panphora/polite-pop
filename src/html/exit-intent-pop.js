@@ -1,6 +1,6 @@
 export default function html ({useLocalUrls, staticRenderMode, exitIntentPopHtml, exitIntentPopYesText, exitIntentPopNoText, exitIntentPopYesLink}) {
   return `<div class="polite-pop polite-pop__pop polite-pop__pop--desktop polite-pop__pop--exit-intent polite-pop__pop--right ${staticRenderMode ? "polite-pop--static-render-mode" : ""}">
-  <div class="polite-pop__pop-hedgie-row">
+  <div class="show-if-hedgie-enabled polite-pop__pop-hedgie-row">
     <img
       class="polite-pop__pop-hedgie polite-pop__pop-hedgie--plz-wait"
       src="${useLocalUrls ? "/polite-pop-v1.5.0/images/hedgie/plz-wait-left-handed.png" : "https://cdn.politepop.com/polite-pop-v1.5.0/images/hedgie/plz-wait-left-handed.png"}"

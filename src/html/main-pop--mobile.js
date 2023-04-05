@@ -3,7 +3,7 @@ export default function html ({useLocalUrls, staticRenderMode, mobilePolitePopHt
 
   return `<div class="polite-pop polite-pop__pop polite-pop__pop--mobile polite-pop__pop--main  ${staticRenderMode ? "polite-pop--static-render-mode" : ""}">
   <div class="polite-pop__pop-bubble">
-    <div class="polite-pop__pop-bubble-image-container">
+    <div class="show-if-hedgie-enabled polite-pop__pop-bubble-image-container">
       <img
         class="polite-pop__pop-bubble-image"
         src="${useLocalUrls ? "/polite-pop-v1.5.0/images/hedgie/hi-there-waving-up.png" : "https://cdn.politepop.com/polite-pop-v1.5.0/images/hedgie/hi-there-waving-up.png"}"

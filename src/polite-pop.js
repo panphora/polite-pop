@@ -224,7 +224,7 @@ async function finishPolitePopInit ({politePopOptions}) {
     });
   }
 
-  if (politePopOptions.character.toLowerCase() === "hedgehog") {
+  if (politePopOptions.character && politePopOptions.character.toLowerCase() === "hedgehog") {
     let hedgieStylesheet = politePopOptions.useLocalUrls ? "/polite-pop-v1.5.0/hedgehog.min.css" : "https://cdn.politepop.com/polite-pop-v1.5.0/hedgehog.min.css";
     loadAsset({link: hedgieStylesheet});
 

@@ -1,6 +1,6 @@
 export default function html ({useLocalUrls, staticRenderMode, politePopHtml, politePopYesText, politePopNoText, politePopYesLink}) {
   return `<div class="polite-pop polite-pop__pop polite-pop__pop--desktop polite-pop__pop--main  ${staticRenderMode ? "polite-pop--static-render-mode" : ""}">
-  <div class="polite-pop__pop-hedgie-row">
+  <div class="show-if-hedgie-enabled polite-pop__pop-hedgie-row">
     <img
       class="polite-pop__pop-hedgie polite-pop__pop-hedgie--i-be-rolling"
       src="${useLocalUrls ? "/polite-pop-v1.5.0/images/hedgie/i-be-rolling.png" : "https://cdn.politepop.com/polite-pop-v1.5.0/images/hedgie/i-be-rolling.png"}"

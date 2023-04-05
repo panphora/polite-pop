@@ -27,9 +27,11 @@
 
 */
 
+body .show-if-hedgie-enabled {
+  display: block;
+}
 
 .polite-pop.polite-pop__pop .polite-pop__pop-hedgie-row {
-  display: block;
   position: relative;
   height: 72px;
 }

@@ -798,7 +798,7 @@
   // src/html/main-pop.js
   function html2({ useLocalUrls, staticRenderMode, politePopHtml, politePopYesText, politePopNoText, politePopYesLink }) {
     return `<div class="polite-pop polite-pop__pop polite-pop__pop--desktop polite-pop__pop--main  ${staticRenderMode ? "polite-pop--static-render-mode" : ""}">
-  <div class="polite-pop__pop-hedgie-row">
+  <div class="show-if-hedgie-enabled polite-pop__pop-hedgie-row">
     <img
       class="polite-pop__pop-hedgie polite-pop__pop-hedgie--i-be-rolling"
       src="${useLocalUrls ? "/polite-pop-v1.5.0/images/hedgie/i-be-rolling.png" : "https://cdn.politepop.com/polite-pop-v1.5.0/images/hedgie/i-be-rolling.png"}"
@@ -839,7 +839,7 @@
     let contentHTML = mobilePolitePopHtml || politePopHtml;
     return `<div class="polite-pop polite-pop__pop polite-pop__pop--mobile polite-pop__pop--main  ${staticRenderMode ? "polite-pop--static-render-mode" : ""}">
   <div class="polite-pop__pop-bubble">
-    <div class="polite-pop__pop-bubble-image-container">
+    <div class="show-if-hedgie-enabled polite-pop__pop-bubble-image-container">
       <img
         class="polite-pop__pop-bubble-image"
         src="${useLocalUrls ? "/polite-pop-v1.5.0/images/hedgie/hi-there-waving-up.png" : "https://cdn.politepop.com/polite-pop-v1.5.0/images/hedgie/hi-there-waving-up.png"}"
@@ -868,7 +868,7 @@
   // src/html/exit-intent-pop.js
   function html4({ useLocalUrls, staticRenderMode, exitIntentPopHtml, exitIntentPopYesText, exitIntentPopNoText, exitIntentPopYesLink }) {
     return `<div class="polite-pop polite-pop__pop polite-pop__pop--desktop polite-pop__pop--exit-intent polite-pop__pop--right ${staticRenderMode ? "polite-pop--static-render-mode" : ""}">
-  <div class="polite-pop__pop-hedgie-row">
+  <div class="show-if-hedgie-enabled polite-pop__pop-hedgie-row">
     <img
       class="polite-pop__pop-hedgie polite-pop__pop-hedgie--plz-wait"
       src="${useLocalUrls ? "/polite-pop-v1.5.0/images/hedgie/plz-wait-left-handed.png" : "https://cdn.politepop.com/polite-pop-v1.5.0/images/hedgie/plz-wait-left-handed.png"}"
@@ -2170,7 +2170,7 @@ Run PolitePop.reset() to reset it.`);
         }
       });
     }
-    if (politePopOptions2.character.toLowerCase() === "hedgehog") {
+    if (politePopOptions2.character && politePopOptions2.character.toLowerCase() === "hedgehog") {
       let hedgieStylesheet = politePopOptions2.useLocalUrls ? "/polite-pop-v1.5.0/hedgehog.min.css" : "https://cdn.politepop.com/polite-pop-v1.5.0/hedgehog.min.css";
       loadAsset({ link: hedgieStylesheet });
       if (politePopOptions2.debug) {
