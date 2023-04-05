@@ -307,6 +307,29 @@
   border: 1px solid #A2ACB9;
 }
 
+/* -- animations -- */
+
+.polite-pop__pop--mobile {
+  transform: translateY(-300px);
+}
+
+.animate.polite-pop__pop--mobile.polite-pop__pop {
+  animation-name: slideInFromTop;
+  animation-duration: 1.5s;
+  animation-timing-function: linear;
+  animation-fill-mode: forwards;
+}
+
+@keyframes slideInFromTop {
+  0% {
+    transform: translateY(-300px);
+  }
+
+  100% {
+    transform: translateY(0px);
+  }
+}
+
 
 
 

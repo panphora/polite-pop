@@ -1216,7 +1216,8 @@
   };
   function showMainPop() {
     if (global_variables_default.isMobile) {
-      console.log("mobile pop popped");
+      let mainMobilePopElem = document.querySelector(".polite-pop__pop--mobile.polite-pop__pop--main");
+      mainMobilePopElem.classList.add("animate");
     } else {
       let mainPopElem = document.querySelector(".polite-pop__pop--desktop.polite-pop__pop--main");
       mainPopElem.classList.add("animate");
@@ -1226,14 +1227,14 @@
     localStorage.setItem("POLITE_POP_LAST_SEEN_DATE", Date.now());
   }
   function hideMainPop() {
-    let mainPopElem = document.querySelector(".polite-pop__pop--desktop.polite-pop__pop--main");
-    mainPopElem.classList.remove("animate");
+    let mainPopElems = document.querySelectorAll(".polite-pop__pop--main");
+    mainPopElems.forEach((el) => el.classList.remove("animate"));
   }
   function showExitIntentPop() {
     if (global_variables_default.isMobile) {
       console.log("mobile exit intent pop popped");
     } else {
-      let exitIntentPopElem = document.querySelector(".polite-pop__pop--exit-intent.polite-pop__pop--right");
+      let exitIntentPopElem = document.querySelector(".polite-pop__pop--exit-intent");
       exitIntentPopElem.classList.add("animate");
     }
     global_variables_default.wasExitIntentPopPopped = true;
@@ -1241,19 +1242,15 @@
     localStorage.setItem("POLITE_POP_LAST_SEEN_DATE", Date.now());
   }
   function hideExitIntentPop() {
-    let exitIntentPopElem = document.querySelector(".polite-pop__pop--exit-intent.polite-pop__pop--right");
-    exitIntentPopElem.classList.remove("animate");
+    let exitIntentPopElems = document.querySelectorAll(".polite-pop__pop--exit-intent");
+    exitIntentPopElems.forEach((el) => el.classList.remove("animate"));
   }
   function showModal() {
     MicroModal.show("polite-modal", modalOptions);
   }
-  function hideModal() {
-    MicroModal.close("polite-modal");
-  }
   function hideAllPops() {
     hideMainPop();
     hideExitIntentPop();
-    hideModal();
   }
 
   // src/utils/secret-dashboard.js
@@ -1685,18 +1682,14 @@
   // src/core/watch-pop-events.js
   function init2({ politePopYesLink, exitIntentPopYesLink }) {
     document.addEventListener("click", (event) => {
-      let sureButtonElem = event.target.closest(".polite-pop__pop-bubble-button--sure");
-      let nopeButtonElem = event.target.closest(".polite-pop__pop-bubble-button--nope");
-      let closeButtonElem = event.target.closest(".polite-pop__pop-bubble-close-button");
-      if (sureButtonElem) {
-        let isMainPop = sureButtonElem.closest(".polite-pop__pop--main");
-        let isExitIntentPop = sureButtonElem.closest(".polite-pop__pop--exit-intent");
-        if (isMainPop && !politePopYesLink || isExitIntentPop && !exitIntentPopYesLink) {
-          showModal();
-        }
-      }
-      if (sureButtonElem || nopeButtonElem || closeButtonElem) {
+      let clickedSureElem = event.target.closest(".polite-pop__pop-bubble-button--sure");
+      let clickedNopeElem = event.target.closest(".polite-pop__pop-bubble-button--nope");
+      let clickedCloseElem = event.target.closest(".polite-pop__pop-bubble-close-button");
+      if (clickedSureElem || clickedNopeElem || clickedCloseElem) {
         hideAllPops();
+      }
+      if (clickedSureElem && clickedSureElem.nodeName !== "A") {
+        showModal();
       }
     });
     document.addEventListener("keydown", (event) => {

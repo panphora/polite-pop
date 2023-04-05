@@ -17,7 +17,8 @@ let modalOptions = {
 
 export function showMainPop () {
   if (globalVariables.isMobile) {
-    console.log("mobile pop popped");
+    let mainMobilePopElem = document.querySelector(".polite-pop__pop--mobile.polite-pop__pop--main");
+    mainMobilePopElem.classList.add("animate");
   } else {
     let mainPopElem = document.querySelector(".polite-pop__pop--desktop.polite-pop__pop--main");
     mainPopElem.classList.add("animate");
@@ -29,16 +30,16 @@ export function showMainPop () {
 }
 
 export function hideMainPop () {
-  let mainPopElem = document.querySelector(".polite-pop__pop--desktop.polite-pop__pop--main");
-
-  mainPopElem.classList.remove("animate");
+  // 1 desktop, 1 mobile = 2 total
+  let mainPopElems = document.querySelectorAll(".polite-pop__pop--main");
+  mainPopElems.forEach(el => el.classList.remove("animate"));
 }
 
 export function showExitIntentPop () {
   if (globalVariables.isMobile) {
     console.log("mobile exit intent pop popped");
   } else {
-    let exitIntentPopElem = document.querySelector(".polite-pop__pop--exit-intent.polite-pop__pop--right");
+    let exitIntentPopElem = document.querySelector(".polite-pop__pop--exit-intent");
     exitIntentPopElem.classList.add("animate");
   }
 
@@ -48,9 +49,9 @@ export function showExitIntentPop () {
 }
 
 export function hideExitIntentPop () {
-  let exitIntentPopElem = document.querySelector(".polite-pop__pop--exit-intent.polite-pop__pop--right");
-
-  exitIntentPopElem.classList.remove("animate");
+  // 1 desktop, 1 mobile = 2 total
+  let exitIntentPopElems = document.querySelectorAll(".polite-pop__pop--exit-intent");
+  exitIntentPopElems.forEach(el => el.classList.remove("animate"));
 }
 
 export function showModal () {
@@ -64,7 +65,6 @@ export function hideModal () {
 export function hideAllPops () {
   hideMainPop();
   hideExitIntentPop();
-  hideModal();
 }
 
 

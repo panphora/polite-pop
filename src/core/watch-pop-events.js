@@ -10,24 +10,19 @@ import {
 export default function init ({politePopYesLink, exitIntentPopYesLink}) {
 
   document.addEventListener("click", event => {
-    let sureButtonElem = event.target.closest(".polite-pop__pop-bubble-button--sure");
-    let nopeButtonElem = event.target.closest(".polite-pop__pop-bubble-button--nope");
-    let closeButtonElem = event.target.closest(".polite-pop__pop-bubble-close-button");
+    let clickedSureElem = event.target.closest(".polite-pop__pop-bubble-button--sure");
+    let clickedNopeElem = event.target.closest(".polite-pop__pop-bubble-button--nope");
+    let clickedCloseElem = event.target.closest(".polite-pop__pop-bubble-close-button");
 
-    // show the modal if reader clicks "sure"
-    if (sureButtonElem) {
-      let isMainPop = sureButtonElem.closest(".polite-pop__pop--main");
-      let isExitIntentPop = sureButtonElem.closest(".polite-pop__pop--exit-intent");
-
-      // only show modal (default action) if yes button doesn't have a link associated with it
-      if ((isMainPop && !politePopYesLink) || (isExitIntentPop && !exitIntentPopYesLink)) {
-        showModal();
-      }
-    } 
     // dismiss pop if reader clicks "nope" or close button (close button is only on mobile, for now)
-    if (sureButtonElem || nopeButtonElem || closeButtonElem) {
+    if (clickedSureElem || clickedNopeElem || clickedCloseElem) {
       hideAllPops();
     }
+
+    // show the modal if reader clicks "sure" and it's not an anchor tag
+    if (clickedSureElem && clickedSureElem.nodeName !== "A") {
+      showModal();
+    } 
   });
 
   // hide pops on ESC
