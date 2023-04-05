@@ -21,6 +21,9 @@
     √ .polite-pop__pop--main
     √ .polite-pop__pop--mobile
 √ animate HTML and CSS in on correct event
+√ get exit intent working
+√ hook up yes, no buttons
+√ hook up close button
 
 change polite pop bubble on homepage to:
   bait: "In the age of AI, automation, and mass manipulation, I think one-on-one human relationships are more important than ever."
@@ -41,13 +44,11 @@ send email to current customers asking for feedback
   show demo
   (consider reaching out to platform customers too, ask if they got it integrated)
 
-get exit intent working
+
 test to make sure timing/events feel right
-hook up yes, no buttons
-hook up close button
 get style options working
 get other options working
-  without hedgehog
+  `character: null` option working
   + all NEW OPTIONS
 
 
@@ -71,50 +72,53 @@ customizations
     mobilePopBackgroundColor
     ❌ mobilePopBorder
     ❌ mobilePopRoundedCorners
+
     mobilePopYesButtonTextColor
     mobilePopYesButtonHoverTextColor
     mobilePopYesButtonBackgroundColor
     mobilePopYesButtonHoverBackgroundColor
+    mobilePopYesButtonBorder
+    mobilePopYesButtonHoverBorder
+
     mobilePopNoButtonTextColor
     mobilePopNoButtonHoverTextColor
     mobilePopNoButtonBackgroundColor
     mobilePopNoButtonHoverBackgroundColor
+    mobilePopNoButtonBorder
+    mobilePopNoButtonHoverBorder
 
-behavior
-  mobile exit intent pop triggers when
-    scrolled at least `exitIntentPopScrollPercentageRequired`
-    time elapsed at least `exitIntentPopTimeInSecondsRequired`
-    if they scroll up fast NEED TESTING ON THIS
-      -100y in 300ms?
+√ behavior
+  √ mobile exit intent pop triggers when
+    √ scrolled at least `exitIntentPopScrollPercentageRequired`
+    √ time elapsed at least `exitIntentPopTimeInSecondsRequired`
+    √ if they scroll up fast NEED TESTING ON THIS
+      √ -100y in 300ms?
 
-
-  hedgehog
-    no hedgehog animation
-    uses hedgehog picture if hedgehog enabled
-  regular pop can't trigger except on desktop
-  mobile pop counts as a pop
-    mobile pop popping makes it so regular pop can't pop for 3 days
-    desktop pop popping makes it so mobile pop can't pop for 3 days
-  mobile pop uses same scroll/timing rules
-  mobile exit intent is defined as
+  √ hedgehog
+    √ no hedgehog animation
+    √ uses hedgehog picture if hedgehog enabled
+  √ regular pop can't trigger except on desktop
+  √ mobile pop counts as a pop
+    √ mobile pop popping makes it so regular pop can't pop for 3 days
+    √ desktop pop popping makes it so mobile pop can't pop for 3 days
+  √ mobile pop uses same scroll/timing rules
 
 configurator
-  add new tabs: Main Pop mobile tab
-    switch desktop pop and inputs for mobile when mobile tab selected
-    MOBILE POP TEXT
-    add mobile styles to sidebar
-      (two sections: Desktop, Mobile)
-  add new tabs: Exit Intent Pop mobile tab
-    switch desktop pop and inputs for mobile when mobile tab selected
-    MOBILE POP TEXT
-    add mobile styles to sidebar
-      (two sections: Desktop, Mobile)
+  INSTEAD OF NEW TABS
+    layer desktop and mobile previews on top of each other
+    add two sections to options:
+      desktop
+        w/ styles button
+      then mobile
+        w/ styles button
 
 docs
   remove `minScreenWidthInPixelsRequired`
   remove `onBelowMinScreenWidth`
   add ALL NEW OPTIONS
 
+demo
+  if mobile, show different flow...
 
 ✋ modal
   ✋ smaller padding
@@ -124,7 +128,6 @@ docs
   ✋ smaller inputs
   ✋ smaller button text
   ✋ smaller button padding
-
 
 
 consider next
