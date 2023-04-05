@@ -483,6 +483,15 @@
 
 /* MOBILE */
 
+.polite-pop__pop--mobile.polite-pop__pop .polite-pop__pop-bubble-text {
+  margin-bottom: .5em;
+}
+
+.polite-pop__pop--mobile.polite-pop__pop .polite-pop__pop-bubble-text p {
+  margin-bottom: .5em;
+  margin-top: 0;
+}
+
 .polite-pop__pop--mobile.polite-pop__pop .polite-pop__pop-bubble-button {
   padding: 8px 12px;
 }
@@ -509,10 +518,14 @@
 }
 
 .polite-pop__pop--mobile.polite-pop__pop .polite-pop__pop-bubble-content {
-  padding: 8px 12px;
+  flex: 1 1 auto;
+  padding: 8px 12px 10px;
 }
 
-.polite-pop__pop--mobile.polite-pop__pop .polite-pop__pop-bubble-close-button {
+/* mobile -- buttons */
+
+.polite-pop__pop--mobile.polite-pop__pop .polite-pop__pop-bubble-close-button,
+.polite-pop__pop--mobile.polite-pop__pop .polite-pop__pop-bubble-close-button:hover {
   flex: 0 0 auto;
   position: relative;
   width: 54px;
@@ -543,6 +556,32 @@
 .polite-pop__pop--mobile.polite-pop__pop .polite-pop__pop-bubble-close-button::after {
   transform: rotate(-45deg);
 }
+
+.polite-pop__pop--mobile.polite-pop__pop .polite-pop__pop-bubble-buttons {
+  margin-left: 0;
+}
+
+.polite-pop__pop--mobile.polite-pop__pop .polite-pop__pop-bubble-button {
+  padding: 0px 5px 1px;
+  font-size: 14px;
+  border-radius: 5px;
+  text-transform: uppercase;
+}
+
+.polite-pop__pop--mobile.polite-pop__pop .polite-pop__pop-bubble-button--sure,
+.polite-pop__pop--mobile.polite-pop__pop .polite-pop__pop-bubble-button--sure:hover {
+  color: #2563EB;
+  background-color: #EBF4FE;
+  border: 1px solid #2563EB;
+}
+
+.polite-pop__pop--mobile.polite-pop__pop .polite-pop__pop-bubble-button--nope,
+.polite-pop__pop--mobile.polite-pop__pop .polite-pop__pop-bubble-button--nope:hover {
+  color: #4B5563;
+  background-color: #F1F5F9;
+  border: 1px solid #A2ACB9;
+}
+
 
 
 
