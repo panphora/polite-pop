@@ -26,12 +26,12 @@
 √ hook up close button
 
 change polite pop bubble on homepage to:
-  bait: "In the age of AI, automation, and mass manipulation, I think one-on-one human relationships are more important than ever."
-    "I agree" / "No thanks"
+  bait: "In this age where it's become socially acceptible to manipulate mass psychology in order to scale profits, human experience has lost some of its meaning."
+    "Tell me more" / "Dismiss"
   cincher: "What does a more human world look like?"
-    "The default of most websites is trying to get you to click one more time / stay on the page one more minute / spend just $1 of your money."
-    "What if we could change the default to be genuinely caring of the human visitors to our sites?"
-    "I think it's time to slow down and focus on real human relationships, one at a time. And to acknowledge the damage that moving fast has done to our ability to create meaning and trust."
+    "The default on the web is to treat each visitor as an impersonal opportunity, optimizing our needs over theirs: more time on page, more clicks, more items in the shopping cart."
+    "What if the default was caring about individual's experience and needs instead?"
+    "In my newsletter, I explore ways the web is becoming more human, allowing space for people to be -- to figure things out for themselves and be messy -- instead of pressuring them into actions that don't serve them."
 bubble on homepage
   arrow pointing to bubble: this is polite pop
   arrow pointing to hedgehog: you can remove this
