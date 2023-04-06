@@ -25,15 +25,15 @@
 √ hook up yes, no buttons
 √ hook up close button
 
-change polite pop bubble on homepage to:
-  bait: "In this age where it's become socially acceptible to manipulate mass psychology in order to scale profits, human experience has lost some of its meaning."
-    "Tell me more" / "Dismiss"
-  cincher: "What does a more human world look like?"
-    "The default on the web is to treat each visitor as an impersonal opportunity, optimizing our needs over theirs: more time on page, more clicks, more items in the shopping cart."
-    "What if the default was caring about each individual's experience and needs instead?"
-    "In my newsletter, I explore ways the web is becoming more human, allowing space for people to be messy and figure things out for themselves, instead of pressuring them into actions that don't serve them."
-    
-bubble on homepage
+√ change polite pop bubble on homepage to:
+  √ bait: "In this age where it's become socially acceptible to manipulate mass psychology in order to √ scale profits, human experience has lost some of its meaning."
+    √ "Tell me more" / "Dismiss"
+  √ cincher: "What does a more human world look like?"
+    √ "The default on the web is to treat each visitor as an impersonal opportunity, optimizing our needs over theirs: more time on page, more clicks, more items in the shopping cart."
+    √ "What if the default was caring about each individual's experience and needs instead?"
+    √ "In my newsletter, I explore ways the web is becoming more human, allowing space for people to be messy and figure things out for themselves, instead of pressuring them into actions that don't serve them."
+
+DESIGN: bubble on homepage
   arrow pointing to bubble: this is polite pop
   arrow pointing to hedgehog: you can remove this
   little red (X) next to hedgehog, when pressed removed hedgehog
