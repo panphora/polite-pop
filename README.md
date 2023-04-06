@@ -31,7 +31,7 @@ do a find and replace for previous version for new version
     - `index.html`
     - anything in `/member`
 
-**MAKE CHANGES THAT YOU WANT**
+**MAKE CHANGES TO THE CODE**
 
 generate a new downloadable package
   `npm run downloadable-package`
@@ -41,6 +41,7 @@ update download link, e.g.:
 
 update changelog with new version and new changes
 
+update LICENSE to new version (e.g. `polite-pop-v2.0.0`)
 
 
 
