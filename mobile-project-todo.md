@@ -30,8 +30,9 @@ change polite pop bubble on homepage to:
     "Tell me more" / "Dismiss"
   cincher: "What does a more human world look like?"
     "The default on the web is to treat each visitor as an impersonal opportunity, optimizing our needs over theirs: more time on page, more clicks, more items in the shopping cart."
-    "What if the default was caring about individual's experience and needs instead?"
-    "In my newsletter, I explore ways the web is becoming more human, allowing space for people to be -- to figure things out for themselves and be messy -- instead of pressuring them into actions that don't serve them."
+    "What if the default was caring about each individual's experience and needs instead?"
+    "In my newsletter, I explore ways the web is becoming more human, allowing space for people to be messy and figure things out for themselves, instead of pressuring them into actions that don't serve them."
+    
 bubble on homepage
   arrow pointing to bubble: this is polite pop
   arrow pointing to hedgehog: you can remove this
