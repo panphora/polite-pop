@@ -50,9 +50,9 @@
     politeScript.src = "https://cdn.politepop.com/polite-pop-v1.5.0/polite-pop.min.js";
     politeScript.onload = () => {
       PolitePop({
-        politePopHtml: `<p>Websites that manipulate mass psychology to scale profits rob their visitors of meaningful connections.</p>`,
-        exitIntentPopHtml: `<p>Websites that manipulate mass psychology to scale profits rob their visitors of meaningful connections.</p>`,
-        modalHtml: `<h1>What does a more human web look like?</h1><p>Websites that put their own needs above their visitors’ needs come off as impersonal.</p><p>What happens when they put individuals’ needs first?</p><p>In my newsletter, we’ll explore websites that stand out as human in a web full of automated bullshit.</p>`,
+        politePopHtml: `<p>Websites that prioritize profit over personal connection fail to engender loyalty and leave visitors unfulfilled.</p>`,
+        exitIntentPopHtml: `<p>Websites that prioritize profit over personal connection fail to engender loyalty and leave visitors unfulfilled.</p>`,
+        modalHtml: `<h1 style="transform: rotate(-.3deg) translateY(-3px); transform-origin: top left;">Websites should create real connections with visitors</h1><p>Websites that put their own needs above their visitors’ needs come off as impersonal.</p><p>What happens when they put individuals’ needs first?</p><p>In my newsletter, we’ll explore websites that stand out as human in a web full of automated bullshit.</p>`,
         signupFormAction: `https://app.convertkit.com/forms/3683139/subscriptions`,
         politePopYesText: `Tell me more`,
         exitIntentPopYesText: `Tell me more`,
@@ -62,7 +62,7 @@
         politePopTimeInSecondsRequired: 9,
         exitIntentPopTimeInSecondsRequired: 8,
         daysToWaitBeforeDisplayingAgain: 0,
-        minScreenWidthInPixelsRequired: 900
+        minScreenWidthInPixelsRequired: 0
       });
     }
     document.head.append(politeScript);
