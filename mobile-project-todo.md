@@ -121,6 +121,8 @@ docs
 demo
   if mobile, show different flow...
 
+FIX: hedgehog flashes while waving
+
 ✋ modal
   ✋ smaller padding
   ✋ smaller close button
