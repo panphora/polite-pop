@@ -52,7 +52,7 @@
     politeScript.onload = () => {
       PolitePop({
         useLocalUrls: true,
-        politePopHtml: `<p>I'm working on a guide about doing marketing you feel good about.</p>`,
+        politePopHtml: `<p>I'm working on a guide about doing marketing you can feel good about.</p>`,
         exitIntentPopHtml: `<p>Before you go, do you want to hear about a polite marketing guide I'm working on?</p>`,
         modalHtml: `<h1>Intro to Polite Marketing</h1><p>Too many websites prioritize the wrong things.</p><p>They get in the way of their customer's journey by forcing things too early.</p><p>Subscribe to my email course about the many benefits of letting customers be.</p>`,
         signupFormAction: `https://app.convertkit.com/forms/3683139/subscriptions`,
@@ -63,8 +63,7 @@
         politePopScrollPercentageRequired: 35,
         politePopTimeInSecondsRequired: 9,
         exitIntentPopTimeInSecondsRequired: 8,
-        daysToWaitBeforeDisplayingAgain: 0,
-        minScreenWidthInPixelsRequired: 0
+        daysToWaitBeforeDisplayingAgain: 0
       });
 
       PolitePop.onRendered(() => {
@@ -76,6 +75,10 @@
         mainDesktopPopElem.insertAdjacentHTML("beforeend", `<img class="intro-item intro-item__main-desktop-polite-pop" src="/website-assets/images/intro/this-is-polite-pop--main.svg"><img class="intro-item intro-item__main-desktop-hedgehog-remove-text" src="/website-assets/images/intro/hedgehog-remove--main.svg"><img class="intro-item intro-item__main-desktop-hedgehog-remove-button" src="/website-assets/images/intro/hedgehog-remove-button.svg">`);
 
         exitIntentDesktopPopElem.insertAdjacentHTML("beforeend", `<img class="intro-item intro-item__exit-intent-desktop-polite-pop" src="/website-assets/images/intro/this-is-polite-pop--exit-intent.svg"><img class="intro-item intro-item__exit-intent-desktop-hedgehog-remove-text" src="/website-assets/images/intro/hedgehog-remove--exit-intent.svg"><img class="intro-item intro-item__exit-intent-desktop-hedgehog-remove-button" src="/website-assets/images/intro/hedgehog-remove-button.svg">`);
+
+        mainMobilePopElem.insertAdjacentHTML("beforeend", `<img class="intro-item intro-item__mobile-polite-pop" src="/website-assets/images/intro/this-is-polite-pop--mobile.svg"><img class="intro-item intro-item__mobile-hedgehog-remove-text" src="/website-assets/images/intro/hedgehog-remove--mobile.svg"><img class="intro-item intro-item__mobile-hedgehog-remove-button" src="/website-assets/images/intro/hedgehog-remove-button.svg">`);
+
+        exitIntentMobilePopElem.insertAdjacentHTML("beforeend", `<img class="intro-item intro-item__mobile-polite-pop" src="/website-assets/images/intro/this-is-polite-pop--mobile.svg"><img class="intro-item intro-item__mobile-hedgehog-remove-text" src="/website-assets/images/intro/hedgehog-remove--mobile.svg"><img class="intro-item intro-item__mobile-hedgehog-remove-button" src="/website-assets/images/intro/hedgehog-remove-button.svg">`);
       });
     }
     document.head.append(politeScript);

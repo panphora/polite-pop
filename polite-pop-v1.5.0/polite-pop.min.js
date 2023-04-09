@@ -1,6 +1,6 @@
 /*!*******************************************************
  *
- * Polite Pop v1.4.17
+ * Polite Pop v1.5.0
  * Copyright (C) 2022 David Miranda <david@storylog.com>
  * 
  * Polite Pop cannot be copied and/or distributed without

@@ -32,7 +32,7 @@
 
 .intro-item__exit-intent-desktop-hedgehog-remove-text {
   top: 42px;
-  left: -38px;
+  left: -36px;
 }
 
 .intro-item__exit-intent-desktop-hedgehog-remove-button {
@@ -40,14 +40,22 @@
   left: 59px;
 }
 
-/* main mobile */
+/* main & exit intent mobile */
 
+.intro-item__mobile-polite-pop {
+  bottom: -110px;
+  left: 108px;
+}
 
+.intro-item__mobile-hedgehog-remove-text {
+  top: 60px;
+  left: 2px;
+}
 
-/* exit intent mobile */
-
-
-
+.intro-item__mobile-hedgehog-remove-button {
+  top: 2px;
+  left: 1px;
+}
 
 
 

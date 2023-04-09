@@ -33,17 +33,23 @@
     √ "What if the default was caring about each individual's experience and needs instead?"
     √ "In my newsletter, I explore ways the web is becoming more human, allowing space for people to be messy and figure things out for themselves, instead of pressuring them into actions that don't serve them."
 
-DESIGN: bubble on homepage
-  arrow pointing to bubble: this is polite pop
-  arrow pointing to hedgehog: you can remove this
-  little red (X) next to hedgehog, when pressed removed hedgehog
-switch backend of it to formspree
-add same bubble to demo page (and personal site, and animatize, and freelance rate)
-record demo
+√ add shadow to mobile bubble (all offset, no x/y)
+
+
+√ DESIGN: bubble on homepage
+  √ arrow pointing to bubble: this is polite pop
+  √ arrow pointing to hedgehog: you can remove this
+  √ little red (X) next to hedgehog, when pressed removed hedgehog
+clicking little red (X) removes hedgehog
+switch backend to formspree
+add same lead generator to demo page (and personal site, and animatize, and freelance rate)
+  WRITE 1 PAGE GUIDE, split into 4 emails (intro idealistic, practical, practical soft sell, hard sell)
+    selling the mission of polite marketing, not polite pop
+record demo for v1.5 polite pop launch
 send email to current customers asking for feedback
   (convertkit-export-2022-12-24-2791169.csv AND LemonSqueezy)
-  show demo
   (consider reaching out to platform customers too, ask if they got it integrated)
+  show mobile demo
 
 
 test to make sure timing/events feel right

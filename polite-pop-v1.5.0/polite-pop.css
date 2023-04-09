@@ -1,6 +1,6 @@
 /*!*******************************************************
  *
- * Polite Pop v1.4.17
+ * Polite Pop v1.5.0
  * Copyright (C) 2022 David Miranda <david@storylog.com>
  * 
  * Polite Pop cannot be copied and/or distributed without
@@ -492,6 +492,7 @@
 .polite-pop__pop--mobile.polite-pop__pop .polite-pop__pop-bubble {
   display: flex;
   background-color: #fff;
+  box-shadow: 0px 0px 8px rgba(0,0,0,.25);
 }
 
 .polite-pop__pop--mobile.polite-pop__pop .polite-pop__pop-bubble-image-container {
