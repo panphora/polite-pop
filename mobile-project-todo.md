@@ -49,6 +49,16 @@
   √ used a gif
 √ switch backend to formspree
 
+√ modal
+  √ smaller padding
+  √ smaller close button
+  √ smaller text
+  √ remove hedgehog
+  √ smaller button text
+  √ smaller button padding
+
+
+
 add same lead generator to demo page (and personal site, and animatize, and freelance rate)
   WRITE 1 PAGE GUIDE, split into 4 emails (intro idealistic, practical, practical soft sell, hard sell)
     selling the mission of polite marketing, not polite pop
@@ -143,15 +153,6 @@ secret menu
   add support for triggering mobile pops
 
 FIX: hedgehog flashes while waving
-
-✋ modal
-  ✋ smaller padding
-  ✋ smaller close button
-  ✋ smaller text
-  ✋ smaller hedgehog
-  ✋ smaller inputs
-  ✋ smaller button text
-  ✋ smaller button padding
 
 
 consider next

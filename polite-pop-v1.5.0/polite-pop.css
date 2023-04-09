@@ -870,7 +870,66 @@
 }
 
 
+@media (max-width: 640px) {
+  .polite-pop__modal .polite-pop__modal-hedgie,
+  .polite-pop__modal .polite-pop__modal-empty-space {
+    display: none !important;
+  }
 
+  .polite-pop__modal .polite-pop__modal-container,
+  .polite-pop__modal .polite-pop__modal-content {
+    height: 100%;
+  }
+
+  .polite-pop__modal .polite-pop__modal-content {
+    padding: 22px 22px 24px;
+    border-radius: 0px;
+  }
+
+  .polite-pop__modal .polite-pop__modal-close {
+    top: -10px;
+    right: -10px;
+    width: 34px;
+    height: 34px;
+  }
+
+  .polite-pop__modal,
+  .polite-pop__modal .polite-pop__modal-button,
+  .polite-pop__modal b,
+  .polite-pop__modal strong,
+  .polite-pop__modal p, 
+  .polite-pop__modal ul,
+  .polite-pop__modal ol,
+  .polite-pop__modal form,
+  .polite-pop__modal input,
+  .polite-pop__modal button,
+  .polite-pop__modal i,
+  .polite-pop__modal em {
+    font-size: 19px;
+  }
+
+  .polite-pop h1 {
+    margin-bottom: 1em;
+    font-size: 28px;
+    line-height: 1.2;
+  }
+  .polite-pop h2 {
+    margin-bottom: 1em;
+    font-size: 25px;
+    line-height: 1.2;
+  }
+  .polite-pop h3 {
+    margin-bottom: 1em;
+    font-size: 25px;
+    line-height: 1.2;
+  }
+
+  .polite-pop__modal .polite-pop__modal-button {
+    height: auto;
+    padding: .65rem 0 .75rem;
+  }
+
+}
 
 
 
