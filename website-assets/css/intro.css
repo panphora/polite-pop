@@ -1,5 +1,25 @@
 .intro-item {
+  pointer-events: none;
   position: absolute;
+  opacity: 0;
+}
+
+.animate .intro-item {
+  animation-name: showIntroItem;
+  animation-delay: 2s;
+  animation-duration: 1.5s;
+  animation-timing-function: linear;
+  animation-fill-mode: forwards;
+}
+
+@keyframes showIntroItem {
+  0% {
+    opacity: 0;
+  }
+
+  100% {
+    opacity: 1;
+  }
 }
 
 /* main desktop */
@@ -17,6 +37,7 @@
 }
 
 .intro-item__main-desktop-hedgehog-remove-button {
+  pointer-events: auto;
   top: 1px;
   left: 341px;
 }
@@ -36,6 +57,7 @@
 }
 
 .intro-item__exit-intent-desktop-hedgehog-remove-button {
+  pointer-events: auto;
   top: -7px;
   left: 59px;
 }
@@ -53,6 +75,7 @@
 }
 
 .intro-item__mobile-hedgehog-remove-button {
+  pointer-events: auto;
   top: 2px;
   left: 1px;
 }

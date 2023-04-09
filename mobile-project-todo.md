@@ -40,11 +40,21 @@
   √ arrow pointing to bubble: this is polite pop
   √ arrow pointing to hedgehog: you can remove this
   √ little red (X) next to hedgehog, when pressed removed hedgehog
+√ hide intro items before relavant pop appears
+  √ opacity 0 -> opacity 1
+
+--- YOU ARE HERE ❗️ ---
+
 clicking little red (X) removes hedgehog
 switch backend to formspree
 add same lead generator to demo page (and personal site, and animatize, and freelance rate)
   WRITE 1 PAGE GUIDE, split into 4 emails (intro idealistic, practical, practical soft sell, hard sell)
     selling the mission of polite marketing, not polite pop
+    theory: treating visitors like people makes them more likely to treat you like a person
+      1. organic traffic is the most valuable, viral traffic is spawned from generosity
+      2. how to be consistent & win: long term success comes from assembling a tribe and serving them
+      3. how to build great content: get in touch with your truth, that thing you're embarassed of, then share it trusting other people will connect to it too
+      4. polite marketing is knowing other people browse the web like you do: looking for something real, something authentic, something not auto-generated, with real care put into it
 record demo for v1.5 polite pop launch
 send email to current customers asking for feedback
   (convertkit-export-2022-12-24-2791169.csv AND LemonSqueezy)
