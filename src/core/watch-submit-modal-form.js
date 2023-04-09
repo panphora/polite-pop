@@ -34,7 +34,7 @@ export default function init ({
         callEventCallbacks("onNewEmailSignup", {
           firstName, 
           email, 
-          wasSuccessful: false
+          wasSuccessful: true
         });
       }
     }

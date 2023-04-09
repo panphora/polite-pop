@@ -45,9 +45,10 @@
 
 
 √ clicking little red (X) removes hedgehog
-stop animating hedgehog wave because it causes flashing...
-  or do a transparent video???
-switch backend to formspree
+√ stop animating hedgehog wave because it causes flashing...
+  √ used a gif
+√ switch backend to formspree
+
 add same lead generator to demo page (and personal site, and animatize, and freelance rate)
   WRITE 1 PAGE GUIDE, split into 4 emails (intro idealistic, practical, practical soft sell, hard sell)
     selling the mission of polite marketing, not polite pop
