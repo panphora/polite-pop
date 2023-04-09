@@ -121,6 +121,9 @@ docs
 demo
   if mobile, show different flow...
 
+secret menu
+  add support for triggering mobile pops
+
 FIX: hedgehog flashes while waving
 
 ✋ modal

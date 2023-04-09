@@ -43,13 +43,15 @@
   <link rel="stylesheet" type="text/css" href="website-assets/css/type.css?cache=24">
   <link rel="stylesheet" type="text/css" href="website-assets/css/utils.css?cache=24">
   <link rel="stylesheet" type="text/css" href="website-assets/css/off-canvas-menu.css?cache=24">
+  <link rel="stylesheet" type="text/css" href="website-assets/css/intro.css?cache=24">
   <link rel="stylesheet" type="text/css" href="website-assets/css/main.css?cache=24">
   <!-- scripts -->
   <script>
     let politeScript = document.createElement("script"); 
-    politeScript.src = "https://cdn.politepop.com/polite-pop-v1.5.0/polite-pop.min.js";
+    politeScript.src = "/polite-pop-v1.5.0/polite-pop.min.js";
     politeScript.onload = () => {
       PolitePop({
+        useLocalUrls: true,
         politePopHtml: `<p>I'm working on a guide about doing marketing you feel good about.</p>`,
         exitIntentPopHtml: `<p>Before you go, do you want to hear about a polite marketing guide I'm working on?</p>`,
         modalHtml: `<h1>Intro to Polite Marketing</h1><p>Too many websites prioritize the wrong things.</p><p>They get in the way of their customer's journey by forcing things too early.</p><p>Subscribe to my email course about the many benefits of letting customers be.</p>`,
@@ -63,6 +65,15 @@
         exitIntentPopTimeInSecondsRequired: 8,
         daysToWaitBeforeDisplayingAgain: 0,
         minScreenWidthInPixelsRequired: 0
+      });
+
+      PolitePop.onRendered(() => {
+        let mainDesktopPopElem = document.querySelector(".polite-pop__pop--main.polite-pop__pop--desktop");
+        let exitIntentDesktopPopElem = document.querySelector(".polite-pop__pop--exit-intent.polite-pop__pop--desktop");
+        let mainMobilePopElem = document.querySelector(".polite-pop__pop--main.polite-pop__pop--mobile");
+        let exitIntentMobilePopElem = document.querySelector(".polite-pop__pop--exit-intent.polite-pop__pop--mobile");
+        
+        mainDesktopPopElem.insertAdjacentHTML("beforeend", `<img class="intro-item intro-item__main-desktop-polite-pop" src="/website-assets/images/intro/this-is-polite-pop--main.svg"><img class="intro-item intro-item__main-desktop-hedgehog-remove-text" src="/website-assets/images/intro/hedgehog-remove--main.svg"><img class="intro-item intro-item__main-desktop-hedgehog-remove-button" src="/website-assets/images/intro/hedgehog-remove-button.svg">`);
       });
     }
     document.head.append(politeScript);

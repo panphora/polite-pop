@@ -1,0 +1,20 @@
+.intro-item {
+  position: absolute;
+}
+
+.intro-item__main-desktop-polite-pop {
+  top: -94px;
+  left: 16px;
+  transform: scale(.85);
+  transform-origin: top left;
+}
+
+.intro-item__main-desktop-hedgehog-remove-text {
+  top: 38px;
+  left: 341px;
+}
+
+.intro-item__main-desktop-hedgehog-remove-button {
+  top: 1px;
+  left: 341px;
+}
