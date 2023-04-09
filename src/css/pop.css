@@ -60,6 +60,15 @@
   display: none;
 }
 
+.hide-hedgie .show-if-hedgie-enabled {
+  pointer-events: none;
+  visibility: hidden;
+}
+
+.hide-hedgie .polite-pop__pop-bubble-image-container {
+  display: none !important;
+}
+
 .polite-pop__pop--desktop.polite-pop__pop .polite-pop__pop-bubble {
   padding: 1.5rem 1.75rem .85rem 1.75rem;
   background: var(--polite-pop-pop-background-color);

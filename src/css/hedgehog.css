@@ -64,11 +64,7 @@ body .show-if-hedgie-enabled {
   right: 0px;
 }
 
-.polite-pop__pop .polite-pop__pop-hedgie--hi-there-waving-up {
-  opacity: 0;
-}
-
-.polite-pop__pop .polite-pop__pop-hedgie--hi-there-waving-down {
+.polite-pop__pop .polite-pop__pop-hedgie--hi-there-waving {
   opacity: 0;
 }
 
@@ -130,22 +126,12 @@ body .show-if-hedgie-enabled {
   animation-fill-mode: forwards;
 }
 
-.animate .polite-pop__pop-hedgie--hi-there-waving-up {
-  animation-name: wave1;
+.animate .polite-pop__pop-hedgie--hi-there-waving {
+  animation-name: wave;
   animation-delay: 2.0499s;
   animation-duration: .75s;
   animation-timing-function: linear;
   animation-fill-mode: forwards;
-  animation-iteration-count: infinite;
-}
-
-.animate .polite-pop__pop-hedgie--hi-there-waving-down {
-  animation-name: wave2;
-  animation-delay: 2.0499s;
-  animation-duration: .75s;
-  animation-timing-function: linear;
-  animation-fill-mode: forwards;
-  animation-iteration-count: infinite;
 }
 
 /* -- main: right side -- */
@@ -165,22 +151,12 @@ body .show-if-hedgie-enabled {
   animation-fill-mode: forwards;
 }
 
-.animate.polite-pop__pop--right .polite-pop__pop-hedgie--hi-there-waving-up {
-  animation-name: wave1;
+.animate.polite-pop__pop--right .polite-pop__pop-hedgie--hi-there-waving {
+  animation-name: wave;
   animation-delay: 2.0499s;
   animation-duration: .75s;
   animation-timing-function: linear;
   animation-fill-mode: forwards;
-  animation-iteration-count: infinite;
-}
-
-.animate.polite-pop__pop--right .polite-pop__pop-hedgie--hi-there-waving-down {
-  animation-name: wave2;
-  animation-delay: 2.0499s;
-  animation-duration: .75s;
-  animation-timing-function: linear;
-  animation-fill-mode: forwards;
-  animation-iteration-count: infinite;
 }
 
 /* exit intent */
@@ -246,34 +222,8 @@ body .show-if-hedgie-enabled {
   }
 }
 
-@keyframes wave1 {
+@keyframes wave {
   0% {
-    opacity: 1;
-  }
-
-  50% {
-    opacity: 1;
-  }
-
-  50.99% {
-    opacity: 0;
-  }
-
-  100% {
-    opacity: 0;
-  }
-}
-
-@keyframes wave2 {
-  0% {
-    opacity: 0;
-  }
-
-  50% {
-    opacity: 0;
-  }
-
-  50.99% {
     opacity: 1;
   }
 

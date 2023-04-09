@@ -72,13 +72,19 @@
         let mainMobilePopElem = document.querySelector(".polite-pop__pop--main.polite-pop__pop--mobile");
         let exitIntentMobilePopElem = document.querySelector(".polite-pop__pop--exit-intent.polite-pop__pop--mobile");
         
-        mainDesktopPopElem.insertAdjacentHTML("beforeend", `<img class="intro-item intro-item__main-desktop-polite-pop" src="/website-assets/images/intro/this-is-polite-pop--main.svg"><img class="intro-item intro-item__main-desktop-hedgehog-remove-text" src="/website-assets/images/intro/hedgehog-remove--main.svg"><img class="intro-item intro-item__main-desktop-hedgehog-remove-button" src="/website-assets/images/intro/hedgehog-remove-button.svg">`);
+        mainDesktopPopElem.insertAdjacentHTML("beforeend", `<img class="intro-item intro-item__main-desktop-polite-pop" src="/website-assets/images/intro/this-is-polite-pop--main.svg"><img class="show-if-hedgie-enabled intro-item intro-item__main-desktop-hedgehog-remove-text" src="/website-assets/images/intro/hedgehog-remove--main.svg"><img class="click-to-remove-hedgie show-if-hedgie-enabled intro-item intro-item__main-desktop-hedgehog-remove-button" src="/website-assets/images/intro/hedgehog-remove-button.svg">`);
 
-        exitIntentDesktopPopElem.insertAdjacentHTML("beforeend", `<img class="intro-item intro-item__exit-intent-desktop-polite-pop" src="/website-assets/images/intro/this-is-polite-pop--exit-intent.svg"><img class="intro-item intro-item__exit-intent-desktop-hedgehog-remove-text" src="/website-assets/images/intro/hedgehog-remove--exit-intent.svg"><img class="intro-item intro-item__exit-intent-desktop-hedgehog-remove-button" src="/website-assets/images/intro/hedgehog-remove-button.svg">`);
+        exitIntentDesktopPopElem.insertAdjacentHTML("beforeend", `<img class="intro-item intro-item__exit-intent-desktop-polite-pop" src="/website-assets/images/intro/this-is-polite-pop--exit-intent.svg"><img class="show-if-hedgie-enabled intro-item intro-item__exit-intent-desktop-hedgehog-remove-text" src="/website-assets/images/intro/hedgehog-remove--exit-intent.svg"><img class="click-to-remove-hedgie show-if-hedgie-enabled intro-item intro-item__exit-intent-desktop-hedgehog-remove-button" src="/website-assets/images/intro/hedgehog-remove-button.svg">`);
 
-        mainMobilePopElem.insertAdjacentHTML("beforeend", `<img class="intro-item intro-item__mobile-polite-pop" src="/website-assets/images/intro/this-is-polite-pop--mobile.svg"><img class="intro-item intro-item__mobile-hedgehog-remove-text" src="/website-assets/images/intro/hedgehog-remove--mobile.svg"><img class="intro-item intro-item__mobile-hedgehog-remove-button" src="/website-assets/images/intro/hedgehog-remove-button.svg">`);
+        mainMobilePopElem.insertAdjacentHTML("beforeend", `<img class="intro-item intro-item__mobile-polite-pop" src="/website-assets/images/intro/this-is-polite-pop--mobile.svg"><img class="show-if-hedgie-enabled intro-item intro-item__mobile-hedgehog-remove-text" src="/website-assets/images/intro/hedgehog-remove--mobile.svg"><img class="click-to-remove-hedgie show-if-hedgie-enabled intro-item intro-item__mobile-hedgehog-remove-button" src="/website-assets/images/intro/hedgehog-remove-button.svg">`);
 
-        exitIntentMobilePopElem.insertAdjacentHTML("beforeend", `<img class="intro-item intro-item__mobile-polite-pop" src="/website-assets/images/intro/this-is-polite-pop--mobile.svg"><img class="intro-item intro-item__mobile-hedgehog-remove-text" src="/website-assets/images/intro/hedgehog-remove--mobile.svg"><img class="intro-item intro-item__mobile-hedgehog-remove-button" src="/website-assets/images/intro/hedgehog-remove-button.svg">`);
+        exitIntentMobilePopElem.insertAdjacentHTML("beforeend", `<img class="intro-item intro-item__mobile-polite-pop" src="/website-assets/images/intro/this-is-polite-pop--mobile.svg"><img class="show-if-hedgie-enabled intro-item intro-item__mobile-hedgehog-remove-text" src="/website-assets/images/intro/hedgehog-remove--mobile.svg"><img class="click-to-remove-hedgie show-if-hedgie-enabled intro-item intro-item__mobile-hedgehog-remove-button" src="/website-assets/images/intro/hedgehog-remove-button.svg">`);
+      });
+
+      document.addEventListener("click", event => {
+        if (event.target.closest(".click-to-remove-hedgie")) {
+          document.body.classList.add("hide-hedgie");
+        }
       });
     }
     document.head.append(politeScript);

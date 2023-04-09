@@ -7,6 +7,9 @@ open http://127.0.0.1:8000/demo
 # generate changelog HTML
 npm run changelog
 
+# generate gif (e.g. for waving hedgie)
+
+`ffmpeg -framerate 3 -pattern_type glob -i '*.png' output.gif`
 
 # make a new verison of Polite Pop
 

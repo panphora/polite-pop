@@ -7,7 +7,7 @@
 .animate .intro-item {
   animation-name: showIntroItem;
   animation-delay: 2s;
-  animation-duration: 1.5s;
+  animation-duration: .5s;
   animation-timing-function: linear;
   animation-fill-mode: forwards;
 }
@@ -20,6 +20,10 @@
   100% {
     opacity: 1;
   }
+}
+
+.click-to-remove-hedgie {
+  cursor: pointer;
 }
 
 /* main desktop */
@@ -46,7 +50,7 @@
 
 .intro-item__exit-intent-desktop-polite-pop {
   top: -76px;
-  left: 76px;
+  left: 87px;
   transform: scale(.85);
   transform-origin: top left;
 }
