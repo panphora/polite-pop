@@ -325,7 +325,7 @@
 
 .animate.polite-pop__pop--mobile.polite-pop__pop {
   animation-name: slideInFromTop;
-  animation-duration: 1.5s;
+  animation-duration: 500ms;
   animation-timing-function: linear;
   animation-fill-mode: forwards;
 }

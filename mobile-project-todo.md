@@ -49,7 +49,7 @@
   √ used a gif
 √ switch backend to formspree
 
-√ modal
+√ make reponsive: modal
   √ smaller padding
   √ smaller close button
   √ smaller text

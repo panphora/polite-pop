@@ -259,6 +259,7 @@
 
   .polite-pop__modal .polite-pop__modal-container,
   .polite-pop__modal .polite-pop__modal-content {
+    max-width: 100%;
     height: 100%;
   }
 

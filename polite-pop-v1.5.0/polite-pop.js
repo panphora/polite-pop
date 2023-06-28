@@ -1697,13 +1697,13 @@
     let previousScrollY = 0;
     function trackScroll() {
       let newScrollY = window.scrollY;
-      let isFastScrollUp = previousScrollY - newScrollY > 100;
+      let isFastScrollUp = previousScrollY - newScrollY > 65;
       if (global_variables_default.isMobile && isFastScrollUp) {
         exitIntentCallback();
       }
       previousScrollY = newScrollY;
     }
-    let trackScrollThrottled = throttle(trackScroll, 300);
+    let trackScrollThrottled = throttle(trackScroll, 100);
     document.addEventListener("scroll", trackScrollThrottled);
   }
 
