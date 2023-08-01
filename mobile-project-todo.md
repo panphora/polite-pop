@@ -58,6 +58,25 @@
   √ smaller button padding
 
 
+# feedback
+❌ exit intent rules for mobile
+  use main rules instead (scroll + timing)
+
+❌ click backdrop closes modal
+  disable this
+
+❌ wait 3 days before it can pop again
+  same day is fine, even 0 seconds later
+
+❌ pops take up too much space
+  it should always be out of the way
+
+✅ demo should be on the front page
+
+✅ demo should be mobile responsive
+
+
+
 
 add same lead generator to demo page (and personal site, and animatize, and freelance rate)
   WRITE 1 PAGE GUIDE, split into 4 emails (intro idealistic, practical, practical soft sell, hard sell)
@@ -79,6 +98,8 @@ get style options working
 get other options working
   `character: null` option working
   + all NEW OPTIONS
+
+⭐️ disable mobile pop from popping on configurator page
 
 
 
