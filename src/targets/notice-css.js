@@ -77,10 +77,11 @@ export const NOTICE_CSS = `
 :host([data-phone]) .close { top: 0; right: 0; width: 44px; height: 44px; }
 :host([data-phone]) .yes, :host([data-phone]) .no { min-height: 44px; }
 .yes:focus-visible, .no:focus-visible, .close:focus-visible, .peek:focus-visible { outline: 2px solid var(--pp-ink); outline-offset: 2px; }
-.figure { position: absolute; left: 12px; bottom: 100%; line-height: 0; pointer-events: none; }
+.figure { position: absolute; z-index: 1; left: 12px; bottom: 100%; line-height: 0; pointer-events: none; }
 :host([data-side="right"]) .figure { left: auto; right: 12px; }
 :host([data-seat="beside"]:not([data-phone])) .figure { left: calc(100% + 8px); right: auto; bottom: 0; }
 :host([data-seat="beside"][data-side="right"]:not([data-phone])) .figure { left: auto; right: calc(100% + 8px); }
+:host([data-seat="walk"]:not([data-phone])) .figure { left: auto; right: 16px; }
 :host([data-seat="corner"]:not([data-phone])) .figure { left: auto; right: 44px; bottom: calc(100% - 4px); }
 :host([data-seat="corner"][data-side="right"]:not([data-phone])) .figure { left: 16px; right: auto; }
 :host([data-phone]) .figure { left: 10px; right: auto; bottom: 10px; max-width: 60px; }

@@ -4,7 +4,7 @@
   --card: #EEF0F3;
   --line: #C9CCD3;
   --muted: #5B6170;
-  --still: 90px;
+  --still: 80px;
   color-scheme: light;
 }
 body[data-scheme="dark"] {
