@@ -280,7 +280,7 @@ test('Extra polite tags appear the moment a value crosses its line', async () =>
 
 test('the preview follows the character and draws the meter from the frame\'s progress', async () => {
   const { doc, frame, previews, fromFrame, fire } = await open();
-  assert.equal(frame.getAttribute('sandbox'), 'allow-scripts', 'the preview never shares this page\'s origin');
+  assert.equal(frame.getAttribute('sandbox'), 'allow-scripts allow-forms', 'the preview never shares this page\'s origin, and its demo signup form can submit');
   assert.ok(frame.src.endsWith(`preview.html?folder=${encodeURIComponent(RELEASE.folder)}&bundle=polite-pop.cat.min.js`), frame.src);
   const before = frame.src;
   fromFrame({ type: 'politepop:preview-ready' });

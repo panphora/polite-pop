@@ -33,7 +33,7 @@ export function parseFragment(text, name) {
     if (!FRAGMENT_TAGS.has(tag.toLowerCase())) throw new Error(`${name} uses <${tag}>, which docs fragments do not allow`);
   }
   if (/\son\w+\s*=|\sstyle\s*=|javascript:/i.test(body)) throw new Error(`${name} has a script, style or javascript: link`);
-  return { meta, body };
+  return { meta, body: body.replace(/<table\b[\s\S]*?<\/table>/g, table => `<div class="table-wrap">${table}</div>`) };
 }
 
 export function renderChangelog(markdown) {

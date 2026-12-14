@@ -170,6 +170,7 @@ test('social images are drawn again only when a card changes', async () => {
 test('a competitor page is refused when it holds a script, a style or an unknown tag', () => {
   const head = '---\ntitle: T\ndescription: D\nh1: H\nchecked: 2026-12-15\n---\n';
   assert.equal(parseFragment(`${head}<p>Fine <a href="https://example.com/">source</a></p>`, 'x').meta.checked, '2026-12-15');
+  assert.equal(parseFragment(`${head}<table><tr><td>a</td></tr></table>`, 'x').body, '<div class="table-wrap"><table><tr><td>a</td></tr></table></div>', 'a wide comparison table scrolls in its own box on phones');
   assert.throws(() => parseFragment(`${head}<script>alert(1)</script>`, 'x'), /<script>/);
   assert.throws(() => parseFragment(`${head}<p style="color:red">x</p>`, 'x'), /script, style/);
   assert.throws(() => parseFragment(`${head}<p onclick="x()">x</p>`, 'x'), /script, style/);

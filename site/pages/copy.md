@@ -73,9 +73,6 @@ Repeating an ask on every page view wears out a reader's patience. Polite Pop sh
 
 By default it waits 3 days after a notice was shown or left on its own, 14 days after no, close, or Escape, and 60 days after yes opened an embedded provider form whose result cannot be read. After a confirmed signup, it never asks again. Polite Pop also treats a visit as coming from your newsletter, and stops asking that reader, when the address carries `ck_subscriber_id`, `mc_eid`, `utm_medium=email`, or `utm_medium=newsletter`.
 
-
-By default it waits 3 days after a notice was shown or left on its own, 14 days after no, close, or Escape, and 60 days after yes opened an embedded provider form whose result cannot be read. After a confirmed signup, it never asks again. Readers arriving from your newsletter with `ck_subscriber_id` or `mc_eid` in the address count as subscribed too.
-
 ## docs.how-it-works.cost.heading
 Almost zero cost when staying quiet
 
@@ -91,9 +88,6 @@ Why all of these rules exist
 Your website is your home. When a guest walks in to read something you wrote, shoving a signup clipboard in front of their face at the door feels rude, even when the newsletter itself is worth reading.
 
 Every detail in Polite Pop exists so you can invite engaged readers to subscribe without bothering everyone else. The notice sits as a small card in a corner on desktop or across the bottom of the screen on phones, steals no focus, never blocks scrolling, and leaves by itself after resting if ignored. Try your own settings in the [configurator](/configurator/) or inspect every rule in [options](/docs/options/).
-
-
-Every detail in Polite Pop exists so you can invite engaged readers to subscribe without bothering everyone else. The notice sits in a corner, never covers text, steals no focus, and leaves by itself after resting if ignored. Try your own settings in the [configurator](/configurator/) or inspect every rule in [options](/docs/options/).
 
 ## docs.table.option
 Option
@@ -225,9 +219,6 @@ By default, Polite Pop shows a small waving hand on the corner notice. To switch
 
 If your site prefers a quiet text card with no illustration at all, set `character: false`. When you use a character, you can also turn on the **Peek first** switch in the [configurator](/configurator/) or set `asks: [{ show: { notice: { peek: true } } }]` so only the character appears at first and the notice opens when your reader clicks it.
 
-
-If your site prefers a quiet text card with no illustration at all, set `character: false`. When you use a character, you can also turn on `peek: true` so only the character appears at first and the notice opens when your reader clicks it.
-
 ## docs.characters.make.heading
 Make your own character with an AI prompt
 
@@ -309,7 +300,6 @@ What Polite Pop can and cannot see
 ## docs.connect.unknown.json
 Your reader's browser sends the signup straight to {name} and reads back its JSON response when {name} replies. When that response arrives, Polite Pop sees whether {name} accepted or rejected the email address, shows the matching confirmation or error message, and remembers locally never to ask again once accepted, though inbox confirmation still happens in email. If {name} does not answer within 8 seconds, Polite Pop shows the reader an honest message and, where {name} has its own signup page, offers a link to it.
 
-
 ## docs.connect.differs.heading
 Why use Polite Pop with {name}
 
@@ -339,7 +329,6 @@ A confirmed signup message as soon as the provider accepts the address.
 
 ## docs.connect.unknown.jsonp
 Your reader's browser sends the signup directly to {name} through a JSONP callback, matching how {name} handles its own classic embedded forms. When {name} answers, Polite Pop reads whether {name} accepted the address or returned a validation message, and stops asking forever once a signup succeeds. If {name} does not respond within 8 seconds, Polite Pop shows the reader an honest message and, where {name} has its own signup page, offers a link to it.
-
 
 ## docs.connect.kit.intro
 Connect your Kit (formerly ConvertKit) form to Polite Pop so visitors get one calm corner invite after real reading, and existing subscribers read undisturbed.
@@ -404,7 +393,6 @@ Polite Pop recognizes both `embeds.beehiiv.com` and `subscribe-forms.beehiiv.com
 ## docs.connect.beehiiv.from-substack
 If you moved your newsletter from Substack to beehiiv while publishing articles on your own website, Polite Pop gives your site a calm way to invite subscribers without copying aggressive marketing popups. Your guest reads undisturbed on arrival, gets one quiet notice during a natural pause, and completes their beehiiv signup inside the card on desktop or in a dialog on phones.
 
-
 ## docs.connect.mailchimp.intro
 Connect your Mailchimp embedded form to Polite Pop to ask for signups after real reading time, article depth, and a pause rather than a blind timer.
 
@@ -456,7 +444,6 @@ Send newsletter signups straight from a quiet corner notice to your Buttondown l
 
 ## docs.connect.buttondown.differs
 Buttondown writers usually care deeply about clean, fast pages without tracking bloat. Polite Pop matches that spirit: it loads `async` in about 19 KB gzipped, sets zero cookies, calls no Polite Pop server, and costs a single `localStorage` read for visitors it will not ask. It accepts both `buttondown.com` and older `buttondown.email` addresses, waits for real reading and a pause, sits quietly in a corner on desktop or across the bottom on phones without stealing focus or blocking scrolling, and leaves on its own when ignored.
-
 
 ## docs.connect.buttondown.from-substack
 Many writers leave Substack for Buttondown and a personal blog specifically to get away from heavy platform prompts and full screen splash pages. Polite Pop lets your own site invite subscribers like a thoughtful host: your guest reads undisturbed, sees one small corner card during a quiet pause, and can ignore it without clicking a close button.
@@ -511,7 +498,6 @@ Paste your EmailOctopus form snippet into Polite Pop to send signups straight fr
 
 ## docs.connect.emailoctopus.differs
 When you paste your EmailOctopus script snippet into the [configurator](/configurator/), Polite Pop extracts your form identifier and sends signups (email and optional first name) straight to your EmailOctopus form endpoint without loading external widget scripts on every visit. It measures active reading time on your article, waits for a quiet pause, never blocks scrolling or steals keyboard focus, and stays away for 3 days if ignored or forever after a signup, using only `localStorage`.
-
 
 ## docs.connect.sendfox.intro
 Connect your SendFox form to Polite Pop so visitors who actually read your writing can subscribe from a calm corner card with no cookies.
@@ -660,9 +646,6 @@ The [configurator](/configurator/) offers three ways to load Polite Pop. By defa
 
 If you prefer automatic bug fixes without editing your template later, pick the self updating tag shown below (which carries no integrity hash). You can also download a zip archive to serve the files from your own domain. Every option loads `async` in about 19 KB gzipped and never blocks page rendering.
 
-
-If you prefer automatic bug fixes without editing your template later, pick the self updating tag shown below (which carries no integrity hash). You can also download a zip archive to serve the files from your own domain. Every option loads `async` in about 19 KB gzipped and never blocks your writing.
-
 ## docs.install.check.heading
 Verify that it works
 
@@ -670,9 +653,6 @@ Verify that it works
 Before pasting the snippet, use **Send a test signup** in the [configurator](/configurator/) with your own email address to confirm your provider connection.
 
 After publishing your site, open any article and add `?politepop=debug` to the end of the page address: if Polite Pop decides at start not to ask, it prints one console line with the reason (for example `Polite Pop: not asking (shown)`), and prints nothing while it waits or when it shows. Read for 20 seconds across half the post and pause to watch the notice arrive naturally, or run `PolitePop.show()` in the console to open it at once.
-
-
-After publishing your site, open any article and add `?politepop=debug` to the end of the page address to read live status notes in the browser developer console. Read for 20 seconds across half the post and pause to watch the notice arrive naturally, or run `PolitePop.show()` in the console to open it at once.
 
 ## docs.install.wordpress.intro
 Add Polite Pop to WordPress in a couple of minutes by pasting one lightweight `async` script into your site header, with no heavy popup builder plugin.
@@ -833,12 +813,6 @@ The best moment to invite someone to your newsletter is right after they have en
 - A quiet pause: waits until scrolling stopped at least 0.7 seconds ago and nothing on the page is busy.
 - Zero work to ignore: slides in a small corner card on desktop or a bottom card on phones without taking focus or blocking scrolling, and leaves on its own after resting if ignored.
 
-
-- Active reading clock: counts only while the tab is visible and the reader moved within the last 30 seconds.
-- Real article depth: splits your writing into ten slices and requires half of them to stay in view for real reading time (20 seconds by default).
-- A quiet pause: waits until scrolling stopped at least 0.7 seconds ago and nothing on the page is busy.
-- Zero work to ignore: slides a small card into the corner without covering text, and leaves on its own after resting if ignored.
-
 ## docs.exit-intent.use.heading
 If you still want a desktop leaving rule
 
@@ -875,11 +849,6 @@ An arrival interstitial interrupts every visitor at zero seconds and hides the m
 
 - Nothing shows on arrival: by default a reader must spend 20 seconds actively reading across half of the writing and come to a 0.7 second pause before anything appears.
 - Scrolling and focus stay free: on desktop a small card sits in a bottom corner; on phones (under 640 px) a card at least 76 px tall sits across the bottom of the screen, covering the bottom lines of text until the reader answers or it leaves, and tapping yes on a phone opens the signup form as a dialog over a light dimmed backdrop. It never takes keyboard focus and never blocks scrolling.
-- Silence works as no: if the reader keeps reading and ignores the card, the character rests after 9 seconds and the notice leaves by itself 45 seconds later.
-
-
-- Nothing shows on arrival: by default a reader must spend 20 seconds actively reading across half of the writing and come to a 0.7 second pause before anything appears.
-- Main text stays uncovered: on desktop the card sits in a bottom corner; on phones (under 640 px) it sits across the bottom edge, 8 px from each side, without stealing keyboard focus.
 - Silence works as no: if the reader keeps reading and ignores the card, the character rests after 9 seconds and the notice leaves by itself 45 seconds later.
 
 ## docs.popups-and-seo.speed.heading
@@ -941,13 +910,6 @@ Every release of Polite Pop, starting with version 2.0 going free and open sourc
 - Rewritten [reading engine](/how-it-works/) with an active visible clock, ten article slices, and pause detection while nothing is busy.
 - Shadow root notice (desktop corner, phone bottom) that steals no focus, blocks no scrolling, rests after 9 seconds, and leaves 45 seconds later, plus Peek first.
 - Connects to the provider you already use (Kit, Mailchimp, beehiiv, Substack, and others; [guides](/docs/connect/) publish once a real test signup passes), [any HTML form](/docs/connect/any-form/), and [webhooks](/docs/connect/webhook/), with no cookies or server.
-- Animated [characters](/docs/characters/) and a published prompt for making your own single file SVG character.
-- Login free [configurator](/configurator/) with version 1 import, test signups, integrity hashes, zip downloads, and [platform embedding](/docs/platforms/).
-- About 19 KB gzipped `async` default bundle.
-
-- Rewritten [reading engine](/how-it-works/) with an active visible clock, ten article slices, and pause detection while nothing is busy.
-- Shadow root corner notice that covers no text, steals no focus, rests after 9 seconds, and leaves 45 seconds later, plus Peek first mode.
-- Direct browser signups for 12 email providers, [any HTML form](/docs/connect/any-form/), and [webhooks](/docs/connect/webhook/), with no cookies or server.
 - Animated [characters](/docs/characters/) and a published prompt for making your own single file SVG character.
 - Login free [configurator](/configurator/) with version 1 import, test signups, integrity hashes, zip downloads, and [platform embedding](/docs/platforms/).
 - About 19 KB gzipped `async` default bundle.
