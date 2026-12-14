@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Homepage layout shift check</title>
+  <style>
+    body { margin: 16px; font: 14px/1.4 system-ui, sans-serif; color: #0B0C13; background: #F6F7F9; }
+    iframe { display: block; margin: 12px 0; border: 1px solid #B9C2D0; }
+    pre { white-space: pre-wrap; }
+  </style>
+</head>
+<body>
+  <p>Loads the homepage, reads it like a visitor until the notice arrives, and adds up every layout shift. Chrome only. Add <code>?w=390&amp;h=844</code> for a phone.</p>
+  <iframe id="page" title="Homepage under test"></iframe>
+  <pre id="result">running</pre>
+  <script type="module">
+    const params = new URLSearchParams(location.search);
+    const width = Number(params.get('w')) || 1280;
+    const height = Number(params.get('h')) || 800;
+    const LIMIT = 0.05;
+    const TIMEOUT = 60000;
+    const frame = document.getElementById('page');
+    const out = document.getElementById('result');
+    const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
+
+    function finish(result) {
+      out.textContent = JSON.stringify(result, null, 2);
+      out.dataset.done = result.pass ? 'pass' : 'fail';
+      document.title = `${result.pass ? 'pass' : 'fail'}: layout shift ${result.cls.toFixed(4)}`;
+    }
+
+    async function run() {
+      const win = frame.contentWindow;
+      const doc = frame.contentDocument;
+      if (!win.PerformanceObserver?.supportedEntryTypes?.includes('layout-shift')) {
+        finish({ width, height, cls: 0, pass: false, reason: 'this browser does not report layout shifts' });
+        return;
+      }
+      const shifts = [];
+      new win.PerformanceObserver(list => {
+        for (const entry of list.getEntries()) {
+          if (entry.hadRecentInput) continue;
+          shifts.push({ value: entry.value, at: Math.round(entry.startTime), nodes: (entry.sources || []).map(source => source.node?.nodeName || '?') });
+        }
+      }).observe({ type: 'layout-shift', buffered: true });
+      const started = performance.now();
+      let shownAt = null;
+      while (performance.now() - started < TIMEOUT) {
+        doc.dispatchEvent(new win.PointerEvent('pointermove', { bubbles: true }));
+        if (doc.querySelector('polite-pop')) {
+          shownAt ??= performance.now();
+          if (performance.now() - shownAt > 2000) break;
+          await sleep(250);
+          continue;
+        }
+        win.scrollBy(0, Math.round(height * 0.5));
+        await sleep(1500);
+      }
+      const cls = shifts.reduce((sum, shift) => sum + shift.value, 0);
+      const shown = shownAt !== null;
+      finish({
+        width,
+        height,
+        cls,
+        shown,
+        seconds: Math.round((performance.now() - started) / 1000),
+        pass: shown && cls < LIMIT,
+        reason: shown ? (cls < LIMIT ? 'under the limit' : `over ${LIMIT}`) : 'the notice never arrived within 60 s',
+        shifts,
+      });
+    }
+
+    frame.width = width;
+    frame.height = height;
+    frame.addEventListener('load', run, { once: true });
+    frame.src = '/';
+  </script>
+</body>
+</html>
