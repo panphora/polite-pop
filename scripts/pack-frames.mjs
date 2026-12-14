@@ -26,7 +26,7 @@ export function shelfPack(sizes, maxWidth = 2048, gap = 2) {
   return { spots, width, height: y + row };
 }
 
-export function layout(boxes, height) {
+export function layout(boxes, height, glide) {
   const kept = boxes.filter(Boolean);
   if (!kept.length) throw new Error('no frame has anything left after removing the green');
   const tallest = Math.max(...kept.map(b => b.h));
@@ -39,12 +39,18 @@ export function layout(boxes, height) {
     const h = Math.max(1, Math.round(b.h * scale));
     return { w, h, dx: Math.round((b.x - left) * scale), dy: Math.round((b.y + b.h - floor) * scale) - h };
   });
+  if (glide) {
+    const [a, b, speed] = glide;
+    frames.forEach((f, i) => {
+      if (f && i > a) f.dx += Math.round((Math.min(i, b) - a) * speed);
+    });
+  }
   const width = Math.max(...frames.filter(Boolean).map(f => f.dx + f.w));
   const top = -Math.min(...frames.filter(Boolean).map(f => f.dy));
   return { scale, frames, width, top };
 }
 
-export function packFrames({ video, out, id, fps = 15, height = 160, key = '0x00FF00', similarity = 0.16, blend = 0.06, from, to, quality = 80 }) {
+export function packFrames({ video, out, id, fps = 15, height = 160, key = '0x00FF00', similarity = 0.16, blend = 0.06, from, to, quality = 80, glide }) {
   const work = mkdtempSync(join(tmpdir(), 'pp-frames-'));
   try {
     const range = [...(from != null ? ['-ss', String(from)] : []), ...(to != null ? ['-to', String(to)] : [])];
@@ -56,7 +62,7 @@ export function packFrames({ video, out, id, fps = 15, height = 160, key = '0x00
       const [w, h, x, y] = m.slice(1).map(Number);
       return w > 2 && h > 2 ? { w, h, x, y } : null;
     });
-    const plan = layout(boxes, height);
+    const plan = layout(boxes, height, glide);
     const crops = [];
     plan.frames.forEach((f, i) => {
       if (!f) return;
@@ -86,11 +92,11 @@ export function packFrames({ video, out, id, fps = 15, height = 160, key = '0x00
 if (import.meta.url === pathToFileURL(process.argv[1]).href) {
   const [video, out, id, ...rest] = process.argv.slice(2);
   if (!video || !out || !id) {
-    console.error('usage: node scripts/pack-frames.mjs <green-screen video> <out folder> <id> [--fps 15] [--height 160] [--from s] [--to s] [--similarity 0.16] [--quality 80]');
+    console.error('usage: node scripts/pack-frames.mjs <green-screen video> <out folder> <id> [--fps 15] [--height 160] [--from s] [--to s] [--similarity 0.16] [--quality 80] [--glide first-last:px]  (glide: slide frames first..last, numbered as on the contact sheet, across by px per frame, for a video whose camera followed the animal)');
     process.exit(2);
   }
   const opts = {};
-  for (let i = 0; i < rest.length; i += 2) opts[rest[i].replace(/^--/, '')] = Number(rest[i + 1]);
+  for (let i = 0; i < rest.length; i += 2) opts[rest[i].replace(/^--/, '')] = rest[i] === '--glide' ? rest[i + 1].split(/[-:]/).map(Number) : Number(rest[i + 1]);
   const sheet = packFrames({ video, out, id, ...opts });
   console.log(`${id}: ${sheet.frames.length} frames at ${sheet.fps} fps, ${sheet.width}x${sheet.top} travel box, atlas ${sheet.atlas.join('x')}${sheet.dropped.length ? `, ${sheet.dropped.length} empty frames dropped` : ''}`);
 }
