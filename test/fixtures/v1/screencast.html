@@ -1,0 +1,31 @@
+    <script>
+      let politeScript = document.createElement("script"); 
+      politeScript.src = "/polite-pop-v1.4.17/polite-pop.min.js";
+      politeScript.onload = () => {
+        if (localStorage.getItem("POLITE_POP_LAST_SEEN_DATE")) {
+          localStorage.clear();
+          location.reload();
+        }
+
+        PolitePop({
+          useLocalUrls: true,
+          loadFullStatsDisplay: true,
+          fullStatsDisplayOptions: {
+            allowArrowKeysBypass: true,
+            addFormSubmissionWontSubscribeNote: true,
+            showPolitePopLogo: true
+          },
+          modalHtml: `<h2>Go <em>beyond</em> social newsfeeds and explore the wild, undiscovered web.</h2><p>Join my weekly newsletter where you’ll see:</p><ul><li>Evolving ideas in techno-spirituality</li><li>Life-affirming art that will help you grow</li><li>New ways of communicating on the web</li></ul><p>My mission is to make the web more fun<em>!</em> 🤪</p>`
+        });
+
+        PolitePop.onRendered(() => {
+          let hedgies = document.querySelectorAll(".polite-pop__pop-hedgie");
+          hedgies.forEach(el => {
+            el.src = el.src.replace(".png", "-hi-res.png");
+          });
+
+          PolitePop.showMainPop();
+        });
+      }
+      document.head.append(politeScript);
+    </script>

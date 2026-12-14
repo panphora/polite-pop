@@ -1,7 +1,9 @@
+export const READING = { seconds: 20, read: 50, depth: 0 };
+
 export const part = (id, value, required) => ({ id, value: Math.min(value, required), required, met: value >= required });
 
 export function reading(options = {}) {
-  const want = { seconds: 20, read: 50, depth: 0, ...options };
+  const want = { ...READING, ...options };
   return {
     evaluate(s) {
       const parts = [

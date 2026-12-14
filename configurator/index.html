@@ -1,0 +1,403 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{cfg.meta.title}}</title>
+  <meta name="description" content="{{cfg.meta.description}}">
+  <link rel="canonical" href="https://politepop.com/configurator/">
+  <meta name="theme-color" content="#3755BD">
+  <link rel="icon" type="image/png" sizes="32x32" href="/website-assets/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/website-assets/favicon-16x16.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/website-assets/apple-touch-icon.png">
+  <link rel="preload" href="/website-assets/fonts/dm-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/site/shared/site.css">
+  <link rel="stylesheet" href="/site/configurator/configurator.css">
+  <script type="module" src="/site/configurator/main.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#configurator" data-chrome>Skip to content</a>
+  <div class="page">
+    <header class="site-header" data-chrome>
+      <a class="brand" href="/"><img src="/website-assets/images/logo.png" alt="Polite Pop" width="1115" height="270"></a>
+      <nav class="site-nav">
+        <a href="/how-it-works/">How it works</a>
+        <a href="/docs/">Docs</a>
+        <a class="button button--small" href="/configurator/" aria-current="page">Set it up</a>
+      </nav>
+    </header>
+    <main class="cfg" id="configurator">
+      <section class="cfg-intro" data-chrome aria-labelledby="cfg-title">
+        <h1 id="cfg-title">{{cfg.intro.title}}</h1>
+        <p class="lede">{{cfg.intro.lede}}</p>
+      </section>
+      <noscript><p class="cfg-noscript">{{cfg.intro.noscript}}</p></noscript>
+      <div class="cfg-layout">
+        <form class="cfg-steps" data-form autocomplete="off" novalidate>
+          <section class="step" id="step-newsletter" aria-labelledby="step-newsletter-title">
+            <h2 id="step-newsletter-title"><span class="step-number" aria-hidden="true">1</span>{{cfg.newsletter.title}}</h2>
+            <p class="help">{{cfg.newsletter.help}}</p>
+            <label class="field">
+              <span class="field-name">{{cfg.newsletter.pasteLabel}}</span>
+              <textarea data-field="paste" rows="3" spellcheck="false" placeholder="{{cfg.newsletter.pastePlaceholder}}"></textarea>
+            </label>
+            <p class="found" data-found role="status"></p>
+            <div class="test-signup" data-test-signup hidden>
+              <label class="field">
+                <span class="field-name">{{cfg.newsletter.testLabel}}</span>
+                <span class="inline">
+                  <input type="email" data-field="testEmail" autocomplete="email" inputmode="email" placeholder="{{cfg.newsletter.testPlaceholder}}">
+                  <button type="button" class="plain-button" data-action="test-signup">{{cfg.newsletter.testButton}}</button>
+                </span>
+              </label>
+              <p class="help">{{cfg.newsletter.testHelp}}</p>
+              <p class="result" data-test-result role="status"></p>
+            </div>
+            <details class="import">
+              <summary>{{cfg.import.summary}}</summary>
+              <p class="help">{{cfg.import.help}}</p>
+              <label class="field">
+                <span class="field-name">{{cfg.import.label}}</span>
+                <textarea data-field="v1" rows="5" spellcheck="false"></textarea>
+              </label>
+              <button type="button" class="plain-button" data-action="import">{{cfg.import.button}}</button>
+              <p class="result" data-import-result role="status"></p>
+            </details>
+          </section>
+
+          <section class="step" id="step-who" aria-labelledby="step-who-title">
+            <h2 id="step-who-title"><span class="step-number" aria-hidden="true">2</span>{{cfg.who.title}}</h2>
+            <p class="help">{{cfg.who.help}}</p>
+            <fieldset class="picks">
+              <legend class="sr-only">{{cfg.who.pickLegend}}</legend>
+              <div class="pick-list" data-characters><p class="help">{{cfg.who.loading}}</p></div>
+            </fieldset>
+            <fieldset class="segmented">
+              <legend class="field-name">{{cfg.who.sideLegend}}</legend>
+              <label><input type="radio" name="side" value="left" data-field="side"><span>{{cfg.who.sideLeft}}</span></label>
+              <label><input type="radio" name="side" value="right" data-field="side"><span>{{cfg.who.sideRight}}</span></label>
+            </fieldset>
+            <label class="switch">
+                <input type="checkbox" role="switch" data-field="peek">
+                <span class="switch-track" aria-hidden="true"></span>
+                <span>{{cfg.who.peek}}</span>
+                <span class="tag" data-tag="peek">Extra polite</span>
+              </label>
+            <p class="help">{{cfg.who.peekHelp}}</p>
+          </section>
+
+          <section class="step" id="step-say" aria-labelledby="step-say-title">
+            <h2 id="step-say-title"><span class="step-number" aria-hidden="true">3</span>{{cfg.say.title}}</h2>
+            <label class="field">
+              <span class="field-name">{{cfg.say.text}}</span>
+              <textarea data-field="text" rows="3"></textarea>
+            </label>
+            <div class="pair">
+              <label class="field">
+                <span class="field-name">{{cfg.say.yes}}</span>
+                <input type="text" data-field="yes">
+              </label>
+              <label class="field">
+                <span class="field-name">{{cfg.say.no}}</span>
+                <input type="text" data-field="no">
+              </label>
+            </div>
+            <p class="help">{{cfg.say.noHelp}}</p>
+            <div data-when-opens="signup">
+              <div class="pair">
+                <label class="field">
+                  <span class="field-name">{{cfg.say.button}}</span>
+                  <input type="text" data-field="button">
+                </label>
+                <label class="field">
+                  <span class="field-name">{{cfg.say.success}}</span>
+                  <input type="text" data-field="success" placeholder="{{cfg.say.successPlaceholder}}">
+                </label>
+              </div>
+              <label class="switch">
+                <input type="checkbox" role="switch" data-field="nameField">
+                <span class="switch-track" aria-hidden="true"></span>
+                <span>{{cfg.say.nameField}}</span>
+              </label>
+              <label class="switch">
+                <input type="checkbox" role="switch" data-field="consentOn">
+                <span class="switch-track" aria-hidden="true"></span>
+                <span>{{cfg.say.consent}}</span>
+              </label>
+              <label class="field" data-consent-label>
+                <span class="field-name">{{cfg.say.consentLabel}}</span>
+                <input type="text" data-field="consent">
+              </label>
+              <label class="switch">
+                <input type="checkbox" role="switch" data-field="credit">
+                <span class="switch-track" aria-hidden="true"></span>
+                <span>{{cfg.say.credit}}</span>
+              </label>
+              <p class="help">{{cfg.say.creditHelp}}</p>
+            </div>
+          </section>
+
+          <section class="step" id="step-when" aria-labelledby="step-when-title">
+            <h2 id="step-when-title"><span class="step-number" aria-hidden="true">4</span>{{cfg.when.title}}</h2>
+            <p class="help">{{cfg.when.help}}</p>
+            <label class="control">
+              <span>{{cfg.when.seconds}}</span>
+              <span class="tag" data-tag="seconds">Extra polite</span>
+              <span class="control-value"><b data-out="seconds">20</b> s</span>
+              <input type="range" data-field="seconds" min="5" max="120" step="1">
+            </label>
+            <label class="control">
+              <span>{{cfg.when.read}}</span>
+              <span class="tag" data-tag="read">Extra polite</span>
+              <span class="control-value"><b data-out="read">50</b>%</span>
+              <input type="range" data-field="read" min="0" max="100" step="5">
+            </label>
+            <label class="switch">
+                <input type="checkbox" role="switch" data-field="leaving">
+                <span class="switch-track" aria-hidden="true"></span>
+                <span>{{cfg.when.leaving}}</span>
+              </label>
+            <details class="advanced">
+              <summary>{{cfg.when.advanced}}</summary>
+              <label class="field">
+                <span class="field-name">{{cfg.when.content}}</span>
+                <input type="text" data-field="content" spellcheck="false" placeholder="{{cfg.when.contentPlaceholder}}">
+              </label>
+              <p class="help">{{cfg.when.contentHelp}}</p>
+              <label class="field">
+                <span class="field-name">{{cfg.when.reached}} <span class="tag" data-tag="reached">Extra polite</span></span>
+                <input type="text" data-field="reached" spellcheck="false" placeholder="{{cfg.when.reachedPlaceholder}}">
+              </label>
+              <p class="help">{{cfg.when.reachedHelp}}</p>
+              <div class="pair">
+                <label class="field">
+                  <span class="field-name">{{cfg.when.include}}</span>
+                  <textarea data-field="include" rows="3" spellcheck="false"></textarea>
+                </label>
+                <label class="field">
+                  <span class="field-name">{{cfg.when.exclude}}</span>
+                  <textarea data-field="exclude" rows="3" spellcheck="false"></textarea>
+                </label>
+              </div>
+              <p class="help">{{cfg.when.pagesHelp}}</p>
+              <div class="pair">
+                <label class="field">
+                  <span class="field-name">{{cfg.when.afterShown}} <span class="tag" data-tag="afterShown">Extra polite</span></span>
+                  <select data-field="afterShown">
+                    <option value="0">{{cfg.when.days0}}</option>
+                    <option value="1">1 {{cfg.when.day}}</option>
+                    <option value="3">3 {{cfg.when.days}}</option>
+                    <option value="7">7 {{cfg.when.days}}</option>
+                    <option value="14">14 {{cfg.when.days}}</option>
+                    <option value="30">30 {{cfg.when.days}}</option>
+                    <option value="never">{{cfg.when.never}}</option>
+                  </select>
+                </label>
+                <label class="field">
+                  <span class="field-name">{{cfg.when.afterDismissed}} <span class="tag" data-tag="afterDismissed">Extra polite</span></span>
+                  <select data-field="afterDismissed">
+                    <option value="7">7 {{cfg.when.days}}</option>
+                    <option value="14">14 {{cfg.when.days}}</option>
+                    <option value="30">30 {{cfg.when.days}}</option>
+                    <option value="60">60 {{cfg.when.days}}</option>
+                    <option value="90">90 {{cfg.when.days}}</option>
+                    <option value="never">{{cfg.when.never}}</option>
+                  </select>
+                </label>
+              </div>
+              <label class="switch">
+                <input type="checkbox" role="switch" data-field="phones">
+                <span class="switch-track" aria-hidden="true"></span>
+                <span>{{cfg.when.phones}}</span>
+              </label>
+            </details>
+          </section>
+
+          <section class="step" id="step-opens" aria-labelledby="step-opens-title">
+            <h2 id="step-opens-title"><span class="step-number" aria-hidden="true">5</span>{{cfg.opens.title}}</h2>
+            <fieldset class="choices">
+              <legend class="sr-only">{{cfg.opens.legend}}</legend>
+              <label><input type="radio" name="opens" value="signup" data-field="opens"><span>{{cfg.opens.signup}}</span></label>
+              <label><input type="radio" name="opens" value="link" data-field="opens"><span>{{cfg.opens.link}}</span></label>
+              <label><input type="radio" name="opens" value="element" data-field="opens"><span>{{cfg.opens.element}}</span></label>
+            </fieldset>
+            <fieldset class="segmented" data-when-opens="signup">
+              <legend class="field-name">{{cfg.opens.signupWhere}}</legend>
+              <label><input type="radio" name="signupIn" value="auto" data-field="signupIn"><span>{{cfg.opens.signupAuto}}</span></label>
+              <label><input type="radio" name="signupIn" value="dialog" data-field="signupIn"><span>{{cfg.opens.signupDialog}}</span></label>
+            </fieldset>
+            <div data-when-opens="link">
+              <label class="field">
+                <span class="field-name">{{cfg.opens.linkLabel}}</span>
+                <input type="url" data-field="link" spellcheck="false" placeholder="https://">
+              </label>
+              <label class="switch">
+                <input type="checkbox" role="switch" data-field="newTab">
+                <span class="switch-track" aria-hidden="true"></span>
+                <span>{{cfg.opens.newTab}}</span>
+              </label>
+            </div>
+            <div data-when-opens="element">
+              <label class="field">
+                <span class="field-name">{{cfg.opens.selectorLabel}}</span>
+                <input type="text" data-field="selector" spellcheck="false" placeholder="{{cfg.opens.selectorPlaceholder}}">
+              </label>
+              <label class="switch">
+                <input type="checkbox" role="switch" data-field="move">
+                <span class="switch-track" aria-hidden="true"></span>
+                <span>{{cfg.opens.move}}</span>
+              </label>
+              <p class="help">{{cfg.opens.elementHelp}}</p>
+            </div>
+          </section>
+
+          <section class="step" id="step-get" aria-labelledby="step-get-title">
+            <h2 id="step-get-title"><span class="step-number" aria-hidden="true">6</span>{{cfg.get.title}}</h2>
+            <p class="warning" data-get-warning role="status" hidden></p>
+            <label class="field">
+              <span class="field-name">{{cfg.get.snippetLabel}}</span>
+              <textarea data-snippet rows="6" readonly spellcheck="false"></textarea>
+            </label>
+            <div class="get-actions">
+              <button type="button" class="button button--small" data-action="copy" disabled>{{cfg.get.copy}}</button>
+              <button type="button" class="plain-button" data-action="copy-latest" disabled>{{cfg.get.copyLatest}}</button>
+              <button type="button" class="plain-button" data-action="download" disabled>{{cfg.get.download}}</button>
+            </div>
+            <p class="help">{{cfg.get.latestHelp}}</p>
+            <p class="help">{{cfg.get.downloadHelp}}</p>
+            <p class="result" data-get-result role="status"></p>
+            <div class="guide">
+              <label class="field">
+                <span class="field-name">{{cfg.get.platform}}</span>
+                <select data-platform>
+                  <option value="wordpress">WordPress</option>
+                  <option value="ghost">Ghost</option>
+                  <option value="squarespace">Squarespace</option>
+                  <option value="webflow">Webflow</option>
+                  <option value="blogger">Blogger</option>
+                  <option value="substack">Substack</option>
+                  <option value="static-html">{{cfg.get.platformHtml}}</option>
+                  <option value="other">{{cfg.get.platformOther}}</option>
+                </select>
+              </label>
+              <a class="guide-link" data-guide href="/docs/install/wordpress/">{{cfg.get.guideLink}}</a>
+            </div>
+            <button type="button" class="link-button" data-action="reset">{{cfg.get.reset}}</button>
+          </section>
+        </form>
+
+        <aside class="cfg-preview" aria-labelledby="preview-title">
+          <div class="preview-head">
+            <h2 id="preview-title">{{cfg.preview.title}}</h2>
+            <div class="views" role="group" aria-label="{{cfg.preview.viewsLabel}}">
+              <button type="button" data-view="computer" aria-pressed="true">{{cfg.preview.computer}}</button>
+              <button type="button" data-view="phone" aria-pressed="false">{{cfg.preview.phone}}</button>
+            </div>
+          </div>
+          <div class="preview-box" data-view-box="computer">
+            <iframe data-preview sandbox="allow-scripts" title="{{cfg.preview.frameTitle}}"></iframe>
+            <p class="preview-note" data-preview-off hidden>{{cfg.preview.phonesOff}}</p>
+            <p class="preview-note" data-preview-failed hidden>{{cfg.preview.failed}}</p>
+          </div>
+          <div class="meter" data-meter>
+            <div class="meter-row">
+              <svg class="dial" viewBox="0 0 40 40" aria-hidden="true"><circle class="track" cx="20" cy="20" r="16"/><circle class="fill" data-dial cx="20" cy="20" r="16" transform="rotate(-90 20 20)" stroke-dasharray="100.53" stroke-dashoffset="100.53"/></svg>
+              <span class="meter-name">{{cfg.preview.time}}</span>
+              <span class="num"><b data-meter-out="time">0</b> / <b data-meter-out="time-required">20</b> s</span>
+            </div>
+            <div class="meter-row">
+              <span class="bar" aria-hidden="true"><i data-read-bar></i></span>
+              <span class="meter-name">{{cfg.preview.read}}</span>
+              <span class="num"><b data-meter-out="read">0</b> / <b data-meter-out="read-required">50</b>%</span>
+            </div>
+            <div class="meter-row">
+              <span class="lamp" data-pause-lamp></span>
+              <span class="meter-name">{{cfg.preview.pause}}</span>
+              <span class="num"></span>
+            </div>
+            <p class="verdict states" data-verdict data-state="waiting">
+              <span data-state="waiting">{{cfg.preview.waiting}}</span>
+              <span data-state="earned">{{cfg.preview.earned}}</span>
+              <span data-state="polite">{{cfg.preview.polite}}</span>
+              <span data-state="asked">{{cfg.preview.asked}}</span>
+            </p>
+            <div class="meter-actions">
+              <button type="button" class="plain-button" data-action="show">{{cfg.preview.showNow}}</button>
+              <button type="button" class="link-button" data-action="again">{{cfg.preview.again}}</button>
+            </div>
+            <p class="help">{{cfg.preview.note}}</p>
+          </div>
+        </aside>
+      </div>
+    </main>
+    <footer class="site-footer" data-chrome>
+      <p>Polite Pop by @panphora. Free under the MIT license.</p>
+      <nav>
+        <a href="/license/">License</a>
+        <a href="/changelog/">Changelog</a>
+        <a href="https://github.com/panphora/polite-pop">GitHub</a>
+      </nav>
+    </footer>
+  </div>
+  <template id="cfg-copy">
+    <p data-copy="found.provider">{{cfg.found.provider}}</p>
+    <p data-copy="found.frame">{{cfg.found.frame}}</p>
+    <p data-copy="found.endpoint">{{cfg.found.endpoint}}</p>
+    <p data-copy="found.form">{{cfg.found.form}}</p>
+    <p data-copy="found.secret">{{cfg.found.secret}}</p>
+    <p data-copy="found.captcha">{{cfg.found.captcha}}</p>
+    <p data-copy="found.fields">{{cfg.found.fields}}</p>
+    <p data-copy="found.unknown">{{cfg.found.unknown}}</p>
+    <p data-copy="consent.default">{{cfg.say.consentDefault}}</p>
+    <p data-copy="who.wave">{{cfg.who.wave}}</p>
+    <p data-copy="who.nobody">{{cfg.who.nobody}}</p>
+    <p data-copy="who.failed">{{cfg.who.failed}}</p>
+    <p data-copy="test.needEmail">{{cfg.test.needEmail}}</p>
+    <p data-copy="test.sending">{{cfg.test.sending}}</p>
+    <p data-copy="test.pending">{{cfg.test.pending}}</p>
+    <p data-copy="test.done">{{cfg.test.done}}</p>
+    <p data-copy="test.sent">{{cfg.test.sent}}</p>
+    <p data-copy="test.failed">{{cfg.test.failed}}</p>
+    <p data-copy="test.cannot">{{cfg.test.cannot}}</p>
+    <p data-copy="import.empty">{{cfg.import.empty}}</p>
+    <p data-copy="import.reading">{{cfg.import.reading}}</p>
+    <p data-copy="import.none">{{cfg.import.none}}</p>
+    <p data-copy="import.failed">{{cfg.import.failed}}</p>
+    <p data-copy="import.done">{{cfg.import.done}}</p>
+    <p data-copy="import.saved">{{cfg.import.saved}}</p>
+    <p data-copy="import.dropped">{{cfg.import.dropped}}</p>
+    <p data-copy="import.group.exit">{{cfg.import.groupExit}}</p>
+    <p data-copy="import.group.box">{{cfg.import.groupBox}}</p>
+    <p data-copy="import.group.look">{{cfg.import.groupLook}}</p>
+    <p data-copy="import.group.phoneText">{{cfg.import.groupPhoneText}}</p>
+    <p data-copy="import.group.tools">{{cfg.import.groupTools}}</p>
+    <p data-copy="get.missing.signup">{{cfg.get.missingSignup}}</p>
+    <p data-copy="get.missing.link">{{cfg.get.missingLink}}</p>
+    <p data-copy="get.missing.selector">{{cfg.get.missingSelector}}</p>
+    <p data-copy="get.loading">{{cfg.get.loading}}</p>
+    <p data-copy="get.failed">{{cfg.get.failed}}</p>
+    <p data-copy="get.copied">{{cfg.get.copied}}</p>
+    <p data-copy="get.copiedLatest">{{cfg.get.copiedLatest}}</p>
+    <p data-copy="get.copyFailed">{{cfg.get.copyFailed}}</p>
+    <p data-copy="get.preparing">{{cfg.get.preparing}}</p>
+    <p data-copy="get.downloaded">{{cfg.get.downloaded}}</p>
+    <p data-copy="get.downloadFailed">{{cfg.get.downloadFailed}}</p>
+    <p data-copy="reset.confirm">{{cfg.get.resetConfirm}}</p>
+    <p data-copy="exampleTitle">{{cfg.zip.exampleTitle}}</p>
+    <p data-copy="exampleHeading">{{cfg.zip.exampleHeading}}</p>
+    <p data-copy="exampleBody">{{cfg.zip.exampleBody1}}
+
+{{cfg.zip.exampleBody2}}
+
+{{cfg.zip.exampleBody3}}</p>
+    <p data-copy="exampleAgain">{{cfg.zip.exampleAgain}}</p>
+    <p data-copy="readmeTitle">{{cfg.zip.readmeTitle}}</p>
+    <p data-copy="readmeIntro">{{cfg.zip.readmeIntro}}</p>
+    <p data-copy="readmeUpload">{{cfg.zip.readmeUpload}}</p>
+    <p data-copy="readmePaste">{{cfg.zip.readmePaste}}</p>
+    <p data-copy="readmeTry">{{cfg.zip.readmeTry}}</p>
+    <p data-copy="readmeChange">{{cfg.zip.readmeChange}}</p>
+    <p data-copy="readmeLicense">{{cfg.zip.readmeLicense}}</p>
+  </template>
+</body>
+</html>

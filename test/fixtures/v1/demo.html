@@ -1,0 +1,16 @@
+    <script>
+      let politeScript = document.createElement("script"); 
+      politeScript.src = "/polite-pop-v1.4.17/polite-pop.min.js?cache=24";
+      politeScript.onload = () => {
+        PolitePop({
+          debug: true,
+          useLocalUrls: true,
+          loadFullStatsDisplay: true,
+          fullStatsDisplayOptions: {
+            addFormSubmissionWontSubscribeNote: true,
+            showPolitePopLogo: true
+          }
+        });
+      }
+      document.head.append(politeScript);
+    </script>

@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>{{cfg.preview.pageTitle}}</title>
+  <style>
+    body { max-width: 34rem; margin: 0 auto; padding: 24px 20px 50vh; font: 17px/1.6 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; color: #272C38; background: #F6F7F9; }
+    h1 { margin: 0 0 12px; font-size: 26px; line-height: 1.2; }
+    p { margin: 0 0 16px; }
+  </style>
+</head>
+<body>
+  <article>
+    <h1>{{cfg.preview.articleTitle}}</h1>
+    <p>{{cfg.preview.article1}}</p>
+    <p>{{cfg.preview.article2}}</p>
+    <p>{{cfg.preview.article3}}</p>
+    <p>{{cfg.preview.article4}}</p>
+    <p>{{cfg.preview.article5}}</p>
+    <p>{{cfg.preview.article6}}</p>
+  </article>
+  <template id="preview-copy">
+    <p data-copy="link">{{cfg.preview.linkStandIn}}</p>
+    <p data-copy="element">{{cfg.preview.elementStandIn}}</p>
+  </template>
+  <script src="/site/configurator/preview-frame.js"></script>
+</body>
+</html>

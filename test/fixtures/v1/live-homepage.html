@@ -1,0 +1,21 @@
+  <!-- scripts -->
+  <script>
+    let politeScript = document.createElement("script"); 
+    politeScript.src = "https://cdn.politepop.com/polite-pop-v1.4.17/polite-pop.min.js";
+    politeScript.onload = () => {
+      PolitePop({
+        politePopHtml: `<p>This is a polite pop, which you could use to offer something cool to your visitors.</p>`,
+        exitIntentPopHtml: `<p>This is a polite pop, which you could use to offer something cool to your visitors.</p>`,
+        modalHtml: `<h1>The Polite Web</h1><p>Building a business is about making a positive difference in your customer&rsquo;s lives.</p><p>Subscribe to be reminded of things you can do to be polite to your customers.</p>`,
+        signupFormAction: `https://app.convertkit.com/forms/3683139/subscriptions`,
+        politePopYesText: `I&rsquo;m interested`,
+        exitIntentPopYesText: `I&rsquo;m interested`,
+        politePopScrollPercentageRequired: 35,
+        politePopTimeInSecondsRequired: 9,
+        exitIntentPopTimeInSecondsRequired: 8,
+        daysToWaitBeforeDisplayingAgain: 0,
+        minScreenWidthInPixelsRequired: 900
+      });
+    }
+    document.head.append(politeScript);
+  </script>
