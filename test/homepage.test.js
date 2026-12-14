@@ -271,8 +271,18 @@ test('Show it now asks at once, with peek first when the switch is on, and the m
   await until(page.asked);
   assert.ok(page.notice().hasAttribute('data-peek'), 'the peek switch did not reach the notice');
   assert.equal(page.meter.querySelector('[data-recent]').dataset.state, 'no');
-  assert.equal(page.meter.querySelector('[data-verdict-live]').textContent, page.meter.querySelector('.verdict [data-state="asked"]').textContent);
+  assert.equal(page.meter.querySelector('[data-verdict-live]').textContent, page.meter.querySelector('.verdict .states > [data-state="asked"]').textContent);
   assert.deepEqual(page.errors, []);
+});
+
+test('a show that arrives after Ask me again replaced its ask does not mark the meter asked', async () => {
+  const page = await homepage();
+  page.click('[data-action="now"]');
+  page.click('[data-action="again"]');
+  await tick(1500);
+  assert.equal(page.asked(), false, 'nothing was shown after the restart');
+  assert.equal(page.PolitePop.state().asks.home.state, 'waiting');
+  assert.equal(page.notice(), null, 'no notice is on screen');
 });
 
 test('the demo form sends nothing and stores nothing', async () => {

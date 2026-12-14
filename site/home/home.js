@@ -56,7 +56,7 @@ export function startHome(win, { load = loadLibrary } = {}) {
     all('[data-verdict]').forEach(node => { node.dataset.state = state; });
     if (state !== said) {
       said = state;
-      live.textContent = find(`.verdict [data-state="${state}"]`).textContent;
+      live.textContent = find(`.verdict .states > [data-state="${state}"]`).textContent;
     }
     const values = { ...controls, peek: inputs.peek.checked };
     all('[data-tag]').forEach(tag => tag.toggleAttribute('data-on', extraPolite(TAGS[tag.dataset.tag], values[tag.dataset.tag])));
@@ -74,7 +74,7 @@ export function startHome(win, { load = loadLibrary } = {}) {
         render();
       }),
       PolitePop.on('show', detail => {
-        if (detail.askId !== ASK) return;
+        if (detail.askId !== ASK || PolitePop.state().asks?.[ASK]?.state !== 'shown') return;
         asked = true;
         render();
       }),
