@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Polite Pop v2, milestone 1 example</title>
+  <style>
+    body { font: 18px/1.6 system-ui, sans-serif; max-width: 40rem; margin: 3rem auto; padding: 0 1rem; color: #1d1f24; background: #f6f7f9; }
+    nav a { margin-right: 1rem; }
+    #meter { position: fixed; top: 0; right: 0; padding: .5rem .75rem; font: 13px ui-monospace, monospace; background: #e9ebef; }
+    #extra, #signup-form { border: 1px solid #c9ccd3; padding: 1rem; }
+  </style>
+</head>
+<body>
+  <h1>Milestone 1 example</h1>
+  <p>Run <code>npm run build</code> first: this page loads <code>../dist/v2/polite-pop.js</code>. Pick what the yes button opens:</p>
+  <nav>
+    <a href="?ask=link">a link</a>
+    <a href="?ask=element">an element on the page</a>
+    <a href="?ask=dialog">a &lt;dialog&gt;</a>
+    <a href="?ask=callback">a callback</a>
+    <a href="#" id="reset">forget me (clear the 3-day wait)</a>
+  </nav>
+  <div id="meter">waiting</div>
+  <article>
+    <p>Paragraph 1. Polite Pop counts this page as read only while you are here: the tab is visible, you scrolled or moved recently, and the text you passed stayed on screen long enough to read. Fling the page to the bottom and the read share barely moves. Step away and the clock stops.</p>
+    <p>Paragraph 2. Polite Pop counts this page as read only while you are here: the tab is visible, you scrolled or moved recently, and the text you passed stayed on screen long enough to read. Fling the page to the bottom and the read share barely moves. Step away and the clock stops.</p>
+    <p>Paragraph 3. Polite Pop counts this page as read only while you are here: the tab is visible, you scrolled or moved recently, and the text you passed stayed on screen long enough to read. Fling the page to the bottom and the read share barely moves. Step away and the clock stops.</p>
+    <p>Paragraph 4. Polite Pop counts this page as read only while you are here: the tab is visible, you scrolled or moved recently, and the text you passed stayed on screen long enough to read. Fling the page to the bottom and the read share barely moves. Step away and the clock stops.</p>
+    <p>Paragraph 5. Polite Pop counts this page as read only while you are here: the tab is visible, you scrolled or moved recently, and the text you passed stayed on screen long enough to read. Fling the page to the bottom and the read share barely moves. Step away and the clock stops.</p>
+    <p>Paragraph 6. Polite Pop counts this page as read only while you are here: the tab is visible, you scrolled or moved recently, and the text you passed stayed on screen long enough to read. Fling the page to the bottom and the read share barely moves. Step away and the clock stops.</p>
+    <p>Paragraph 7. Polite Pop counts this page as read only while you are here: the tab is visible, you scrolled or moved recently, and the text you passed stayed on screen long enough to read. Fling the page to the bottom and the read share barely moves. Step away and the clock stops.</p>
+    <p>Paragraph 8. Polite Pop counts this page as read only while you are here: the tab is visible, you scrolled or moved recently, and the text you passed stayed on screen long enough to read. Fling the page to the bottom and the read share barely moves. Step away and the clock stops.</p>
+    <p>Paragraph 9. Polite Pop counts this page as read only while you are here: the tab is visible, you scrolled or moved recently, and the text you passed stayed on screen long enough to read. Fling the page to the bottom and the read share barely moves. Step away and the clock stops.</p>
+    <p>Paragraph 10. Polite Pop counts this page as read only while you are here: the tab is visible, you scrolled or moved recently, and the text you passed stayed on screen long enough to read. Fling the page to the bottom and the read share barely moves. Step away and the clock stops.</p>
+    <p>Paragraph 11. Polite Pop counts this page as read only while you are here: the tab is visible, you scrolled or moved recently, and the text you passed stayed on screen long enough to read. Fling the page to the bottom and the read share barely moves. Step away and the clock stops.</p>
+    <p>Paragraph 12. Polite Pop counts this page as read only while you are here: the tab is visible, you scrolled or moved recently, and the text you passed stayed on screen long enough to read. Fling the page to the bottom and the read share barely moves. Step away and the clock stops.</p>
+    <p>Paragraph 13. Polite Pop counts this page as read only while you are here: the tab is visible, you scrolled or moved recently, and the text you passed stayed on screen long enough to read. Fling the page to the bottom and the read share barely moves. Step away and the clock stops.</p>
+    <p>Paragraph 14. Polite Pop counts this page as read only while you are here: the tab is visible, you scrolled or moved recently, and the text you passed stayed on screen long enough to read. Fling the page to the bottom and the read share barely moves. Step away and the clock stops.</p>
+  </article>
+  <section id="extra" hidden><h2>The hidden section</h2><p>Revealed by Polite Pop after a yes.</p></section>
+  <dialog id="dlg"><p>Opened by Polite Pop after a yes.</p><form method="dialog"><button>Close</button></form></dialog>
+  <script src="../dist/v2/polite-pop.js"></script>
+  <script>
+    const kind = new URLSearchParams(location.search).get('ask') || 'link';
+    const open = {
+      link: { link: 'https://example.com/newsletter' },
+      element: { element: '#extra' },
+      dialog: { element: '#dlg' },
+      callback: { callback: () => { document.getElementById('meter').textContent = 'callback ran'; } },
+    }[kind];
+    document.getElementById('reset').onclick = e => { e.preventDefault(); localStorage.removeItem('politepop'); location.reload(); };
+    PolitePop.on('progress', d => {
+      const a = d.attention;
+      document.getElementById('meter').textContent = d.parts.map(p => p.id + ' ' + Math.round(p.value) + '/' + p.required).join(' · ') + (a.paused ? ' · paused' : '') + (a.present ? '' : ' · away') + (d.polite ? ' · polite now' : '');
+    });
+    PolitePop({ text: 'Enjoying this? There is more where it came from.', debug: true, when: { reading: { seconds: 15, read: 30 } }, open });
+  </script>
+</body>
+</html>
