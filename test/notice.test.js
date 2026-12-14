@@ -1,11 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { createPolitePop } from '../src/index.js';
 import { notice } from '../src/targets/notice.js';
 import { element } from '../src/targets/element.js';
 import * as actions from '../src/actions/index.js';
 import wave from '../src/characters/wave.js';
 import { readColors, contrast } from '../src/core/colors.js';
-import { makeWindow, addPopover, tick } from './helpers/dom.js';
+import { makeWindow, addPopover, ready, tick } from './helpers/dom.js';
 
 function ctxFor(win, extra = {}) {
   return { win, doc: win.document, isPhone: () => false, reducedMotion: true, character: wave, colors: readColors(win), hasAction: true, emit() {}, ...extra };
@@ -18,7 +19,7 @@ test('the notice lives in a shadow root under <html>, styled by a constructed sh
   assert.equal(n.host.parentNode, win.document.documentElement, 'a transformed body must not move a fixed notice');
   assert.equal(n.root.adoptedStyleSheets.length, 1);
   assert.equal(n.root.querySelector('style'), null, 'a strict style-src policy blocks <style> and the theme then hides the notice');
-  assert.equal(n.host.style.getPropertyValue('--pp-ink').length > 0, true);
+  assert.equal(n.host.style.getPropertyValue('--pp-text').length > 0, true);
   assert.equal(n.root.querySelector('[style]'), null, 'no style attributes inside: CSP blocks them');
   assert.equal(win.document.activeElement, win.document.body, 'showing does not take focus');
   await n.hide();
@@ -146,7 +147,7 @@ test('element action with move puts a form into the notice slot, and back when t
   const win = makeWindow({ html: '<!doctype html><body><div id=w><form id=f hidden></form></div></body>' });
   const slot = win.document.createElement('div');
   const closers = [];
-  const action = actions.element({ selector: '#f', move: true }, { ...ctxFor(win), onHide: fn => closers.push(fn) });
+  const action = actions.move({ selector: '#f' }, { ...ctxFor(win), onHide: fn => closers.push(fn) });
   const done = action.run({ slot });
   assert.equal(slot.firstChild.id, 'f');
   closers.forEach(fn => fn());
@@ -158,8 +159,59 @@ test('element action with move puts a form into the notice slot, and back when t
 test('auto colours follow the page: a dark page gets a dark card with readable light text, and readable body text is kept', () => {
   const rgb = hex => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16));
   const dark = readColors(makeWindow({ html: '<!doctype html><html><body style="background-color: rgb(17, 18, 22); color: rgb(60, 60, 60)"><article><p>Post</p></article></body></html>' }));
-  assert.deepEqual([dark.scheme, dark.paper, dark.ink], ['dark', '#111216', '#F6F7F9'], 'body text too dark to read on this page is replaced');
-  assert.ok(contrast(rgb(dark.ink), rgb(dark.card)) >= 4.5);
+  assert.deepEqual([dark.scheme, dark.page, dark.text], ['dark', '#111216', '#F6F7F9'], 'body text too dark to read on this page is replaced');
+  assert.ok(contrast(rgb(dark.text), rgb(dark.card)) >= 4.5);
   const light = readColors(makeWindow({ html: '<!doctype html><html><body style="background-color: rgb(250, 248, 240); color: rgb(30, 40, 90)"><p>Post</p></body></html>' }));
-  assert.deepEqual([light.scheme, light.ink], ['light', '#1E285A']);
+  assert.deepEqual([light.scheme, light.text], ['light', '#1E285A']);
+});
+
+function recorder() {
+  const played = [];
+  const mounts = [];
+  const module = { id: 'rec', name: 'Rec', api: 1, seat: 'walk', still: () => '', mount: (host, ctx) => { mounts.push(ctx); return { play: async m => { played.push(m); }, destroy() { played.push('destroyed'); } }; } };
+  return { module, played, mounts };
+}
+
+test('the character hears one play() per moment: enter, greet, rest, wake, yes, exit', async () => {
+  const win = makeWindow({ reducedMotion: false });
+  await ready(win);
+  const { module, played, mounts } = recorder();
+  const PolitePop = createPolitePop(win);
+  PolitePop({ character: module, notice: { restAfter: 0.8, leaveAfter: 0 }, open: () => new Promise(() => {}) });
+  await PolitePop.show();
+  assert.deepEqual(Object.keys(mounts[0]).sort(), ['colors', 'floor', 'height', 'phone', 'reducedMotion', 'side', 'width']);
+  assert.equal(mounts[0].floor, 0);
+  await tick(1100);
+  const card = win.document.querySelector('polite-pop').shadowRoot.querySelector('.notice');
+  card.dispatchEvent(new win.Event('pointerenter'));
+  card.querySelector('.yes').click();
+  await PolitePop.hide();
+  assert.deepEqual(played, ['enter', 'greet', 'rest', 'wake', 'yes', 'exit', 'destroyed']);
+  PolitePop.destroy();
+});
+
+test('style: storybook puts a shelf on the card and tells the character the floor is 20 px up', async () => {
+  const win = makeWindow();
+  await ready(win);
+  const { module, mounts } = recorder();
+  const PolitePop = createPolitePop(win);
+  PolitePop({ character: module, notice: { style: 'storybook' } });
+  await PolitePop.show();
+  const host = win.document.querySelector('polite-pop');
+  assert.equal(host.dataset.style, 'storybook');
+  assert.ok(host.shadowRoot.querySelector('.notice > .shelf'));
+  assert.equal(mounts[0].floor, 20);
+  PolitePop.destroy();
+});
+
+test('an unknown style falls back to the plain card', async () => {
+  const win = makeWindow();
+  await ready(win);
+  const PolitePop = createPolitePop(win);
+  PolitePop({ notice: { style: 'wood' } });
+  await PolitePop.show();
+  const host = win.document.querySelector('polite-pop');
+  assert.equal(host.dataset.style, 'card');
+  assert.equal(host.shadowRoot.querySelector('.shelf'), null);
+  PolitePop.destroy();
 });

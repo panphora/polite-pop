@@ -5,18 +5,18 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import jsdom from 'jsdom';
 import { buildLibrary } from '../scripts/build.mjs';
-import { previewConfig, freshModel } from '../site/configurator/state.js';
+import { previewConfig } from '../site/setup/state.js';
 import { tick } from './helpers/dom.js';
 
 const { JSDOM, requestInterceptor } = jsdom;
 
 const read = path => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
-const PAGE = read('configurator/preview.html').replace(/<script src="[^"]+"><\/script>/, '');
-const FRAME = read('site/configurator/preview-frame.js');
+const PAGE = read('setup/preview.html').replace(/<script src="[^"]+"><\/script>/, '');
+const FRAME = read('site/setup/preview-frame.js');
 const FAKE = `window.PolitePop = (function () {
   function P(config) { P.calls.push(JSON.parse(JSON.stringify(config, function (key, value) { return typeof value === 'function' ? '[function]' : value; }))); P.configs.push(config); }
   P.calls = []; P.configs = []; P.triggers = {}; P.handlers = {}; P.shown = 0;
-  P.trigger = function (name, factory) { P.triggers[name] = factory; };
+  P.use = function (plugin) { Object.keys(plugin.triggers || {}).forEach(function (name) { P.triggers[name] = plugin.triggers[name]; }); return P; };
   P.on = function (name, handler) { P.handlers[name] = handler; };
   P.show = function () { P.shown++; };
   return P;
@@ -34,7 +34,7 @@ function serve(files) {
 
 async function openFrame(hash, files = { '/dist/v2/polite-pop.min.js': FAKE }, { opaque = false } = {}) {
   const loader = serve(files);
-  const dom = new JSDOM(PAGE, { url: `https://politepop.com/configurator/preview.html${hash}`, runScripts: 'dangerously', resources: loader.resources, pretendToBeVisual: true });
+  const dom = new JSDOM(PAGE, { url: `https://politepop.com/setup/preview.html${hash}`, runScripts: 'dangerously', resources: loader.resources, pretendToBeVisual: true });
   const win = dom.window;
   opened.push(win);
   if (opaque) Object.defineProperty(win, 'localStorage', { get() { throw new win.DOMException('The frame has no origin.', 'SecurityError'); } });
@@ -54,18 +54,17 @@ const opened = [];
 const plain = value => JSON.parse(JSON.stringify(value));
 after(() => opened.forEach(win => win.close()));
 
-const kitModel = { ...freshModel(), signup: { provider: 'kit', formId: '1234567' }, opens: 'signup' };
+const KIT = { signup: { provider: 'kit', formId: '1234567' }, open: 'signup' };
 
 test('the preview frame loads only a release file from this site', async () => {
   const bad = [
-    '?folder=%2F%2Fevil.example%2F&bundle=polite-pop.min.js',
-    '?folder=https%3A%2F%2Fevil.example%2F&bundle=polite-pop.min.js',
-    '?folder=%2Fdist%2Fv2%2F&bundle=..%2Fevil.js',
-    '?folder=%2Fdist%2Fv2%2F&bundle=evil.js',
-    '?folder=%2Fdist%5Cv2%2F&bundle=polite-pop.min.js',
-    '?folder=javascript%3Aalert(1)%2F&bundle=polite-pop.min.js',
+    '?folder=%2F%2Fevil.example%2F',
+    '?folder=https%3A%2F%2Fevil.example%2F',
+    '?folder=%2Fdist%5Cv2%2F',
+    '?folder=javascript%3Aalert(1)%2F',
+    '?folder=%2Fdist%2Fv2',
     '',
-    '#folder=%2Fdist%2Fv2%2F&bundle=polite-pop.min.js',
+    '#folder=%2Fdist%2Fv2%2F',
   ];
   for (const hash of bad) {
     const { win, posts, loader } = await openFrame(hash);
@@ -74,25 +73,25 @@ test('the preview frame loads only a release file from this site', async () => {
     assert.deepEqual(loader.asked, [], hash);
     win.close();
   }
-  const { win, posts, loader } = await openFrame('?folder=%2Fdist%2Fv2%2F&bundle=polite-pop.cat.min.js', { '/dist/v2/polite-pop.cat.min.js': FAKE });
+  const { win, posts, loader } = await openFrame('?folder=%2Fdist%2Fv2%2F', { '/dist/v2/polite-pop.min.js': FAKE });
   assert.deepEqual(posts.map(p => p.type), ['politepop:preview-ready']);
-  assert.deepEqual(loader.asked, ['https://politepop.com/dist/v2/polite-pop.cat.min.js']);
+  assert.deepEqual(loader.asked, ['https://politepop.com/dist/v2/polite-pop.min.js']);
   win.close();
 });
 
 test('the frame takes setups only from the page that holds it, and never runs the real provider', async () => {
-  const { win, posts, fromPage } = await openFrame('?folder=%2Fdist%2Fv2%2F&bundle=polite-pop.min.js');
+  const { win, posts, fromPage } = await openFrame('?folder=%2Fdist%2Fv2%2F');
   const P = win.PolitePop;
-  const config = { ...previewConfig(kitModel), signup: { provider: 'kit', formId: '1234567', fields: ['email', 'name'], button: 'Join' }, pages: { include: ['/blog/**'] } };
+  const config = { ...previewConfig({ signup: { provider: 'kit', formId: '1234567', askName: true, button: 'Join' } }), pages: { include: ['/blog/**'] } };
   fromPage({ type: 'politepop:preview', config, action: 'show' }, {});
   assert.equal(P.calls.length, 0, 'a message from another window is ignored');
   assert.equal(P.shown, 0);
   fromPage({ type: 'politepop:preview', config, want: { seconds: 20, read: 50 } });
   assert.equal(P.calls.length, 1);
   const ran = plain(P.calls[0]);
-  assert.deepEqual(ran.signup, { provider: 'demo', fields: ['email', 'name'], button: 'Join' });
-  assert.equal(ran.asks[0].when, 'preview');
-  assert.equal(ran.frequency, false);
+  assert.deepEqual(ran.signup, { provider: 'demo', askName: true, button: 'Join' });
+  assert.equal(ran.when, 'preview');
+  assert.equal(ran.waitDays, false);
   assert.equal(ran.pages, undefined);
   assert.ok(!JSON.stringify(P.calls).includes('1234567'));
   assert.equal(posts.at(-1).type, 'politepop:restarted');
@@ -101,31 +100,31 @@ test('the frame takes setups only from the page that holds it, and never runs th
 });
 
 test('a link or element open becomes a stand-in, so the preview never leaves or moves the page', async () => {
-  const { win, fromPage } = await openFrame('?folder=%2Fdist%2Fv2%2F&bundle=polite-pop.min.js');
+  const { win, fromPage } = await openFrame('?folder=%2Fdist%2Fv2%2F');
   const P = win.PolitePop;
-  for (const open of [{ link: { url: 'https://example.com' } }, { element: { selector: '#x', move: true } }]) {
-    fromPage({ type: 'politepop:preview', config: { asks: [{ when: { reading: {} }, open }] } });
-    const ask = P.configs.at(-1).asks[0];
-    assert.equal(typeof ask.open.callback, 'function');
+  for (const open of [{ link: { url: 'https://example.com' } }, { move: '#x' }, { reveal: '#x' }, { click: '#x' }]) {
+    fromPage({ type: 'politepop:preview', config: { open } });
+    const ran = P.configs.at(-1);
+    assert.equal(typeof ran.open, 'function');
     const slot = win.document.createElement('div');
     let hide;
-    const done = ask.open.callback({ slot, onHide: fn => { hide = fn; } });
+    const done = ran.open({ slot, onHide: fn => { hide = fn; } });
     assert.notEqual(slot.textContent.trim(), '');
     hide();
-    assert.equal(await done, 'cancelled');
+    assert.equal(await done, 'dismissed');
   }
 });
 
 test('reading carries across restarts, so changing a setting does not reset the meter', async () => {
-  const { win, posts, fromPage } = await openFrame('?folder=%2Fdist%2Fv2%2F&bundle=polite-pop.min.js');
+  const { win, posts, fromPage } = await openFrame('?folder=%2Fdist%2Fv2%2F');
   const P = win.PolitePop;
   const slices = n => Array.from({ length: 10 }, (_, i) => i < n);
-  fromPage({ type: 'politepop:preview', config: previewConfig(freshModel()), want: { seconds: 20, read: 50 } });
+  fromPage({ type: 'politepop:preview', config: previewConfig({}), want: { seconds: 20, read: 50 } });
   const first = P.triggers.preview().evaluate({ engagedSeconds: 12, slices: slices(3), paused: true });
   assert.equal(first.earned, false);
   P.handlers.progress({ parts: first.parts, earned: first.earned, polite: first.polite, attention: { paused: true } });
   assert.deepEqual(plain(posts.at(-1).carry), { seconds: 12, slices: slices(3) });
-  fromPage({ type: 'politepop:preview', config: previewConfig(freshModel()), want: { seconds: 15, read: 30 } });
+  fromPage({ type: 'politepop:preview', config: previewConfig({}), want: { seconds: 15, read: 30 } });
   const second = P.triggers.preview().evaluate({ engagedSeconds: 4, slices: slices(0), paused: true });
   assert.deepEqual(plain(second.parts.map(p => [p.id, p.value, p.required])), [['time', 15, 15], ['read', 30, 30]]);
   assert.equal(second.polite, true);
@@ -135,7 +134,7 @@ test('the real library runs the preview setup in a frame with no storage, and sh
   const dir = mkdtempSync(join(tmpdir(), 'pp-preview-'));
   try {
     await buildLibrary(dir);
-    const { win, posts, fromPage } = await openFrame('?folder=%2Fdist%2Fv2%2F&bundle=polite-pop.min.js', { '/dist/v2/polite-pop.min.js': readFileSync(join(dir, 'polite-pop.min.js')) }, { opaque: true });
+    const { win, posts, fromPage } = await openFrame('?folder=%2Fdist%2Fv2%2F', { '/dist/v2/polite-pop.min.js': readFileSync(join(dir, 'polite-pop.min.js')) }, { opaque: true });
     assert.throws(() => win.localStorage, /no origin/);
     assert.equal(typeof win.PolitePop, 'function');
     const shown = () => posts.filter(p => p.type === 'politepop:shown').length;
@@ -144,13 +143,13 @@ test('the real library runs the preview setup in a frame with no storage, and sh
       fromPage({ type: 'politepop:preview', action: 'show' });
       for (let i = 0; i < 50 && shown() < count; i++) await tick(10);
     };
-    fromPage({ type: 'politepop:preview', config: previewConfig({ ...kitModel, character: 'wave', text: 'Preview words' }), want: { seconds: 20, read: 50 } });
+    fromPage({ type: 'politepop:preview', config: previewConfig({ ...KIT, character: 'wave', text: 'Preview words' }), want: { seconds: 20, read: 50 } });
     await tick(20);
     await showAndWait(1);
     assert.equal(shown(), 1);
     assert.equal(notices().length, 1);
     assert.match(notices()[0], /Preview words/);
-    fromPage({ type: 'politepop:preview', config: previewConfig({ ...kitModel, character: 'wave', text: 'Second words' }) });
+    fromPage({ type: 'politepop:preview', config: previewConfig({ ...KIT, character: 'wave', text: 'Second words' }) });
     await tick(20);
     await showAndWait(2);
     assert.equal(notices().length, 1, 'a new setup replaces the notice, never adds a second one');

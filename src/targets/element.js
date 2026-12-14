@@ -21,6 +21,7 @@ export function element(options = {}, ctx) {
       el.addEventListener('click', onClick);
       if (el.tagName === 'DIALOG') el.addEventListener('close', onClose);
       conceal = reveal(el, o);
+      ctx.emit('revealed', { askId: ctx.askId, element: el });
     },
     async hide() {
       closing = true;
@@ -33,9 +34,12 @@ export function element(options = {}, ctx) {
   };
 }
 
-export function event() {
+export function event(options = {}, ctx) {
+  const name = typeof options === 'string' ? options : options.name;
   return {
-    async show() {},
+    async show() {
+      if (name) ctx.doc.dispatchEvent(new ctx.win.CustomEvent(name, { detail: { askId: ctx.askId } }));
+    },
     async hide() {},
     onYes() {},
     onNo() {},

@@ -1,19 +1,18 @@
 import { mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { buildLibrary, buildCharacters } from './build.mjs';
-import { zip } from '../site/configurator/zip.js';
+import { buildLibrary } from './build.mjs';
+import { zip } from '../site/setup/zip.js';
 
 export const PLUGIN = 'wordpress/polite-pop';
-const SHIPPED = /^polite-pop(\.[a-z0-9-]+)?\.min\.js$|^polite-pop\.js$/;
+const SHIPPED = /^polite-pop\.min\.js$|^polite-pop\.js$|^characters$/;
 const PLACEHOLDER = /\{\{[a-z]+\.[\w.]+\}\}/g;
 
 export async function buildPluginScripts(outdir = join(PLUGIN, 'js')) {
   rmSync(outdir, { recursive: true, force: true });
   const core = await buildLibrary(outdir);
-  const characters = await buildCharacters(outdir, { coreGzip: core.gzip });
-  for (const file of readdirSync(outdir)) if (!SHIPPED.test(file)) rmSync(join(outdir, file));
-  return { core, characters, files: readdirSync(outdir).sort() };
+  for (const file of readdirSync(outdir)) if (!SHIPPED.test(file)) rmSync(join(outdir, file), { recursive: true });
+  return { core, characters: core.characters, files: walk(outdir).map(file => relative(outdir, file)).sort() };
 }
 
 export function pluginVersions(dir = PLUGIN) {

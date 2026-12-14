@@ -16,7 +16,7 @@ async function open(config, { width = 1280, url, fetch, html } = {}) {
     return fetch ? fetch(address, init) : Promise.reject(new TypeError('Failed to fetch'));
   };
   const PolitePop = createPolitePop(win);
-  const seen = { signup: [], error: [], hide: [] };
+  const seen = { signup: [], error: [], hidden: [] };
   for (const name of Object.keys(seen)) PolitePop.on(name, d => seen[name].push(d));
   PolitePop({ text: 'More like this?', ...config });
   const shown = await PolitePop.show();
@@ -52,7 +52,7 @@ test('desktop: yes opens the form inside the notice, styled from its shadow root
 });
 
 test('a signup reaches the provider, the visitor reads the truth, it is stored at once and the email is never stored', async () => {
-  const s = await open({ signup: { action: KIT, closeAfter: 0.05 } }, { fetch: async () => answer({ status: 'success' }) });
+  const s = await open({ signup: { form: KIT, closeAfter: 0.05 } }, { fetch: async () => answer({ status: 'success' }) });
   s.yes();
   await tick();
   await submit(s.win, s.root);
@@ -71,7 +71,7 @@ test('a provider error keeps the form open for a retry, tells the visitor why, a
   const s = await open({ signup: KIT, character: 'spy' }, { fetch: async () => answer(replies.shift()) });
   s.PolitePop.destroy();
   const reacts = [];
-  s.PolitePop.character('spy', { id: 'spy', mount: () => ({ enter: async () => {}, idle() {}, wave: async () => {}, attention() {}, rest: async () => {}, react: async kind => reacts.push(kind), exit: async () => {}, setColors() {}, destroy() {} }) });
+  s.PolitePop.use({ characters: [{ id: 'spy', mount: () => ({ play: async moment => reacts.push(moment), destroy() {} }) }] });
   s.PolitePop({ signup: KIT, character: 'spy' });
   await s.PolitePop.show();
   const root = s.win.document.querySelector('polite-pop').shadowRoot;
@@ -83,15 +83,15 @@ test('a provider error keeps the form open for a retry, tells the visitor why, a
   assert.match(root.querySelector('.status').textContent, /Email address is invalid/);
   assert.equal(root.querySelector('.send').disabled, false);
   assert.equal(saved(s.win).signedUp, undefined, 'an error is never stored as a signup');
-  assert.deepEqual(reacts, ['yes', 'error']);
+  assert.deepEqual(reacts, ['enter', 'yes', 'error']);
   await submit(s.win, root);
   assert.ok(root.querySelector('.thanks'));
-  assert.deepEqual(reacts, ['yes', 'error', 'success']);
+  assert.deepEqual(reacts, ['enter', 'yes', 'error', 'success']);
   s.PolitePop.destroy();
 });
 
 test('when nothing gets through, the visitor gets an error and a link to the provider\'s own page', async () => {
-  const s = await open({ signup: { action: 'https://ada.us8.list-manage.com/subscribe/post?u=U&id=I', timeout: 20 } });
+  const s = await open({ signup: { form: 'https://ada.us8.list-manage.com/subscribe/post?u=U&id=I', timeout: 20 } });
   s.yes();
   await tick();
   await submit(s.win, s.root);
@@ -131,7 +131,7 @@ test('Enter and a click together send once', async () => {
 });
 
 test('consent: a required checkbox with the writer\'s label; nothing is sent until it is ticked', async () => {
-  const s = await open({ signup: { action: KIT, consent: 'Yes, email me new posts' } }, { fetch: async () => answer({ status: 'success' }) });
+  const s = await open({ signup: { form: KIT, consent: 'Yes, email me new posts' } }, { fetch: async () => answer({ status: 'success' }) });
   s.yes();
   await tick();
   const box = s.root.querySelector('input[name="consent"]');
@@ -172,14 +172,14 @@ test('phones: the form opens in a modal dialog in its own shadow root; closing i
 });
 
 test('signup.in: "dialog" uses the dialog on desktop too, and "notice" keeps it in the notice on phones', async () => {
-  const a = await open({ signup: { action: KIT, in: 'dialog' } });
+  const a = await open({ signup: { form: KIT, in: 'dialog' } });
   a.yes();
   await tick();
   assert.ok(a.win.document.querySelector('polite-pop-signup'));
   a.PolitePop.destroy();
   await tick(20);
   assert.equal(a.win.document.querySelector('polite-pop-signup'), null, 'destroy closes the dialog too');
-  const b = await open({ signup: { action: KIT, in: 'notice' } }, { width: 390 });
+  const b = await open({ signup: { form: KIT, in: 'notice' } }, { width: 390 });
   b.yes();
   await tick();
   assert.equal(b.win.document.querySelector('polite-pop-signup'), null);
@@ -188,7 +188,7 @@ test('signup.in: "dialog" uses the dialog on desktop too, and "notice" keeps it 
 });
 
 test('the demo provider says nothing was sent and sends nothing', async () => {
-  const s = await open({ signup: { provider: 'demo' }, frequency: false });
+  const s = await open({ signup: { provider: 'demo' }, waitDays: false });
   s.yes();
   await tick();
   await submit(s.win, s.root);
@@ -257,7 +257,7 @@ test('a demo signup is never stored, so a writer who tried the demo still sees t
 });
 
 test('after yes the notice stops its rest timer, so the form or the phone dialog never vanishes mid-signup', async () => {
-  const s = await open({ signup: KIT, asks: [{ show: { notice: { restAfter: 0.02, leaveAfter: 0.02 } }, open: 'signup' }] }, { width: 390 });
+  const s = await open({ signup: KIT, notice: { restAfter: 0.02, leaveAfter: 0.02 }, open: 'signup' }, { width: 390 });
   s.yes();
   await tick();
   const card = s.root.querySelector('.notice');
@@ -265,7 +265,7 @@ test('after yes the notice stops its rest timer, so the form or the phone dialog
   card.dispatchEvent(new s.win.Event('pointerleave'));
   await tick(120);
   assert.ok(s.win.document.querySelector('polite-pop-signup'), 'the dialog is still open');
-  assert.equal(s.seen.hide.length, 0);
+  assert.equal(s.seen.hidden.length, 0);
   s.PolitePop.destroy();
 });
 
@@ -281,7 +281,7 @@ test('the thanks message is written into the live region that was already there'
   s.PolitePop.destroy();
 });
 
-test('PolitePop.provider adds an adapter a signup can name', async () => {
+test('PolitePop.use adds a provider a signup can name', async () => {
   const win = makeWindow();
   await ready(win);
   const sent = [];
@@ -290,7 +290,7 @@ test('PolitePop.provider adds an adapter a signup can name', async () => {
     return new Response('{}');
   };
   const PolitePop = createPolitePop(win);
-  PolitePop.provider({ id: 'mine', name: 'Mine', transport: 'json', build: (c, p) => ({ url: c.url, json: { who: p.email } }) });
+  PolitePop.use({ providers: [{ id: 'mine', name: 'Mine', transport: 'json', build: (c, p) => ({ url: c.url, json: { who: p.email } }) }] });
   PolitePop({ signup: { provider: 'mine', url: 'https://lists.example/add' } });
   await PolitePop.show();
   const root = win.document.querySelector('polite-pop').shadowRoot;
@@ -302,7 +302,7 @@ test('PolitePop.provider adds an adapter a signup can name', async () => {
 });
 
 test('the first name a visitor types reaches the provider with the email', async () => {
-  const s = await open({ signup: { action: KIT, fields: ['email', 'name'] } }, { fetch: async () => answer({ status: 'success' }) });
+  const s = await open({ signup: { form: KIT, askName: true } }, { fetch: async () => answer({ status: 'success' }) });
   s.yes();
   await tick();
   s.root.querySelector('input[name="name"]').value = ' Ada ';
@@ -314,7 +314,7 @@ test('the first name a visitor types reaches the provider with the email', async
 
 test('a Mailchimp marketing permission is sent only when the visitor ticked the consent box', async () => {
   const embed = '<form action="https://ada.us8.list-manage.com/subscribe/post?u=U&amp;id=I" method="post"><input type="email" name="EMAIL"><input type="checkbox" name="gdpr[123]" value="Y"></form>';
-  const plain = await open({ signup: { action: embed, timeout: 20 } }, { fetch: async () => new Response(null) });
+  const plain = await open({ signup: { form: embed, timeout: 20 } }, { fetch: async () => new Response(null) });
   plain.yes();
   await tick();
   await submit(plain.win, plain.root);
@@ -322,7 +322,7 @@ test('a Mailchimp marketing permission is sent only when the visitor ticked the 
   assert.equal(plain.calls.at(-1).mode, 'no-cors');
   assert.doesNotMatch(plain.calls.at(-1).body, /gdpr/, 'no consent box was shown, so no permission is claimed');
   plain.PolitePop.destroy();
-  const asked = await open({ signup: { action: embed, timeout: 20, consent: 'Email me new posts' } }, { fetch: async () => new Response(null) });
+  const asked = await open({ signup: { form: embed, timeout: 20, consent: 'Email me new posts' } }, { fetch: async () => new Response(null) });
   asked.yes();
   await tick();
   asked.root.querySelector('input[name="consent"]').checked = true;
@@ -334,7 +334,7 @@ test('a Mailchimp marketing permission is sent only when the visitor ticked the 
 
 test('a Kit signup held for a check shows the link to finish it, and the notice waits for the reader', async () => {
   const held = 'https://app.kit.com/forms/123/subscriptions/quarantined';
-  const s = await open({ signup: { action: KIT, closeAfter: 0.05 } }, { fetch: async () => answer({ status: 'quarantined', url: held }) });
+  const s = await open({ signup: { form: KIT, closeAfter: 0.05 } }, { fetch: async () => answer({ status: 'quarantined', url: held }) });
   s.yes();
   await tick();
   await submit(s.win, s.root);
@@ -368,7 +368,7 @@ test('a frame provider\'s card is marked with the provider, whose style entry se
 });
 
 test('beehiiv: the frame answers and resizes only for beehiiv\'s own frame, and a signup inside it is recorded and closes the card', async () => {
-  const s = await open({ signup: { action: BEEHIIV, closeAfter: 0.05 } });
+  const s = await open({ signup: { form: BEEHIIV, closeAfter: 0.05 } });
   s.yes();
   await tick();
   const frame = s.root.querySelector('iframe');
@@ -394,7 +394,7 @@ test('beehiiv: the frame answers and resizes only for beehiiv\'s own frame, and 
 });
 
 test('beehiiv: its after-signup redirect is never followed, so the reader stays on the page; the card closes', async () => {
-  const s = await open({ signup: { action: BEEHIIV, closeAfter: 0.05 } });
+  const s = await open({ signup: { form: BEEHIIV, closeAfter: 0.05 } });
   s.yes();
   await tick();
   const frame = s.root.querySelector('iframe');
@@ -408,7 +408,7 @@ test('beehiiv: its after-signup redirect is never followed, so the reader stays 
 });
 
 test('Substack sends no message after a signup, so its card stays until the visitor closes it', async () => {
-  const s = await open({ signup: { action: 'https://davidmiranda.substack.com/', closeAfter: 0.05 } });
+  const s = await open({ signup: { form: 'https://davidmiranda.substack.com/', closeAfter: 0.05 } });
   s.yes();
   await tick();
   const frame = s.root.querySelector('iframe');

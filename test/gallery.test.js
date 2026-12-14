@@ -20,7 +20,7 @@ const blob = character({
 
 test('cards list the cat first, show idle and rest stills, and escape names', () => {
   const html = cardsHTML([dot, blob], STILL_COLORS, COPY);
-  assert.ok(html.indexOf('data-id="cat"') < html.indexOf('data-id="dot"'), 'the configurator default leads the gallery');
+  assert.ok(html.indexOf('data-id="cat"') < html.indexOf('data-id="dot"'), 'the Setup default leads the gallery');
   assert.equal((html.match(/<figure data-state="(idle|rest)">/g) || []).length, 4);
   assert.match(html, /Cat &lt;b&gt;/);
   assert.doesNotMatch(html, /\sstyle\s*=/);

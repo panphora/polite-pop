@@ -74,7 +74,7 @@
       <nav class="site-nav">
         <a href="/how-it-works/">How it works</a>
         <a href="/docs/">Docs</a>
-        <a class="button button--small" href="/configurator/">Set it up</a>
+        <a class="button button--small" href="/setup/">Set it up</a>
       </nav>
     </header>
     <main id="content">
@@ -94,12 +94,12 @@
 <section id="speed">
 <h2>Page speed and zero layout shift</h2>
 <p>Slow third party scripts and jumping layouts hurt readers as much as blocking modals do. Polite Pop stays light and out of your document's layout flow:</p>
-<ul><li>Loads after content: the script tag uses <code>async</code>, so it never blocks HTML parsing or first paint.</li><li>Small footprint: the default bundle is about 19 KB gzipped with every newsletter provider included, and an animated character adds only a few KB.</li><li>Zero layout shift: the notice lives in its own shadow root outside normal page flow and slides in using CSS transforms only, so it never pushes paragraphs down the screen.</li><li>Quiet on repeat visits: for readers already subscribed or inside a waiting period, Polite Pop does one <code>localStorage</code> read and builds no DOM at all, with no cookies and no calls to a Polite Pop server.</li></ul>
+<ul><li>Loads after content: the script tag uses <code>async</code>, so it never blocks HTML parsing or first paint.</li><li>Small footprint: the default bundle is about 22 KB gzipped with every newsletter provider included, and an animated character adds only a few KB.</li><li>Zero layout shift: the notice lives in its own shadow root outside normal page flow and slides in using CSS transforms only, so it never pushes paragraphs down the screen.</li><li>Quiet on repeat visits: for readers already subscribed or inside a waiting period, Polite Pop does one <code>localStorage</code> read and builds no DOM at all, with no cookies and no calls to a Polite Pop server.</li></ul>
 </section>
 <section id="checklist">
 <h2>A practical checklist before adding any signup ask</h2>
 <p>Whether you use Polite Pop or another tool on your site, running through six quick checks keeps your pages welcoming for readers arriving from search:</p>
-<ul><li>Open your article from a phone browser and confirm the headline and opening paragraphs are completely uncovered on arrival.</li><li>Scroll up a few lines on a phone to make sure rereading a paragraph does not trigger a fake exit popup.</li><li>Verify the script loads <code>async</code> and shifts zero pixels of article text when the notice appears.</li><li>Check that keyboard focus stays where the reader left it and that pressing Escape anywhere on the page closes the card while it shows, unless one of your site's own dialogs is open.</li><li>Confirm dismissing or ignoring the ask keeps it away for days rather than firing again on the next post.</li><li>Test our <a href="/how-it-works/">reading rules</a> or build your own setup in the <a href="/configurator/">configurator</a>.</li></ul>
+<ul><li>Open your article from a phone browser and confirm the headline and opening paragraphs are completely uncovered on arrival.</li><li>Scroll up a few lines on a phone to make sure rereading a paragraph does not trigger a fake exit popup.</li><li>Verify the script loads <code>async</code> and shifts zero pixels of article text when the notice appears.</li><li>Check that keyboard focus stays where the reader left it and that pressing Escape anywhere on the page closes the card while it shows, unless one of your site's own dialogs is open.</li><li>Confirm dismissing or ignoring the ask keeps it away for days rather than firing again on the next post.</li><li>Test our <a href="/how-it-works/">reading rules</a> or build your own setup in <a href="/setup/">Setup</a>.</li></ul>
 </section>
 <nav class="doc-nav" aria-label="Documentation navigation"><a href="/docs/">All docs</a></nav>
       </article>

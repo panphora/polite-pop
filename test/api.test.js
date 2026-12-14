@@ -22,11 +22,11 @@ test('show() skips the trigger, events reach PolitePop.on and document listeners
   await ready(win);
   const PolitePop = createPolitePop(win);
   const seen = [];
-  PolitePop.on('show', d => seen.push(['on', d.askId]));
-  win.document.addEventListener('politepop:show', e => seen.push(['doc', e.detail.askId]));
+  PolitePop.on('shown', d => seen.push(['on', d.askId]));
+  win.document.addEventListener('politepop:shown', e => seen.push(['doc', e.detail.askId]));
   PolitePop({ text: 'Hi', open: { link: 'https://example.com/a' } });
   await PolitePop.show();
-  assert.deepEqual(seen, [['on', 'reading'], ['doc', 'reading']]);
+  assert.deepEqual(seen, [['on', 'main'], ['doc', 'main']]);
   assert.ok(win.document.querySelector('polite-pop'));
   assert.equal(await PolitePop.show(), false, 'one at a time');
   await PolitePop.hide();
@@ -47,7 +47,7 @@ test('a reached selector the page cannot use is reported, printed in debug mode 
   const quietErrors = [];
   Quiet.on('error', d => quietErrors.push(d));
   Quiet({ text: 'More?', when: { reached: '#comments,' } });
-  assert.deepEqual(quietErrors.map(d => d.where), ['ask reading'], 'the writer can hear about the setup that cannot run');
+  assert.deepEqual(quietErrors.map(d => d.where), ['ask main'], 'the writer can hear about the setup that cannot run');
   assert.deepEqual(quiet, [], 'nothing is printed unless the writer asked for debug');
   Quiet.destroy();
 
@@ -58,7 +58,7 @@ test('a reached selector the page cannot use is reported, printed in debug mode 
   const PolitePop = createPolitePop(win);
   PolitePop({ text: 'More?', when: { reached: '#comments,' } });
   assert.equal(warned.length, 1, 'the debug console says what went wrong');
-  assert.match(warned[0], /^Polite Pop: ask reading: /);
+  assert.match(warned[0], /^Polite Pop: ask main: /);
   PolitePop({ text: 'More?', when: { reached: '#comments,' } });
   assert.equal(warned.length, 2, 'the setup that was replaced stopped listening');
   PolitePop.destroy();
@@ -70,7 +70,7 @@ test('page rules and the phone switch keep it off where the writer said so', asy
   const PolitePop = createPolitePop(win);
   PolitePop({ pages: { exclude: ['/checkout/'] } });
   assert.equal(await PolitePop.show(), false);
-  PolitePop({ phone: { enabled: false } });
+  PolitePop({ phones: false });
   assert.equal(await PolitePop.show(), false);
   PolitePop.destroy();
 });
@@ -119,5 +119,56 @@ test('a javascript: link is refused as an error and never rendered', async () =>
   assert.equal(await PolitePop.show(), false);
   assert.equal(win.document.querySelector('polite-pop'), null);
   assert.match(errors[0], /link needs/);
+  PolitePop.destroy();
+});
+
+test('use() registers every plug kind in one object and refuses an unknown key', async () => {
+  const win = makeWindow();
+  await ready(win);
+  const PolitePop = createPolitePop(win);
+  const mounted = [];
+  const dot = { id: 'dot', name: 'Dot', api: 1, seat: 'beside', still: () => '<svg></svg>', mount: host => { mounted.push(host); return { play: async () => {}, destroy() {} }; } };
+  assert.equal(PolitePop.use({ triggers: { now: () => ({ evaluate: () => ({ parts: [], earned: true, polite: true }) }) }, characters: [dot] }), PolitePop);
+  assert.throws(() => PolitePop.use({ trigers: {} }), /use\(\) takes/);
+  PolitePop({ when: 'now', character: 'dot', text: 'Hi' });
+  assert.equal(await PolitePop.show(), true);
+  assert.equal(mounted.length, 1);
+  PolitePop.destroy();
+});
+
+test('a character module can be passed straight in the config', async () => {
+  const win = makeWindow();
+  await ready(win);
+  const PolitePop = createPolitePop(win);
+  let played = [];
+  const cat = { id: 'cat', name: 'Cat', api: 1, seat: 'walk', still: () => '', mount: () => ({ play: async m => { played.push(m); }, destroy() {} }) };
+  PolitePop({ character: cat, text: 'Hi' });
+  await PolitePop.show();
+  assert.ok(played.includes('enter'));
+  PolitePop.destroy();
+});
+
+test('mistakes print one console warning even without debug, and fire error events', async () => {
+  const win = makeWindow();
+  await ready(win);
+  const warned = [];
+  win.console.warn = m => warned.push(m);
+  const PolitePop = createPolitePop(win);
+  const errors = [];
+  PolitePop.on('error', d => errors.push(d));
+  PolitePop({ charcter: 'cat', character: 'nobody' });
+  await PolitePop.show();
+  assert.deepEqual(errors.map(e => e.where), ['config', 'character']);
+  assert.equal(warned.length, 2);
+  PolitePop.destroy();
+});
+
+test('state() reports status per named ask', async () => {
+  const win = makeWindow();
+  await ready(win);
+  const PolitePop = createPolitePop(win);
+  PolitePop({ asks: { exit: { when: 'leaving' } } });
+  assert.deepEqual(Object.keys(PolitePop.state().asks), ['main', 'exit']);
+  assert.equal(PolitePop.state().asks.exit.status, 'waiting');
   PolitePop.destroy();
 });

@@ -107,9 +107,9 @@ test('stand-in copy passes only when the caller allows it', () => {
 });
 
 test('a pending address may be linked before it exists, and its own problems are held, not counted', () => {
-  const linked = site({ 'docs/index.html': page('/docs/', { body: '<a href="/configurator/">x</a>' }) });
-  assert.ok(run(linked).problems.includes('/docs/: broken link to /configurator/'));
-  assert.deepEqual(run(linked, { pending: { '/configurator/': 'M5' } }).problems, []);
+  const linked = site({ 'docs/index.html': page('/docs/', { body: '<a href="/nowhere/">x</a>' }) });
+  assert.ok(run(linked).problems.includes('/docs/: broken link to /nowhere/'));
+  assert.deepEqual(run(linked, { pending: { '/nowhere/': 'M5' } }).problems, []);
 
   const held = site({ 'characters/index.html': page('/characters/', { title: '[COPY:title]', description: 'short' }) });
   const result = run(held, { pending: { '/characters/': 'M3' } });

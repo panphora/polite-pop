@@ -34,7 +34,7 @@ const cases = [
   ['HubSpot embed', '<script>hbspt.forms.create({ region: "na1", portalId: "1234567", formId: "0a1b2c3d-1111-2222-3333-444455556666" });</script>', 'hubspot', 'json'],
   ['Formspree', 'https://formspree.io/f/xbjepgrr', 'formspree', 'json'],
   ['Zapier hook', 'https://hooks.zapier.com/hooks/catch/123456/abcdef/', 'webhook', 'opaque'],
-  ['Unknown provider form (AWeber)', '<form method="post" action="https://www.aweber.com/scripts/addlead.pl"><input type="hidden" name="meta_web_form_id" value="111" /><input type="hidden" name="listname" value="awlist222" /><input type="text" name="name" /><input type="email" name="email" /></form>', 'form', 'opaque'],
+  ['Unknown provider form (AWeber)', '<form method="post" action="https://www.aweber.com/scripts/addlead.pl"><input type="hidden" name="meta_web_form_id" value="111" /><input type="hidden" name="listname" value="awlist222" /><input type="text" name="name" /><input type="email" name="email" /></form>', 'any-form', 'opaque'],
   ['Unknown bare URL', 'https://api.myblog.example/subscribe', 'endpoint', 'json'],
 ];
 
@@ -83,7 +83,7 @@ test('Mailchimp: keeps u, id and f_id, sends its honeypot empty, uses post-json 
 test('Mailchimp: a GDPR checkbox in the pasted embed is ticked only when the visitor gave consent', () => {
   const pasted = cases[3][1].replace('</form>', '<input type="checkbox" id="gdpr_123" name="gdpr[123]" value="Y"></form>');
   const found = detect(PROVIDERS, pasted);
-  assert.equal(found.config.gdpr, '123');
+  assert.equal(found.config.consentId, '123');
   const yes = adapter('mailchimp').build(found.config, person).form;
   const no = adapter('mailchimp').build(found.config, { ...person, consent: false }).form;
   assert.ok(yes.some(([k, v]) => k === 'gdpr[123]' && v === 'Y'));
@@ -105,20 +105,20 @@ test('a captcha refuses the blind post: a form that would throw the signup away 
   assert.equal(detect(PROVIDERS, brevo).refused, 'captcha');
   const generic = cases[20][1].replace('</form>', '<div class="cf-turnstile" data-sitekey="x"></div></form>');
   assert.equal(detect(PROVIDERS, generic).refused, 'captcha');
-  assert.throws(() => resolveSignup({ action: brevo }, PROVIDERS), /captcha/);
+  assert.throws(() => resolveSignup({ form: brevo }, PROVIDERS), /captcha/);
 });
 
 test('a pasted form with required fields Polite Pop cannot fill is refused', () => {
   const pasted = '<form method="post" action="https://example-esp.com/subscribe"><input type="email" name="email"><input type="text" name="company" required></form>';
   assert.equal(detect(PROVIDERS, pasted).refused, 'fields');
-  assert.throws(() => resolveSignup({ action: pasted }, PROVIDERS), /required fields/);
+  assert.throws(() => resolveSignup({ form: pasted }, PROVIDERS), /required fields/);
 });
 
 test('a secret API key is refused, never used', () => {
   assert.ok(looksSecret('0123456789abcdef'.repeat(2) + '-us8'));
   assert.ok(looksSecret('xkeysib-0123456789abcdef0123456789abcdef0123456789abcdef-AbCdEf'));
   assert.ok(!looksSecret('https://app.kit.com/forms/1/subscriptions'));
-  assert.throws(() => resolveSignup({ action: '0123456789abcdef'.repeat(2) + '-us8' }, PROVIDERS), /secret API key/);
+  assert.throws(() => resolveSignup({ form: '0123456789abcdef'.repeat(2) + '-us8' }, PROVIDERS), /secret API key/);
 });
 
 test('providers that refuse a preflight get simple requests: Loops answers OPTIONS with 405', () => {
@@ -132,14 +132,14 @@ test('providers that refuse a preflight get simple requests: Loops answers OPTIO
 
 test('resolveSignup takes a provider by name with its ids, or detects one from a pasted address', () => {
   assert.equal(resolveSignup({ provider: 'kit', formId: '9' }, PROVIDERS).adapter.id, 'kit');
-  const found = resolveSignup({ action: 'https://app.kit.com/forms/5/subscriptions', in: 'dialog' }, PROVIDERS);
+  const found = resolveSignup({ form: 'https://app.kit.com/forms/5/subscriptions', in: 'dialog' }, PROVIDERS);
   assert.equal(found.adapter.id, 'kit');
   assert.equal(found.config.formId, '5');
   assert.equal(found.config.in, 'dialog');
-  const form = resolveSignup({ action: cases[20][1] }, PROVIDERS);
-  assert.equal(form.config.action, 'https://www.aweber.com/scripts/addlead.pl', 'the parsed form address replaces the pasted HTML');
+  const form = resolveSignup({ form: cases[20][1] }, PROVIDERS);
+  assert.equal(form.config.url, 'https://www.aweber.com/scripts/addlead.pl', 'the parsed form address replaces the pasted HTML');
   assert.throws(() => resolveSignup({ provider: 'nope' }, PROVIDERS), /no newsletter provider named "nope"/);
-  assert.throws(() => resolveSignup({ action: 'hello there' }, PROVIDERS), /could not tell which newsletter provider/);
+  assert.throws(() => resolveSignup({ form: 'hello there' }, PROVIDERS), /could not tell which newsletter provider/);
 });
 
 test('nonsense is not detected as anything', () => {
@@ -156,15 +156,15 @@ test('provider-facts.json is valid, names only real providers and holds no email
 
 test('a pasted form whose required checkbox or last name Polite Pop would leave empty is refused', () => {
   const box = '<form method="post" action="https://example-esp.com/subscribe"><input type="email" name="email"><input type="checkbox" name="agree" value="1" required></form>';
-  assert.throws(() => resolveSignup({ action: box }, PROVIDERS), /required fields/);
-  const ok = resolveSignup({ action: box, consent: 'I agree' }, PROVIDERS);
+  assert.throws(() => resolveSignup({ form: box }, PROVIDERS), /required fields/);
+  const ok = resolveSignup({ form: box, consent: 'I agree' }, PROVIDERS);
   assert.deepEqual(request(ok.adapter.build(ok.config, person)).init.body, 'email=reader%40example.com&agree=1');
   const last = '<form method="post" action="https://example-esp.com/subscribe"><input type="email" name="email"><input type="text" name="lastname" required></form>';
   assert.equal(detect(PROVIDERS, last).refused, 'fields');
 });
 
 test('a named provider with a pasted address takes its ids from the address', () => {
-  const { config } = resolveSignup({ provider: 'buttondown', action: 'https://buttondown.com/ada' }, PROVIDERS);
+  const { config } = resolveSignup({ provider: 'buttondown', form: 'https://buttondown.com/ada' }, PROVIDERS);
   assert.equal(adapter('buttondown').build(config, person).url, 'https://buttondown.com/api/emails/embed-subscribe/ada');
 });
 
@@ -177,14 +177,14 @@ test('Mailchimp keeps the embed\'s own hidden fields, such as tags for a welcome
 
 test('an adapter refuses a host its own pattern would never produce, so a shared setup link cannot reach out', () => {
   const bad = 'attacker.example/payload.js#';
-  assert.throws(() => adapter('mailchimp').build({ host: bad, u: '1', id: '1' }, person), /not a Mailchimp address/);
+  assert.throws(() => adapter('mailchimp').build({ host: bad, user: '1', list: '1' }, person), /not a Mailchimp address/);
   assert.throws(() => adapter('substack').build({ host: bad }, person), /not a Substack address/);
-  assert.throws(() => adapter('beehiiv').build({ host: bad, embedId: '2f1c3a9e-1111-4222-8333-abcdefabcdef' }, person), /not a beehiiv address/);
+  assert.throws(() => adapter('beehiiv').build({ host: bad, formId: '2f1c3a9e-1111-4222-8333-abcdefabcdef' }, person), /not a beehiiv address/);
   for (const index of [3, 8, 10]) assert.doesNotThrow(() => shapeFor(cases[index][1]), cases[index][0]);
 });
 
 test('a Mailchimp setup from a shared link with a host that is not Mailchimp sends nothing and loads no script', async () => {
-  const dom = new JSDOM('<!doctype html><html><head></head><body></body></html>', { url: 'https://politepop.com/configurator/' });
+  const dom = new JSDOM('<!doctype html><html><head></head><body></body></html>', { url: 'https://politepop.com/setup/' });
   const win = dom.window;
   win.fetch = async () => ({ ok: true, status: 200, text: async () => '' });
   const created = [];
@@ -193,7 +193,7 @@ test('a Mailchimp setup from a shared link with a host that is not Mailchimp sen
     created.push(String(name));
     return make(name);
   };
-  const config = { provider: 'mailchimp', host: 'attacker.example/payload.js#', u: '1', id: '1' };
+  const config = { provider: 'mailchimp', host: 'attacker.example/payload.js#', user: '1', list: '1' };
   const result = await send({ win, adapter: adapter('mailchimp'), config, person, timeout: 500 });
   assert.equal(result.ok, false);
   assert.equal(created.filter(name => name === 'script').length, 0, 'no script tag was even made');
@@ -213,16 +213,16 @@ test('real embeds: the code each dashboard gave on 2026-12-14 resolves to the re
     ['ghost.html', 'ghost', 'https://inspo.ghost.io/members/api/send-magic-link/'],
   ];
   for (const [name, id, url] of expected) {
-    const { adapter: found, config } = resolveSignup({ action: fixture(name) }, PROVIDERS);
+    const { adapter: found, config } = resolveSignup({ form: fixture(name) }, PROVIDERS);
     assert.equal(found.id, id, name);
     assert.equal(found.build(config, person).url, url, name);
   }
 });
 
-test('Kit and MailerLite: the default JavaScript embeds hold no form address, so they never send anywhere (the configurator names the tab to copy instead)', () => {
+test('Kit and MailerLite: the default JavaScript embeds hold no form address, so they never send anywhere (Setup names the tab to copy instead)', () => {
   for (const name of ['kit-js.html', 'mailerlite-js.html']) {
     assert.equal(detect(PROVIDERS, fixture(name)), null, name);
-    assert.throws(() => resolveSignup({ action: fixture(name) }, PROVIDERS), /could not tell which newsletter provider/, name);
+    assert.throws(() => resolveSignup({ form: fixture(name) }, PROVIDERS), /could not tell which newsletter provider/, name);
   }
   assert.equal(detect(PROVIDERS, fixture('kit-html.html')).refused, undefined, 'the HTML tab of the same Kit form works');
 });
@@ -251,7 +251,7 @@ test('Ghost: the official signup-form embed and a bare ghost.io address both rea
     assert.deepEqual([found.id, found.config.site], ['ghost', 'https://inspo.ghost.io'], pasted);
   }
   assert.equal(detect(PROVIDERS, 'https://www.adasletter.com/').id, 'endpoint', 'a custom domain alone could be any site, so it stays a plain address');
-  assert.equal(detect(PROVIDERS, '<p>see https://inspo.ghost.io/</p><form action="https://example-esp.com/s"><input type="email" name="e"></form>').id, 'form', 'a ghost.io link inside other code is not a Ghost signup');
+  assert.equal(detect(PROVIDERS, '<p>see https://inspo.ghost.io/</p><form action="https://example-esp.com/s"><input type="email" name="e"></form>').id, 'any-form', 'a ghost.io link inside other code is not a Ghost signup');
 });
 
 test('beehiiv: today\'s v3 loader embed resolves to beehiiv\'s own form in a frame at its natural size', () => {

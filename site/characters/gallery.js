@@ -18,8 +18,8 @@ export function cardsHTML(characters, colors, copy) {
   return sortCharacters(characters).map(c => `<article class="character" data-id="${escape(c.id)}">
   <h2>${escape(c.name)}</h2>
   <div class="stills">
-    <figure data-state="idle">${c.still('idle', colors)}<figcaption>${escape(copy.idle)}</figcaption></figure>
-    <figure data-state="rest">${c.still('rest', colors)}<figcaption>${escape(copy.rest)}</figcaption></figure>
+    <figure data-state="idle">${c.still('idle', { colors })}<figcaption>${escape(copy.idle)}</figcaption></figure>
+    <figure data-state="rest">${c.still('rest', { colors })}<figcaption>${escape(copy.rest)}</figcaption></figure>
   </div>
   <button type="button" class="try" data-id="${escape(c.id)}">${escape(copy.try)}</button>
 </article>`).join('\n');
@@ -28,11 +28,10 @@ export function cardsHTML(characters, colors, copy) {
 export function demoConfig(win, id, size, text) {
   return {
     character: id,
-    frequency: false,
-    asks: [{
-      show: { notice: { text, figureHeight: size, restAfter: 4, leaveAfter: 0 } },
-      open: { callback: () => new Promise(resolve => win.setTimeout(() => resolve('signedUp'), 600)) },
-    }],
+    waitDays: false,
+    text,
+    notice: { characterHeight: size, restAfter: 4, leaveAfter: 0 },
+    open: () => new Promise(resolve => win.setTimeout(() => resolve('signedUp'), 600)),
   };
 }
 
@@ -59,14 +58,14 @@ export function startGallery(win, { characters, tracks = null }) {
   const scheme = () => (doc.body.dataset.scheme === 'dark' ? 'dark' : 'light');
   const use = set => {
     shown = set;
-    set.forEach(c => PolitePop.character(c.id, c));
+    PolitePop.use({ characters: set });
     list.innerHTML = cardsHTML(set, COLORS[scheme()], copy);
   };
   const press = (group, value) => {
     doc.querySelectorAll(`[data-control="${group}"] button`).forEach(b => b.setAttribute('aria-pressed', String(b.dataset[group] === String(value))));
   };
 
-  characters.forEach(c => PolitePop.character(c.id, c));
+  PolitePop.use({ characters });
   if (!list.querySelector('.character')) use(characters);
 
   if (tracks) {

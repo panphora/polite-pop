@@ -29,11 +29,11 @@ function polite_pop_parse_config( $input ) {
 
 function polite_pop_config_error( $config ) {
 	if ( property_exists( $config, 'asks' ) ) {
-		if ( ! is_array( $config->asks ) || array() === $config->asks ) {
+		if ( ! $config->asks instanceof stdClass ) {
 			return 'bad_asks';
 		}
-		foreach ( $config->asks as $ask ) {
-			if ( ! $ask instanceof stdClass ) {
+		foreach ( get_object_vars( $config->asks ) as $ask ) {
+			if ( ! $ask instanceof stdClass && false !== $ask ) {
 				return 'bad_asks';
 			}
 		}
@@ -59,29 +59,15 @@ function polite_pop_page_setup( $json, $bundles, $shared_key = '' ) {
 		return null;
 	}
 	$config = json_decode( $parsed['json'], false, POLITE_POP_DEPTH );
-	$file   = 'polite-pop.min.js';
-	if ( isset( $config->character ) && is_string( $config->character ) && 'wave' !== $config->character ) {
-		$wanted = 'polite-pop.' . $config->character . '.min.js';
-		if ( in_array( $wanted, $bundles, true ) ) {
-			$file = $wanted;
-		} else {
-			unset( $config->character );
-		}
-	}
-	if ( '' !== $shared_key ) {
-		if ( ! property_exists( $config, 'frequency' ) ) {
-			$config->frequency = new stdClass();
-		}
-		if ( $config->frequency instanceof stdClass && ! isset( $config->frequency->key ) ) {
-			$config->frequency->key = $shared_key;
-		}
+	if ( '' !== $shared_key && ! property_exists( $config, 'storageKey' ) ) {
+		$config->storageKey = $shared_key;
 	}
 	if ( ! property_exists( $config, 'credit' ) ) {
 		$config->credit = false;
 	}
 	$script = 'window.politePopConfig = ' . wp_json_encode( $config, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT ) . ';';
 	return array(
-		'file'   => $file,
+		'file'   => 'polite-pop.min.js',
 		'script' => $script,
 	);
 }

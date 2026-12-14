@@ -25,7 +25,7 @@ Most popups block the screen the moment a page opens. Polite Pop waits until you
 * It skips exit intent on phones, because scrolling up on a small screen is normal reading.
 * It uses no cookies and sends Polite Pop nothing, because signup scripts should not track your readers.
 
-In WordPress, Polite Pop adds one screen under Settings, then Polite Pop. Open the configurator with a live preview inside that screen, or paste a script tag from politepop.com. Nothing runs on your site until you click Save Changes. The plugin then adds its local script and your setup to the footer of every page.
+In WordPress, Polite Pop adds one screen under Settings, then Polite Pop. Open Setup with a live preview inside that screen, or paste a script tag from politepop.com. Nothing runs on your site until you click Save Changes. The plugin then adds its local script and your setup to the footer of every page.
 
 Polite Pop works with Kit, Substack, beehiiv, Mailchimp, Ghost, Buttondown, MailerLite, Brevo, EmailOctopus, SendFox, Loops, HubSpot, and any form or webhook. Signups go straight from your reader's browser to your email provider, with no Polite Pop server or account in between.
 
@@ -35,7 +35,7 @@ This plugin ships a readable copy of the script, and the full source and build t
 
 == External services ==
 
-The configurator loads from politepop.com only when you click the button on the settings screen. Loading it sends your site's origin address, such as https://example.com, to politepop.com so the configurator can hand your setup back to that page. Your saved setup travels in the part of the address after "#", which browsers do not send to the server. Your readers never contact politepop.com.
+Setup loads from politepop.com only when you click the button on the settings screen. Loading it sends your site's origin address, such as https://example.com, to politepop.com so Setup can hand your setup back to that page. Your saved setup travels in the part of the address after "#", which browsers do not send to the server. Your readers never contact politepop.com.
 
 When one of your readers signs up, their browser sends their email address, and their name if the form asks for it, straight to the email provider you chose in your setup. That provider's own terms and privacy policy apply.
 
@@ -46,7 +46,7 @@ When one of your readers signs up, their browser sends their email address, and 
 
 1. Install Polite Pop from your WordPress Plugins screen and activate it.
 2. Open Settings, then Polite Pop, in your WordPress admin menu.
-3. Click Open configurator to design your notice, or paste the script tag from politepop.com.
+3. Click Open Setup to design your notice, or paste the script tag from politepop.com.
 4. Click Save Changes to add Polite Pop to your site.
 
 == Frequently Asked Questions ==
@@ -65,11 +65,11 @@ Polite Pop sets no cookies and uses no server. Your reader's browser remembers l
 
 = How do I turn it off on some pages, or for a while? =
 
-Use the page rules in the configurator to choose which pages show an ask. To turn Polite Pop off for a while, empty the setup box and click Save Changes. You can leave the plugin active.
+Use the page rules in Setup to choose which pages show an ask. To turn Polite Pop off for a while, empty the setup box and click Save Changes. You can leave the plugin active.
 
 == Screenshots ==
 
-1. The Polite Pop settings screen with the configurator and live preview open.
+1. The Polite Pop settings screen with Setup and its live preview open.
 2. The Polite Pop notice in the corner of a blog post after reading.
 
 == Changelog ==

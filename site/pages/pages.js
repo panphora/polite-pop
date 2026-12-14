@@ -16,8 +16,8 @@ function table(headers, rows) {
   return `<div class="table-wrap"><table>\n<thead><tr>${head}</tr></thead>\n<tbody>\n${body}\n</tbody>\n</table></div>`;
 }
 
-export function snippet(release, config, character = 'wave') {
-  return `<script>\nwindow.politePopConfig = ${JSON.stringify(config, null, 2)};\n</script>\n<script async src="${release.latest}${release.bundleFor(character)}"></script>`;
+export function snippet(release, config) {
+  return `<script>\nwindow.politePopConfig = ${JSON.stringify(config, null, 2)};\n</script>\n<script async src="${release.latest}polite-pop.min.js"></script>`;
 }
 
 export function parseFragment(text, name) {
@@ -91,7 +91,7 @@ const EXIT_INTENT = ['what', 'phones', 'instead', 'use'];
 const POPUPS_SEO = ['rule', 'notice', 'speed', 'checklist'];
 const PLATFORMS = ['writers', 'preview', 'embed', 'self-host'];
 const CHARACTER_DOCS = ['use', 'make', 'rules', 'contract'];
-const PRIVACY = ['library', 'site', 'configurator', 'wordpress', 'contact'];
+const PRIVACY = ['library', 'site', 'setup', 'wordpress', 'contact'];
 
 export function buildPages({ copy, facts = {}, providers, release, prompt, characters = [], changelog, license, compare = {}, today, parts }) {
   const t = key => copy.text(key);
@@ -136,9 +136,9 @@ export function buildPages({ copy, facts = {}, providers, release, prompt, chara
   });
 
   const platformCode = {
-    writers: `PolitePop({\n  signup: writer.signupAddress,\n  frequency: { key: 'politepop-' + writer.id },\n});`,
-    preview: `PolitePop({ ...writer.config, frequency: false });\nPolitePop.show();`,
-    embed: `<iframe id='polite-pop-settings' title='Polite Pop settings'></iframe>\n<script>\nconst frame = document.getElementById('polite-pop-settings');\nconst bytes = new TextEncoder().encode(JSON.stringify(writer.politePopConfig || {}));\nconst hash = btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');\nframe.src = 'https://politepop.com/configurator/?embed=1&origin=' + encodeURIComponent(location.origin) + '#c=' + hash;\nwindow.addEventListener('message', event => {\n  if (event.origin !== 'https://politepop.com' || event.source !== frame.contentWindow) return;\n  if (event.data?.type !== 'politepop:config' || !event.data.changed) return;\n  saveWriterConfig(event.data.config);\n});\n</script>`,
+    writers: `PolitePop({\n  signup: writer.signupAddress,\n  storageKey: 'politepop-' + writer.id,\n});`,
+    preview: `PolitePop({ ...writer.config, waitDays: false });\nPolitePop.show();`,
+    embed: `<iframe id='polite-pop-settings' title='Polite Pop settings'></iframe>\n<script>\nconst frame = document.getElementById('polite-pop-settings');\nconst bytes = new TextEncoder().encode(JSON.stringify(writer.politePopConfig || {}));\nconst hash = btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');\nframe.src = 'https://politepop.com/setup/?embed=1&origin=' + encodeURIComponent(location.origin) + '#c=' + hash;\nwindow.addEventListener('message', event => {\n  if (event.origin !== 'https://politepop.com' || event.source !== frame.contentWindow) return;\n  if (event.data?.type !== 'politepop:changed') return;\n  saveWriterConfig(event.data.config);\n});\n</script>`,
   };
   pages.push({
     ...base('/docs/platforms/', 'docs.platforms'),
@@ -146,7 +146,7 @@ export function buildPages({ copy, facts = {}, providers, release, prompt, chara
   });
   pages.push({
     ...base('/docs/platforms/demo/', 'docs.platforms-demo', { kind: 'page', noindex: true, crumbs: [{ name: 'Docs', path: '/docs/' }, { name: 'Platforms', path: '/docs/platforms/' }] }),
-    body: `<iframe class="embed-demo" src="/configurator/?embed=1" title="${escape(t('docs.platforms-demo.frame'))}" data-embed></iframe>\n<h2>${p('docs.platforms-demo.received')}</h2>\n<pre><code data-received></code></pre>`,
+    body: `<iframe class="embed-demo" src="/setup/?embed=1" title="${escape(t('docs.platforms-demo.frame'))}" data-embed></iframe>\n<h2>${p('docs.platforms-demo.received')}</h2>\n<pre><code data-received></code></pre>`,
     scripts: ['/site/docs/platform-demo.js'],
   });
 
@@ -205,7 +205,7 @@ export function buildPages({ copy, facts = {}, providers, release, prompt, chara
     nav: nav(connectParent),
     body: [
       section('steps', p('docs.connect.any-form.steps.heading'), `${b('docs.connect.any-form.steps.text')}\n${code(snippet(release, { signup: formExample }))}`),
-      section('limits', p('docs.connect.any-form.limits.heading'), `${b('docs.connect.any-form.limits.text')}\n${code(snippet(release, { open: { element: { selector: '#subscribe', move: true } } }))}`),
+      section('limits', p('docs.connect.any-form.limits.heading'), `${b('docs.connect.any-form.limits.text')}\n${code(snippet(release, { open: { move: '#subscribe' } }))}`),
     ].join('\n'),
   });
   const webhookFields = [['email', 'docs.connect.webhook.field.email'], ['name', 'docs.connect.webhook.field.name'], ['consent', 'docs.connect.webhook.field.consent'], ['page', 'docs.connect.webhook.field.page']];

@@ -29,11 +29,11 @@ test('on politepop.com it loads PostHog once, from PostHog, keeping nothing in t
   assert.equal(win.localStorage.length, 0);
 });
 
-test('page addresses reach PostHog without the configurator setup after #', () => {
-  const event = SETTINGS.before_send({ event: '$pageview', properties: { $current_url: 'https://politepop.com/configurator/#c=eyJzaWdudXAiOiJ4In0', $session_entry_url: 'https://politepop.com/configurator/#c=x', $pathname: '/configurator/' } });
-  assert.equal(event.properties.$current_url, 'https://politepop.com/configurator/');
-  assert.equal(event.properties.$session_entry_url, 'https://politepop.com/configurator/');
-  assert.equal(event.properties.$pathname, '/configurator/');
+test('page addresses reach PostHog without the Setup config after #', () => {
+  const event = SETTINGS.before_send({ event: '$pageview', properties: { $current_url: 'https://politepop.com/setup/#c=eyJzaWdudXAiOiJ4In0', $session_entry_url: 'https://politepop.com/setup/#c=x', $pathname: '/setup/' } });
+  assert.equal(event.properties.$current_url, 'https://politepop.com/setup/');
+  assert.equal(event.properties.$session_entry_url, 'https://politepop.com/setup/');
+  assert.equal(event.properties.$pathname, '/setup/');
 });
 
 test('without a real project key nothing loads', () => {
@@ -45,10 +45,10 @@ test('without a real project key nothing loads', () => {
   }
 });
 
-test('the configurator in embed mode, a framed page, other hosts and readers who opt out are never measured', () => {
+test('Setup in embed mode, a framed page, other hosts and readers who opt out are never measured', () => {
   const cases = [
-    ['https://politepop.com/configurator/?embed=1&origin=https%3A%2F%2Fapp.example.com', () => {}],
-    ['https://politepop.com/configurator/', win => Object.defineProperty(win, 'parent', { get: () => ({}), configurable: true })],
+    ['https://politepop.com/setup/?embed=1&origin=https%3A%2F%2Fapp.example.com', () => {}],
+    ['https://politepop.com/setup/', win => Object.defineProperty(win, 'parent', { get: () => ({}), configurable: true })],
     ['https://cdn.politepop.com/docs/', () => {}],
     ['https://abc.polite-pop.pages.dev/', () => {}],
     ['http://localhost:8000/', () => {}],
@@ -61,7 +61,7 @@ test('the configurator in embed mode, a framed page, other hosts and readers who
     assert.equal(startAnalytics(win, { key: KEY }), false, url);
     assert.deepEqual(loaded(win), [], url);
   }
-  assert.equal(shouldMeasure(open('https://politepop.com/configurator/'), KEY), true, 'the same page on its own is measured');
+  assert.equal(shouldMeasure(open('https://politepop.com/setup/'), KEY), true, 'the same page on its own is measured');
 });
 
 test('every page a person opens loads the analytics script once, and the sandboxed frames never do', () => {
@@ -71,5 +71,5 @@ test('every page a person opens loads the analytics script once, and the sandbox
   assert.ok(files.length >= 30, String(files.length));
   const count = file => (readFileSync(join(root, file), 'utf8').match(TAG) || []).length;
   for (const file of files) assert.equal(count(file), 1, file);
-  for (const file of ['configurator/preview.html', 'configurator/import-v1.html']) assert.equal(count(file), 0, file);
+  for (const file of ['setup/preview.html', 'setup/import-v1.html']) assert.equal(count(file), 0, file);
 });

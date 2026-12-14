@@ -1,10 +1,7 @@
 /*! Polite Pop v2.0.0 | MIT | https://politepop.com */
 (() => {
-  var __defProp = Object.defineProperty;
-  var __export = (target, all2) => {
-    for (var name in all2)
-      __defProp(target, name, { get: all2[name], enumerable: true });
-  };
+  // <define:__POLITE_POP_CHARACTERS__>
+  var define_POLITE_POP_CHARACTERS_default = {};
 
   // src/core/attention.js
   var ATTENTION = {
@@ -152,42 +149,30 @@
   // src/core/frequency.js
   var DAY = 864e5;
   var V1_KEY = "POLITE_POP_LAST_SEEN_DATE";
-  var FREQUENCY = {
-    afterShown: 3,
-    afterDismissed: 14,
-    afterOpened: 60,
-    afterSignup: "never",
-    perPage: 1,
-    key: "politepop",
-    subscriberParams: ["ck_subscriber_id", "mc_eid"]
-  };
-  var EVENTS = ["shown", "dismissed", "opened", "signedUp"];
-  var RULE = { shown: "afterShown", dismissed: "afterDismissed", opened: "afterOpened", signedUp: "afterSignup" };
-  function fromNewsletter(search, params) {
+  var OUTCOMES = ["shown", "dismissed", "opened", "signedUp"];
+  function fromNewsletter(search, marks) {
     const query = new URLSearchParams(search);
-    return params.some((param) => {
-      const [name, value] = param.split("=");
+    return marks.some((mark) => {
+      const [name, value] = mark.split("=");
       return query.has(name) && (value === void 0 || query.get(name) === value);
     });
   }
-  function createFrequency({ storage = null, now = Date.now, rules = {}, search = "" } = {}) {
-    const r = { ...FREQUENCY, ...rules };
-    const legacy = r.key === FREQUENCY.key;
+  function createFrequency({ storage = null, now = Date.now, waitDays = {}, key = "politepop", marks = [], search = "" } = {}) {
+    const legacy = key === "politepop";
     let memory = {};
-    let shownThisPage = 0;
     const read = () => {
       let saved = {};
       try {
-        saved = JSON.parse(storage?.getItem(r.key) || "null") || {};
+        saved = JSON.parse(storage?.getItem(key) || "null") || {};
         const v1 = legacy ? Number(storage?.getItem(V1_KEY)) || 0 : 0;
         if (v1 > (saved.shown || 0)) saved.shown = v1;
         const t = now();
-        const future = EVENTS.filter((event4) => saved[event4] > t);
+        const future = OUTCOMES.filter((outcome) => saved[outcome] > t);
         if (future.length) {
-          future.forEach((event4) => {
-            saved[event4] = t;
+          future.forEach((outcome) => {
+            saved[outcome] = t;
           });
-          storage?.setItem(r.key, JSON.stringify(saved));
+          storage?.setItem(key, JSON.stringify(saved));
         }
       } catch {
       }
@@ -196,39 +181,31 @@
     const write = (patch) => {
       memory = { ...memory, ...patch };
       try {
-        storage?.setItem(r.key, JSON.stringify({ ...read(), ...patch }));
+        storage?.setItem(key, JSON.stringify({ ...read(), ...patch }));
         if (patch.shown && legacy) storage?.setItem(V1_KEY, String(patch.shown));
       } catch {
       }
     };
     const waitMs = (at, days) => {
-      if (!at) return 0;
+      if (!at || !days) return 0;
       if (days === "never") return Infinity;
-      const t = now();
-      return Math.max(0, at + days * DAY - t);
+      return Math.max(0, at + days * DAY - now());
     };
-    if (fromNewsletter(search, r.subscriberParams)) write({ signedUp: now() });
+    if (fromNewsletter(search, marks)) write({ signedUp: now() });
     return {
       check() {
-        if (shownThisPage >= r.perPage) return { ok: false, reason: "shown on this page", waitMs: Infinity };
         const saved = read();
-        const waits = EVENTS.map((event4) => [event4, waitMs(saved[event4], r[RULE[event4]])]);
-        const [reason, wait2] = waits.sort((a, b) => b[1] - a[1])[0];
+        const [reason, wait2] = OUTCOMES.map((outcome) => [outcome, waitMs(saved[outcome], waitDays[outcome])]).sort((a, b) => b[1] - a[1])[0];
         return wait2 > 0 ? { ok: false, reason, waitMs: wait2 } : { ok: true };
       },
-      record(event4) {
-        if (!EVENTS.includes(event4)) throw new TypeError(`Polite Pop: unknown frequency event "${event4}"`);
-        if (event4 === "shown") shownThisPage++;
-        write({ [event4]: now() });
-      },
-      newPage() {
-        shownThisPage = 0;
+      record(outcome) {
+        if (!OUTCOMES.includes(outcome)) throw new TypeError(`Polite Pop: record() takes ${OUTCOMES.join(", ")}, got "${outcome}"`);
+        write({ [outcome]: now() });
       },
       reset() {
         memory = {};
-        shownThisPage = 0;
         try {
-          storage?.removeItem(r.key);
+          storage?.removeItem(key);
           if (legacy) storage?.removeItem(V1_KEY);
         } catch {
         }
@@ -285,48 +262,69 @@
   }
 
   // src/core/config.js
+  var WAIT_DAYS = { shown: 3, dismissed: 14, opened: 60, signedUp: "never" };
   var DEFAULTS = {
     content: "auto",
     character: "wave",
     colors: "auto",
     quietWhile: "",
     pages: { include: ["/**"], exclude: [] },
-    phone: { below: 640, enabled: true },
+    phones: true,
+    phoneWidth: 640,
     signup: null,
     credit: true,
+    waitDays: WAIT_DAYS,
+    storageKey: "politepop",
+    subscriberMarks: ["ck_subscriber_id", "mc_eid"],
     debug: false
   };
-  var SINGLE_ASK_KEYS = ["text", "html", "yes", "no", "when", "open"];
-  var DEFAULT_WHEN = { reading: {} };
-  function shortcutAsk(input) {
-    const notice2 = {};
-    for (const key of ["text", "html", "yes", "no"]) if (key in input) notice2[key] = input[key];
-    return { id: "reading", when: input.when, show: { notice: notice2 }, open: input.open };
+  var MAIN = "main";
+  var ASK_KEYS = ["text", "html", "yes", "no", "notice", "when", "show", "open"];
+  var KNOWN = /* @__PURE__ */ new Set([...Object.keys(DEFAULTS), ...ASK_KEYS, "asks", "_attention"]);
+  var V1 = /^(?:politePop|exitIntent|modal|mobile|signupForm|newEmailSignup|daysToWait|loadWhen|disableOnMobile|minScreen|minScroll|useLocalUrls|staticRenderMode|render[A-Z]|loadFullStats|fullStats|styles$)/;
+  var isObject = (value) => value !== null && typeof value === "object" && !Array.isArray(value);
+  function problems(input) {
+    if (!isObject(input)) return [];
+    const found = [];
+    for (const key of Object.keys(input)) {
+      if (KNOWN.has(key)) continue;
+      found.push(V1.test(key) ? `"${key}" is a Polite Pop 1 setting: bring a 1.x setup over at https://politepop.com/setup/` : `unknown setting "${key}"`);
+    }
+    if ("asks" in input && !isObject(input.asks)) found.push('asks must be an object of named asks, like { exit: { when: "leaving" } }');
+    else for (const [id, ask] of Object.entries(input.asks || {})) {
+      if (ask === false && id === MAIN) continue;
+      if (!isObject(ask)) found.push(`asks.${id} must be an object`);
+      else for (const key of Object.keys(ask)) if (!ASK_KEYS.includes(key)) found.push(`unknown setting "asks.${id}.${key}"`);
+    }
+    return found;
+  }
+  function words(top, entry) {
+    const own = "text" in entry || "html" in entry ? entry : top;
+    const out = {};
+    for (const key of ["text", "html"]) if (own[key] !== void 0) out[key] = own[key];
+    for (const key of ["yes", "no"]) if ((entry[key] ?? top[key]) !== void 0) out[key] = entry[key] ?? top[key];
+    return out;
+  }
+  function makeAsk(id, top, entry, signup) {
+    const open = entry.open !== void 0 ? entry.open : top.open;
+    return {
+      id,
+      when: entry.when ?? top.when ?? "reading",
+      show: entry.show ?? top.show ?? "notice",
+      open: open === void 0 ? signup ? "signup" : null : open || null,
+      notice: { ...top.notice, ...entry.notice, ...words(top, entry) }
+    };
   }
   function normalize(input = {}) {
-    if (input === null || typeof input !== "object" || Array.isArray(input)) {
-      throw new TypeError("Polite Pop: PolitePop() takes one config object");
-    }
+    if (!isObject(input)) throw new TypeError("Polite Pop: PolitePop() takes one config object");
     const config = { ...DEFAULTS, ...input };
     config.pages = { ...DEFAULTS.pages, ...input.pages };
-    config.phone = { ...DEFAULTS.phone, ...input.phone };
-    config.frequency = input.frequency === false ? false : { ...FREQUENCY, ...input.frequency };
-    if (typeof config.signup === "string") config.signup = { action: config.signup };
-    const single = SINGLE_ASK_KEYS.some((key) => key in input);
-    const asks = input.asks || [single ? shortcutAsk(input) : {}];
-    const ids = /* @__PURE__ */ new Set();
-    config.asks = asks.map((ask, i) => {
-      let id = ask.id || (i === 0 ? "reading" : `ask-${i + 1}`);
-      while (ids.has(id)) id = `${id}-${i + 1}`;
-      ids.add(id);
-      return {
-        id,
-        when: ask.when ?? DEFAULT_WHEN,
-        show: ask.show ?? { notice: {} },
-        open: ask.open === void 0 ? config.signup ? "signup" : null : ask.open
-      };
-    });
-    for (const key of SINGLE_ASK_KEYS) delete config[key];
+    config.waitDays = input.waitDays === false ? false : { ...WAIT_DAYS, ...input.waitDays };
+    if (typeof config.signup === "string") config.signup = { form: config.signup };
+    const named = isObject(input.asks) ? input.asks : {};
+    const entries = [[MAIN, isObject(named[MAIN]) ? named[MAIN] : {}], ...Object.entries(named).filter(([id, ask]) => id !== MAIN && isObject(ask))];
+    config.asks = entries.filter(([id]) => !(id === MAIN && named[MAIN] === false)).map(([id, entry]) => makeAsk(id, input, entry, config.signup));
+    for (const key of ASK_KEYS) delete config[key];
     return config;
   }
 
@@ -345,7 +343,7 @@
     const hit = (globs) => globs.some((glob) => globToRegExp(glob).test(trim(path)));
     return hit(include) && !hit(exclude);
   }
-  var isPhone = (win, phone) => win.innerWidth < phone.below;
+  var isPhone = (win, width) => win.innerWidth < width;
 
   // src/core/colors.js
   var OFF_WHITE = [246, 247, 249];
@@ -385,23 +383,23 @@
   function readColors(win, given = "auto") {
     const doc = win.document;
     const style = (el2) => el2 ? win.getComputedStyle(el2) : null;
-    const paper = toRgb(win, style(doc.body)?.backgroundColor) || toRgb(win, style(doc.documentElement)?.backgroundColor) || OFF_WHITE;
-    const scheme = luminance(paper) < 0.18 ? "dark" : "light";
-    const text = toRgb(win, style(doc.body)?.color);
-    const ink = text && contrast(text, paper) >= 4.5 ? text : scheme === "dark" ? OFF_WHITE : OFF_BLACK;
+    const page = toRgb(win, style(doc.body)?.backgroundColor) || toRgb(win, style(doc.documentElement)?.backgroundColor) || OFF_WHITE;
+    const scheme = luminance(page) < 0.18 ? "dark" : "light";
+    const body = toRgb(win, style(doc.body)?.color);
+    const text = body && contrast(body, page) >= 4.5 ? body : scheme === "dark" ? OFF_WHITE : OFF_BLACK;
     const auto = {
-      ink: hex(ink),
-      paper: hex(paper),
-      card: hex(mix(paper, ink, scheme === "dark" ? 0.08 : 0.035)),
-      line: hex(mix(paper, ink, 0.22)),
-      accent: hex(ink),
-      onAccent: hex(paper),
+      text: hex(text),
+      page: hex(page),
+      card: hex(mix(page, text, scheme === "dark" ? 0.08 : 0.035)),
+      border: hex(mix(page, text, 0.22)),
+      button: hex(text),
+      buttonText: hex(page),
       scheme
     };
     if (given === "auto" || !given) return auto;
     const colors = { ...auto, ...given };
-    const accent = parseHex(colors.accent);
-    if (accent && !given.onAccent) colors.onAccent = hex(contrast(accent, OFF_WHITE) >= contrast(accent, OFF_BLACK) ? OFF_WHITE : OFF_BLACK);
+    const button = parseHex(colors.button);
+    if (button && !given.buttonText) colors.buttonText = hex(contrast(button, OFF_WHITE) >= contrast(button, OFF_BLACK) ? OFF_WHITE : OFF_BLACK);
     return colors;
   }
   function parseHex(value) {
@@ -410,10 +408,12 @@
   }
 
   // src/core/runner.js
-  var RECORD = { signedUp: "signedUp", opened: "opened", cancelled: "dismissed" };
+  var RECORDED = ["signedUp", "opened", "dismissed"];
   function createRunner({ config, registry, frequency, events, ctx, onShown = () => {
   } }) {
     let current = null;
+    let destroyed = false;
+    let shownHere = false;
     const fail = (where, error) => events.emit("error", { where, message: error.message });
     const build = (kind, spec, extra) => {
       const { name, options } = parsePlug(spec);
@@ -425,19 +425,19 @@
     const asks = [];
     for (const ask of config.asks) {
       try {
-        asks.push({ ...ask, trigger: makeTrigger(ask.when), state: "waiting", politeSent: false, result: null });
+        asks.push({ ...ask, trigger: makeTrigger(ask.when), status: "waiting", politeSent: false, result: null });
       } catch (error) {
         fail(`ask ${ask.id}`, error);
       }
     }
     function tick(attention) {
       for (const ask of asks) {
-        if (ask.state !== "waiting") continue;
+        if (ask.status !== "waiting") continue;
         let result;
         try {
           result = ask.trigger.evaluate(attention);
         } catch (error) {
-          ask.state = "failed";
+          ask.status = "failed";
           fail(`trigger ${ask.id}`, error);
           continue;
         }
@@ -453,86 +453,83 @@
     async function show(askId, { force = false } = {}) {
       const ask = askId ? asks.find((a) => a.id === askId) : asks[0];
       if (!ask || current) return false;
-      if (!force && !frequency.check().ok) return false;
+      if (!force && (shownHere || !frequency.check().ok)) return false;
       const run2 = { ask, target: null, action: null, ended: false, opening: false, hideFns: [] };
+      current = run2;
+      shownHere = true;
       try {
-        run2.action = ask.open ? build("action", ask.open, { askId: ask.id, onHide: (fn) => run2.hideFns.push(fn), react: (kind) => run2.target?.react?.(kind), record: (what) => frequency.record(what) }) : null;
-        run2.target = build("target", ask.show, {
+        const character = await ctx.characterReady;
+        if (destroyed) {
+          current = null;
+          return false;
+        }
+        run2.action = ask.open ? build("action", ask.open, { askId: ask.id, onHide: (fn) => run2.hideFns.push(fn), react: (moment) => run2.target?.react?.(moment), record: (outcome) => frequency.record(outcome) }) : null;
+        const target = parsePlug(ask.show);
+        run2.target = build("target", target.name === "notice" ? { notice: { ...ask.notice, ...target.options } } : ask.show, {
           askId: ask.id,
+          character,
           hasAction: Boolean(run2.action),
           yesHref: run2.action?.href,
           newTab: run2.action?.newTab
         });
       } catch (error) {
-        ask.state = "failed";
+        current = null;
+        ask.status = "failed";
         fail(`ask ${ask.id}`, error);
         return false;
       }
-      current = run2;
-      ask.state = "shown";
+      ask.status = "shown";
       frequency.record("shown");
       run2.target.onYes(() => yes(run2));
       run2.target.onNo((how) => finish(run2, "dismissed", how));
-      run2.target.onRest?.(() => finish(run2, null, "rest"));
+      run2.target.onRest?.(() => finish(run2, "ignored", "ignored"));
       onShown();
       await run2.target.show();
-      events.emit("show", { askId: ask.id, target: parsePlug(ask.show).name });
+      events.emit("shown", { askId: ask.id, show: parsePlug(ask.show).name });
       return true;
     }
     async function yes(run2) {
       if (run2.ended || run2.opening || !run2.action) return;
       run2.opening = true;
       const name = parsePlug(run2.ask.open).name;
-      events.emit("open", { askId: run2.ask.id, action: name });
+      events.emit("yes", { askId: run2.ask.id, open: name });
       let outcome;
       try {
         outcome = await run2.action.run({ slot: run2.target.slot?.(), askId: run2.ask.id });
       } catch (error) {
-        fail(`action ${name}`, error);
-        outcome = "cancelled";
+        fail(`open ${name}`, error);
+        outcome = "dismissed";
       }
       if (outcome === "signedUp") {
         frequency.record("signedUp");
         await run2.target.react?.("success");
       }
-      await finish(run2, RECORD[outcome] || null, outcome === "cancelled" ? "cancelled" : "done");
+      await finish(run2, RECORDED.includes(outcome) ? outcome : null, outcome === "dismissed" ? "cancelled" : "done");
     }
-    async function finish(run2, record, how) {
+    async function finish(run2, outcome, how) {
       if (run2.ended) return;
       run2.ended = true;
-      if (record) frequency.record(record);
-      if (record === "dismissed" || how === "rest") events.emit("dismiss", { askId: run2.ask.id, how });
+      if (outcome && outcome !== "ignored") frequency.record(outcome);
+      if (outcome === "dismissed" || outcome === "ignored") events.emit("dismissed", { askId: run2.ask.id, how });
       run2.hideFns.forEach((fn) => fn());
       await run2.target.hide(how);
       if (current === run2) current = null;
-      events.emit("hide", { askId: run2.ask.id, how });
+      events.emit("hidden", { askId: run2.ask.id, how });
     }
     return {
       tick,
       show,
-      hide: () => current ? finish(current, null, "api") : Promise.resolve(),
-      state: () => Object.fromEntries(asks.map((ask) => [ask.id, { state: ask.state, ...ask.result || { parts: [], earned: false, polite: false } }])),
+      hide: () => current?.target ? finish(current, null, "api") : Promise.resolve(),
+      state: () => Object.fromEntries(asks.map((ask) => [ask.id, { status: ask.status, ...ask.result || { parts: [], earned: false, polite: false } }])),
       destroy() {
+        destroyed = true;
         asks.forEach((ask) => ask.trigger.stop?.());
-        if (current) finish(current, null, "destroy");
+        if (current?.target) finish(current, null, "destroy");
       }
     };
   }
 
   // src/triggers/index.js
-  var triggers_exports = {};
-  __export(triggers_exports, {
-    LEAVING: () => LEAVING,
-    REACHED: () => REACHED,
-    READING: () => READING,
-    all: () => all,
-    any: () => any,
-    event: () => event,
-    leaving: () => leaving,
-    part: () => part,
-    reached: () => reached,
-    reading: () => reading
-  });
   var READING = { seconds: 20, read: 50, depth: 0 };
   var LEAVING = { seconds: 10 };
   var REACHED = { selector: "", visible: 0.5, seconds: 0 };
@@ -655,7 +652,7 @@
   float: none !important;
   z-index: 2147483647 !important;
   font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif !important;
-  color: var(--pp-ink) !important;
+  color: var(--pp-text) !important;
   direction: ltr !important;
   text-align: left !important;
 }
@@ -669,8 +666,8 @@
   max-width: 100%;
   padding: 14px 40px 14px 16px;
   background: var(--pp-card);
-  color: var(--pp-ink);
-  border: 1px solid var(--pp-line);
+  color: var(--pp-text);
+  border: 1px solid var(--pp-border);
   border-radius: 4px;
   box-shadow: 0 6px 24px rgb(11 12 19 / 0.12);
   transform: translateY(calc(100% + 160px));
@@ -696,8 +693,8 @@
   cursor: pointer;
   text-decoration: none;
 }
-.yes { background: var(--pp-accent); color: var(--pp-on-accent); border: 1px solid var(--pp-accent); }
-.no { background: transparent; color: var(--pp-ink); border: 1px solid var(--pp-line); }
+.yes { background: var(--pp-button); color: var(--pp-button-text); border: 1px solid var(--pp-button); }
+.no { background: transparent; color: var(--pp-text); border: 1px solid var(--pp-border); }
 .close {
   position: absolute;
   top: 6px;
@@ -716,12 +713,11 @@
 }
 :host([data-phone]) .close { top: 0; right: 0; width: 44px; height: 44px; }
 :host([data-phone]) .yes, :host([data-phone]) .no { min-height: 44px; }
-.yes:focus-visible, .no:focus-visible, .close:focus-visible, .peek:focus-visible { outline: 2px solid var(--pp-ink); outline-offset: 2px; }
+.yes:focus-visible, .no:focus-visible, .close:focus-visible, .peek:focus-visible { outline: 2px solid var(--pp-text); outline-offset: 2px; }
 .figure { position: absolute; z-index: 1; left: 12px; bottom: 100%; line-height: 0; pointer-events: none; }
 :host([data-side="right"]) .figure { left: auto; right: 12px; }
 :host([data-seat="beside"]:not([data-phone])) .figure { left: calc(100% + 8px); right: auto; bottom: 0; }
 :host([data-seat="beside"][data-side="right"]:not([data-phone])) .figure { left: auto; right: calc(100% + 8px); }
-:host([data-seat="walk"]:not([data-phone])) .figure { left: auto; right: 16px; }
 :host([data-seat="corner"]:not([data-phone])) .figure { left: auto; right: 44px; bottom: calc(100% - 4px); }
 :host([data-seat="corner"][data-side="right"]:not([data-phone])) .figure { left: 16px; right: auto; }
 :host([data-phone]) .figure { left: 10px; right: auto; bottom: 10px; max-width: 60px; }
@@ -743,6 +739,26 @@
   cursor: pointer;
 }
 :host([data-peek]) .close { top: auto; bottom: 100%; right: -14px; width: 24px; height: 24px; font-size: 14px; }
+.shelf{position:absolute;left:0;right:0;bottom:100%;pointer-events:none}
+.shelf .top,.shelf .front{position:absolute;left:0;right:0}
+:host([data-style="storybook"]) .shelf{left:-12px;right:-12px;height:32px}
+:host([data-style="storybook"]) .shelf .top{bottom:11px;height:21px;background:repeating-linear-gradient(90deg,transparent 0 30px,rgba(59,47,42,.35) 30px 31px,transparent 31px 74px),linear-gradient(#E7CCA2,#D8B585);clip-path:polygon(4% 0,96% 0,100% 100%,0 100%)}
+:host([data-style="storybook"]) .shelf .top::after{content:"";position:absolute;inset:0;clip-path:polygon(4% 0,96% 0,100% 100%,0 100%,0 calc(100% - 1.5px),calc(100% - 1.5px) calc(100% - 1.5px),calc(96% - 1px) 1.5px,calc(4% + 1px) 1.5px,1.5px calc(100% - 1.5px),0 calc(100% - 1.5px));background:#3B2F2A}
+:host([data-style="storybook"]) .shelf .front{bottom:0;height:12px;background:linear-gradient(#C29360,#B2834F);border:1.5px solid #3B2F2A;border-radius:3px}
+:host([data-style="storybook"]) .notice{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .3 0 0 0 0 .25 0 0 0 0.12 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E"),#FBF5E9;border:1.5px solid #3B2F2A;border-radius:6px;color:#3B2F2A;box-shadow:3px 4px 0 rgba(59,47,42,.18)}
+:host([data-style="storybook"]) .yes, :host([data-style="storybook"]) .no{border:1.5px solid #3B2F2A;border-radius:6px}
+:host([data-style="storybook"][data-scheme="dark"]) .notice{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .3 0 0 0 0 .25 0 0 0 0.2 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E"),#211D1A;color:#ECE3D6;border-color:#8A7860}
+:host([data-style="storybook"]) .shelf{left:-1.5px;right:-1.5px}
+:host([data-style="storybook"]) .shelf .front{border-radius:3px 3px 0 0}
+:host([data-style="storybook"]) .notice{border-radius:0 0 3px 3px;border-top-width:0;box-shadow:none}
+:host([data-style="storybook"]) .shelf .top{background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20100%20100%27%20preserveAspectRatio%3D%27none%27%3E%3Cline%20x1%3D%2712.5%27%20y1%3D%27100%27%20x2%3D%2715.50%27%20y2%3D%270%27%20stroke%3D%27rgba(59%2C47%2C42%2C.38)%27%20stroke-width%3D%271%27%20vector-effect%3D%27non-scaling-stroke%27%2F%3E%3Cline%20x1%3D%2727.5%27%20y1%3D%27100%27%20x2%3D%2729.30%27%20y2%3D%270%27%20stroke%3D%27rgba(59%2C47%2C42%2C.38)%27%20stroke-width%3D%271%27%20vector-effect%3D%27non-scaling-stroke%27%2F%3E%3Cline%20x1%3D%2742.5%27%20y1%3D%27100%27%20x2%3D%2743.10%27%20y2%3D%270%27%20stroke%3D%27rgba(59%2C47%2C42%2C.38)%27%20stroke-width%3D%271%27%20vector-effect%3D%27non-scaling-stroke%27%2F%3E%3Cline%20x1%3D%2757.5%27%20y1%3D%27100%27%20x2%3D%2756.90%27%20y2%3D%270%27%20stroke%3D%27rgba(59%2C47%2C42%2C.38)%27%20stroke-width%3D%271%27%20vector-effect%3D%27non-scaling-stroke%27%2F%3E%3Cline%20x1%3D%2772.5%27%20y1%3D%27100%27%20x2%3D%2770.70%27%20y2%3D%270%27%20stroke%3D%27rgba(59%2C47%2C42%2C.38)%27%20stroke-width%3D%271%27%20vector-effect%3D%27non-scaling-stroke%27%2F%3E%3Cline%20x1%3D%2787.5%27%20y1%3D%27100%27%20x2%3D%2784.50%27%20y2%3D%270%27%20stroke%3D%27rgba(59%2C47%2C42%2C.38)%27%20stroke-width%3D%271%27%20vector-effect%3D%27non-scaling-stroke%27%2F%3E%3C%2Fsvg%3E"),linear-gradient(#E7CCA2,#D8B585)}
+:host([data-style="storybook"][data-scheme="dark"]) .shelf .top{background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20100%20100%27%20preserveAspectRatio%3D%27none%27%3E%3Cline%20x1%3D%2712.5%27%20y1%3D%27100%27%20x2%3D%2715.50%27%20y2%3D%270%27%20stroke%3D%27rgba(236%2C222%2C198%2C.16)%27%20stroke-width%3D%271%27%20vector-effect%3D%27non-scaling-stroke%27%2F%3E%3Cline%20x1%3D%2727.5%27%20y1%3D%27100%27%20x2%3D%2729.30%27%20y2%3D%270%27%20stroke%3D%27rgba(236%2C222%2C198%2C.16)%27%20stroke-width%3D%271%27%20vector-effect%3D%27non-scaling-stroke%27%2F%3E%3Cline%20x1%3D%2742.5%27%20y1%3D%27100%27%20x2%3D%2743.10%27%20y2%3D%270%27%20stroke%3D%27rgba(236%2C222%2C198%2C.16)%27%20stroke-width%3D%271%27%20vector-effect%3D%27non-scaling-stroke%27%2F%3E%3Cline%20x1%3D%2757.5%27%20y1%3D%27100%27%20x2%3D%2756.90%27%20y2%3D%270%27%20stroke%3D%27rgba(236%2C222%2C198%2C.16)%27%20stroke-width%3D%271%27%20vector-effect%3D%27non-scaling-stroke%27%2F%3E%3Cline%20x1%3D%2772.5%27%20y1%3D%27100%27%20x2%3D%2770.70%27%20y2%3D%270%27%20stroke%3D%27rgba(236%2C222%2C198%2C.16)%27%20stroke-width%3D%271%27%20vector-effect%3D%27non-scaling-stroke%27%2F%3E%3Cline%20x1%3D%2787.5%27%20y1%3D%27100%27%20x2%3D%2784.50%27%20y2%3D%270%27%20stroke%3D%27rgba(236%2C222%2C198%2C.16)%27%20stroke-width%3D%271%27%20vector-effect%3D%27non-scaling-stroke%27%2F%3E%3C%2Fsvg%3E"),linear-gradient(#45352A,#3A2D22)}
+:host([data-style="storybook"][data-scheme="dark"]) .shelf .top::after{background:#8A7860}
+:host([data-style="storybook"][data-scheme="dark"]) .shelf .front{background:linear-gradient(#33271D,#2B2119);border-color:#8A7860}
+:host([data-style="storybook"][data-scheme="dark"]) .notice{background-color:#211D1A;border-color:#8A7860;color:#ECE3D6}
+:host([data-style="storybook"][data-scheme="dark"]) .yes, :host([data-style="storybook"][data-scheme="dark"]) .no{border-color:#8A7860}
+:host([data-style="storybook"]) .figure{bottom:calc(100% + 20px)}
+:host([data-seat="walk"]:not([data-phone])) .figure{left:0;right:auto}
 `;
 
   // src/core/sanitize.js
@@ -798,8 +814,10 @@
     peek: false,
     restAfter: 9,
     leaveAfter: 45,
-    figureHeight: 80
+    characterHeight: 80,
+    style: "card"
   };
+  var FLOOR = { card: 0, storybook: 20 };
   var sheets = /* @__PURE__ */ new WeakMap();
   function sheetFor(win) {
     if (!sheets.has(win)) {
@@ -815,10 +833,10 @@
       if (value === false || value == null) continue;
       node.setAttribute(name, value === true ? "" : value);
     }
-    node.append(...children);
+    node.append(...children.filter((child) => child !== null && child !== ""));
     return node;
   }
-  var COLOR_PROPS = { ink: "--pp-ink", paper: "--pp-paper", card: "--pp-card", line: "--pp-line", accent: "--pp-accent", onAccent: "--pp-on-accent" };
+  var COLOR_PROPS = { text: "--pp-text", page: "--pp-page", card: "--pp-card", border: "--pp-border", button: "--pp-button", buttonText: "--pp-button-text" };
   function applyColors(host, colors) {
     for (const [key, prop] of Object.entries(COLOR_PROPS)) if (colors[key]) host.style.setProperty(prop, colors[key]);
   }
@@ -827,20 +845,23 @@
   }), wait(win, ms)]);
   function notice(options = {}, ctx) {
     const o = { ...NOTICE, ...options };
+    const style = o.style === "storybook" ? "storybook" : "card";
     const { doc, win } = ctx;
     const phone = ctx.isPhone();
     const reduced = ctx.reducedMotion;
     const handlers = { yes: [], no: [], rest: [] };
     const timers = /* @__PURE__ */ new Set();
     let character = null;
+    const play = (moment) => character?.play(moment);
     let attended = false;
     let resting = false;
     let shown = false;
     let held = false;
-    const host = make(doc, "polite-pop", { "data-side": o.side === "right" ? "right" : "left", "data-phone": phone, "data-peek": o.peek && Boolean(ctx.character), "data-seat": ctx.character?.seat });
+    const colors = ctx.colors;
+    const host = make(doc, "polite-pop", { "data-side": o.side === "right" ? "right" : "left", "data-phone": phone, "data-peek": o.peek && Boolean(ctx.character), "data-seat": ctx.character?.seat, "data-style": style, "data-scheme": colors.scheme });
     const root = host.attachShadow({ mode: "open" });
     root.adoptedStyleSheets = [sheetFor(win)];
-    applyColors(host, ctx.colors);
+    applyColors(host, colors);
     const text = make(doc, "div", { class: "text", dir: "auto" });
     if (o.html) text.append(sanitize(doc, o.html));
     else text.append(make(doc, "p", {}, String(o.text)));
@@ -854,10 +875,12 @@
     const figure = make(doc, "div", { class: "figure", "aria-hidden": "true" });
     const close = make(doc, "button", { class: "close", type: "button", "aria-label": "Close" }, "\xD7");
     const peek = make(doc, "button", { class: "peek", type: "button", "aria-label": `Open: ${o.label}` });
+    const shelf = style === "storybook" ? make(doc, "div", { class: "shelf", "aria-hidden": "true" }, make(doc, "div", { class: "top" }), make(doc, "div", { class: "front" })) : "";
     const card = make(
       doc,
       "div",
       { class: "notice", role: "dialog", "aria-modal": "false", "aria-label": o.label },
+      shelf,
       figure,
       peek,
       make(doc, "div", { class: "body" }, text, actions, slot),
@@ -881,16 +904,16 @@
       if (!o.restAfter || held) return;
       later(o.restAfter, () => {
         resting = true;
-        character?.rest?.();
+        play("rest");
         if (o.leaveAfter) later(o.leaveAfter, () => handlers.rest.forEach((fn) => fn()));
       });
     };
     const attend = (on) => {
       if (on === attended) return;
       attended = on;
-      character?.attention?.(on);
       if (on) {
         clearTimers();
+        if (resting) play("wake");
         resting = false;
       } else if (shown) {
         armRest();
@@ -902,7 +925,7 @@
       if (button.classList.contains("yes")) {
         held = true;
         clearTimers();
-        character?.react?.("yes");
+        play("yes");
         handlers.yes.forEach((fn) => fn(event4));
       } else if (button.classList.contains("no")) {
         handlers.no.forEach((fn) => fn("no"));
@@ -911,7 +934,7 @@
       } else if (button === peek) {
         host.removeAttribute("data-peek");
         live.textContent = text.textContent;
-        character?.wave?.();
+        play("greet");
       }
     });
     card.addEventListener("pointerenter", () => attend(true));
@@ -927,9 +950,10 @@
     function mountCharacter() {
       const module = ctx.character;
       if (!module) return;
-      const height = phone ? 56 : o.figureHeight;
+      const height = phone ? 56 : o.characterHeight;
+      const width = Math.round(card.getBoundingClientRect().width) || 300;
       try {
-        character = module.mount(figure, { height, side: host.dataset.side, reducedMotion: reduced, colors: ctx.colors, phone });
+        character = module.mount(figure, { height, width, floor: FLOOR[style], side: host.dataset.side, phone, reducedMotion: reduced, colors });
       } catch (error) {
         ctx.emit("error", { where: `character ${module.id}`, message: error.message });
       }
@@ -950,22 +974,21 @@
         shown = true;
         if (!o.peek) live.textContent = text.textContent;
         await wait(win, reduced ? 0 : 240);
-        await settle(win, character?.enter?.(), 800);
-        character?.idle?.();
+        await settle(win, play("enter"), 800);
         armRest();
-        if (!reduced) later(0.6, () => character?.wave?.());
+        if (!reduced) later(0.6, () => play("greet"));
       },
       async hide() {
         doc.removeEventListener("keydown", onPageKey);
         clearTimers();
-        await settle(win, character?.exit?.(), 600);
+        await settle(win, play("exit"), 600);
         host.removeAttribute("data-in");
         await wait(win, reduced ? 0 : 240);
-        character?.destroy?.();
+        character?.destroy();
         host.remove();
       },
-      react(kind) {
-        return settle(win, character?.react?.(kind), 1500);
+      react(moment) {
+        return settle(win, play(moment), 1500);
       },
       slot: () => slot,
       isResting: () => resting,
@@ -976,8 +999,7 @@
   }
 
   // src/core/reveal.js
-  var REVEAL = { how: "auto", modal: true };
-  function reveal(el2, { how = REVEAL.how, modal = REVEAL.modal } = {}) {
+  function reveal(el2, { how = "auto", modal = true } = {}) {
     const kind = how !== "auto" ? how : el2.tagName === "DIALOG" ? "dialog" : el2.hasAttribute("popover") && typeof el2.showPopover === "function" ? "popover" : "hidden";
     if (kind === "dialog") {
       if (!el2.open) modal && typeof el2.showModal === "function" ? el2.showModal() : el2.show();
@@ -987,7 +1009,6 @@
       el2.hidden = false;
       el2.classList.add("polite-pop-shown");
     }
-    el2.dispatchEvent(new el2.ownerDocument.defaultView.CustomEvent("politepop:reveal", { bubbles: true }));
     return () => {
       if (kind === "dialog") el2.open && el2.close();
       else if (kind === "popover") el2.hidePopover();
@@ -1018,6 +1039,7 @@
         el2.addEventListener("click", onClick);
         if (el2.tagName === "DIALOG") el2.addEventListener("close", onClose);
         conceal = reveal(el2, o);
+        ctx.emit("revealed", { askId: ctx.askId, element: el2 });
       },
       async hide() {
         closing = true;
@@ -1029,9 +1051,11 @@
       onNo: (fn) => handlers.no.push(fn)
     };
   }
-  function event2() {
+  function event2(options = {}, ctx) {
+    const name = typeof options === "string" ? options : options.name;
     return {
       async show() {
+        if (name) ctx.doc.dispatchEvent(new ctx.win.CustomEvent(name, { detail: { askId: ctx.askId } }));
       },
       async hide() {
       },
@@ -1043,51 +1067,56 @@
   }
 
   // src/actions/index.js
-  var actions_exports = {};
-  __export(actions_exports, {
-    LINK: () => LINK,
-    callback: () => callback,
-    element: () => element2,
-    event: () => event3,
-    link: () => link
-  });
-  var LINK = { newTab: true };
   function link(options = {}) {
     const o = typeof options === "string" ? { url: options } : options;
     if (typeof o.url !== "string" || !o.url || !safeUrl(o.url)) throw new Error(`link needs an http, https, mailto or relative address, got ${JSON.stringify(o.url)}`);
+    return { href: o.url, newTab: o.newTab ?? true, run: async () => "opened" };
+  }
+  var selectorOf = (options) => typeof options === "string" ? { selector: options } : options;
+  function find(ctx, o) {
+    const el2 = o.selector ? ctx.doc.querySelector(o.selector) : null;
+    if (!el2) throw new Error(`no element matches "${o.selector}"`);
+    return el2;
+  }
+  function revealAction(options = {}, ctx) {
+    const o = selectorOf(options);
     return {
-      href: o.url,
-      newTab: o.newTab ?? LINK.newTab,
-      run: async () => "opened"
+      async run() {
+        const el2 = find(ctx, o);
+        reveal(el2, o);
+        ctx.emit("revealed", { askId: ctx.askId, element: el2 });
+        return "opened";
+      }
     };
   }
-  function element2(options = {}, ctx) {
-    const o = typeof options === "string" ? { selector: options } : options;
+  function click(options = {}, ctx) {
+    const o = selectorOf(options);
+    return {
+      async run() {
+        find(ctx, o).click();
+        return "opened";
+      }
+    };
+  }
+  function move(options = {}, ctx) {
+    const o = selectorOf(options);
     return {
       async run({ slot }) {
-        const el2 = ctx.doc.querySelector(o.selector);
-        if (!el2) throw new Error(`no element matches "${o.selector}"`);
-        if (o.click) {
-          el2.click();
-          return "opened";
-        }
-        if (o.move && slot) {
-          const marker = ctx.doc.createComment("polite-pop");
-          const wasHidden = el2.hidden;
-          el2.replaceWith(marker);
-          slot.append(el2);
-          el2.hidden = false;
-          return new Promise((resolve) => {
-            el2.addEventListener("submit", () => resolve("signedUp"), { once: true });
-            ctx.onHide(() => {
-              el2.hidden = wasHidden;
-              marker.replaceWith(el2);
-              resolve("opened");
-            });
+        const el2 = find(ctx, o);
+        if (!slot) return revealAction(o, ctx).run();
+        const marker = ctx.doc.createComment("polite-pop");
+        const wasHidden = el2.hidden;
+        el2.replaceWith(marker);
+        slot.append(el2);
+        el2.hidden = false;
+        return new Promise((resolve) => {
+          el2.addEventListener("submit", () => resolve("signedUp"), { once: true });
+          ctx.onHide(() => {
+            el2.hidden = wasHidden;
+            marker.replaceWith(el2);
+            resolve("opened");
           });
-        }
-        reveal(el2, o);
-        return "opened";
+        });
       }
     };
   }
@@ -1139,7 +1168,7 @@
     const consent = fields.find((f) => f.type === "checkbox");
     const known = [email, name, consent];
     return {
-      action: (attr(tag[0], "action") || "").replace(/&amp;/g, "&"),
+      url: (attr(tag[0], "action") || "").replace(/&amp;/g, "&"),
       method: (attr(tag[0], "method") || "post").toLowerCase(),
       emailField: email?.name,
       nameField: name?.name,
@@ -1168,16 +1197,16 @@
       }
     }
     const form = readForm(text);
-    if (form?.action && form.emailField) {
-      const found = { id: "form", name: "Your form", transport: "opaque", config: form };
+    if (form?.url && form.emailField) {
+      const found = { id: "any-form", name: "Your form", transport: "opaque", config: form };
       if (captcha) return { ...found, refused: "captcha" };
       if (form.required.length) return { ...found, refused: "fields" };
       return found;
     }
-    if (urls.length === 1 && urls[0].startsWith("https://") && !/<\w/.test(text)) return { id: "endpoint", name: "Your own endpoint", transport: "json", config: { action: urls[0] } };
+    if (urls.length === 1 && urls[0].startsWith("https://") && !/<\w/.test(text)) return { id: "endpoint", name: "Your own endpoint", transport: "json", config: { url: urls[0] } };
     return null;
   }
-  var ON_PAGE = "use the form on your page: open: { element: { selector, move: true } }";
+  var ON_PAGE = 'use the form on your page: open: { move: "#your-form" }';
   var REFUSED = {
     secret: "that looks like a secret API key: never put one in a page, use your form address",
     captcha: `this form has a captcha, so ${ON_PAGE}`,
@@ -1186,17 +1215,17 @@
   function resolveSignup(signup, providers) {
     let id = signup.provider;
     let config = signup;
-    if (id && signup.action) {
+    if (id && signup.form) {
       const named = providers.find((p) => p.id === id);
-      const text = String(signup.action);
+      const text = String(signup.form);
       const m = named?.match && [...urlsIn(text), text].map((u) => named.match(u, text)).find(Boolean);
       if (m) config = { ...signup, ...named.config(m, text) };
     }
     if (!id) {
-      const found = detect(providers, signup.action);
-      if (!found) throw new Error(`could not tell which newsletter provider ${JSON.stringify(String(signup.action ?? "").slice(0, 80))} belongs to: paste your signup form's address or embed code`);
+      const found = detect(providers, signup.form);
+      if (!found) throw new Error(`could not tell which newsletter provider ${JSON.stringify(String(signup.form ?? "").slice(0, 80))} belongs to: paste your signup form's address or embed code`);
       if (found.refused) throw new Error(REFUSED[found.refused]);
-      const shown = [[].concat(signup.fields || "email").includes("name") && found.config.nameField, signup.consent && found.config.consentField];
+      const shown = [signup.askName && found.config.nameField, signup.consent && found.config.consentField];
       if (found.config.needs?.some((field) => !shown.includes(field))) throw new Error(REFUSED.fields);
       id = found.id;
       config = { ...signup, ...found.config };
@@ -1262,10 +1291,10 @@
       name: "beehiiv",
       transport: "frame",
       match: (u, text = "") => /^https:\/\/((?:embeds|subscribe-forms)\.beehiiv\.com)\/([0-9a-f-]{36})/i.exec(u) || beehiivLoader(text),
-      config: (m) => ({ host: m[1].toLowerCase(), embedId: m[2] }),
+      config: (m) => ({ host: m[1].toLowerCase(), formId: m[2] }),
       build: (c) => {
-        if (!/^(?:embeds|subscribe-forms)\.beehiiv\.com$/i.test(String(c.host)) || !/^[0-9a-f-]{36}$/i.test(String(c.embedId))) throw new Error("not a beehiiv address");
-        return c.host === "embeds.beehiiv.com" ? { frame: `https://embeds.beehiiv.com/${c.embedId}?slim=true`, height: 52 } : { frame: `https://${c.host}/${c.embedId}`, height: 291 };
+        if (!/^(?:embeds|subscribe-forms)\.beehiiv\.com$/i.test(String(c.host)) || !/^[0-9a-f-]{36}$/i.test(String(c.formId))) throw new Error("not a beehiiv address");
+        return c.host === "embeds.beehiiv.com" ? { frame: `https://embeds.beehiiv.com/${c.formId}?slim=true`, height: 52 } : { frame: `https://${c.host}/${c.formId}`, height: 291 };
       },
       frameMessage({ type, payload } = {}) {
         const height = Math.round(Number.parseFloat(payload?.height));
@@ -1273,7 +1302,7 @@
         if (/^beehiiv:(?:styles|challenge)$/.test(type)) return height >= 40 && height <= 900 ? { height } : null;
         return /^beehiiv:(?:submitted|success-toast|redirect)$/.test(type) ? { done: true } : null;
       },
-      hosted: (c) => `https://${c.host}/${c.embedId}`
+      hosted: (c) => `https://${c.host}/${c.formId}`
     },
     {
       id: "mailchimp",
@@ -1285,19 +1314,19 @@
         const q = new URLSearchParams(m[2]);
         const gdpr = /name\s*=\s*["']gdpr\[(\d+)\]/.exec(text);
         const hidden = (readForm(text)?.hidden || []).filter(([key]) => !["u", "id", "f_id"].includes(key));
-        return { host: m[1], u: q.get("u"), id: q.get("id"), f_id: q.get("f_id") || void 0, gdpr: gdpr?.[1], hidden };
+        return { host: m[1], user: q.get("u"), list: q.get("id"), formId: q.get("f_id") || void 0, consentId: gdpr?.[1], hidden };
       },
       build(c, p) {
-        if (!/^[a-z0-9-]+(?:\.[a-z0-9-]+)*\.list-manage\.com$/i.test(String(c.host)) || !/^[\w-]+$/.test(String(c.u)) || !/^[\w-]+$/.test(String(c.id))) throw new Error("not a Mailchimp address");
+        if (!/^[a-z0-9-]+(?:\.[a-z0-9-]+)*\.list-manage\.com$/i.test(String(c.host)) || !/^[\w-]+$/.test(String(c.user)) || !/^[\w-]+$/.test(String(c.list))) throw new Error("not a Mailchimp address");
         const form = [
-          ["u", c.u],
-          ["id", c.id],
-          ["f_id", c.f_id],
+          ["u", c.user],
+          ["id", c.list],
+          ["f_id", c.formId],
           ...c.hidden || [],
           ["EMAIL", p.email],
           ["FNAME", p.name],
-          [`b_${c.u}_${c.id}`, ""],
-          c.gdpr && p.consent ? [`gdpr[${c.gdpr}]`, "Y"] : null
+          [`b_${c.user}_${c.list}`, ""],
+          c.consentId && p.consent ? [`gdpr[${c.consentId}]`, "Y"] : null
         ].filter(Boolean);
         return { url: `https://${c.host}/subscribe/post-json`, form, callbackParam: "c", fallback: { url: `https://${c.host}/subscribe/post`, form } };
       },
@@ -1306,7 +1335,7 @@
         if (/already subscribed/i.test(data?.msg)) return { ok: true, already: true };
         return { ok: false, message: plain(data?.msg) || void 0 };
       },
-      hosted: (c) => `https://${c.host}/subscribe?u=${encodeURIComponent(c.u)}&id=${encodeURIComponent(c.id)}`
+      hosted: (c) => `https://${c.host}/subscribe?u=${encodeURIComponent(c.user)}&id=${encodeURIComponent(c.list)}`
     },
     {
       id: "ghost",
@@ -1373,16 +1402,16 @@
       transport: "json",
       confirms: true,
       match: (u) => /^https:\/\/([a-z0-9-]+\.sibforms\.com)\/serve\/([A-Za-z0-9_+=-]+)/.exec(u),
-      config: (m) => ({ host: m[1], token: m[2] }),
+      config: (m) => ({ host: m[1], formId: m[2] }),
       build: (c, p) => {
-        if (!/^[a-z0-9-]+\.sibforms\.com$/i.test(String(c.host)) || !/^[A-Za-z0-9_+=-]+$/.test(String(c.token))) throw new Error("not a Brevo address");
+        if (!/^[a-z0-9-]+\.sibforms\.com$/i.test(String(c.host)) || !/^[A-Za-z0-9_+=-]+$/.test(String(c.formId))) throw new Error("not a Brevo address");
         return {
-          url: `https://${c.host}/serve/${c.token}?isAjax=1`,
+          url: `https://${c.host}/serve/${c.formId}?isAjax=1`,
           form: [["EMAIL", p.email], ["FIRSTNAME", p.name], ["email_address_check", ""], ["locale", "en"]]
         };
       },
       read: readOk,
-      hosted: (c) => `https://${c.host}/serve/${c.token}`
+      hosted: (c) => `https://${c.host}/serve/${c.formId}`
     },
     {
       id: "emailoctopus",
@@ -1407,14 +1436,14 @@
       transport: "json",
       confirms: true,
       match: (u) => /^https:\/\/sendfox\.com\/form\/([a-z0-9]+)\/([a-z0-9]+)/i.exec(u),
-      config: (m) => ({ a: m[1], b: m[2] }),
+      config: (m) => ({ account: m[1], formId: m[2] }),
       build: (c, p) => ({
-        url: `https://sendfox.com/form/${c.a}/${c.b}`,
+        url: `https://sendfox.com/form/${c.account}/${c.formId}`,
         headers: { "X-Requested-With": "XMLHttpRequest" },
         form: [["email", p.email], ["first_name", p.name], ["a_password", ""]]
       }),
       read: readOk,
-      hosted: (c) => `https://sendfox.com/form/${c.a}/${c.b}`
+      hosted: (c) => `https://sendfox.com/form/${c.account}/${c.formId}`
     },
     {
       id: "loops",
@@ -1454,22 +1483,22 @@
       name: "Webhook",
       transport: "opaque",
       match: (u) => /^https:\/\/(?:hooks\.zapier\.com\/hooks\/catch\/|hook\.[a-z0-9]+\.make\.com\/|[^/]+\/webhook(?:-test)?\/|eo[a-z0-9]+\.m\.pipedream\.net)/i.exec(u) && [u, u],
-      config: (m) => ({ action: m[1] }),
-      build: (c, p) => ({ url: c.action, form: personFields(p) })
+      config: (m) => ({ url: m[1] }),
+      build: (c, p) => ({ url: c.url, form: personFields(p) })
     },
     {
       id: "endpoint",
       name: "Your own endpoint",
       transport: "json",
-      build: (c, p) => c.format === "form" ? { url: c.action, form: personFields(p) } : { url: c.action, headers: { Accept: "application/json" }, json: Object.fromEntries(personFields(p).filter(([, v]) => v != null)) },
+      build: (c, p) => c.format === "form" ? { url: c.url, form: personFields(p) } : { url: c.url, headers: { Accept: "application/json" }, json: Object.fromEntries(personFields(p).filter(([, v]) => v != null)) },
       read: readOk
     },
     {
-      id: "form",
+      id: "any-form",
       name: "Your form",
       transport: "opaque",
       build: (c, p) => ({
-        url: c.action,
+        url: c.url,
         method: c.method,
         form: [
           ...c.hidden || [],
@@ -1569,7 +1598,7 @@
     }
   }
   async function send({ win, adapter, config, person, timeout = TIMEOUT }) {
-    let hosted = config.link || null;
+    let hosted = config.fallback || null;
     try {
       hosted = adapter.hosted?.(config, person) || hosted;
     } catch {
@@ -1645,7 +1674,7 @@
   var link2 = (doc, href, text, cls) => href && safeUrl(href) ? el(doc, "a", { class: cls, href, target: "_blank", rel: "noopener" }, text) : null;
   var credit = (doc) => el(doc, "a", { class: "credit", href: "https://politepop.com/", target: "_blank", rel: "nofollow noopener" }, STRINGS.credit);
   function frameView(doc, adapter, config, shape = adapter.build(config, {})) {
-    const hosted = adapter.hosted?.(config) || config.link;
+    const hosted = adapter.hosted?.(config) || config.fallback;
     const frame = el(doc, "iframe", { class: "frame", src: shape.frame, title: `${adapter.name} signup form`, height: String(shape.height || 320) });
     const root = el(
       doc,
@@ -1657,9 +1686,8 @@
     return { root, frame };
   }
   function signupForm(doc, o) {
-    const fields = [].concat(o.fields || "email");
     const email = el(doc, "input", { type: "email", name: "email", required: true, autocomplete: "email", inputmode: "email", enterkeyhint: "send", placeholder: STRINGS.placeholder, "aria-label": STRINGS.email });
-    const name = fields.includes("name") ? el(doc, "input", { type: "text", name: "name", autocomplete: "given-name", placeholder: STRINGS.name, "aria-label": STRINGS.name }) : null;
+    const name = o.askName ? el(doc, "input", { type: "text", name: "name", autocomplete: "given-name", placeholder: STRINGS.name, "aria-label": STRINGS.name }) : null;
     const consent = o.consent ? el(doc, "input", { type: "checkbox", name: "consent", required: true }) : null;
     const trap = el(doc, "input", { type: "text", name: "website", class: "trap", tabindex: "-1", autocomplete: "off", "aria-hidden": "true" });
     const button = el(doc, "button", { type: "submit", class: "send" }, String(o.button || STRINGS.button));
@@ -1726,9 +1754,9 @@
   padding: 0 10px;
   font: inherit;
   font-size: 16px;
-  color: var(--pp-ink);
-  background: var(--pp-paper);
-  border: 1px solid var(--pp-line);
+  color: var(--pp-text);
+  background: var(--pp-page);
+  border: 1px solid var(--pp-border);
   border-radius: 3px;
 }
 .send {
@@ -1739,21 +1767,21 @@
   font-size: 14px;
   font-weight: 600;
   white-space: nowrap;
-  color: var(--pp-on-accent);
-  background: var(--pp-accent);
-  border: 1px solid var(--pp-accent);
+  color: var(--pp-button-text);
+  background: var(--pp-button);
+  border: 1px solid var(--pp-button);
   border-radius: 3px;
   cursor: pointer;
 }
 .send:disabled { cursor: default; opacity: 0.6; }
-.signup input:focus-visible, .send:focus-visible, .pp-signup a:focus-visible { outline: 2px solid var(--pp-ink); outline-offset: 2px; }
+.signup input:focus-visible, .send:focus-visible, .pp-signup a:focus-visible { outline: 2px solid var(--pp-text); outline-offset: 2px; }
 .consent { display: flex; gap: 8px; align-items: flex-start; font-size: 13px; }
 .consent input { margin: 2px 0 0; }
 .note, .status, .thanks, .frame-link { margin: 0; font-size: 13px; }
 .status:empty { display: none; }
 .signup[data-state="error"] + .status { font-weight: 600; }
 .pp-signup a { color: inherit; }
-.pp-signup a.credit { justify-self: start; font-size: 11px; color: color-mix(in srgb, var(--pp-ink) 60%, transparent); text-decoration: none; }
+.pp-signup a.credit { justify-self: start; font-size: 11px; color: color-mix(in srgb, var(--pp-text) 60%, transparent); text-decoration: none; }
 .pp-signup a.credit:hover { text-decoration: underline; }
 .trap { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
 .frame { display: block; width: 100%; border: 0; background: transparent; }
@@ -1776,9 +1804,9 @@ dialog {
   margin: 10vh auto auto;
   padding: 20px 48px 16px 16px;
   overflow: auto;
-  color: var(--pp-ink);
+  color: var(--pp-text);
   background: var(--pp-card);
-  border: 1px solid var(--pp-line);
+  border: 1px solid var(--pp-border);
   border-radius: 4px;
   box-shadow: 0 10px 40px rgb(11 12 19 / 0.25);
   font: 16px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
@@ -1799,7 +1827,7 @@ dialog::backdrop { background: rgb(11 12 19 / 0.4); }
   font: 20px/1 system-ui, sans-serif;
   cursor: pointer;
 }
-.close:focus-visible { outline: 2px solid var(--pp-ink); outline-offset: -4px; }
+.close:focus-visible { outline: 2px solid var(--pp-text); outline-offset: -4px; }
 `;
 
   // src/signup/action.js
@@ -1865,7 +1893,7 @@ dialog::backdrop { background: rgb(11 12 19 / 0.4); }
     }
     const asDialog = o.in === "dialog" || !slot || o.in !== "notice" && ctx.isPhone();
     return new Promise((resolve) => {
-      let outcome = "cancelled";
+      let outcome = "dismissed";
       let ended = false;
       let timer = 0;
       let unlisten = () => {
@@ -1973,10 +2001,10 @@ dialog::backdrop { background: rgb(11 12 19 / 0.4); }
   }
   function handSVG(size, tilt) {
     return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-20 -30 40 40" width="${size}" height="${size}" overflow="visible" role="img" aria-label="A waving hand">
-  <g transform="rotate(${tilt.toFixed(2)} 0 8)" fill="none" stroke="var(--pp-ink)" stroke-linecap="round" stroke-linejoin="round">
+  <g transform="rotate(${tilt.toFixed(2)} 0 8)" fill="none" stroke="var(--pp-text)" stroke-linecap="round" stroke-linejoin="round">
     <path d="M-8 -4V-15M-2.8 -5V-20M2.6 -5V-19M7.8 -4V-14" stroke-width="3.9"/>
     <path d="M-9.5 2.5L-14.6 -3.8" stroke-width="4.7"/>
-    <path d="M-7 -5.5H7.2V2.2C7.2 5.6 4.3 7.8 0.4 7.8C-3.8 7.8 -7 5.4 -7 1.6Z" fill="var(--pp-ink)" stroke-width="5"/>
+    <path d="M-7 -5.5H7.2V2.2C7.2 5.6 4.3 7.8 0.4 7.8C-3.8 7.8 -7 5.4 -7 1.6Z" fill="var(--pp-text)" stroke-width="5"/>
   </g>
 </svg>`;
   }
@@ -1984,7 +2012,6 @@ dialog::backdrop { background: rgb(11 12 19 / 0.4); }
     id: "wave",
     name: "Wave",
     api: 1,
-    box: { width: 34, height: 34, ground: 34 },
     seat: "corner",
     still: (state) => handSVG(34, state === "rest" ? 0 : 10),
     mount(host, ctx) {
@@ -1998,39 +2025,29 @@ dialog::backdrop { background: rgb(11 12 19 / 0.4); }
         win.cancelAnimationFrame(frame);
         frame = 0;
       };
+      const greet = () => {
+        if (ctx.reducedMotion || frame) return Promise.resolve();
+        return new Promise((resolve) => {
+          const start2 = win.performance.now();
+          const step = (now) => {
+            const t = (now - start2) / 1e3;
+            draw(waveTilt(t));
+            if (t < DURATION) frame = win.requestAnimationFrame(step);
+            else {
+              frame = 0;
+              resolve();
+            }
+          };
+          frame = win.requestAnimationFrame(step);
+        });
+      };
       return {
-        enter: async () => {
-        },
-        idle() {
-        },
-        wave() {
-          if (ctx.reducedMotion || frame) return Promise.resolve();
-          return new Promise((resolve) => {
-            const start2 = win.performance.now();
-            const step = (now) => {
-              const t = (now - start2) / 1e3;
-              draw(waveTilt(t));
-              if (t < DURATION) frame = win.requestAnimationFrame(step);
-              else {
-                frame = 0;
-                resolve();
-              }
-            };
-            frame = win.requestAnimationFrame(step);
-          });
-        },
-        attention() {
-        },
-        lookAt() {
-        },
-        rest: async () => {
-          stop();
-          draw(0);
-        },
-        react: async () => {
-        },
-        exit: async () => stop(),
-        setColors() {
+        async play(moment) {
+          if (moment === "greet") return greet();
+          if (moment === "rest" || moment === "exit") {
+            stop();
+            draw(0);
+          }
         },
         destroy() {
           stop();
@@ -2042,7 +2059,9 @@ dialog::backdrop { background: rgb(11 12 19 / 0.4); }
 
   // src/index.js
   var VERSION = "2.0.0";
-  var NO_WAITING = { afterShown: 0, afterDismissed: 0, afterOpened: 0, afterSignup: 0, subscriberParams: [] };
+  var CHARACTERS = typeof define_POLITE_POP_CHARACTERS_default === "object" ? define_POLITE_POP_CHARACTERS_default : {};
+  var LOUD = ["config", "character"];
+  var PLUGS = { triggers: "trigger", targets: "target", actions: "action", characters: "character", providers: "provider" };
   function safeStorage(win) {
     try {
       return win.localStorage;
@@ -2059,17 +2078,66 @@ dialog::backdrop { background: rgb(11 12 19 / 0.4); }
       return false;
     }
   }
-  function start(win, config, { registry, events }) {
+  function loadCharacter(win, base, id, table = CHARACTERS) {
+    const integrity = table[id];
+    if (!integrity || !base) return Promise.reject(new Error(`no character named "${id}"${base ? "" : ": import it from polite-pop/characters/" + id + " and pass it as character"}`));
+    const doc = win.document;
+    return new Promise((resolve, reject) => {
+      let module = null;
+      const script = doc.createElement("script");
+      const take = (event4) => {
+        if (event4.detail?.id === id) module = event4.detail;
+      };
+      const done = () => {
+        doc.removeEventListener("politepop:character", take);
+        script.remove();
+      };
+      script.onload = () => {
+        done();
+        if (module) resolve(module);
+        else reject(new Error(`characters/${id}.min.js did not hand over a character`));
+      };
+      script.onerror = () => {
+        done();
+        reject(new Error(`characters/${id}.min.js did not load (blocked, offline, or its integrity hash did not match)`));
+      };
+      doc.addEventListener("politepop:character", take);
+      script.src = new URL(`characters/${id}.min.js`, base).href;
+      script.integrity = integrity;
+      script.crossOrigin = "anonymous";
+      doc.head.append(script);
+    });
+  }
+  function start(win, config, { registry, events, base, mistakes }) {
     const doc = win.document;
     const debug = config.debug || new URLSearchParams(win.location.search).get("politepop") === "debug";
     const offError = events.on("error", (d) => {
-      if (debug) win.console?.warn(`Polite Pop: ${d.where}: ${d.message}`);
+      if (debug || LOUD.includes(d.where)) win.console?.warn(`Polite Pop: ${d.where}: ${d.message}`);
     });
+    for (const message of mistakes) events.emit("error", { where: "config", message });
     const frequency = createFrequency({
-      storage: config.frequency === false ? null : safeStorage(win),
-      rules: config.frequency === false ? NO_WAITING : config.frequency,
+      storage: config.waitDays === false ? null : safeStorage(win),
+      waitDays: config.waitDays || {},
+      key: config.storageKey,
+      marks: config.waitDays === false ? [] : config.subscriberMarks,
       search: win.location.search
     });
+    let loading = null;
+    const character = () => loading || (loading = (async () => {
+      const wanted = config.character;
+      if (!wanted) return null;
+      if (typeof wanted === "object") return wanted;
+      const known = registry.get("character", wanted);
+      if (known) return known;
+      try {
+        const module = await Promise.race([loadCharacter(win, base, wanted), new Promise((_, reject) => win.setTimeout(() => reject(new Error(`characters/${wanted}.min.js took too long to load`)), 4e3))]);
+        registry.add("character", wanted, module);
+        return module;
+      } catch (error) {
+        events.emit("error", { where: "character", message: error.message });
+        return null;
+      }
+    })());
     const quiet = (reason, makeRunner2 = () => null) => {
       if (debug) win.console?.info(`Polite Pop: not asking (${reason})`);
       let runner2 = null;
@@ -2085,7 +2153,7 @@ dialog::backdrop { background: rgb(11 12 19 / 0.4); }
         }
       };
     };
-    if (!config.phone.enabled && isPhone(win, config.phone)) return quiet("phones are turned off");
+    if (!config.phones && isPhone(win, config.phoneWidth)) return quiet("phones are turned off");
     if (!pageAllowed(win.location.pathname, config.pages)) return quiet("this page is not included");
     for (const key of ["content", "quietWhile"]) {
       if (validSelector(doc, config[key])) continue;
@@ -2093,30 +2161,29 @@ dialog::backdrop { background: rgb(11 12 19 / 0.4); }
       config = { ...config, [key]: DEFAULTS[key] };
     }
     const env = browserEnv(win, config);
-    const character = config.character === false ? null : registry.get("character", config.character) || null;
     let stopSensors = () => {
     };
     const ctx = {
       win,
       doc,
       config,
-      character,
       now: env.now,
       busy: env.busy,
-      isPhone: () => isPhone(win, config.phone),
+      isPhone: () => isPhone(win, config.phoneWidth),
       reducedMotion: Boolean(win.matchMedia?.("(prefers-reduced-motion: reduce)").matches),
       emit: events.emit,
+      get characterReady() {
+        return character();
+      },
       get colors() {
         return readColors(win, config.colors);
       }
     };
-    const makeRunner = () => {
-      if (config.character && !character) events.emit("error", { where: "character", message: `no character named "${config.character}"` });
-      return createRunner({ config, registry, frequency, events, ctx, onShown: () => stopSensors() });
-    };
+    const makeRunner = () => createRunner({ config, registry, frequency, events, ctx, onShown: () => stopSensors() });
     const allowed = frequency.check();
     if (!allowed.ok) return quiet(allowed.reason, makeRunner);
-    const engine = createAttention(env, config.attention);
+    character();
+    const engine = createAttention(env, config._attention);
     const runner = makeRunner();
     stopSensors = listen(win, engine, (attention) => runner.tick(attention));
     return {
@@ -2130,27 +2197,20 @@ dialog::backdrop { background: rgb(11 12 19 / 0.4); }
       }
     };
   }
-  function createPolitePop(win, { character: ownCharacter } = {}) {
+  function createPolitePop(win, { base = null } = {}) {
     const registry = createRegistry();
     const events = createEvents(win.document);
     let session = null;
     let input = null;
     let pending = null;
-    for (const name of ["reading", "leaving", "reached", "event", "all", "any"]) registry.add("trigger", name, triggers_exports[name]);
-    registry.add("target", "notice", notice);
-    registry.add("target", "element", element);
-    registry.add("target", "event", event2);
-    for (const name of ["link", "element", "callback", "event"]) registry.add("action", name, actions_exports[name]);
-    registry.add("character", "wave", wave_default);
-    for (const provider of PROVIDERS) registry.add("provider", provider.id, provider);
-    registry.add("action", "signup", createSignupAction(() => registry.list("provider")));
     function PolitePop(config = {}) {
       input = config;
-      const normalized = normalize(ownCharacter && config && config.character === void 0 ? { ...config, character: ownCharacter } : config);
+      const normalized = normalize(config);
+      const mistakes = problems(config);
       session?.destroy();
       session = null;
       const begin = () => {
-        session = start(win, normalized, { registry, events });
+        session = start(win, normalized, { registry, events, base, mistakes });
       };
       if (win.document.readyState !== "loading") {
         begin();
@@ -2166,13 +2226,31 @@ dialog::backdrop { background: rgb(11 12 19 / 0.4); }
       pending = begin;
       return PolitePop;
     }
-    Object.assign(PolitePop, {
+    function use(plugin = {}) {
+      for (const [key, list] of Object.entries(plugin)) {
+        const kind = PLUGS[key];
+        if (!kind) throw new TypeError(`Polite Pop: use() takes ${Object.keys(PLUGS).join(", ")}, got "${key}"`);
+        if (Array.isArray(list)) for (const item of list) registry.add(kind, item.id, item);
+        else for (const [name, factory] of Object.entries(list)) registry.add(kind, name, factory);
+      }
+      return PolitePop;
+    }
+    use({
+      triggers: { reading, leaving, reached, event, all, any },
+      targets: { notice, element, event: event2 },
+      actions: { link, move, reveal: revealAction, click, callback, event: event3 },
+      characters: [wave_default],
+      providers: PROVIDERS
+    });
+    registry.add("action", "signup", createSignupAction(() => registry.list("provider")));
+    return Object.assign(PolitePop, {
       version: VERSION,
+      use,
       on: events.on,
       show: (askId) => session?.runner?.show(askId, { force: true }) ?? Promise.resolve(false),
       hide: () => session?.runner?.hide() ?? Promise.resolve(),
       state: () => session?.state() ?? null,
-      record: (what) => session?.frequency.record(what),
+      record: (outcome) => session?.frequency.record(outcome),
       reset() {
         session?.frequency.reset();
         if (input) PolitePop(input);
@@ -2181,14 +2259,8 @@ dialog::backdrop { background: rgb(11 12 19 / 0.4); }
         session?.destroy();
         session = null;
         pending = null;
-      },
-      trigger: (name, factory) => registry.add("trigger", name, factory),
-      target: (name, factory) => registry.add("target", name, factory),
-      action: (name, factory) => registry.add("action", name, factory),
-      character: (name, module) => registry.add("character", name, module),
-      provider: (adapter) => registry.add("provider", adapter.id, adapter)
+      }
     });
-    return PolitePop;
   }
 
   // src/boot.js
@@ -2199,14 +2271,12 @@ dialog::backdrop { background: rgb(11 12 19 / 0.4); }
     if (tag.dataset.character) config.character = tag.dataset.character === "none" ? false : tag.dataset.character;
     return Object.keys(config).length ? config : null;
   }
-  function boot(characters = []) {
+  function boot() {
     const script = document.currentScript;
-    const PolitePop = createPolitePop(window, { character: characters[0]?.id });
-    for (const module of characters) PolitePop.character(module.id, module);
+    const PolitePop = createPolitePop(window, { base: script?.src ? new URL(".", script.src).href : null });
     window.PolitePop = PolitePop;
     const config = window.politePopConfig || configFromTag(script);
-    if (!config) return;
-    PolitePop(config);
+    if (config) PolitePop(config);
   }
 
   // src/auto.js

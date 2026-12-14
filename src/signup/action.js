@@ -69,7 +69,7 @@ function run({ ctx, o, adapter, config, slot }) {
   }
   const asDialog = o.in === 'dialog' || !slot || (o.in !== 'notice' && ctx.isPhone());
   return new Promise(resolve => {
-    let outcome = 'cancelled';
+    let outcome = 'dismissed';
     let ended = false;
     let timer = 0;
     let unlisten = () => {};

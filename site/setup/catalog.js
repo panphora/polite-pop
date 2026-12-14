@@ -1,6 +1,6 @@
 import { RELEASE } from '../shared/release.js';
 
-const BUNDLE = /^polite-pop\.([a-z0-9-]+)\.min\.js$/;
+const BUNDLE = /^characters\/([a-z0-9-]+)\.min\.js$/;
 const FIRST = 'cat';
 
 const stillOf = module => {

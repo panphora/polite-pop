@@ -80,7 +80,7 @@
       <nav class="site-nav">
         <a href="/how-it-works/">How it works</a>
         <a href="/docs/">Docs</a>
-        <a class="button button--small" href="/configurator/">Set it up</a>
+        <a class="button button--small" href="/setup/">Set it up</a>
       </nav>
     </header>
     <main id="content">
@@ -89,12 +89,12 @@
         <p class="lede">Add Polite Pop to your Blogger blog with an HTML and JavaScript gadget so visitors are asked to subscribe only after real reading and a pause.</p>
 <section id="steps">
 <h2>How to set it up</h2>
-<ol><li>Build your notice in the <a href="/configurator/">configurator</a> and copy the script snippet.</li><li>Sign in to Blogger and click <strong>Layout</strong> in the left menu.</li><li>Click <strong>Add a Gadget</strong> in your footer or sidebar section and choose <strong>HTML/JavaScript</strong>.</li><li>Leave the <strong>Title</strong> box empty, paste your snippet into <strong>Content</strong>, click <strong>Save</strong>, and click the <strong>Save</strong> icon at the bottom right of the Layout screen.</li></ol>
+<ol><li>Build your notice in <a href="/setup/">Setup</a> and copy the script snippet.</li><li>Sign in to Blogger and click <strong>Layout</strong> in the left menu.</li><li>Click <strong>Add a Gadget</strong> in your footer or sidebar section and choose <strong>HTML/JavaScript</strong>.</li><li>Leave the <strong>Title</strong> box empty, paste your snippet into <strong>Content</strong>, click <strong>Save</strong>, and click the <strong>Save</strong> icon at the bottom right of the Layout screen.</li></ol>
 </section>
 <section id="tag">
 <h2>Which script tag to choose</h2>
-<p>The <a href="/configurator/">configurator</a> offers three ways to load Polite Pop. By default it copies a script tag pinned to one exact version with a subresource integrity hash, so the file running on your site never changes behind your back.</p>
-<p>If you prefer automatic bug fixes without editing your template later, pick the self updating tag shown below (which carries no integrity hash). You can also download a zip archive to serve the files from your own domain. Every option loads <code>async</code> in about 19 KB gzipped and never blocks page rendering.</p>
+<p><a href="/setup/">Setup</a> offers three ways to load Polite Pop. By default it copies a script tag pinned to one exact version with a subresource integrity hash, so the file running on your site never changes behind your back.</p>
+<p>If you prefer automatic bug fixes without editing your template later, pick the self updating tag shown below (which carries no integrity hash). You can also download a zip archive to serve the files from your own domain. Every option loads <code>async</code> in about 22 KB gzipped and never blocks page rendering.</p>
 <pre><code>&lt;script&gt;
 window.politePopConfig = {
   &quot;signup&quot;: &quot;https://app.kit.com/forms/1234567/subscriptions&quot;
@@ -104,7 +104,7 @@ window.politePopConfig = {
 </section>
 <section id="check">
 <h2>Verify that it works</h2>
-<p>Before pasting the snippet, use <strong>Send a test signup</strong> in the <a href="/configurator/">configurator</a> with your own email address to confirm your provider connection.</p>
+<p>Before pasting the snippet, use <strong>Send a test signup</strong> in <a href="/setup/">Setup</a> with your own email address to confirm your provider connection.</p>
 <p>After publishing your site, open any article and add <code>?politepop=debug</code> to the end of the page address: if Polite Pop decides at start not to ask, it prints one console line with the reason (for example <code>Polite Pop: not asking (shown)</code>), and prints nothing while it waits or when it shows. Read for 20 seconds across half the post and pause to watch the notice arrive naturally, or run <code>PolitePop.show()</code> in the console to open it at once.</p>
 </section>
 <nav class="doc-nav" aria-label="Documentation navigation"><a href="/docs/">All docs</a> <a href="/docs/install/">Install Polite Pop on your website</a></nav>

@@ -86,7 +86,7 @@ function judge(adapter, answer) {
 }
 
 export async function send({ win, adapter, config, person, timeout = TIMEOUT }) {
-  let hosted = config.link || null;
+  let hosted = config.fallback || null;
   try {
     hosted = adapter.hosted?.(config, person) || hosted;
   } catch {}

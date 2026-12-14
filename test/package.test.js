@@ -6,13 +6,11 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { transform } from 'esbuild';
 import { JSDOM } from 'jsdom';
-import { buildLibrary, buildCharacters } from '../scripts/build.mjs';
+import { buildLibrary } from '../scripts/build.mjs';
 import { createPolitePop } from '../src/index.js';
-import { DEFAULTS } from '../src/core/config.js';
-import { FREQUENCY } from '../src/core/frequency.js';
+import { DEFAULTS, WAIT_DAYS } from '../src/core/config.js';
 import { NOTICE } from '../src/targets/notice.js';
 import { READING, LEAVING, REACHED } from '../src/triggers/index.js';
-import { ATTENTION } from '../src/core/attention.js';
 import { PROVIDERS } from '../src/providers/index.js';
 import wave from '../src/characters/wave.js';
 import { RELEASE } from '../site/shared/release.js';
@@ -21,8 +19,7 @@ const pkg = JSON.parse(readFileSync('package.json', 'utf8'));
 const ALLOWED = [/^package\.json$/, /^README\.md$/, /^LICENSE(\.md)?$/, /^index\.d\.ts$/, /^characters\.d\.ts$/, /^src\//, /^dist\/v2\/polite-pop(\.[a-z0-9-]+)?(\.min|\.esm)?\.js$/, /^dist\/v2\/integrity\.json$/];
 
 async function built() {
-  const core = await buildLibrary('dist/v2');
-  await buildCharacters('dist/v2', { coreGzip: core.gzip });
+  await buildLibrary('dist/v2');
 }
 
 const npm = (...args) => execFileSync('npm', [...args, '--ignore-scripts', '--json'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
@@ -71,7 +68,7 @@ const { JSDOM } = await import('jsdom');
 const dom = new JSDOM('<!doctype html><html><body><article><p>Post</p></article></body></html>', { url: 'https://example.com/post/', pretendToBeVisual: true });
 await new Promise(done => (dom.window.document.readyState === 'loading' ? dom.window.document.addEventListener('DOMContentLoaded', done, { once: true }) : done()));
 const PolitePop = library.createPolitePop(dom.window);
-PolitePop({ text: 'Hello from npm', frequency: false });
+PolitePop({ text: 'Hello from npm', waitDays: false });
 result.version = PolitePop.version;
 result.shown = await PolitePop.show();
 result.text = dom.window.document.querySelector('polite-pop')?.shadowRoot?.textContent || '';
@@ -113,7 +110,7 @@ process.exit(0);
 
 test('the README tells npm and GitHub readers how to install, import, find the docs and work on the code', () => {
   const readme = readFileSync('README.md', 'utf8');
-  for (const must of ['npm install polite-pop', "from 'polite-pop'", 'createPolitePop(window)', 'https://politepop.com/configurator/', 'https://politepop.com/docs/', `${RELEASE.latest}polite-pop.min.js`, 'npm test', 'npm run release']) {
+  for (const must of ['npm install polite-pop', "from 'polite-pop'", 'createPolitePop(window)', 'https://politepop.com/setup/', 'https://politepop.com/docs/', `${RELEASE.latest}polite-pop.min.js`, 'npm test', 'npm run release']) {
     assert.ok(readme.includes(must), must);
   }
 });
@@ -139,13 +136,13 @@ test('index.d.ts parses and names exactly the options and methods the library ha
   const source = readFileSync('index.d.ts', 'utf8');
   await transform(source, { loader: 'ts' });
   await transform(readFileSync('characters.d.ts', 'utf8'), { loader: 'ts' });
-  assert.deepEqual(members(source, 'Config'), sorted([...Object.keys(DEFAULTS), 'frequency', 'attention', 'asks', 'text', 'html', 'yes', 'no', 'when', 'open']));
-  assert.deepEqual(members(source, 'Frequency'), sorted(Object.keys(FREQUENCY)));
-  assert.deepEqual(members(source, 'NoticeOptions'), sorted([...Object.keys(NOTICE), 'html']));
+  assert.deepEqual(members(source, 'Config'), sorted([...Object.keys(DEFAULTS), 'asks']));
+  assert.deepEqual(members(source, 'Ask'), sorted(['text', 'html', 'yes', 'no', 'notice', 'when', 'show', 'open']));
+  assert.deepEqual(members(source, 'WaitDays'), sorted(Object.keys(WAIT_DAYS)));
+  assert.deepEqual(members(source, 'NoticeOptions'), sorted(Object.keys(NOTICE).filter(key => !['text', 'yes', 'no'].includes(key))));
   assert.deepEqual(members(source, 'ReadingOptions'), sorted(Object.keys(READING)));
   assert.deepEqual(members(source, 'LeavingOptions'), sorted(Object.keys(LEAVING)));
   assert.deepEqual(members(source, 'ReachedOptions'), sorted(Object.keys(REACHED)));
-  assert.deepEqual(members(source, 'AttentionOptions'), sorted(Object.keys(ATTENTION)));
   const win = new JSDOM('<!doctype html><p>x</p>', { url: 'https://example.com/' }).window;
   assert.deepEqual(members(source, 'PolitePop'), sorted(Object.keys(createPolitePop(win))));
   win.close();

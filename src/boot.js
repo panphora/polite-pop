@@ -8,12 +8,10 @@ function configFromTag(tag) {
   return Object.keys(config).length ? config : null;
 }
 
-export function boot(characters = []) {
+export function boot() {
   const script = document.currentScript;
-  const PolitePop = createPolitePop(window, { character: characters[0]?.id });
-  for (const module of characters) PolitePop.character(module.id, module);
+  const PolitePop = createPolitePop(window, { base: script?.src ? new URL('.', script.src).href : null });
   window.PolitePop = PolitePop;
   const config = window.politePopConfig || configFromTag(script);
-  if (!config) return;
-  PolitePop(config);
+  if (config) PolitePop(config);
 }

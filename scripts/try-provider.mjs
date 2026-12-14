@@ -52,7 +52,7 @@ async function preflight(fetchImpl, shape) {
 }
 
 export async function tryProvider({ provider = 'auto', address, email, name, fetchImpl = fetch, dry = false, today = new Date().toISOString().slice(0, 10) }) {
-  const { adapter, config } = resolveSignup({ action: address }, PROVIDERS);
+  const { adapter, config } = resolveSignup({ form: address }, PROVIDERS);
   if (provider !== 'auto' && adapter.id !== provider) throw new Error(`that address is a ${adapter.id} form, not ${provider}`);
   const person = { email, name, consent: true, pageUrl: `${ORIGIN}/try-provider`, pageTitle: 'Polite Pop provider check' };
   const shape = adapter.build(config, person);

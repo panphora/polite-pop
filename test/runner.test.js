@@ -4,7 +4,7 @@ import { createRunner } from '../src/core/runner.js';
 import { createRegistry } from '../src/core/registry.js';
 import { createEvents } from '../src/core/events.js';
 import { createFrequency } from '../src/core/frequency.js';
-import { normalize } from '../src/core/config.js';
+import { normalize, WAIT_DAYS } from '../src/core/config.js';
 import * as triggers from '../src/triggers/index.js';
 import { makeWindow, memoryStorage, tick } from './helpers/dom.js';
 
@@ -37,8 +37,8 @@ function setup(config, { busy = false, storage = memoryStorage(), outcome = 'don
   registry.add('action', 'thing', () => ({ run: async () => (outcome instanceof Error ? Promise.reject(outcome) : outcome) }));
   const events = createEvents(win.document);
   const seen = [];
-  for (const name of ['progress', 'polite', 'show', 'open', 'dismiss', 'hide', 'error']) events.on(name, detail => seen.push([name, detail]));
-  const frequency = createFrequency({ storage });
+  for (const name of ['progress', 'polite', 'shown', 'yes', 'dismissed', 'hidden', 'error']) events.on(name, detail => seen.push([name, detail]));
+  const frequency = createFrequency({ storage, waitDays: WAIT_DAYS });
   const state = { busy };
   const ctx = { win, doc: win.document, now: () => 0, busy: () => state.busy, isPhone: () => false };
   const runner = createRunner({ config: normalize(config), registry, frequency, events, ctx });
@@ -48,7 +48,7 @@ function setup(config, { busy = false, storage = memoryStorage(), outcome = 'don
 const reader = (overrides = {}) => ({ engagedSeconds: 25, readPct: 60, depthPct: 60, slices: [], present: true, paused: true, ...overrides });
 
 test('an ask shows once it is earned and polite, and only one ask per page view', async () => {
-  const s = setup({ asks: [{ id: 'a', open: 'thing' }, { id: 'b', open: 'thing' }] });
+  const s = setup({ asks: { main: false, a: { open: 'thing' }, b: { open: 'thing' } } });
   s.runner.tick(reader({ paused: false }));
   assert.deepEqual(s.log, [], 'earned but mid-scroll: wait');
   s.runner.tick(reader());
@@ -78,7 +78,7 @@ test('a no records dismissed (14 days); a notice that went to sleep records only
   a.hold.target.dismiss('no');
   await tick();
   assert.ok(JSON.parse(a.storage.getItem('politepop')).dismissed);
-  assert.deepEqual(a.seen.find(([n]) => n === 'dismiss')[1], { askId: 'reading', how: 'no' });
+  assert.deepEqual(a.seen.find(([n]) => n === 'dismissed')[1], { askId: 'main', how: 'no' });
 
   const b = setup({ open: 'thing' });
   b.runner.tick(reader());
@@ -88,7 +88,7 @@ test('a no records dismissed (14 days); a notice that went to sleep records only
   const saved = JSON.parse(b.storage.getItem('politepop'));
   assert.ok(saved.shown);
   assert.equal(saved.dismissed, undefined, 'ignoring is not dismissing');
-  assert.deepEqual(b.log, ['show', 'hide:rest']);
+  assert.deepEqual(b.log, ['show', 'hide:ignored']);
 });
 
 test('a yes that ends in a signup is never asked again; a failed action is reported and counts as dismissed', async () => {

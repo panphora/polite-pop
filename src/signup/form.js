@@ -33,7 +33,7 @@ const link = (doc, href, text, cls) => (href && safeUrl(href) ? el(doc, 'a', { c
 const credit = doc => el(doc, 'a', { class: 'credit', href: 'https://politepop.com/', target: '_blank', rel: 'nofollow noopener' }, STRINGS.credit);
 
 export function frameView(doc, adapter, config, shape = adapter.build(config, {})) {
-  const hosted = adapter.hosted?.(config) || config.link;
+  const hosted = adapter.hosted?.(config) || config.fallback;
   const frame = el(doc, 'iframe', { class: 'frame', src: shape.frame, title: `${adapter.name} signup form`, height: String(shape.height || 320) });
   const root = el(doc, 'div', { class: 'pp-signup' },
     frame,
@@ -42,9 +42,8 @@ export function frameView(doc, adapter, config, shape = adapter.build(config, {}
 }
 
 export function signupForm(doc, o) {
-  const fields = [].concat(o.fields || 'email');
   const email = el(doc, 'input', { type: 'email', name: 'email', required: true, autocomplete: 'email', inputmode: 'email', enterkeyhint: 'send', placeholder: STRINGS.placeholder, 'aria-label': STRINGS.email });
-  const name = fields.includes('name') ? el(doc, 'input', { type: 'text', name: 'name', autocomplete: 'given-name', placeholder: STRINGS.name, 'aria-label': STRINGS.name }) : null;
+  const name = o.askName ? el(doc, 'input', { type: 'text', name: 'name', autocomplete: 'given-name', placeholder: STRINGS.name, 'aria-label': STRINGS.name }) : null;
   const consent = o.consent ? el(doc, 'input', { type: 'checkbox', name: 'consent', required: true }) : null;
   const trap = el(doc, 'input', { type: 'text', name: 'website', class: 'trap', tabindex: '-1', autocomplete: 'off', 'aria-hidden': 'true' });
   const button = el(doc, 'button', { type: 'submit', class: 'send' }, String(o.button || STRINGS.button));

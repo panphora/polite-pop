@@ -83,7 +83,7 @@ at once and every time, instead of waiting for a real reader:
 <script src="https://cdn.politepop.com/v2/polite-pop.min.js"></script>
 <script type="module">
   import character from './my-character.js';
-  PolitePop.character(character.id, character);
+  PolitePop.use({ characters: [character] });
   PolitePop({ character: character.id, frequency: false });
   PolitePop.show();
 </script>

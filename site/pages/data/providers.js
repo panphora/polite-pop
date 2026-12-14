@@ -14,7 +14,7 @@ export const PROVIDER_PAGES = [
 ];
 
 export const GENERIC_PAGES = [
-  { slug: 'any-form', ids: ['form'], example: { provider: 'form', action: 'https://example.com/subscribe', emailField: 'email' } },
+  { slug: 'any-form', ids: ['any-form'], example: { provider: 'any-form', url: 'https://example.com/subscribe', emailField: 'email' } },
   { slug: 'webhook', ids: ['webhook', 'endpoint'], example: 'https://hooks.zapier.com/hooks/catch/123456/abcdef/' },
 ];
 

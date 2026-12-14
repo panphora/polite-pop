@@ -1,10 +1,10 @@
 const frame = document.querySelector('[data-embed]');
 const out = document.querySelector('[data-received]');
-const configurator = new URL('/configurator/', window.location.href);
+const setup = new URL('/setup/', window.location.href);
 
-frame.src = `${configurator.pathname}?embed=1&origin=${encodeURIComponent(window.location.origin)}`;
+frame.src = `${setup.pathname}?embed=1&origin=${encodeURIComponent(window.location.origin)}`;
 window.addEventListener('message', event => {
-  if (event.origin !== configurator.origin || event.source !== frame.contentWindow) return;
-  if (event.data?.type !== 'politepop:config') return;
+  if (event.origin !== setup.origin || event.source !== frame.contentWindow) return;
+  if (event.data?.type !== 'politepop:changed') return;
   out.textContent = JSON.stringify(event.data.config, null, 2);
 });

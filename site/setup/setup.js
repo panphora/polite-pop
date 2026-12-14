@@ -1,22 +1,22 @@
-import { freshModel, toConfig, fromConfig, configFromHash, hashFor, politeTags, previewConfig, readPaste, addressOf, missingFor, cannotShow } from './state.js';
+import { fieldsOf, edit, setSignup, readPaste, addressOf, missingFor, politeTags, previewConfig, configFromHash, hashFor, signupObject, copyOf, writeWhen } from './state.js';
 import { scriptTags, selfHostFiles } from './snippet.js';
 import { zip } from './zip.js';
-import { loadCatalog, pickCharacter } from './catalog.js';
+import { loadCatalog } from './catalog.js';
 import { fromV1, readSavedV1, captureV1 } from './import-v1.js';
-import { RELEASE, bundleFor } from '../shared/release.js';
+import { RELEASE } from '../shared/release.js';
 import { verdict, dialOffset } from '../home/meter.js';
 import { send } from '../../src/signup/send.js';
 import { resolveSignup } from '../../src/signup/detect.js';
 import { PROVIDERS } from '../../src/providers/index.js';
 
-export const STORAGE_KEY = 'politepop-configurator';
+export const STORAGE_KEY = 'politepop-setup';
 
 const TEXTS = ['text', 'yes', 'no', 'button', 'success', 'content', 'reached', 'link', 'selector'];
-const CHECKS = ['peek', 'nameField', 'credit', 'leaving', 'phones', 'newTab', 'move'];
+const CHECKS = ['peek', 'askName', 'credit', 'leaving', 'phones', 'newTab', 'move'];
 const NUMBERS = ['seconds', 'read'];
 const LINES = ['include', 'exclude'];
-const DAYS = ['afterShown', 'afterDismissed'];
-const RADIOS = ['side', 'opens', 'signupIn', 'character'];
+const DAYS = ['shownDays', 'dismissedDays'];
+const RADIOS = ['side', 'style', 'opens', 'signupIn', 'character'];
 const ZIP_COPY = ['exampleTitle', 'exampleHeading', 'exampleBody', 'exampleAgain', 'readmeTitle', 'readmeIntro', 'readmeUpload', 'readmePaste', 'readmeTry', 'readmeChange', 'readmeLicense'];
 
 export function embedOrigin(search) {
@@ -48,11 +48,12 @@ function savedConfig(storage) {
 }
 
 function describeSignup(signup) {
-  if (!signup) return { kind: 'empty' };
-  if (!signup.provider) return readPaste(signup.action);
-  const adapter = PROVIDERS.find(p => p.id === signup.provider);
+  const s = signupObject(signup);
+  if (!s) return { kind: 'empty' };
+  if (s.form) return readPaste(s.form);
+  const adapter = PROVIDERS.find(p => p.id === s.provider);
   if (!adapter) return { kind: 'unknown' };
-  const kind = adapter.transport === 'frame' ? 'frame' : ['endpoint', 'form'].includes(adapter.id) ? adapter.id : 'provider';
+  const kind = adapter.transport === 'frame' ? 'frame' : ['endpoint', 'any-form'].includes(adapter.id) ? adapter.id : 'provider';
   return { kind, name: adapter.name };
 }
 
@@ -71,9 +72,9 @@ const fetcher = win => ({
   }),
 });
 
-export function startConfigurator(win, deps = {}) {
+export function startSetup(win, deps = {}) {
   const doc = win.document;
-  const root = doc.getElementById('configurator');
+  const root = doc.getElementById('setup');
   if (!root) return null;
   const {
     load = id => import(`../../src/characters/${id}.js`).then(module => module.default),
@@ -89,53 +90,50 @@ export function startConfigurator(win, deps = {}) {
   const all = selector => [...root.querySelectorAll(selector)];
   const control = name => form.querySelector(`[data-field="${name}"]`);
   const radios = name => [...form.querySelectorAll(`input[type="radio"][name="${name}"]`)];
-  const copy = Object.fromEntries([...doc.getElementById('cfg-copy').content.querySelectorAll('[data-copy]')].map(node => [node.dataset.copy, node.textContent.trim()]));
+  const copy = Object.fromEntries([...doc.getElementById('setup-copy').content.querySelectorAll('[data-copy]')].map(node => [node.dataset.copy, node.textContent.trim()]));
   const say = (key, values = {}) => Object.entries(values).reduce((text, [name, value]) => text.replaceAll(`{${name}}`, value), copy[key] || '');
   const embed = embedOrigin(win.location.search);
   const storage = embed === null ? storageOf(win) : null;
-  const state = { catalog: null, failed: false, frameBundle: null, frameReady: false, progress: null, asked: false, carry: null, view: 'computer', timer: 0 };
-  const blankModel = () => (embed === null ? freshModel() : { ...freshModel(), credit: false });
-  const safeModel = config => {
-    try {
-      return fromConfig(config, { embed: embed !== null });
-    } catch {
-      return blankModel();
-    }
-  };
-  const configOf = next => toConfig(next, { embed: embed !== null });
+  const state = { catalog: null, failed: false, frameReady: false, progress: null, asked: false, carry: null, view: 'computer', timer: 0 };
+  const options = { embed: embed !== null };
+  const read = () => fieldsOf(config, options);
   let startNote = '';
   let signupLeftOut = false;
-  let model = initialModel();
+  let fresh = false;
   let touched = false;
+  let announced = false;
+  let config = initialConfig();
 
   if (embed !== null) doc.documentElement.setAttribute('data-embed', '');
 
-  function fromLink(config) {
-    const { signup, ...rest } = config;
+  function fromLink(linked) {
+    const { signup, ...rest } = linked;
     signupLeftOut = embed === null && Boolean(signup) && JSON.stringify(signup) !== JSON.stringify(savedConfig(storage)?.signup);
-    return signupLeftOut ? rest : config;
+    return signupLeftOut ? rest : linked;
   }
 
-  function initialModel() {
+  function blank() {
+    fresh = true;
+    return embed === null ? {} : { credit: false };
+  }
+
+  function initialConfig() {
     const fromHash = configFromHash(win.location.hash);
-    if (fromHash) {
-      const lost = cannotShow(fromHash);
-      if (lost.length) startNote = say('import.cannotShow', { list: lost.join(', ') });
-      return safeModel(fromLink(fromHash));
-    }
+    if (fromHash) return fromLink(fromHash);
     const saved = savedConfig(storage);
-    if (saved) return safeModel(saved);
+    if (saved) return saved;
     const v1 = readSavedV1(storage);
     if (v1) {
-      const { config, dropped } = fromV1(v1);
+      const { config: imported, dropped } = fromV1(v1);
       startNote = [copy['import.saved'], dropped.length && say('import.dropped', { list: dropped.map(group => copy[`import.group.${group}`]).join(', ') })].filter(Boolean).join(' ');
-      return safeModel(config);
+      return imported;
     }
-    return blankModel();
+    return blank();
   }
 
-  function settle(next) {
-    model = state.catalog ? { ...next, character: pickCharacter(next.character, state.catalog) } : next;
+  function pickFirstCharacter() {
+    const first = state.catalog?.characters[0]?.id;
+    if (fresh && first && config.character === undefined) config.character = first;
   }
 
   function ensureOption(select, value) {
@@ -144,39 +142,42 @@ export function startConfigurator(win, deps = {}) {
   }
 
   function fill() {
-    TEXTS.forEach(name => { control(name).value = model[name]; });
-    CHECKS.forEach(name => { control(name).checked = model[name]; });
+    const values = read();
+    TEXTS.forEach(name => { control(name).value = values[name]; });
+    CHECKS.forEach(name => { control(name).checked = values[name]; });
     NUMBERS.forEach(name => {
       const input = control(name);
-      const value = model[name];
+      const value = values[name];
       if (value < Number(input.min)) input.min = String(value);
       if (value > Number(input.max)) input.max = String(value);
       if ((value - Number(input.min)) % Number(input.step)) input.step = 'any';
       input.value = String(value);
     });
-    LINES.forEach(name => { control(name).value = model[name].join('\n'); });
+    LINES.forEach(name => { control(name).value = values[name].join('\n'); });
     DAYS.forEach(name => {
-      ensureOption(control(name), model[name]);
-      control(name).value = String(model[name]);
+      ensureOption(control(name), values[name]);
+      control(name).value = String(values[name]);
     });
-    RADIOS.forEach(name => radios(name).forEach(input => { input.checked = input.value === model[name]; }));
-    control('consentOn').checked = Boolean(model.consent);
-    control('consent').value = model.consent;
-    control('paste').value = addressOf(model.signup);
-    showFound(describeSignup(model.signup));
+    RADIOS.forEach(name => radios(name).forEach(input => { input.checked = input.value === values[name]; }));
+    control('consentOn').checked = values.consentOn;
+    control('consent').value = values.consent;
+    control('paste').value = addressOf(config.signup);
+    find('[data-when-custom]').hidden = !values.custom;
+    showFound(describeSignup(config.signup));
   }
 
   function readForm() {
-    const next = { ...model };
-    TEXTS.forEach(name => { next[name] = control(name).value.trim(); });
-    CHECKS.forEach(name => { next[name] = control(name).checked; });
-    NUMBERS.forEach(name => { next[name] = Number(control(name).value); });
-    LINES.forEach(name => { next[name] = control(name).value.split('\n').map(line => line.trim()).filter(Boolean); });
-    DAYS.forEach(name => { next[name] = control(name).value === 'never' ? 'never' : Number(control(name).value); });
-    RADIOS.forEach(name => { next[name] = radios(name).find(input => input.checked)?.value ?? model[name]; });
-    if (!next.include.length) next.include = ['/**'];
-    next.consent = control('consentOn').checked ? control('consent').value.trim() || copy['consent.default'] : '';
-    return next;
+    const values = read();
+    TEXTS.forEach(name => { values[name] = control(name).value.trim(); });
+    CHECKS.forEach(name => { values[name] = control(name).checked; });
+    NUMBERS.forEach(name => { values[name] = Number(control(name).value); });
+    LINES.forEach(name => { values[name] = control(name).value.split('\n').map(line => line.trim()).filter(Boolean); });
+    DAYS.forEach(name => { values[name] = control(name).value === 'never' ? 'never' : Number(control(name).value); });
+    RADIOS.forEach(name => { values[name] = radios(name).find(input => input.checked)?.value ?? values[name]; });
+    if (!values.include.length) values.include = ['/**'];
+    values.consentOn = control('consentOn').checked;
+    values.consent = values.consentOn ? control('consent').value.trim() || copy['consent.default'] : '';
+    return values;
   }
 
   function showFound(result) {
@@ -187,44 +188,41 @@ export function startConfigurator(win, deps = {}) {
   function onPaste() {
     signupLeftOut = false;
     const result = readPaste(control('paste').value);
-    model = { ...readForm(), signup: result.signup };
-    if (result.needsName) model.nameField = true;
-    if (result.needsConsent && !model.consent) model.consent = copy['consent.default'];
-    control('nameField').checked = model.nameField;
-    control('consentOn').checked = Boolean(model.consent);
-    control('consent').value = model.consent;
+    setSignup(config, result.signup);
+    const values = readForm();
+    if (result.needsName) edit(config, 'askName', { ...values, askName: true }, options);
+    if (result.needsConsent && !values.consentOn) edit(config, 'consentOn', { ...values, consentOn: true, consent: copy['consent.default'] }, options);
+    const after = read();
+    control('askName').checked = after.askName;
+    control('consentOn').checked = after.consentOn;
+    control('consent').value = after.consent;
     showFound(result);
     update();
   }
 
-  const canTest = () => Boolean(model.signup?.provider) && describeSignup(model.signup).kind !== 'frame';
+  const canTest = () => ['provider', 'endpoint', 'any-form'].includes(describeSignup(config.signup).kind);
 
   function renderMeter() {
+    const values = read();
     const p = state.progress;
-    const time = p?.parts?.find(part => part.id === 'time') || { value: 0, required: model.seconds };
-    const read = p?.parts?.find(part => part.id === 'read') || { value: 0, required: model.read };
-    const outputs = { time: Math.floor(time.value), 'time-required': time.required, read: read.value, 'read-required': read.required };
+    const time = p?.parts?.find(part => part.id === 'time') || { value: 0, required: values.seconds };
+    const reading = p?.parts?.find(part => part.id === 'read') || { value: 0, required: values.read };
+    const outputs = { time: Math.floor(time.value), 'time-required': time.required, read: reading.value, 'read-required': reading.required };
     for (const [name, value] of Object.entries(outputs)) all(`[data-meter-out="${name}"]`).forEach(node => { node.textContent = String(value); });
     find('[data-dial]').setAttribute('stroke-dashoffset', dialOffset(time.value, time.required || 1));
-    find('[data-read-bar]').style.setProperty('--read', `${read.required ? Math.min(100, (read.value / read.required) * 100) : 100}%`);
+    find('[data-read-bar]').style.setProperty('--read', `${reading.required ? Math.min(100, (reading.value / reading.required) * 100) : 100}%`);
     find('[data-pause-lamp]').toggleAttribute('data-on', Boolean(p?.paused));
     find('[data-verdict]').dataset.state = verdict({ earned: Boolean(p?.earned), polite: Boolean(p?.polite) }, state.asked);
   }
 
   function postPreview(extra = {}) {
     if (!state.frameReady) return;
-    frame.contentWindow.postMessage({ type: 'politepop:preview', config: previewConfig(model, { phone: state.view === 'phone' }), want: { seconds: model.seconds, read: model.read }, carry: state.carry, ...extra }, '*');
+    const values = read();
+    frame.contentWindow.postMessage({ type: 'politepop:preview', config: previewConfig(config, { phone: state.view === 'phone' }), want: { seconds: values.seconds, read: values.read }, carry: state.carry, ...extra }, '*');
   }
 
   function syncPreview() {
-    find('[data-preview-off]').hidden = !(state.view === 'phone' && !model.phones);
-    const bundle = bundleFor(model.character);
-    if (bundle !== state.frameBundle) {
-      state.frameBundle = bundle;
-      state.frameReady = false;
-      frame.src = `preview.html?folder=${encodeURIComponent(RELEASE.folder)}&bundle=${bundle}`;
-      return;
-    }
+    find('[data-preview-off]').hidden = !(state.view === 'phone' && config.phones === false);
     win.clearTimeout(state.timer);
     state.timer = win.setTimeout(() => postPreview(), 200);
   }
@@ -239,11 +237,12 @@ export function startConfigurator(win, deps = {}) {
     }
   };
 
-  function renderSnippet(config) {
+  function renderSnippet() {
     const box = find('[data-snippet]');
     const ready = Boolean(state.catalog);
+    const values = read();
     all('[data-action="copy"], [data-action="copy-latest"], [data-action="download"]').forEach(button => { button.disabled = !ready; });
-    const missing = missingFor(model) || (badSelector(model.reached) ? 'reached' : model.opens === 'element' && badSelector(model.selector) ? 'selector' : null);
+    const missing = missingFor(config) || (badSelector(values.reached) ? 'reached' : values.opens === 'element' && badSelector(values.selector) ? 'selector' : null);
     find('[data-get-warning]').hidden = !missing;
     find('[data-get-warning]').textContent = missing ? copy[`get.missing.${missing}`] : '';
     if (!ready) {
@@ -251,7 +250,7 @@ export function startConfigurator(win, deps = {}) {
       return;
     }
     try {
-      box.value = scriptTags(config, { character: model.character, integrity: state.catalog.integrity });
+      box.value = scriptTags(config, { integrity: state.catalog.integrity });
     } catch {
       box.value = copy['get.failed'];
       all('[data-action="copy"], [data-action="copy-latest"], [data-action="download"]').forEach(button => { button.disabled = true; });
@@ -259,22 +258,25 @@ export function startConfigurator(win, deps = {}) {
   }
 
   function update() {
-    const config = configOf(model);
-    all('[data-when-opens]').forEach(node => { node.hidden = node.dataset.whenOpens !== model.opens; });
-    find('[data-consent-label]').hidden = !model.consent;
-    control('peek').disabled = model.character === 'none';
+    const values = read();
+    all('[data-when-opens]').forEach(node => { node.hidden = node.dataset.whenOpens !== values.opens; });
+    find('[data-consent-label]').hidden = !values.consentOn;
+    control('peek').disabled = values.character === 'none';
     find('[data-test-signup]').hidden = !canTest();
-    const tags = politeTags(model);
+    const tags = politeTags(config);
     all('[data-tag]').forEach(tag => tag.toggleAttribute('data-on', Boolean(tags[tag.dataset.tag])));
-    all('[data-out]').forEach(node => { node.textContent = String(model[node.dataset.out]); });
+    all('[data-out]').forEach(node => { node.textContent = String(values[node.dataset.out]); });
     try {
       storage?.setItem(STORAGE_KEY, JSON.stringify(config));
     } catch {}
     try {
       win.history.replaceState(null, '', hashFor(config));
     } catch {}
-    if (embed) win.parent.postMessage({ type: 'politepop:config', config, changed: touched }, embed);
-    renderSnippet(config);
+    if (embed && (touched || !announced)) {
+      win.parent.postMessage({ type: touched ? 'politepop:changed' : 'politepop:ready', version: 2, config: copyOf(config) }, embed);
+      announced = true;
+    }
+    renderSnippet();
     syncPreview();
   }
 
@@ -311,7 +313,7 @@ export function startConfigurator(win, deps = {}) {
     }
     let resolved;
     try {
-      resolved = resolveSignup(model.signup, PROVIDERS);
+      resolved = resolveSignup(signupObject(config.signup), PROVIDERS);
     } catch {
       out.textContent = copy['test.cannot'];
       return;
@@ -326,7 +328,7 @@ export function startConfigurator(win, deps = {}) {
 
   async function copySnippet(latest) {
     const out = find('[data-get-result]');
-    const text = scriptTags(configOf(model), { character: model.character, integrity: state.catalog.integrity, latest });
+    const text = scriptTags(config, { integrity: state.catalog.integrity, latest });
     try {
       await win.navigator.clipboard.writeText(text);
       out.textContent = copy[latest ? 'get.copiedLatest' : 'get.copied'];
@@ -342,11 +344,17 @@ export function startConfigurator(win, deps = {}) {
     const out = find('[data-get-result]');
     out.textContent = copy['get.preparing'];
     try {
-      const config = configOf(model);
-      const ex = configOf({ ...model, reached: '' });
-      const [bundle, license] = await Promise.all([getBytes(`${RELEASE.folder}${bundleFor(model.character)}`), getText('/LICENSE.md')]);
-      const reopen = `${win.location.origin}${win.location.pathname}${hashFor(config)}`;
-      const files = selfHostFiles({ config, character: model.character, bundle, license, reopen, example: { asks: ex.asks ?? [{}] }, copy: Object.fromEntries(ZIP_COPY.map(key => [key, copy[key]])) });
+      const id = read().character;
+      const own = state.catalog.characters.some(c => c.id === id);
+      const art = own && state.catalog.integrity[`characters/${id}.min.js`] ? getBytes(`${RELEASE.folder}characters/${id}.webp`).catch(() => null) : null;
+      const [bundle, license, script, picture] = await Promise.all([
+        getBytes(`${RELEASE.folder}polite-pop.min.js`),
+        getText('/LICENSE.md'),
+        own ? getBytes(`${RELEASE.folder}characters/${id}.min.js`) : null,
+        art,
+      ]);
+      const example = { ...copyOf(config), when: writeWhen({ ...read(), reached: '' }) ?? 'reading' };
+      const files = selfHostFiles({ config, bundle, character: script ? { id, script, art: picture } : null, license, reopen: `${win.location.origin}${win.location.pathname}${hashFor(config)}`, example, copy: Object.fromEntries(ZIP_COPY.map(key => [key, copy[key]])) });
       const url = win.URL.createObjectURL(new win.Blob([zip(files)], { type: 'application/zip' }));
       const link = doc.createElement('a');
       Object.assign(link, { href: url, download: 'polite-pop.zip' });
@@ -379,9 +387,10 @@ export function startConfigurator(win, deps = {}) {
       out.textContent = copy['import.none'];
       return;
     }
-    const { config, dropped } = fromV1(calls[calls.length - 1]);
+    const { config: imported, dropped } = fromV1(calls[calls.length - 1]);
     touched = true;
-    settle(safeModel(config));
+    fresh = false;
+    config = imported;
     fill();
     update();
     const left = dropped.map(group => copy[`import.group.${group}`]).join(', ');
@@ -401,22 +410,24 @@ export function startConfigurator(win, deps = {}) {
     sheet.focus();
   });
 
+  const onField = event => {
+    const field = event.target.dataset?.field;
+    if (!field || ['v1', 'testEmail'].includes(field)) return;
+    if (field === 'paste') {
+      if (event.type === 'input') {
+        touched = true;
+        onPaste();
+      }
+      return;
+    }
+    touched = true;
+    fresh = false;
+    edit(config, field, readForm(), options);
+    update();
+  };
   form.addEventListener('submit', event => event.preventDefault());
-  form.addEventListener('input', event => {
-    const field = event.target.dataset?.field;
-    if (!field || field === 'v1' || field === 'testEmail') return;
-    touched = true;
-    if (field === 'paste') return onPaste();
-    model = readForm();
-    update();
-  });
-  form.addEventListener('change', event => {
-    const field = event.target.dataset?.field;
-    if (!field || ['paste', 'v1', 'testEmail'].includes(field)) return;
-    touched = true;
-    model = readForm();
-    update();
-  });
+  form.addEventListener('input', onField);
+  form.addEventListener('change', onField);
   root.addEventListener('click', event => {
     const button = event.target.closest('button');
     if (!button) return;
@@ -431,7 +442,8 @@ export function startConfigurator(win, deps = {}) {
     else if (action === 'reset' && confirm(copy['reset.confirm'])) {
       touched = true;
       signupLeftOut = false;
-      settle(blankModel());
+      config = blank();
+      pickFirstCharacter();
       fill();
       update();
     } else if (button.dataset.view) {
@@ -467,22 +479,25 @@ export function startConfigurator(win, deps = {}) {
     }
   });
   win.addEventListener('hashchange', () => {
-    const config = configFromHash(win.location.hash);
-    if (!config) return;
-    settle(safeModel(fromLink(config)));
+    const linked = configFromHash(win.location.hash);
+    if (!linked) return;
+    fresh = false;
+    config = fromLink(linked);
     fill();
     update();
   });
 
+  frame.src = `preview.html?folder=${encodeURIComponent(RELEASE.folder)}`;
   fill();
   find('[data-import-result]').textContent = startNote;
-  if (startNote) find('[data-import-result]').closest('details').open = true;  update();
+  if (startNote) find('[data-import-result]').closest('details').open = true;
+  update();
   renderMeter();
 
   const ready = loadCatalog({ getJson, load }).then(catalog => {
     state.catalog = catalog;
     buildPicker();
-    settle(model);
+    pickFirstCharacter();
   }, () => {
     state.failed = true;
     state.catalog = null;
@@ -492,5 +507,5 @@ export function startConfigurator(win, deps = {}) {
     update();
   });
 
-  return { ready, model: () => model };
+  return { ready, config: () => config };
 }

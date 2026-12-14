@@ -2,10 +2,10 @@ import test, { after } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { mkdtempSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
-import { buildLibrary, buildCharacters } from '../scripts/build.mjs';
+import { buildLibrary } from '../scripts/build.mjs';
 import { checkVersion, pointSiteAt, release, promote, releasedOn, readyToPublish, folderFor } from '../scripts/release.mjs';
 import { RELEASE } from '../site/shared/release.js';
 
@@ -40,9 +40,10 @@ function repo({ version, onMain = [], readme = '# Polite Pop\n' }) {
 }
 
 const sha384 = buffer => `sha384-${createHash('sha384').update(buffer).digest('base64')}`;
+const filesIn = dir => readdirSync(dir, { recursive: true }).filter(name => statSync(join(dir, name)).isFile()).sort();
 const sameFiles = (a, b) => {
-  const names = readdirSync(a).sort();
-  return JSON.stringify(names) === JSON.stringify(readdirSync(b).sort()) && names.every(name => readFileSync(join(a, name)).equals(readFileSync(join(b, name))));
+  const names = filesIn(a);
+  return JSON.stringify(names) === JSON.stringify(filesIn(b)) && names.every(name => readFileSync(join(a, name)).equals(readFileSync(join(b, name))));
 };
 
 test('a release refuses a pre-release version and a library that reports another version', () => {
@@ -109,15 +110,14 @@ test('the site, the package and the library agree on the release', () => {
 
 test('the release folder holds what the build makes from src today, and its integrity.json is right', async () => {
   const folder = join(root, folderFor(RELEASE.version));
-  const names = readdirSync(folder).sort();
+  const names = filesIn(folder);
   const integrity = JSON.parse(readFileSync(join(folder, 'integrity.json'), 'utf8'));
   assert.deepEqual(Object.keys(integrity).sort(), names.filter(name => name !== 'integrity.json'));
   for (const [name, hash] of Object.entries(integrity)) assert.equal(hash, sha384(readFileSync(join(folder, name))), name);
   if (releasedOn('main', folderFor(RELEASE.version), root)) return;
   const fresh = scratch();
-  const core = await buildLibrary(fresh);
-  await buildCharacters(fresh, { coreGzip: core.gzip });
-  assert.deepEqual(readdirSync(fresh).sort(), names);
+  await buildLibrary(fresh);
+  assert.deepEqual(filesIn(fresh), names);
   for (const name of names) assert.ok(readFileSync(join(fresh, name)).equals(readFileSync(join(folder, name))), `${folderFor(RELEASE.version)}/${name} is stale: run npm run release`);
 });
 

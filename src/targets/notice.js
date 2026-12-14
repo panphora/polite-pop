@@ -11,8 +11,11 @@ export const NOTICE = {
   peek: false,
   restAfter: 9,
   leaveAfter: 45,
-  figureHeight: 80,
+  characterHeight: 80,
+  style: 'card',
 };
+
+export const FLOOR = { card: 0, storybook: 20 };
 
 const sheets = new WeakMap();
 function sheetFor(win) {
@@ -30,11 +33,11 @@ function make(doc, tag, attrs = {}, ...children) {
     if (value === false || value == null) continue;
     node.setAttribute(name, value === true ? '' : value);
   }
-  node.append(...children);
+  node.append(...children.filter(child => child !== null && child !== ''));
   return node;
 }
 
-const COLOR_PROPS = { ink: '--pp-ink', paper: '--pp-paper', card: '--pp-card', line: '--pp-line', accent: '--pp-accent', onAccent: '--pp-on-accent' };
+const COLOR_PROPS = { text: '--pp-text', page: '--pp-page', card: '--pp-card', border: '--pp-border', button: '--pp-button', buttonText: '--pp-button-text' };
 export function applyColors(host, colors) {
   for (const [key, prop] of Object.entries(COLOR_PROPS)) if (colors[key]) host.style.setProperty(prop, colors[key]);
 }
@@ -44,21 +47,24 @@ const settle = (win, promise, ms) => Promise.race([Promise.resolve(promise).catc
 
 export function notice(options = {}, ctx) {
   const o = { ...NOTICE, ...options };
+  const style = o.style === 'storybook' ? 'storybook' : 'card';
   const { doc, win } = ctx;
   const phone = ctx.isPhone();
   const reduced = ctx.reducedMotion;
   const handlers = { yes: [], no: [], rest: [] };
   const timers = new Set();
   let character = null;
+  const play = moment => character?.play(moment);
   let attended = false;
   let resting = false;
   let shown = false;
   let held = false;
 
-  const host = make(doc, 'polite-pop', { 'data-side': o.side === 'right' ? 'right' : 'left', 'data-phone': phone, 'data-peek': o.peek && Boolean(ctx.character), 'data-seat': ctx.character?.seat });
+  const colors = ctx.colors;
+  const host = make(doc, 'polite-pop', { 'data-side': o.side === 'right' ? 'right' : 'left', 'data-phone': phone, 'data-peek': o.peek && Boolean(ctx.character), 'data-seat': ctx.character?.seat, 'data-style': style, 'data-scheme': colors.scheme });
   const root = host.attachShadow({ mode: 'open' });
   root.adoptedStyleSheets = [sheetFor(win)];
-  applyColors(host, ctx.colors);
+  applyColors(host, colors);
 
   const text = make(doc, 'div', { class: 'text', dir: 'auto' });
   if (o.html) text.append(sanitize(doc, o.html));
@@ -77,8 +83,9 @@ export function notice(options = {}, ctx) {
   const figure = make(doc, 'div', { class: 'figure', 'aria-hidden': 'true' });
   const close = make(doc, 'button', { class: 'close', type: 'button', 'aria-label': 'Close' }, '×');
   const peek = make(doc, 'button', { class: 'peek', type: 'button', 'aria-label': `Open: ${o.label}` });
+  const shelf = style === 'storybook' ? make(doc, 'div', { class: 'shelf', 'aria-hidden': 'true' }, make(doc, 'div', { class: 'top' }), make(doc, 'div', { class: 'front' })) : '';
   const card = make(doc, 'div', { class: 'notice', role: 'dialog', 'aria-modal': 'false', 'aria-label': o.label },
-    figure, peek, make(doc, 'div', { class: 'body' }, text, actions, slot), close, live);
+    shelf, figure, peek, make(doc, 'div', { class: 'body' }, text, actions, slot), close, live);
   root.append(card);
 
   const later = (seconds, fn) => {
@@ -97,16 +104,16 @@ export function notice(options = {}, ctx) {
     if (!o.restAfter || held) return;
     later(o.restAfter, () => {
       resting = true;
-      character?.rest?.();
+      play('rest');
       if (o.leaveAfter) later(o.leaveAfter, () => handlers.rest.forEach(fn => fn()));
     });
   };
   const attend = on => {
     if (on === attended) return;
     attended = on;
-    character?.attention?.(on);
     if (on) {
       clearTimers();
+      if (resting) play('wake');
       resting = false;
     } else if (shown) {
       armRest();
@@ -119,7 +126,7 @@ export function notice(options = {}, ctx) {
     if (button.classList.contains('yes')) {
       held = true;
       clearTimers();
-      character?.react?.('yes');
+      play('yes');
       handlers.yes.forEach(fn => fn(event));
     } else if (button.classList.contains('no')) {
       handlers.no.forEach(fn => fn('no'));
@@ -128,7 +135,7 @@ export function notice(options = {}, ctx) {
     } else if (button === peek) {
       host.removeAttribute('data-peek');
       live.textContent = text.textContent;
-      character?.wave?.();
+      play('greet');
     }
   });
   card.addEventListener('pointerenter', () => attend(true));
@@ -146,9 +153,10 @@ export function notice(options = {}, ctx) {
   function mountCharacter() {
     const module = ctx.character;
     if (!module) return;
-    const height = phone ? 56 : o.figureHeight;
+    const height = phone ? 56 : o.characterHeight;
+    const width = Math.round(card.getBoundingClientRect().width) || 300;
     try {
-      character = module.mount(figure, { height, side: host.dataset.side, reducedMotion: reduced, colors: ctx.colors, phone });
+      character = module.mount(figure, { height, width, floor: FLOOR[style], side: host.dataset.side, phone, reducedMotion: reduced, colors });
     } catch (error) {
       ctx.emit('error', { where: `character ${module.id}`, message: error.message });
     }
@@ -170,22 +178,21 @@ export function notice(options = {}, ctx) {
       shown = true;
       if (!o.peek) live.textContent = text.textContent;
       await wait(win, reduced ? 0 : 240);
-      await settle(win, character?.enter?.(), 800);
-      character?.idle?.();
+      await settle(win, play('enter'), 800);
       armRest();
-      if (!reduced) later(0.6, () => character?.wave?.());
+      if (!reduced) later(0.6, () => play('greet'));
     },
     async hide() {
       doc.removeEventListener('keydown', onPageKey);
       clearTimers();
-      await settle(win, character?.exit?.(), 600);
+      await settle(win, play('exit'), 600);
       host.removeAttribute('data-in');
       await wait(win, reduced ? 0 : 240);
-      character?.destroy?.();
+      character?.destroy();
       host.remove();
     },
-    react(kind) {
-      return settle(win, character?.react?.(kind), 1500);
+    react(moment) {
+      return settle(win, play(moment), 1500);
     },
     slot: () => slot,
     isResting: () => resting,

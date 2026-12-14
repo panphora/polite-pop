@@ -131,10 +131,10 @@ test('the colors pass contrast: body text, small green text, button labels and t
     ['green-text', 'paper', 3],
   ];
   for (const [text, back, min] of pairs) assert.ok(contrast(token(text), token(back)) >= min, `--${text} on --${back}`);
-  const { ink, paper, card, accent, onAccent } = DEMO.colors;
-  assert.ok(contrast(rgb(ink), rgb(card)) >= 4.5, 'notice text');
-  assert.ok(contrast(rgb(onAccent), rgb(accent)) >= 4.5, 'notice button');
-  assert.ok(contrast(rgb(ink), rgb(paper)) >= 4.5, 'notice form field');
+  const { text, page: pageColor, card, button, buttonText } = DEMO.colors;
+  assert.ok(contrast(rgb(text), rgb(card)) >= 4.5, 'notice text');
+  assert.ok(contrast(rgb(buttonText), rgb(button)) >= 4.5, 'notice button');
+  assert.ok(contrast(rgb(text), rgb(pageColor)) >= 4.5, 'notice form field');
 });
 
 test('two requests for one bundle add one script tag, and a bundle that defines nothing fails', async () => {
@@ -224,7 +224,7 @@ async function homepage({ width = 1280, fails = false } = {}) {
 test('moving a slider re-judges and re-tags at once and never restarts the reading', async () => {
   const page = await homepage();
   await tick(1300);
-  const before = page.PolitePop.state().asks.home.parts[0].value;
+  const before = page.PolitePop.state().asks.main.parts[0].value;
   assert.ok(before > 0, 'the reading has started');
   page.slide('seconds', 29);
   assert.equal(page.value('time-required'), 29);
@@ -237,8 +237,8 @@ test('moving a slider re-judges and re-tags at once and never restarts the readi
   assert.equal(page.tagged('read'), true);
   await tick(300);
   assert.equal(page.starts.count, 1);
-  assert.equal(page.PolitePop.state().asks.home.parts[0].required, 30);
-  assert.ok(page.PolitePop.state().asks.home.parts[0].value >= before, 'earned time is kept');
+  assert.equal(page.PolitePop.state().asks.main.parts[0].required, 30);
+  assert.ok(page.PolitePop.state().asks.main.parts[0].value >= before, 'earned time is kept');
 });
 
 test('when the reader steps away the time row says the clock stopped, and says it no more once they are back', async () => {
@@ -254,11 +254,11 @@ test('when the reader steps away the time row says the clock stopped, and says i
 test('Ask me again starts a new ask and keeps the reading already done', async () => {
   const page = await homepage();
   await tick(1300);
-  const before = page.PolitePop.state().asks.home.parts[0].value;
+  const before = page.PolitePop.state().asks.main.parts[0].value;
   page.click('[data-action="again"]');
   assert.equal(page.starts.count, 2);
   await tick(600);
-  assert.ok(page.PolitePop.state().asks.home.parts[0].value >= before, 'the reading went back to zero');
+  assert.ok(page.PolitePop.state().asks.main.parts[0].value >= before, 'the reading went back to zero');
 });
 
 test('Show it now asks at once, with peek first when the switch is on, and the meter says it asked', async () => {
@@ -281,7 +281,7 @@ test('a show that arrives after Ask me again replaced its ask does not mark the 
   page.click('[data-action="again"]');
   await tick(1500);
   assert.equal(page.asked(), false, 'nothing was shown after the restart');
-  assert.equal(page.PolitePop.state().asks.home.state, 'waiting');
+  assert.equal(page.PolitePop.state().asks.main.status, 'waiting');
   assert.equal(page.notice(), null, 'no notice is on screen');
 });
 

@@ -74,7 +74,7 @@
       <nav class="site-nav">
         <a href="/how-it-works/">How it works</a>
         <a href="/docs/">Docs</a>
-        <a class="button button--small" href="/configurator/">Set it up</a>
+        <a class="button button--small" href="/setup/">Set it up</a>
       </nav>
     </header>
     <main id="content">
@@ -83,8 +83,8 @@
         <p class="lede">A small character on the notice greets your reader once, waits quietly, and rests if ignored. Pick one from the <a href="/characters/">gallery</a>, use plain text with none, or build your own.</p>
 <section id="use">
 <h2>Choose a character or turn characters off</h2>
-<p>By default, Polite Pop shows a small waving hand on the corner notice. To switch to another character, pick one in the <a href="/configurator/">configurator</a> or set <code>character</code> to the name shown in the <a href="/characters/">gallery</a> and load its bundle.</p>
-<p>If your site prefers a quiet text card with no illustration at all, set <code>character: false</code>. When you use a character, you can also turn on the <strong>Peek first</strong> switch in the <a href="/configurator/">configurator</a> or set <code>asks: [{ show: { notice: { peek: true } } }]</code> so only the character appears at first and the notice opens when your reader clicks it.</p>
+<p>COPY-TODO(docs.characters.use.text): the default is the waving hand; pick another in Setup or set character to a name from the gallery; Polite Pop loads the character file by itself from the same folder as polite-pop.min.js, with an integrity check</p>
+<p>If your site prefers a quiet text card with no illustration at all, set <code>character: false</code>. When you use a character, you can also turn on the <strong>Peek first</strong> switch in <a href="/setup/">Setup</a> or set <code>notice: { peek: true }</code> so only the character appears at first and the notice opens when your reader clicks it.</p>
 <pre><code>&lt;script&gt;
 window.politePopConfig = {
   &quot;character&quot;: &quot;wave&quot;
@@ -95,7 +95,7 @@ window.politePopConfig = {
 <section id="make">
 <h2>Make your own character with an AI prompt</h2>
 <p>Anyone can create a custom character that matches their publication. Copy the prompt below into an AI coding assistant, describe your character on the <code>MY CHARACTER</code> line, and ask it to write both the module file and the <code>check.mjs</code> test script.</p>
-<p>Once <code>node check.mjs</code> passes, load the main Polite Pop script, register your module with <code>PolitePop.character(character.id, character)</code>, and set <code>character</code> to that <code>id</code>. Serve your test page over local HTTP so the browser allows JavaScript module imports.</p>
+<p>COPY-TODO(docs.characters.make.load): once node check.mjs passes, load polite-pop.min.js, call PolitePop.use({ characters: [character] }) and set character to its id; serve the test page over local HTTP</p>
 <pre><code>Make a character for Polite Pop, the small free library that asks website visitors
 to subscribe only once they have really read the page (https://politepop.com).
 
@@ -181,7 +181,7 @@ at once and every time, instead of waiting for a real reader:
 &lt;script src=&quot;https://cdn.politepop.com/v2/polite-pop.min.js&quot;&gt;&lt;/script&gt;
 &lt;script type=&quot;module&quot;&gt;
   import character from './my-character.js';
-  PolitePop.character(character.id, character);
+  PolitePop.use({ characters: [character] });
   PolitePop({ character: character.id, frequency: false });
   PolitePop.show();
 &lt;/script&gt;

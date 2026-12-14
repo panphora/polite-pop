@@ -3,20 +3,23 @@ import { browserEnv, listen } from './core/sensors.js';
 import { createFrequency } from './core/frequency.js';
 import { createEvents } from './core/events.js';
 import { createRegistry } from './core/registry.js';
-import { normalize, DEFAULTS } from './core/config.js';
+import { normalize, problems, DEFAULTS } from './core/config.js';
 import { pageAllowed, isPhone } from './core/page.js';
 import { readColors } from './core/colors.js';
 import { createRunner } from './core/runner.js';
 import * as triggers from './triggers/index.js';
 import { notice } from './targets/notice.js';
 import { element as elementTarget, event as eventTarget } from './targets/element.js';
-import * as actions from './actions/index.js';
+import { link, move, revealAction, click, callback, event as eventAction } from './actions/index.js';
 import { PROVIDERS } from './providers/index.js';
 import { createSignupAction } from './signup/action.js';
 import wave from './characters/wave.js';
 
 export const VERSION = '2.0.0';
-const NO_WAITING = { afterShown: 0, afterDismissed: 0, afterOpened: 0, afterSignup: 0, subscriberParams: [] };
+/* global __POLITE_POP_CHARACTERS__ */
+export const CHARACTERS = typeof __POLITE_POP_CHARACTERS__ === 'object' ? __POLITE_POP_CHARACTERS__ : {};
+const LOUD = ['config', 'character'];
+const PLUGS = { triggers: 'trigger', targets: 'target', actions: 'action', characters: 'character', providers: 'provider' };
 
 function safeStorage(win) {
   try {
@@ -36,17 +39,69 @@ function validSelector(doc, value) {
   }
 }
 
-function start(win, config, { registry, events }) {
+export function loadCharacter(win, base, id, table = CHARACTERS) {
+  const integrity = table[id];
+  if (!integrity || !base) return Promise.reject(new Error(`no character named "${id}"${base ? '' : ': import it from polite-pop/characters/' + id + ' and pass it as character'}`));
+  const doc = win.document;
+  return new Promise((resolve, reject) => {
+    let module = null;
+    const script = doc.createElement('script');
+    const take = event => {
+      if (event.detail?.id === id) module = event.detail;
+    };
+    const done = () => {
+      doc.removeEventListener('politepop:character', take);
+      script.remove();
+    };
+    script.onload = () => {
+      done();
+      if (module) resolve(module);
+      else reject(new Error(`characters/${id}.min.js did not hand over a character`));
+    };
+    script.onerror = () => {
+      done();
+      reject(new Error(`characters/${id}.min.js did not load (blocked, offline, or its integrity hash did not match)`));
+    };
+    doc.addEventListener('politepop:character', take);
+    script.src = new URL(`characters/${id}.min.js`, base).href;
+    script.integrity = integrity;
+    script.crossOrigin = 'anonymous';
+    doc.head.append(script);
+  });
+}
+
+function start(win, config, { registry, events, base, mistakes }) {
   const doc = win.document;
   const debug = config.debug || new URLSearchParams(win.location.search).get('politepop') === 'debug';
   const offError = events.on('error', d => {
-    if (debug) win.console?.warn(`Polite Pop: ${d.where}: ${d.message}`);
+    if (debug || LOUD.includes(d.where)) win.console?.warn(`Polite Pop: ${d.where}: ${d.message}`);
   });
+  for (const message of mistakes) events.emit('error', { where: 'config', message });
   const frequency = createFrequency({
-    storage: config.frequency === false ? null : safeStorage(win),
-    rules: config.frequency === false ? NO_WAITING : config.frequency,
+    storage: config.waitDays === false ? null : safeStorage(win),
+    waitDays: config.waitDays || {},
+    key: config.storageKey,
+    marks: config.waitDays === false ? [] : config.subscriberMarks,
     search: win.location.search,
   });
+
+  let loading = null;
+  const character = () => (loading ||= (async () => {
+    const wanted = config.character;
+    if (!wanted) return null;
+    if (typeof wanted === 'object') return wanted;
+    const known = registry.get('character', wanted);
+    if (known) return known;
+    try {
+      const module = await Promise.race([loadCharacter(win, base, wanted), new Promise((_, reject) => win.setTimeout(() => reject(new Error(`characters/${wanted}.min.js took too long to load`)), 4000))]);
+      registry.add('character', wanted, module);
+      return module;
+    } catch (error) {
+      events.emit('error', { where: 'character', message: error.message });
+      return null;
+    }
+  })());
+
   const quiet = (reason, makeRunner = () => null) => {
     if (debug) win.console?.info(`Polite Pop: not asking (${reason})`);
     let runner = null;
@@ -62,7 +117,7 @@ function start(win, config, { registry, events }) {
       },
     };
   };
-  if (!config.phone.enabled && isPhone(win, config.phone)) return quiet('phones are turned off');
+  if (!config.phones && isPhone(win, config.phoneWidth)) return quiet('phones are turned off');
   if (!pageAllowed(win.location.pathname, config.pages)) return quiet('this page is not included');
 
   for (const key of ['content', 'quietWhile']) {
@@ -72,30 +127,29 @@ function start(win, config, { registry, events }) {
   }
 
   const env = browserEnv(win, config);
-  const character = config.character === false ? null : registry.get('character', config.character) || null;
   let stopSensors = () => {};
   const ctx = {
     win,
     doc,
     config,
-    character,
     now: env.now,
     busy: env.busy,
-    isPhone: () => isPhone(win, config.phone),
+    isPhone: () => isPhone(win, config.phoneWidth),
     reducedMotion: Boolean(win.matchMedia?.('(prefers-reduced-motion: reduce)').matches),
     emit: events.emit,
+    get characterReady() {
+      return character();
+    },
     get colors() {
       return readColors(win, config.colors);
     },
   };
-  const makeRunner = () => {
-    if (config.character && !character) events.emit('error', { where: 'character', message: `no character named "${config.character}"` });
-    return createRunner({ config, registry, frequency, events, ctx, onShown: () => stopSensors() });
-  };
+  const makeRunner = () => createRunner({ config, registry, frequency, events, ctx, onShown: () => stopSensors() });
   const allowed = frequency.check();
   if (!allowed.ok) return quiet(allowed.reason, makeRunner);
 
-  const engine = createAttention(env, config.attention);
+  character();
+  const engine = createAttention(env, config._attention);
   const runner = makeRunner();
   stopSensors = listen(win, engine, attention => runner.tick(attention));
 
@@ -111,29 +165,21 @@ function start(win, config, { registry, events }) {
   };
 }
 
-export function createPolitePop(win, { character: ownCharacter } = {}) {
+export function createPolitePop(win, { base = null } = {}) {
   const registry = createRegistry();
   const events = createEvents(win.document);
   let session = null;
   let input = null;
   let pending = null;
 
-  for (const name of ['reading', 'leaving', 'reached', 'event', 'all', 'any']) registry.add('trigger', name, triggers[name]);
-  registry.add('target', 'notice', notice);
-  registry.add('target', 'element', elementTarget);
-  registry.add('target', 'event', eventTarget);
-  for (const name of ['link', 'element', 'callback', 'event']) registry.add('action', name, actions[name]);
-  registry.add('character', 'wave', wave);
-  for (const provider of PROVIDERS) registry.add('provider', provider.id, provider);
-  registry.add('action', 'signup', createSignupAction(() => registry.list('provider')));
-
   function PolitePop(config = {}) {
     input = config;
-    const normalized = normalize(ownCharacter && config && config.character === undefined ? { ...config, character: ownCharacter } : config);
+    const normalized = normalize(config);
+    const mistakes = problems(config);
     session?.destroy();
     session = null;
     const begin = () => {
-      session = start(win, normalized, { registry, events });
+      session = start(win, normalized, { registry, events, base, mistakes });
     };
     if (win.document.readyState !== 'loading') {
       begin();
@@ -150,13 +196,33 @@ export function createPolitePop(win, { character: ownCharacter } = {}) {
     return PolitePop;
   }
 
-  Object.assign(PolitePop, {
+  function use(plugin = {}) {
+    for (const [key, list] of Object.entries(plugin)) {
+      const kind = PLUGS[key];
+      if (!kind) throw new TypeError(`Polite Pop: use() takes ${Object.keys(PLUGS).join(', ')}, got "${key}"`);
+      if (Array.isArray(list)) for (const item of list) registry.add(kind, item.id, item);
+      else for (const [name, factory] of Object.entries(list)) registry.add(kind, name, factory);
+    }
+    return PolitePop;
+  }
+
+  use({
+    triggers: { reading: triggers.reading, leaving: triggers.leaving, reached: triggers.reached, event: triggers.event, all: triggers.all, any: triggers.any },
+    targets: { notice, element: elementTarget, event: eventTarget },
+    actions: { link, move, reveal: revealAction, click, callback, event: eventAction },
+    characters: [wave],
+    providers: PROVIDERS,
+  });
+  registry.add('action', 'signup', createSignupAction(() => registry.list('provider')));
+
+  return Object.assign(PolitePop, {
     version: VERSION,
+    use,
     on: events.on,
     show: askId => session?.runner?.show(askId, { force: true }) ?? Promise.resolve(false),
     hide: () => session?.runner?.hide() ?? Promise.resolve(),
     state: () => session?.state() ?? null,
-    record: what => session?.frequency.record(what),
+    record: outcome => session?.frequency.record(outcome),
     reset() {
       session?.frequency.reset();
       if (input) PolitePop(input);
@@ -166,11 +232,5 @@ export function createPolitePop(win, { character: ownCharacter } = {}) {
       session = null;
       pending = null;
     },
-    trigger: (name, factory) => registry.add('trigger', name, factory),
-    target: (name, factory) => registry.add('target', name, factory),
-    action: (name, factory) => registry.add('action', name, factory),
-    character: (name, module) => registry.add('character', name, module),
-    provider: adapter => registry.add('provider', adapter.id, adapter),
   });
-  return PolitePop;
 }

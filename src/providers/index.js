@@ -60,12 +60,12 @@ export const PROVIDERS = [
     name: 'beehiiv',
     transport: 'frame',
     match: (u, text = '') => /^https:\/\/((?:embeds|subscribe-forms)\.beehiiv\.com)\/([0-9a-f-]{36})/i.exec(u) || beehiivLoader(text),
-    config: m => ({ host: m[1].toLowerCase(), embedId: m[2] }),
+    config: m => ({ host: m[1].toLowerCase(), formId: m[2] }),
     build: c => {
-      if (!/^(?:embeds|subscribe-forms)\.beehiiv\.com$/i.test(String(c.host)) || !/^[0-9a-f-]{36}$/i.test(String(c.embedId))) throw new Error('not a beehiiv address');
+      if (!/^(?:embeds|subscribe-forms)\.beehiiv\.com$/i.test(String(c.host)) || !/^[0-9a-f-]{36}$/i.test(String(c.formId))) throw new Error('not a beehiiv address');
       return c.host === 'embeds.beehiiv.com'
-        ? { frame: `https://embeds.beehiiv.com/${c.embedId}?slim=true`, height: 52 }
-        : { frame: `https://${c.host}/${c.embedId}`, height: 291 };
+        ? { frame: `https://embeds.beehiiv.com/${c.formId}?slim=true`, height: 52 }
+        : { frame: `https://${c.host}/${c.formId}`, height: 291 };
     },
     frameMessage({ type, payload } = {}) {
       const height = Math.round(Number.parseFloat(payload?.height));
@@ -73,7 +73,7 @@ export const PROVIDERS = [
       if (/^beehiiv:(?:styles|challenge)$/.test(type)) return height >= 40 && height <= 900 ? { height } : null;
       return /^beehiiv:(?:submitted|success-toast|redirect)$/.test(type) ? { done: true } : null;
     },
-    hosted: c => `https://${c.host}/${c.embedId}`,
+    hosted: c => `https://${c.host}/${c.formId}`,
   },
   {
     id: 'mailchimp',
@@ -85,19 +85,19 @@ export const PROVIDERS = [
       const q = new URLSearchParams(m[2]);
       const gdpr = /name\s*=\s*["']gdpr\[(\d+)\]/.exec(text);
       const hidden = (readForm(text)?.hidden || []).filter(([key]) => !['u', 'id', 'f_id'].includes(key));
-      return { host: m[1], u: q.get('u'), id: q.get('id'), f_id: q.get('f_id') || undefined, gdpr: gdpr?.[1], hidden };
+      return { host: m[1], user: q.get('u'), list: q.get('id'), formId: q.get('f_id') || undefined, consentId: gdpr?.[1], hidden };
     },
     build(c, p) {
-      if (!/^[a-z0-9-]+(?:\.[a-z0-9-]+)*\.list-manage\.com$/i.test(String(c.host)) || !/^[\w-]+$/.test(String(c.u)) || !/^[\w-]+$/.test(String(c.id))) throw new Error('not a Mailchimp address');
+      if (!/^[a-z0-9-]+(?:\.[a-z0-9-]+)*\.list-manage\.com$/i.test(String(c.host)) || !/^[\w-]+$/.test(String(c.user)) || !/^[\w-]+$/.test(String(c.list))) throw new Error('not a Mailchimp address');
       const form = [
-        ['u', c.u],
-        ['id', c.id],
-        ['f_id', c.f_id],
+        ['u', c.user],
+        ['id', c.list],
+        ['f_id', c.formId],
         ...(c.hidden || []),
         ['EMAIL', p.email],
         ['FNAME', p.name],
-        [`b_${c.u}_${c.id}`, ''],
-        c.gdpr && p.consent ? [`gdpr[${c.gdpr}]`, 'Y'] : null,
+        [`b_${c.user}_${c.list}`, ''],
+        c.consentId && p.consent ? [`gdpr[${c.consentId}]`, 'Y'] : null,
       ].filter(Boolean);
       return { url: `https://${c.host}/subscribe/post-json`, form, callbackParam: 'c', fallback: { url: `https://${c.host}/subscribe/post`, form } };
     },
@@ -106,7 +106,7 @@ export const PROVIDERS = [
       if (/already subscribed/i.test(data?.msg)) return { ok: true, already: true };
       return { ok: false, message: plain(data?.msg) || undefined };
     },
-    hosted: c => `https://${c.host}/subscribe?u=${encodeURIComponent(c.u)}&id=${encodeURIComponent(c.id)}`,
+    hosted: c => `https://${c.host}/subscribe?u=${encodeURIComponent(c.user)}&id=${encodeURIComponent(c.list)}`,
   },
   {
     id: 'ghost',
@@ -175,16 +175,16 @@ export const PROVIDERS = [
     transport: 'json',
     confirms: true,
     match: u => /^https:\/\/([a-z0-9-]+\.sibforms\.com)\/serve\/([A-Za-z0-9_+=-]+)/.exec(u),
-    config: m => ({ host: m[1], token: m[2] }),
+    config: m => ({ host: m[1], formId: m[2] }),
     build: (c, p) => {
-      if (!/^[a-z0-9-]+\.sibforms\.com$/i.test(String(c.host)) || !/^[A-Za-z0-9_+=-]+$/.test(String(c.token))) throw new Error('not a Brevo address');
+      if (!/^[a-z0-9-]+\.sibforms\.com$/i.test(String(c.host)) || !/^[A-Za-z0-9_+=-]+$/.test(String(c.formId))) throw new Error('not a Brevo address');
       return {
-        url: `https://${c.host}/serve/${c.token}?isAjax=1`,
+        url: `https://${c.host}/serve/${c.formId}?isAjax=1`,
         form: [['EMAIL', p.email], ['FIRSTNAME', p.name], ['email_address_check', ''], ['locale', 'en']],
       };
     },
     read: readOk,
-    hosted: c => `https://${c.host}/serve/${c.token}`,
+    hosted: c => `https://${c.host}/serve/${c.formId}`,
   },
   {
     id: 'emailoctopus',
@@ -209,14 +209,14 @@ export const PROVIDERS = [
     transport: 'json',
     confirms: true,
     match: u => /^https:\/\/sendfox\.com\/form\/([a-z0-9]+)\/([a-z0-9]+)/i.exec(u),
-    config: m => ({ a: m[1], b: m[2] }),
+    config: m => ({ account: m[1], formId: m[2] }),
     build: (c, p) => ({
-      url: `https://sendfox.com/form/${c.a}/${c.b}`,
+      url: `https://sendfox.com/form/${c.account}/${c.formId}`,
       headers: { 'X-Requested-With': 'XMLHttpRequest' },
       form: [['email', p.email], ['first_name', p.name], ['a_password', '']],
     }),
     read: readOk,
-    hosted: c => `https://sendfox.com/form/${c.a}/${c.b}`,
+    hosted: c => `https://sendfox.com/form/${c.account}/${c.formId}`,
   },
   {
     id: 'loops',
@@ -256,24 +256,24 @@ export const PROVIDERS = [
     name: 'Webhook',
     transport: 'opaque',
     match: u => /^https:\/\/(?:hooks\.zapier\.com\/hooks\/catch\/|hook\.[a-z0-9]+\.make\.com\/|[^/]+\/webhook(?:-test)?\/|eo[a-z0-9]+\.m\.pipedream\.net)/i.exec(u) && [u, u],
-    config: m => ({ action: m[1] }),
-    build: (c, p) => ({ url: c.action, form: personFields(p) }),
+    config: m => ({ url: m[1] }),
+    build: (c, p) => ({ url: c.url, form: personFields(p) }),
   },
   {
     id: 'endpoint',
     name: 'Your own endpoint',
     transport: 'json',
     build: (c, p) => (c.format === 'form'
-      ? { url: c.action, form: personFields(p) }
-      : { url: c.action, headers: { Accept: 'application/json' }, json: Object.fromEntries(personFields(p).filter(([, v]) => v != null)) }),
+      ? { url: c.url, form: personFields(p) }
+      : { url: c.url, headers: { Accept: 'application/json' }, json: Object.fromEntries(personFields(p).filter(([, v]) => v != null)) }),
     read: readOk,
   },
   {
-    id: 'form',
+    id: 'any-form',
     name: 'Your form',
     transport: 'opaque',
     build: (c, p) => ({
-      url: c.action,
+      url: c.url,
       method: c.method,
       form: [
         ...(c.hidden || []),

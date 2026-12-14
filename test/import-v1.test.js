@@ -2,13 +2,12 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { JSDOM } from 'jsdom';
-import { fromV1, htmlToText, readSavedV1, captureV1, V1_SAVED_KEY } from '../site/configurator/import-v1.js';
-import { fromConfig, toConfig } from '../site/configurator/state.js';
+import { fromV1, htmlToText, readSavedV1, captureV1, V1_SAVED_KEY } from '../site/setup/import-v1.js';
 import { pageAllowed } from '../src/core/page.js';
 import { makeWindow, memoryStorage, tick } from './helpers/dom.js';
 
 const read = path => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
-const FRAME = read('site/configurator/v1-frame.js');
+const FRAME = read('site/setup/v1-frame.js');
 
 async function runInFrame(code) {
   const posted = [];
@@ -19,7 +18,7 @@ async function runInFrame(code) {
     win.dispatchEvent(event);
   };
   const dom = new JSDOM('<!doctype html><html><head></head><body></body></html>', {
-    url: 'https://politepop.com/configurator/import-v1.html',
+    url: 'https://politepop.com/setup/import-v1.html',
     runScripts: 'dangerously',
     beforeParse(frameWindow) {
       Object.defineProperty(frameWindow, 'localStorage', { configurable: true, get() { throw new frameWindow.DOMException('The frame has no origin.', 'SecurityError'); } });
@@ -46,13 +45,12 @@ const SNIPPETS = {
     config: {
       character: 'hedgehog',
       credit: false,
-      signup: { provider: 'kit', formId: '3683139' },
-      phone: { enabled: false },
-      frequency: { afterShown: 0, afterDismissed: 14 },
-      asks: [{
-        when: [{ reading: { seconds: 9, read: 35 } }, { leaving: {} }],
-        show: { notice: { text: 'This is a polite pop, which you could use to offer something cool to your visitors.', yes: 'I\u2019m interested' } },
-      }],
+      signup: 'https://app.convertkit.com/forms/3683139/subscriptions',
+      phones: false,
+      waitDays: { shown: 0, dismissed: 14 },
+      text: 'This is a polite pop, which you could use to offer something cool to your visitors.',
+      yes: 'I\u2019m interested',
+      when: [{ reading: { seconds: 9, read: 35 } }, 'leaving'],
     },
     dropped: ['exit', 'box'],
   },
@@ -63,12 +61,12 @@ const SNIPPETS = {
     config: {
       character: false,
       credit: false,
-      signup: { provider: 'kit', formId: '3278424', button: 'Subscribe asd', success: 'Success! You signed up! \u{1F389} asd', error: 'Error. Signup failed. asd' },
-      frequency: { afterShown: 0, afterDismissed: 14 },
-      asks: [{
-        when: [{ reading: { seconds: 5, read: 30 } }, { leaving: {} }],
-        show: { notice: { text: "Hey, I've been cooking up something cool. Want to get a peek? asd", yes: 'Yeah sure! asd', no: 'No thanks asd' } },
-      }],
+      signup: { form: 'https://app.convertkit.com/forms/3278424/subscriptions', button: 'Subscribe asd', success: 'Success! You signed up! \u{1F389} asd', error: 'Error. Signup failed. asd' },
+      waitDays: { shown: 0, dismissed: 14 },
+      text: "Hey, I've been cooking up something cool. Want to get a peek? asd",
+      yes: 'Yeah sure! asd',
+      no: 'No thanks asd',
+      when: [{ reading: { seconds: 5, read: 30 } }, 'leaving'],
     },
     dropped: ['exit', 'box', 'look', 'tools'],
   },
@@ -81,9 +79,7 @@ for (const [name, want] of Object.entries(SNIPPETS)) {
     const { config, dropped } = fromV1(calls[0]);
     assert.deepEqual(config, want.config);
     assert.deepEqual(dropped, want.dropped);
-    const model = fromConfig(config);
-    assert.equal(model.credit, false);
-    assert.deepEqual(fromConfig(toConfig(model)), model, 'the imported setup survives the configurator');
+    assert.equal(config.credit, false, 'a paying v1 writer gets no credit link');
   });
 }
 
@@ -114,10 +110,10 @@ test('page limits from v1 keep the same pages', () => {
 });
 
 test('the wait after a no never drops below 14 days, and a yes link must be a safe address', () => {
-  assert.deepEqual(fromV1({ daysToWaitBeforeDisplayingAgain: 30 }).config.frequency, { afterShown: 30, afterDismissed: 30 });
-  assert.deepEqual(fromV1({ daysToWaitBeforeDisplayingAgain: '2' }).config.frequency, { afterShown: 2, afterDismissed: 14 });
-  assert.deepEqual(fromV1({ politePopYesLink: 'https://example.com/guide' }).config.asks[0].open, { link: { url: 'https://example.com/guide' } });
-  assert.equal(fromV1({ politePopYesLink: 'javascript:alert(1)' }).config.asks, undefined);
+  assert.deepEqual(fromV1({ daysToWaitBeforeDisplayingAgain: 30 }).config.waitDays, { shown: 30, dismissed: 30 });
+  assert.deepEqual(fromV1({ daysToWaitBeforeDisplayingAgain: '2' }).config.waitDays, { shown: 2, dismissed: 14 });
+  assert.deepEqual(fromV1({ politePopYesLink: 'https://example.com/guide' }).config.open, { link: 'https://example.com/guide' });
+  assert.equal(fromV1({ politePopYesLink: 'javascript:alert(1)' }).config.open, undefined);
 });
 
 test('v1 colours and other old look options are listed as left out, not lost silently', () => {
@@ -128,14 +124,14 @@ test('v1 colours and other old look options are listed as left out, not lost sil
 
 test('signup words with no signup address are listed as left out, not lost silently', () => {
   assert.deepEqual(fromV1({ modalSubscribeButtonText: 'Join' }).dropped, ['box']);
-  assert.deepEqual(fromV1({ modalShowNameField: true, signupFormAction: 'https://app.convertkit.com/forms/1/subscriptions' }).config.signup, { provider: 'kit', formId: '1', fields: ['email', 'name'] });
+  assert.deepEqual(fromV1({ modalShowNameField: true, signupFormAction: 'https://app.convertkit.com/forms/1/subscriptions' }).config.signup, { form: 'https://app.convertkit.com/forms/1/subscriptions', askName: true });
 });
 
 test('an address no provider claims is kept as written so the page can say so', () => {
-  assert.deepEqual(fromV1({ signupFormAction: 'not an address' }).config.signup, { action: 'not an address' });
+  assert.deepEqual(fromV1({ signupFormAction: 'not an address' }).config.signup, 'not an address');
 });
 
-test('the old configurator\'s saved setup is read, and junk in it is ignored', () => {
+test('the old saved setup is read, and junk in it is ignored', () => {
   assert.deepEqual(readSavedV1(memoryStorage({ [V1_SAVED_KEY]: '{"politePopYesText":"Sure"}' })), { politePopYesText: 'Sure' });
   for (const value of [undefined, '{}', '[]', 'nope', 'null']) {
     assert.equal(readSavedV1(memoryStorage(value === undefined ? {} : { [V1_SAVED_KEY]: value })), null, String(value));

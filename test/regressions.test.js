@@ -19,11 +19,11 @@ function ctxFor(win, extra = {}) {
 test('F1 with motion allowed the character waves 0.6 s after it enters', async () => {
   const win = makeWindow({ reducedMotion: false });
   const calls = [];
-  const spy = { ...wave, mount: () => ({ enter: async () => {}, idle() {}, wave: async () => calls.push('wave'), attention() {}, rest: async () => {}, react: async () => {}, exit: async () => {}, setColors() {}, destroy() {} }) };
+  const spy = { ...wave, mount: () => ({ play: async moment => calls.push(moment), destroy() {} }) };
   const n = notice({}, ctxFor(win, { reducedMotion: false, character: spy }));
   await n.show();
   await tick(700);
-  assert.deepEqual(calls, ['wave']);
+  assert.deepEqual(calls, ['enter', 'greet']);
   await n.hide();
 });
 
@@ -83,6 +83,6 @@ test('F9 a trigger that throws becomes an error event, not an error on the host 
 });
 
 test('F10 the normalized config is plain JSON (afterSignup Infinity would fail here)', () => {
-  const c = normalize({ signup: { action: 'x' }, asks: [{ id: 'a', when: { all: [{ reading: {} }, { reached: '#end' }] }, show: 'notice', open: 'signup' }] });
+  const c = normalize({ signup: { form: 'x' }, when: { all: [{ reading: {} }, { reached: '#end' }] }, show: 'notice', open: 'signup' });
   assert.deepEqual(JSON.parse(JSON.stringify(c)), c);
 });

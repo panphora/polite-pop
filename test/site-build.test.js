@@ -14,8 +14,7 @@ import { socialCard } from '../site/pages/social.js';
 import { imageFor } from '../site/pages/layout.js';
 import { PROVIDERS } from '../src/providers/index.js';
 import { detect } from '../src/signup/detect.js';
-import { normalize } from '../src/core/config.js';
-import { FREQUENCY } from '../src/core/frequency.js';
+import { normalize, WAIT_DAYS } from '../src/core/config.js';
 import { READING } from '../src/triggers/index.js';
 import { createPolitePop } from '../src/index.js';
 import { RELEASE } from '../site/shared/release.js';
@@ -53,11 +52,11 @@ test('a provider page ships only after a real signup passed, and then the index 
   assert.match(pageAt(kit, '/docs/').html, /href="\/docs\/connect\/kit\/"/);
 });
 
-test('the options page documents every config key, every frequency rule and every method', () => {
+test('the options page documents every config key, every waitDays rule and every method', () => {
   const documented = OPTION_GROUPS.flatMap(group => group.rows.map(row => row.name));
   for (const key of Object.keys(normalize({}))) assert.ok(documented.includes(key), `config key ${key}`);
-  const frequency = OPTION_GROUPS.find(group => group.id === 'frequency').rows.map(row => row.name);
-  assert.deepEqual(frequency.sort(), Object.keys(FREQUENCY).sort());
+  const waitDays = OPTION_GROUPS.find(group => group.id === 'waitDays').rows.map(row => row.name);
+  assert.deepEqual(waitDays.sort(), Object.keys(WAIT_DAYS).sort());
 
   const PolitePop = createPolitePop(makeWindow());
   const methods = METHODS.map(method => method.name);
@@ -118,7 +117,7 @@ test('the not-found page is built into 404.html with the site header, noindex, a
 test('the privacy page is built like the other pages, and the footer links it everywhere', () => {
   const site = build();
   const html = pageAt(site, '/privacy/').html;
-  for (const id of ['library', 'site', 'configurator', 'wordpress', 'contact']) assert.match(html, new RegExp(`<section id="${id}">`));
+  for (const id of ['library', 'site', 'setup', 'wordpress', 'contact']) assert.match(html, new RegExp(`<section id="${id}">`));
   for (const page of site.pages) assert.match(page.html, /<a href="\/privacy\/">/, page.path);
 });
 
@@ -200,7 +199,7 @@ test('every script example on the docs pages loads a bundle the build makes and 
     await ready(win);
     win.fetch = () => Promise.reject(new TypeError('Failed to fetch'));
     const PolitePop = createPolitePop(win);
-    if (characters.includes(config.character)) PolitePop.character(config.character, (await import(`../src/characters/${config.character}.js`)).default);
+    if (characters.includes(config.character)) PolitePop.use({ characters: [(await import(`../src/characters/${config.character}.js`)).default] });
     const errors = [];
     PolitePop.on('error', detail => errors.push(detail));
     PolitePop(config);

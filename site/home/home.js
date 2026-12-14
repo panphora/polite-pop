@@ -1,11 +1,11 @@
 import { homeTrigger, mergeReading, judge, verdict, dialOffset } from './meter.js';
-import { DEMO, bundleFor } from './demo-config.js';
+import { DEMO } from './demo-config.js';
 import { loadLibrary } from './load.js';
 import { standIn } from './stand-in.js';
 import { extraPolite } from '../shared/extra-polite.js';
 
-const ASK = 'home';
-const TAGS = { seconds: 'asks.0.when.reading.seconds', read: 'asks.0.when.reading.read', peek: 'asks.0.show.notice.peek' };
+const ASK = 'main';
+const TAGS = { seconds: 'when.reading.seconds', read: 'when.reading.read', peek: 'notice.peek' };
 const NOTHING_YET = { engagedSeconds: 0, slices: [], present: true, paused: false };
 
 export function startHome(win, { load = loadLibrary } = {}) {
@@ -28,16 +28,17 @@ export function startHome(win, { load = loadLibrary } = {}) {
   let PolitePop = null;
   let unsubscribe = [];
 
+  const { text, yes, no, ...noticeCopy } = copy;
   const config = () => ({
-    frequency: false,
+    waitDays: false,
     character: character === 'none' ? false : character,
     colors: DEMO.colors,
-    asks: [{
-      id: ASK,
-      when: 'homepage',
-      show: { notice: { ...copy, peek: inputs.peek.checked } },
-      open: { callback: open },
-    }],
+    when: 'homepage',
+    text,
+    yes,
+    no,
+    notice: { ...noticeCopy, peek: inputs.peek.checked },
+    open,
   });
 
   function render() {
@@ -66,15 +67,15 @@ export function startHome(win, { load = loadLibrary } = {}) {
     unsubscribe.forEach(off => off());
     PolitePop?.destroy();
     PolitePop = instance;
-    PolitePop.trigger('homepage', homeTrigger(controls, carried));
+    PolitePop.use({ triggers: { homepage: homeTrigger(controls, carried) } });
     unsubscribe = [
       PolitePop.on('progress', detail => {
         if (detail.askId !== ASK) return;
         reading = mergeReading(detail.attention, carried);
         render();
       }),
-      PolitePop.on('show', detail => {
-        if (detail.askId !== ASK || PolitePop.state().asks?.[ASK]?.state !== 'shown') return;
+      PolitePop.on('shown', detail => {
+        if (detail.askId !== ASK || PolitePop.state().asks?.[ASK]?.status !== 'shown') return;
         asked = true;
         render();
       }),
@@ -82,7 +83,7 @@ export function startHome(win, { load = loadLibrary } = {}) {
   }
 
   async function use(name) {
-    const instance = await load(win, `${DEMO.library}${bundleFor(name)}`);
+    const instance = await load(win, `${DEMO.library}polite-pop.min.js`);
     if (instance !== PolitePop) attach(instance);
     character = name;
   }

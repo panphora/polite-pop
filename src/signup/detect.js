@@ -30,7 +30,7 @@ export function readForm(html) {
   const consent = fields.find(f => f.type === 'checkbox');
   const known = [email, name, consent];
   return {
-    action: (attr(tag[0], 'action') || '').replace(/&amp;/g, '&'),
+    url: (attr(tag[0], 'action') || '').replace(/&amp;/g, '&'),
     method: (attr(tag[0], 'method') || 'post').toLowerCase(),
     emailField: email?.name,
     nameField: name?.name,
@@ -60,17 +60,17 @@ export function detect(providers, pasted) {
     }
   }
   const form = readForm(text);
-  if (form?.action && form.emailField) {
-    const found = { id: 'form', name: 'Your form', transport: 'opaque', config: form };
+  if (form?.url && form.emailField) {
+    const found = { id: 'any-form', name: 'Your form', transport: 'opaque', config: form };
     if (captcha) return { ...found, refused: 'captcha' };
     if (form.required.length) return { ...found, refused: 'fields' };
     return found;
   }
-  if (urls.length === 1 && urls[0].startsWith('https://') && !/<\w/.test(text)) return { id: 'endpoint', name: 'Your own endpoint', transport: 'json', config: { action: urls[0] } };
+  if (urls.length === 1 && urls[0].startsWith('https://') && !/<\w/.test(text)) return { id: 'endpoint', name: 'Your own endpoint', transport: 'json', config: { url: urls[0] } };
   return null;
 }
 
-const ON_PAGE = 'use the form on your page: open: { element: { selector, move: true } }';
+const ON_PAGE = 'use the form on your page: open: { move: "#your-form" }';
 const REFUSED = {
   secret: 'that looks like a secret API key: never put one in a page, use your form address',
   captcha: `this form has a captcha, so ${ON_PAGE}`,
@@ -80,17 +80,17 @@ const REFUSED = {
 export function resolveSignup(signup, providers) {
   let id = signup.provider;
   let config = signup;
-  if (id && signup.action) {
+  if (id && signup.form) {
     const named = providers.find(p => p.id === id);
-    const text = String(signup.action);
+    const text = String(signup.form);
     const m = named?.match && [...urlsIn(text), text].map(u => named.match(u, text)).find(Boolean);
     if (m) config = { ...signup, ...named.config(m, text) };
   }
   if (!id) {
-    const found = detect(providers, signup.action);
-    if (!found) throw new Error(`could not tell which newsletter provider ${JSON.stringify(String(signup.action ?? '').slice(0, 80))} belongs to: paste your signup form's address or embed code`);
+    const found = detect(providers, signup.form);
+    if (!found) throw new Error(`could not tell which newsletter provider ${JSON.stringify(String(signup.form ?? '').slice(0, 80))} belongs to: paste your signup form's address or embed code`);
     if (found.refused) throw new Error(REFUSED[found.refused]);
-    const shown = [[].concat(signup.fields || 'email').includes('name') && found.config.nameField, signup.consent && found.config.consentField];
+    const shown = [signup.askName && found.config.nameField, signup.consent && found.config.consentField];
     if (found.config.needs?.some(field => !shown.includes(field))) throw new Error(REFUSED.fields);
     id = found.id;
     config = { ...signup, ...found.config };

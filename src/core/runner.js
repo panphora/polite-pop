@@ -1,9 +1,11 @@
 import { parsePlug } from './registry.js';
 
-const RECORD = { signedUp: 'signedUp', opened: 'opened', cancelled: 'dismissed' };
+const RECORDED = ['signedUp', 'opened', 'dismissed'];
 
 export function createRunner({ config, registry, frequency, events, ctx, onShown = () => {} }) {
   let current = null;
+  let destroyed = false;
+  let shownHere = false;
   const fail = (where, error) => events.emit('error', { where, message: error.message });
 
   const build = (kind, spec, extra) => {
@@ -17,7 +19,7 @@ export function createRunner({ config, registry, frequency, events, ctx, onShown
   const asks = [];
   for (const ask of config.asks) {
     try {
-      asks.push({ ...ask, trigger: makeTrigger(ask.when), state: 'waiting', politeSent: false, result: null });
+      asks.push({ ...ask, trigger: makeTrigger(ask.when), status: 'waiting', politeSent: false, result: null });
     } catch (error) {
       fail(`ask ${ask.id}`, error);
     }
@@ -25,12 +27,12 @@ export function createRunner({ config, registry, frequency, events, ctx, onShown
 
   function tick(attention) {
     for (const ask of asks) {
-      if (ask.state !== 'waiting') continue;
+      if (ask.status !== 'waiting') continue;
       let result;
       try {
         result = ask.trigger.evaluate(attention);
       } catch (error) {
-        ask.state = 'failed';
+        ask.status = 'failed';
         fail(`trigger ${ask.id}`, error);
         continue;
       }
@@ -47,30 +49,39 @@ export function createRunner({ config, registry, frequency, events, ctx, onShown
   async function show(askId, { force = false } = {}) {
     const ask = askId ? asks.find(a => a.id === askId) : asks[0];
     if (!ask || current) return false;
-    if (!force && !frequency.check().ok) return false;
+    if (!force && (shownHere || !frequency.check().ok)) return false;
     const run = { ask, target: null, action: null, ended: false, opening: false, hideFns: [] };
+    current = run;
+    shownHere = true;
     try {
-      run.action = ask.open ? build('action', ask.open, { askId: ask.id, onHide: fn => run.hideFns.push(fn), react: kind => run.target?.react?.(kind), record: what => frequency.record(what) }) : null;
-      run.target = build('target', ask.show, {
+      const character = await ctx.characterReady;
+      if (destroyed) {
+        current = null;
+        return false;
+      }
+      run.action = ask.open ? build('action', ask.open, { askId: ask.id, onHide: fn => run.hideFns.push(fn), react: moment => run.target?.react?.(moment), record: outcome => frequency.record(outcome) }) : null;
+      const target = parsePlug(ask.show);
+      run.target = build('target', target.name === 'notice' ? { notice: { ...ask.notice, ...target.options } } : ask.show, {
         askId: ask.id,
+        character,
         hasAction: Boolean(run.action),
         yesHref: run.action?.href,
         newTab: run.action?.newTab,
       });
     } catch (error) {
-      ask.state = 'failed';
+      current = null;
+      ask.status = 'failed';
       fail(`ask ${ask.id}`, error);
       return false;
     }
-    current = run;
-    ask.state = 'shown';
+    ask.status = 'shown';
     frequency.record('shown');
     run.target.onYes(() => yes(run));
     run.target.onNo(how => finish(run, 'dismissed', how));
-    run.target.onRest?.(() => finish(run, null, 'rest'));
+    run.target.onRest?.(() => finish(run, 'ignored', 'ignored'));
     onShown();
     await run.target.show();
-    events.emit('show', { askId: ask.id, target: parsePlug(ask.show).name });
+    events.emit('shown', { askId: ask.id, show: parsePlug(ask.show).name });
     return true;
   }
 
@@ -78,40 +89,41 @@ export function createRunner({ config, registry, frequency, events, ctx, onShown
     if (run.ended || run.opening || !run.action) return;
     run.opening = true;
     const name = parsePlug(run.ask.open).name;
-    events.emit('open', { askId: run.ask.id, action: name });
+    events.emit('yes', { askId: run.ask.id, open: name });
     let outcome;
     try {
       outcome = await run.action.run({ slot: run.target.slot?.(), askId: run.ask.id });
     } catch (error) {
-      fail(`action ${name}`, error);
-      outcome = 'cancelled';
+      fail(`open ${name}`, error);
+      outcome = 'dismissed';
     }
     if (outcome === 'signedUp') {
       frequency.record('signedUp');
       await run.target.react?.('success');
     }
-    await finish(run, RECORD[outcome] || null, outcome === 'cancelled' ? 'cancelled' : 'done');
+    await finish(run, RECORDED.includes(outcome) ? outcome : null, outcome === 'dismissed' ? 'cancelled' : 'done');
   }
 
-  async function finish(run, record, how) {
+  async function finish(run, outcome, how) {
     if (run.ended) return;
     run.ended = true;
-    if (record) frequency.record(record);
-    if (record === 'dismissed' || how === 'rest') events.emit('dismiss', { askId: run.ask.id, how });
+    if (outcome && outcome !== 'ignored') frequency.record(outcome);
+    if (outcome === 'dismissed' || outcome === 'ignored') events.emit('dismissed', { askId: run.ask.id, how });
     run.hideFns.forEach(fn => fn());
     await run.target.hide(how);
     if (current === run) current = null;
-    events.emit('hide', { askId: run.ask.id, how });
+    events.emit('hidden', { askId: run.ask.id, how });
   }
 
   return {
     tick,
     show,
-    hide: () => (current ? finish(current, null, 'api') : Promise.resolve()),
-    state: () => Object.fromEntries(asks.map(ask => [ask.id, { state: ask.state, ...(ask.result || { parts: [], earned: false, polite: false }) }])),
+    hide: () => (current?.target ? finish(current, null, 'api') : Promise.resolve()),
+    state: () => Object.fromEntries(asks.map(ask => [ask.id, { status: ask.status, ...(ask.result || { parts: [], earned: false, polite: false }) }])),
     destroy() {
+      destroyed = true;
       asks.forEach(ask => ask.trigger.stop?.());
-      if (current) finish(current, null, 'destroy');
+      if (current?.target) finish(current, null, 'destroy');
     },
   };
 }

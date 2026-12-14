@@ -1,7 +1,7 @@
 const clamp01 = v => Math.max(0, Math.min(1, v));
 const ease = t => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
 
-export const STILL_COLORS = { ink: '#1D1F24', paper: '#F6F7F9', card: '#EEF0F3', line: '#C9CCD3', accent: '#1D1F24', onAccent: '#F6F7F9', scheme: 'light' };
+export const STILL_COLORS = { text: '#1D1F24', page: '#F6F7F9', card: '#EEF0F3', border: '#C9CCD3', button: '#1D1F24', buttonText: '#F6F7F9', scheme: 'light' };
 export const POSE = { enter: 1, rest: 0, wave: 0, blink: 0, breathe: 0, sway: 0, look: 0 };
 
 const lift = (def, enter) => (def.rise === false ? 0 : (1 - enter) * def.box.ground * 1.05);
@@ -112,33 +112,26 @@ function mount(def, host, ctx) {
     await tween('wave', 0, 0.4);
   };
 
-  return {
-    enter: () => tween('enter', 1, 0.7),
-    idle() {
-      ambient = !reduced;
-      run();
-    },
-    wave,
-    attention(on) {
-      if (on && f.rest > 0) tween('rest', 0, 0.6);
-    },
-    lookAt(x) {
-      tween('look', Math.max(-1, Math.min(1, x)), 0.3);
-    },
+  const idle = () => {
+    ambient = !reduced;
+    run();
+  };
+  const moments = {
+    enter: () => tween('enter', 1, 0.7).then(idle),
+    greet: wave,
     rest: () => tween('rest', 1, 1.6),
-    react(kind) {
-      if (kind === 'yes' || kind === 'success') return Promise.all([tween('rest', 0, 0.3), wave()]).then(() => {});
-      if (kind === 'error') return tween('look', -1, 0.3).then(() => pause(0.5)).then(() => tween('look', 0, 0.3));
-      return Promise.resolve();
-    },
+    wake: () => tween('rest', 0, 0.6),
+    yes: () => Promise.all([tween('rest', 0, 0.3), wave()]),
+    error: () => tween('look', -1, 0.3).then(() => pause(0.5)).then(() => tween('look', 0, 0.3)),
     exit() {
       ambient = false;
       return tween('enter', 0, 0.45);
     },
-    setColors(next) {
-      colors = { ...colors, ...next };
-      paint();
-    },
+  };
+  moments.success = moments.yes;
+
+  return {
+    play: moment => Promise.resolve(moments[moment]?.()).then(() => {}),
     destroy() {
       alive = false;
       ambient = false;
@@ -160,10 +153,8 @@ export function character(def) {
     id: def.id,
     name: def.name,
     api: 1,
-    box: def.box,
     seat: def.seat || 'on-top',
-    still: (state = 'idle', colors = STILL_COLORS) => frameSVG(def, { rest: state === 'rest' ? 1 : 0 }, colors),
-    scrub: (t, colors = STILL_COLORS) => frameSVG(def, { enter: clamp01(t) }, colors),
+    still: (pose = 'idle', { colors = STILL_COLORS, height } = {}) => frameSVG(def, { rest: pose === 'rest' ? 1 : 0 }, colors, height),
     mount: (host, ctx) => mount(def, host, ctx),
   };
 }

@@ -49,35 +49,32 @@ export function fromV1(options) {
   const config = { character: has('character') && /^(none|false)$/i.test(String(o.character)) ? false : 'hedgehog', credit: false };
 
   if (has('signupFormAction')) {
-    const found = readPaste(String(o.signupFormAction));
-    config.signup = found.signup || { action: String(o.signupFormAction) };
-    if (o.modalShowNameField === true || o.modalShowNameField === 'true') config.signup.fields = ['email', 'name'];
-    if (has('modalSubscribeButtonText')) config.signup.button = htmlToText(o.modalSubscribeButtonText);
-    if (has('newEmailSignupSuccessMessage')) config.signup.success = htmlToText(o.newEmailSignupSuccessMessage);
-    if (has('newEmailSignupErrorMessage')) config.signup.error = htmlToText(o.newEmailSignupErrorMessage);
+    const found = readPaste(String(o.signupFormAction)).signup || String(o.signupFormAction);
+    const signup = typeof found === 'string' ? { form: found } : found;
+    if (o.modalShowNameField === true || o.modalShowNameField === 'true') signup.askName = true;
+    if (has('modalSubscribeButtonText')) signup.button = htmlToText(o.modalSubscribeButtonText);
+    if (has('newEmailSignupSuccessMessage')) signup.success = htmlToText(o.newEmailSignupSuccessMessage);
+    if (has('newEmailSignupErrorMessage')) signup.error = htmlToText(o.newEmailSignupErrorMessage);
+    config.signup = Object.keys(signup).length === 1 && signup.form ? signup.form : signup;
   }
 
   const pages = pagesFrom(o);
   if (pages) config.pages = pages;
-  if (o.disableOnMobile === true || Number(o.minScreenWidthInPixelsRequired) > 0) config.phone = { enabled: false };
+  if (o.disableOnMobile === true || Number(o.minScreenWidthInPixelsRequired) > 0) config.phones = false;
   if (has('daysToWaitBeforeDisplayingAgain')) {
     const days = number(o.daysToWaitBeforeDisplayingAgain, 3650);
-    config.frequency = { afterShown: days, afterDismissed: Math.max(days, 14) };
+    config.waitDays = { shown: days, dismissed: Math.max(days, 14) };
   }
 
   const reading = {};
   if (has('politePopTimeInSecondsRequired')) reading.seconds = number(o.politePopTimeInSecondsRequired, 600);
   if (has('politePopScrollPercentageRequired')) reading.read = number(o.politePopScrollPercentageRequired, 100);
   const leaving = DROPPED.exit.some(has);
-  const notice = {};
-  if (has('politePopHtml')) notice.text = htmlToText(o.politePopHtml);
-  if (has('politePopYesText')) notice.yes = htmlToText(o.politePopYesText);
-  if (has('politePopNoText')) notice.no = htmlToText(o.politePopNoText);
-  const ask = {};
-  if (Object.keys(reading).length || leaving) ask.when = leaving ? [{ reading }, { leaving: {} }] : { reading };
-  if (Object.keys(notice).length) ask.show = { notice };
-  if (has('politePopYesLink') && safeUrl(String(o.politePopYesLink))) ask.open = { link: { url: String(o.politePopYesLink) } };
-  if (Object.keys(ask).length) config.asks = [ask];
+  if (has('politePopHtml')) config.text = htmlToText(o.politePopHtml);
+  if (has('politePopYesText')) config.yes = htmlToText(o.politePopYesText);
+  if (has('politePopNoText')) config.no = htmlToText(o.politePopNoText);
+  if (Object.keys(reading).length || leaving) config.when = leaving ? [{ reading }, 'leaving'] : { reading };
+  if (has('politePopYesLink') && safeUrl(String(o.politePopYesLink))) config.open = { link: String(o.politePopYesLink) };
 
   const dropped = Object.keys(DROPPED).filter(group => DROPPED[group].some(has));
   if (!config.signup && ['modalShowNameField', 'modalSubscribeButtonText', 'newEmailSignupSuccessMessage', 'newEmailSignupErrorMessage'].some(has) && !dropped.includes('box')) dropped.push('box');
@@ -94,7 +91,7 @@ export function readSavedV1(storage) {
   }
 }
 
-export function captureV1(win, code, { src = '/configurator/import-v1.html', timeout = 3000 } = {}) {
+export function captureV1(win, code, { src = '/setup/import-v1.html', timeout = 3000 } = {}) {
   const doc = win.document;
   const frame = doc.createElement('iframe');
   frame.setAttribute('sandbox', 'allow-scripts');

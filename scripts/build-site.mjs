@@ -4,7 +4,7 @@ import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { pathToFileURL, fileURLToPath } from 'node:url';
 import { PROVIDERS } from '../src/providers/index.js';
-import { RELEASE, bundleFor } from '../site/shared/release.js';
+import { RELEASE } from '../site/shared/release.js';
 import { createCopy, parseCopy } from '../site/pages/copy.js';
 import { layout, partials, slugFor, imageFor } from '../site/pages/layout.js';
 import { buildPages, COMPARE_SLUGS } from '../site/pages/pages.js';
@@ -36,7 +36,7 @@ export function renderSite(inputs, { standIn = false, today = new Date().toISOSt
   if (waiting.length && !standIn) throw new Error(`no competitor page yet for ${waiting.join(', ')}: the competitor seat writes site/pages/compare/<name>.html`);
   const copy = createCopy(inputs.copy, { standIn });
   const parts = partials(inputs.home);
-  const pages = buildPages({ copy, facts: inputs.facts, providers: PROVIDERS, release: { ...RELEASE, bundleFor }, prompt: inputs.prompt, characters: inputs.characters, changelog: inputs.changelog, license: inputs.license, compare: inputs.compare, today, parts });
+  const pages = buildPages({ copy, facts: inputs.facts, providers: PROVIDERS, release: RELEASE, prompt: inputs.prompt, characters: inputs.characters, changelog: inputs.changelog, license: inputs.license, compare: inputs.compare, today, parts });
   if (copy.missing.size) throw new Error(`copy is missing for ${copy.missing.size} keys: add them to site/pages/copy.md, or build with --stand-in\n${[...copy.missing].join('\n')}`);
   const paths = pages.map(page => page.path);
   const twice = paths.filter((path, i) => paths.indexOf(path) !== i);

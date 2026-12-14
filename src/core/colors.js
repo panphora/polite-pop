@@ -39,23 +39,23 @@ function toRgb(win, value) {
 export function readColors(win, given = 'auto') {
   const doc = win.document;
   const style = el => (el ? win.getComputedStyle(el) : null);
-  const paper = toRgb(win, style(doc.body)?.backgroundColor) || toRgb(win, style(doc.documentElement)?.backgroundColor) || OFF_WHITE;
-  const scheme = luminance(paper) < 0.18 ? 'dark' : 'light';
-  const text = toRgb(win, style(doc.body)?.color);
-  const ink = text && contrast(text, paper) >= 4.5 ? text : scheme === 'dark' ? OFF_WHITE : OFF_BLACK;
+  const page = toRgb(win, style(doc.body)?.backgroundColor) || toRgb(win, style(doc.documentElement)?.backgroundColor) || OFF_WHITE;
+  const scheme = luminance(page) < 0.18 ? 'dark' : 'light';
+  const body = toRgb(win, style(doc.body)?.color);
+  const text = body && contrast(body, page) >= 4.5 ? body : scheme === 'dark' ? OFF_WHITE : OFF_BLACK;
   const auto = {
-    ink: hex(ink),
-    paper: hex(paper),
-    card: hex(mix(paper, ink, scheme === 'dark' ? 0.08 : 0.035)),
-    line: hex(mix(paper, ink, 0.22)),
-    accent: hex(ink),
-    onAccent: hex(paper),
+    text: hex(text),
+    page: hex(page),
+    card: hex(mix(page, text, scheme === 'dark' ? 0.08 : 0.035)),
+    border: hex(mix(page, text, 0.22)),
+    button: hex(text),
+    buttonText: hex(page),
     scheme,
   };
   if (given === 'auto' || !given) return auto;
   const colors = { ...auto, ...given };
-  const accent = parseHex(colors.accent);
-  if (accent && !given.onAccent) colors.onAccent = hex(contrast(accent, OFF_WHITE) >= contrast(accent, OFF_BLACK) ? OFF_WHITE : OFF_BLACK);
+  const button = parseHex(colors.button);
+  if (button && !given.buttonText) colors.buttonText = hex(contrast(button, OFF_WHITE) >= contrast(button, OFF_BLACK) ? OFF_WHITE : OFF_BLACK);
   return colors;
 }
 

@@ -1,12 +1,12 @@
 export type Plug = string | { [name: string]: unknown };
 
 export interface Colors {
-  ink: string;
-  paper: string;
+  text: string;
+  page: string;
   card: string;
-  line: string;
-  accent: string;
-  onAccent: string;
+  border: string;
+  button: string;
+  buttonText: string;
 }
 
 export interface CharacterColors extends Colors {
@@ -27,16 +27,6 @@ export interface AttentionState {
   slices: boolean[];
   present: boolean;
   paused: boolean;
-}
-
-export interface AttentionOptions {
-  idleAfter?: number;
-  initialGrace?: number;
-  slices?: number;
-  secondsPerScreen?: number;
-  settle?: number;
-  presentWithin?: number;
-  maxStep?: number;
 }
 
 export interface ReadingOptions {
@@ -60,207 +50,166 @@ export type When =
   | 'leaving'
   | { reading: ReadingOptions }
   | { leaving: LeavingOptions }
-  | { reached: ReachedOptions | string }
-  | { event: { name: string } | string }
+  | { reached: string | ReachedOptions }
+  | { event: string }
   | { all: When[] }
   | { any: When[] }
   | When[]
   | Plug;
 
+export interface RevealOptions {
+  selector: string;
+  how?: 'auto' | 'dialog' | 'popover' | 'hidden';
+  modal?: boolean;
+}
+
+export type Show = 'notice' | { element: string | RevealOptions } | { event: string } | Plug;
+
+export type Outcome = 'shown' | 'dismissed' | 'opened' | 'signedUp';
+export type CallbackResult = 'signedUp' | 'opened' | 'dismissed' | 'done' | void;
+export type Callback = (input: { slot: HTMLElement | null; askId: string; onHide(fn: () => void): void }) => CallbackResult | Promise<CallbackResult>;
+
+export type Open =
+  | 'signup'
+  | { link: string | { url: string; newTab?: boolean } }
+  | { move: string }
+  | { reveal: string | RevealOptions }
+  | { click: string }
+  | { event: string }
+  | Callback
+  | false
+  | null
+  | Plug;
+
 export interface NoticeOptions {
-  text?: string;
-  html?: string;
-  yes?: string;
-  no?: string;
   label?: string;
   side?: 'left' | 'right';
   peek?: boolean;
   restAfter?: number;
   leaveAfter?: number;
-  figureHeight?: number;
+  characterHeight?: number;
+  style?: 'card' | 'storybook';
 }
-
-export interface ElementTargetOptions {
-  selector: string;
-  how?: 'auto' | 'dialog' | 'popover' | 'hidden';
-  modal?: boolean;
-}
-
-export type Show =
-  | 'notice'
-  | 'event'
-  | { notice: NoticeOptions }
-  | { element: ElementTargetOptions | string }
-  | { event: Record<string, never> }
-  | Plug;
-
-export interface CallbackInput {
-  slot?: HTMLElement;
-  askId: string;
-  onHide(fn: () => void): void;
-}
-
-export type Outcome = 'signedUp' | 'opened' | 'cancelled' | 'done';
-
-export type Callback = (input: CallbackInput) => Outcome | void | Promise<Outcome | void>;
-
-export interface LinkOptions {
-  url: string;
-  newTab?: boolean;
-}
-
-export interface ElementActionOptions {
-  selector: string;
-  how?: 'auto' | 'dialog' | 'popover' | 'hidden';
-  modal?: boolean;
-  move?: boolean;
-  click?: boolean;
-}
-
-export type Open =
-  | 'signup'
-  | null
-  | Callback
-  | { signup: { in?: SignupOptions['in'] } }
-  | { link: LinkOptions | string }
-  | { element: ElementActionOptions | string }
-  | { callback: Callback | { run: Callback } }
-  | { event: { name: string } | string }
-  | Plug;
 
 export interface Ask {
-  id?: string;
+  text?: string;
+  html?: string;
+  yes?: string;
+  no?: string | false;
+  notice?: NoticeOptions;
   when?: When;
   show?: Show;
   open?: Open;
 }
 
 export interface SignupOptions {
-  action?: string;
+  form?: string;
   provider?: string;
-  in?: 'auto' | 'notice' | 'dialog';
-  fields?: Array<'email' | 'name'>;
   button?: string;
   success?: string;
   error?: string;
   note?: string;
   consent?: string;
+  askName?: boolean;
+  in?: 'auto' | 'notice' | 'dialog';
   closeAfter?: number;
   timeout?: number;
-  link?: string;
-  [id: string]: unknown;
+  fallback?: string;
+  [providerSetting: string]: unknown;
 }
 
-export interface Frequency {
-  afterShown?: number | 'never';
-  afterDismissed?: number | 'never';
-  afterOpened?: number | 'never';
-  afterSignup?: number | 'never';
-  perPage?: number;
-  key?: string;
-  subscriberParams?: string[];
+export interface WaitDays {
+  shown?: number | 'never';
+  dismissed?: number | 'never';
+  opened?: number | 'never';
+  signedUp?: number | 'never';
 }
 
-export interface Config {
-  content?: 'auto' | 'page' | string | Element;
-  character?: string | false;
-  colors?: 'auto' | Partial<Colors>;
-  quietWhile?: string;
-  pages?: { include?: string[]; exclude?: string[] };
-  phone?: { below?: number; enabled?: boolean };
-  frequency?: Frequency | false;
-  attention?: AttentionOptions;
+export interface Config extends Ask {
+  asks?: { [id: string]: Ask | false };
   signup?: string | SignupOptions | null;
   credit?: boolean;
+  character?: string | CharacterModule | false;
+  colors?: 'auto' | Partial<Colors>;
+  content?: 'auto' | 'page' | string | Element;
+  quietWhile?: string;
+  pages?: { include?: string[]; exclude?: string[] };
+  phones?: boolean;
+  phoneWidth?: number;
+  waitDays?: WaitDays | false;
+  storageKey?: string;
+  subscriberMarks?: string[];
   debug?: boolean;
-  asks?: Ask[];
-  text?: string;
-  html?: string;
-  yes?: string;
-  no?: string;
-  when?: When;
-  open?: Open;
 }
 
 export interface PolitePopEvents {
   progress: { askId: string; parts: Part[]; earned: boolean; polite: boolean; attention: AttentionState };
   polite: { askId: string };
-  show: { askId: string; target: string };
-  hide: { askId: string; how: string };
-  open: { askId: string; action: string };
-  dismiss: { askId: string; how: 'no' | 'close' | 'escape' | 'rest' | 'cancelled' };
-  signup: { ok: boolean; email?: string; name?: string; provider: string; confirmed: 'unknown' | 'pending' | 'done'; message?: string };
+  shown: { askId: string; show: string };
+  yes: { askId: string; open: string };
+  dismissed: { askId: string; how: 'no' | 'close' | 'escape' | 'ignored' | 'cancelled' };
+  hidden: { askId: string; how: string };
+  revealed: { askId: string; element: Element };
+  signup: { ok: boolean; email?: string; name?: string; provider: string; confirmed: 'pending' | 'done' | 'unknown'; message?: string };
   error: { where: string; message: string };
 }
 
-export interface AskState {
-  state: 'waiting' | 'shown' | 'failed';
-  parts: Part[];
-  earned: boolean;
-  polite: boolean;
-}
-
 export interface PolitePopState {
-  asks: { [askId: string]: AskState };
+  asks: { [id: string]: { status: 'waiting' | 'shown' | 'failed'; parts: Part[]; earned: boolean; polite: boolean } };
   attention: AttentionState | null;
 }
 
-export interface TriggerResult {
-  parts: Part[];
-  earned: boolean;
-  polite: boolean;
-}
-
-export interface PlugContext {
-  win: Window;
-  doc: Document;
-  config: Config;
-  character: CharacterModule | null;
-  now(): number;
-  busy(): boolean;
-  isPhone(): boolean;
-  reducedMotion: boolean;
-  readonly colors: Colors;
-  emit<K extends keyof PolitePopEvents>(name: K, detail: PolitePopEvents[K]): void;
-  askId?: string;
-  makeTrigger?(spec: When): Trigger;
-}
-
 export interface Trigger {
-  evaluate(attention: AttentionState): TriggerResult;
+  evaluate(state: AttentionState): { parts: Part[]; earned: boolean; polite: boolean };
   stop?(): void;
 }
 
 export interface Target {
   show(): Promise<void>;
-  hide(how: string): Promise<void>;
+  hide(how?: string): Promise<void>;
   onYes(fn: (event?: Event) => void): void;
   onNo(fn: (how: string) => void): void;
   onRest?(fn: () => void): void;
-  slot?(): HTMLElement;
-  react?(kind: 'yes' | 'no' | 'success' | 'error'): Promise<void>;
+  react?(moment: Moment): Promise<void>;
+  slot?(): HTMLElement | null;
 }
 
 export interface Action {
   href?: string;
   newTab?: boolean;
-  run(input: { slot?: HTMLElement; askId: string }): Promise<Outcome>;
+  run(input: { slot: HTMLElement | null; askId: string }): Promise<CallbackResult>;
 }
 
-export type TriggerFactory = (options: any, ctx: PlugContext) => Trigger;
-export type TargetFactory = (options: any, ctx: PlugContext & { hasAction: boolean; yesHref?: string; newTab?: boolean }) => Target;
-export type ActionFactory = (options: any, ctx: PlugContext & { askId: string; onHide(fn: () => void): void; react(kind: 'yes' | 'no' | 'success' | 'error'): Promise<void> | undefined; record(what: Remember): void }) => Action;
+export interface PlugContext {
+  win: Window;
+  doc: Document;
+  config: Record<string, any>;
+  now(): number;
+  busy(): boolean;
+  isPhone(): boolean;
+  reducedMotion: boolean;
+  colors: CharacterColors;
+  emit<K extends keyof PolitePopEvents>(name: K, detail: PolitePopEvents[K]): void;
+}
 
-export interface Character {
-  enter(): Promise<void>;
-  idle(): void;
-  wave(): Promise<void>;
-  attention(on: boolean): void;
-  lookAt?(x: number): void;
-  rest(): Promise<void>;
-  react(kind: 'yes' | 'no' | 'success' | 'error'): Promise<void>;
-  exit(): Promise<void>;
-  setColors(colors: CharacterColors): void;
+export type TriggerFactory = (options: any, ctx: PlugContext & { makeTrigger(spec: When): Trigger }) => Trigger;
+export type TargetFactory = (options: any, ctx: PlugContext & { askId: string; character: CharacterModule | null; hasAction: boolean; yesHref?: string; newTab?: boolean }) => Target;
+export type ActionFactory = (options: any, ctx: PlugContext & { askId: string; onHide(fn: () => void): void; react(moment: Moment): Promise<void> | undefined; record(outcome: Outcome): void }) => Action;
+
+export type Moment = 'enter' | 'greet' | 'rest' | 'wake' | 'yes' | 'success' | 'error' | 'exit';
+
+export interface MountContext {
+  height: number;
+  width: number;
+  floor: number;
+  side: 'left' | 'right';
+  phone: boolean;
+  reducedMotion: boolean;
+  colors: CharacterColors;
+}
+
+export interface MountedCharacter {
+  play(moment: Moment): Promise<void>;
   destroy(): void;
 }
 
@@ -268,11 +217,9 @@ export interface CharacterModule {
   id: string;
   name: string;
   api: 1;
-  box: { width: number; height: number; ground: number };
-  seat: 'on-top' | 'beside' | 'corner';
-  still(state: 'idle' | 'rest'): string;
-  scrub?(t: number): string;
-  mount(host: HTMLElement, ctx: { height: number; side: 'left' | 'right'; reducedMotion: boolean; colors: CharacterColors }): Character;
+  seat: 'on-top' | 'beside' | 'corner' | 'walk';
+  still(pose?: 'idle' | 'rest', options?: { colors?: CharacterColors; height?: number }): string;
+  mount(host: HTMLElement, ctx: MountContext): MountedCharacter;
 }
 
 export interface ProviderAdapter {
@@ -280,8 +227,8 @@ export interface ProviderAdapter {
   name: string;
   transport: 'json' | 'jsonp' | 'frame' | 'opaque' | 'demo';
   confirms?: boolean;
-  match?(address: string): RegExpExecArray | null;
-  config?(match: RegExpExecArray): Record<string, unknown>;
+  match?(address: string, text?: string): RegExpExecArray | null;
+  config?(match: RegExpExecArray, text?: string): Record<string, unknown>;
   build(config: Record<string, any>, person: { email: string; name?: string; consent?: boolean; pageUrl?: string; pageTitle?: string }): Record<string, unknown>;
   read?(answer: { ok: boolean; status?: number; data: any; text?: string }): { ok: boolean; message?: string; next?: string; already?: boolean; confirmed?: 'pending' | 'done' };
   hosted?(config: Record<string, any>, person?: Record<string, unknown>): string | undefined;
@@ -289,28 +236,30 @@ export interface ProviderAdapter {
   frameMessage?(data: Record<string, any>): { reply?: unknown; height?: number; done?: boolean } | null;
 }
 
-export type Remember = 'shown' | 'dismissed' | 'opened' | 'signedUp';
+export interface Plugin {
+  triggers?: { [name: string]: TriggerFactory };
+  targets?: { [name: string]: TargetFactory };
+  actions?: { [name: string]: ActionFactory };
+  characters?: CharacterModule[];
+  providers?: ProviderAdapter[];
+}
 
 export interface PolitePop {
   (config?: Config): PolitePop;
   version: string;
+  use(plugin: Plugin): PolitePop;
   on<K extends keyof PolitePopEvents>(event: K, fn: (detail: PolitePopEvents[K]) => void): () => void;
   show(askId?: string): Promise<boolean>;
   hide(): Promise<void>;
   state(): PolitePopState | null;
-  record(what: Remember): void;
+  record(outcome: Outcome): void;
   reset(): void;
   destroy(): void;
-  trigger(name: string, factory: TriggerFactory): void;
-  target(name: string, factory: TargetFactory): void;
-  action(name: string, factory: ActionFactory): void;
-  character(name: string, module: CharacterModule): void;
-  provider(adapter: ProviderAdapter): void;
 }
 
 export declare const VERSION: string;
 
-export declare function createPolitePop(win: Window): PolitePop;
+export declare function createPolitePop(win: Window, options?: { base?: string | null }): PolitePop;
 
 declare global {
   interface Window {
@@ -320,10 +269,11 @@ declare global {
   interface DocumentEventMap {
     'politepop:progress': CustomEvent<PolitePopEvents['progress']>;
     'politepop:polite': CustomEvent<PolitePopEvents['polite']>;
-    'politepop:show': CustomEvent<PolitePopEvents['show']>;
-    'politepop:hide': CustomEvent<PolitePopEvents['hide']>;
-    'politepop:open': CustomEvent<PolitePopEvents['open']>;
-    'politepop:dismiss': CustomEvent<PolitePopEvents['dismiss']>;
+    'politepop:shown': CustomEvent<PolitePopEvents['shown']>;
+    'politepop:yes': CustomEvent<PolitePopEvents['yes']>;
+    'politepop:dismissed': CustomEvent<PolitePopEvents['dismissed']>;
+    'politepop:hidden': CustomEvent<PolitePopEvents['hidden']>;
+    'politepop:revealed': CustomEvent<PolitePopEvents['revealed']>;
     'politepop:signup': CustomEvent<PolitePopEvents['signup']>;
     'politepop:error': CustomEvent<PolitePopEvents['error']>;
   }

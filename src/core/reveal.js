@@ -1,6 +1,4 @@
-export const REVEAL = { how: 'auto', modal: true };
-
-export function reveal(el, { how = REVEAL.how, modal = REVEAL.modal } = {}) {
+export function reveal(el, { how = 'auto', modal = true } = {}) {
   const kind = how !== 'auto' ? how
     : el.tagName === 'DIALOG' ? 'dialog'
     : el.hasAttribute('popover') && typeof el.showPopover === 'function' ? 'popover'
@@ -13,7 +11,6 @@ export function reveal(el, { how = REVEAL.how, modal = REVEAL.modal } = {}) {
     el.hidden = false;
     el.classList.add('polite-pop-shown');
   }
-  el.dispatchEvent(new el.ownerDocument.defaultView.CustomEvent('politepop:reveal', { bubbles: true }));
   return () => {
     if (kind === 'dialog') el.open && el.close();
     else if (kind === 'popover') el.hidePopover();

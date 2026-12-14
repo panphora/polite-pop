@@ -8,9 +8,9 @@ const STYLE = `
   padding: 0 10px;
   font: inherit;
   font-size: 16px;
-  color: var(--pp-ink);
-  background: var(--pp-paper);
-  border: 1px solid var(--pp-line);
+  color: var(--pp-text);
+  background: var(--pp-page);
+  border: 1px solid var(--pp-border);
   border-radius: 4px;
 }
 .stand-in-submit, .stand-in-done {
@@ -18,8 +18,8 @@ const STYLE = `
   padding: 0 14px;
   font: inherit;
   font-weight: 700;
-  color: var(--pp-on-accent);
-  background: var(--pp-accent);
+  color: var(--pp-button-text);
+  background: var(--pp-button);
   border: 0;
   border-radius: 4px;
   cursor: pointer;

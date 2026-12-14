@@ -64,13 +64,13 @@ test('the v1 self-host download keeps its address, so no redirect covers it', ()
 test('_headers keeps the second host and preview copies out of search, and caches only release folders forever', () => {
   const list = readHeaders(text('_headers'));
   const at = address => headersFor(list, address);
-  for (const address of ['https://politepop.com/', 'https://politepop.com/docs/connect/', 'https://politepop.com/configurator/', 'https://politepop.com/polite-pop-v2.0.0/polite-pop.min.js']) {
+  for (const address of ['https://politepop.com/', 'https://politepop.com/docs/connect/', 'https://politepop.com/setup/', 'https://politepop.com/polite-pop-v2.0.0/polite-pop.min.js']) {
     assert.equal(at(address)['x-robots-tag'], undefined, address);
   }
   for (const address of ['https://cdn.politepop.com/', 'https://cdn.politepop.com/polite-pop-v1.4.17/polite-pop.min.js', 'https://polite-pop.pages.dev/', 'https://3f2a1b9c.polite-pop.pages.dev/docs/']) {
     assert.equal(at(address)['x-robots-tag'], 'noindex', address);
   }
-  const release = at('https://cdn.politepop.com/polite-pop-v2.0.0/polite-pop.cat.min.js');
+  const release = at('https://cdn.politepop.com/polite-pop-v2.0.0/characters/cat.min.js');
   assert.equal(release['cache-control'], 'public, max-age=31536000, immutable');
   assert.equal(release['access-control-allow-origin'], '*');
   for (const address of ['https://cdn.politepop.com/v2/polite-pop.min.js', 'https://cdn.politepop.com/polite-pop-v1.4.17/polite-pop.min.js', 'https://politepop.com/site/shared/release.js', 'https://politepop.com/']) {

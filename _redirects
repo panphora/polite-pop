@@ -6,8 +6,12 @@
 /form-action-how-to /docs/connect/ 301
 /license-agreement/ /license/ 301
 /license-agreement /license/ 301
-/member/configurator/ /configurator/ 301
-/member/configurator /configurator/ 301
+/configurator/ /setup/ 301
+/configurator /setup/ 301
+/configurator/preview.html /setup/preview.html 301
+/configurator/import-v1.html /setup/import-v1.html 301
+/member/configurator/ /setup/ 301
+/member/configurator /setup/ 301
 /member/docs/ /docs/options/ 301
 /member/docs /docs/options/ 301
 /member/platform/ /docs/platforms/ 301
@@ -28,6 +32,6 @@
 /member/welcome/static-html-website /docs/install/static-html/ 301
 /member/welcome/other-website-platforms/ /docs/install/other/ 301
 /member/welcome/other-website-platforms /docs/install/other/ 301
-/member/ /configurator/ 301
-/member /configurator/ 301
+/member/ /setup/ 301
+/member /setup/ 301
 /cfp_login / 301

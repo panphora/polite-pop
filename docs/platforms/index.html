@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Embed newsletter popup settings for platforms | Polite Pop</title>
-  <meta name="description" content="Give every writer on your publishing platform their own polite signup notice with isolated storage keys, live previews, and an embedded configurator.">
+  <meta name="description" content="Give every writer on your publishing platform their own polite signup notice with isolated storage keys, live previews, and embedded Setup.">
   <link rel="canonical" href="https://politepop.com/docs/platforms/">
   <meta name="theme-color" content="#3755BD">
   <link rel="icon" type="image/png" sizes="32x32" href="/website-assets/favicon-32x32.png">
@@ -13,7 +13,7 @@
   <meta property="og:type" content="article">
   <meta property="og:url" content="https://politepop.com/docs/platforms/">
   <meta property="og:title" content="Embed newsletter popup settings for platforms | Polite Pop">
-  <meta property="og:description" content="Give every writer on your publishing platform their own polite signup notice with isolated storage keys, live previews, and an embedded configurator.">
+  <meta property="og:description" content="Give every writer on your publishing platform their own polite signup notice with isolated storage keys, live previews, and embedded Setup.">
   <meta property="og:image" content="https://politepop.com/website-assets/social/docs-platforms.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
@@ -52,7 +52,7 @@
     {
       "@type": "TechArticle",
       "headline": "Polite Pop for writing platforms",
-      "description": "Give every writer on your publishing platform their own polite signup notice with isolated storage keys, live previews, and an embedded configurator.",
+      "description": "Give every writer on your publishing platform their own polite signup notice with isolated storage keys, live previews, and embedded Setup.",
       "url": "https://politepop.com/docs/platforms/",
       "image": "https://politepop.com/website-assets/social/docs-platforms.png",
       "publisher": {
@@ -74,7 +74,7 @@
       <nav class="site-nav">
         <a href="/how-it-works/">How it works</a>
         <a href="/docs/">Docs</a>
-        <a class="button button--small" href="/configurator/">Set it up</a>
+        <a class="button button--small" href="/setup/">Set it up</a>
       </nav>
     </header>
     <main id="content">
@@ -84,32 +84,32 @@
 <section id="writers">
 <h2>Separate storage keys when writers share a domain</h2>
 <p>Polite Pop stores waiting periods in <code>localStorage</code> on the reader's browser so a reader who already subscribed or dismissed an ask is left in peace. When every writer on your platform lives under one shared domain, sharing the default storage key would silence every writer's notice after a reader saw just one.</p>
-<p>Give each writer a distinct <code>frequency.key</code> built from their account or publication identifier. Then subscribing to one writer never hides another writer's ask on the same site.</p>
+<p>Give each writer a distinct <code>storageKey</code> built from their account or publication identifier. Then subscribing to one writer never hides another writer's ask on the same site.</p>
 <pre><code>PolitePop({
   signup: writer.signupAddress,
-  frequency: { key: 'politepop-' + writer.id },
+  storageKey: 'politepop-' + writer.id,
 });</code></pre>
 </section>
 <section id="preview">
 <h2>Live previews as a writer edits settings</h2>
-<p>You can call <code>PolitePop(config)</code> again at any time on the same page to restart the library with a fresh setup. In a dashboard preview pane, turn off waiting periods with <code>frequency: false</code> and call <code>PolitePop.show()</code> right after updating the configuration.</p>
+<p>You can call <code>PolitePop(config)</code> again at any time on the same page to restart the library with a fresh setup. In a dashboard preview pane, turn off waiting periods with <code>waitDays: false</code> and call <code>PolitePop.show()</code> right after updating the configuration.</p>
 <p>The notice redraws immediately with the writer's latest copy, colors, corner placement, and character, without reloading the preview frame or writing test entries into <code>localStorage</code>.</p>
-<pre><code>PolitePop({ ...writer.config, frequency: false });
+<pre><code>PolitePop({ ...writer.config, waitDays: false });
 PolitePop.show();</code></pre>
 </section>
 <section id="embed">
-<h2>Embed the configurator in your settings screen</h2>
-<p>Instead of building your own form for characters, timing sliders, and provider detection, load <code>/configurator/?embed=1</code> inside an iframe with your dashboard's origin in the <code>origin</code> query parameter. Pass the writer's saved setup in the address after <code>#c=</code> as base64url of its JSON so the configurator opens with it.</p>
-<p>When it opens and after each change, the embedded configurator sends a <code>postMessage</code> carrying <code>{ type: 'politepop:config', config, changed }</code> to that one origin, and it accepts no instructions from the parent window. Because <code>changed</code> is <code>false</code> until the writer edits something, verify <code>event.origin</code> in your listener and save <code>config</code> to the writer's profile only when <code>changed</code> is <code>true</code>.</p>
+<h2>Embed Setup in your settings screen</h2>
+<p>COPY-TODO(docs.platforms.embed.text): load /setup/?embed=1 in an iframe with the dashboard origin in the origin query parameter; pass the saved setup after #c= as base64url of its JSON so Setup opens with it</p>
+<p>COPY-TODO(docs.platforms.embed.messages): Setup posts { type: 'politepop:ready', version: 2, config } once when it opens and { type: 'politepop:changed', version: 2, config } after each edit, only to that origin; it accepts no instructions; check event.origin and save config on politepop:changed; settings Setup does not know are kept as they were</p>
 <pre><code>&lt;iframe id='polite-pop-settings' title='Polite Pop settings'&gt;&lt;/iframe&gt;
 &lt;script&gt;
 const frame = document.getElementById('polite-pop-settings');
 const bytes = new TextEncoder().encode(JSON.stringify(writer.politePopConfig || {}));
 const hash = btoa(String.fromCharCode(...bytes)).replace(/+/g, '-').replace(///g, '_').replace(/=+$/, '');
-frame.src = 'https://politepop.com/configurator/?embed=1&amp;origin=' + encodeURIComponent(location.origin) + '#c=' + hash;
+frame.src = 'https://politepop.com/setup/?embed=1&amp;origin=' + encodeURIComponent(location.origin) + '#c=' + hash;
 window.addEventListener('message', event =&gt; {
   if (event.origin !== 'https://politepop.com' || event.source !== frame.contentWindow) return;
-  if (event.data?.type !== 'politepop:config' || !event.data.changed) return;
+  if (event.data?.type !== 'politepop:changed') return;
   saveWriterConfig(event.data.config);
 });
 &lt;/script&gt;</code></pre>
@@ -117,7 +117,7 @@ window.addEventListener('message', event =&gt; {
 <section id="self-host">
 <h2>Serve the bundles from your own infrastructure</h2>
 <p>Platforms often prefer to serve every script from their own domain or content delivery network rather than loading files from <code>cdn.politepop.com</code>. Polite Pop is free for commercial and platform use under the <a href="/license/">MIT license</a>, with no account, telemetry, or usage limits.</p>
-<p>Download the release zip from the <a href="/configurator/">configurator</a> or build from the source repository on GitHub, serve the <code>polite-pop.min.js</code> bundle and any character bundles from your own static asset path, and pass each writer's saved JSON object into <code>PolitePop(config)</code>.</p>
+<p>COPY-TODO(docs.platforms.selfhost.text): download the zip from Setup or build from source; serve polite-pop.min.js and the characters/ folder next to it from one path; pass each saved setup to PolitePop(config)</p>
 </section>
 <nav class="doc-nav" aria-label="Documentation navigation"><a href="/docs/">All docs</a></nav>
       </article>

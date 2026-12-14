@@ -20,4 +20,4 @@ export function pageAllowed(path, { include, exclude }) {
   return hit(include) && !hit(exclude);
 }
 
-export const isPhone = (win, phone) => win.innerWidth < phone.below;
+export const isPhone = (win, width) => win.innerWidth < width;

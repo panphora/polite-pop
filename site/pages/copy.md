@@ -79,7 +79,7 @@ Almost zero cost when staying quiet
 ## docs.how-it-works.cost.text
 A script that stays quiet for days or forever after a signup should not slow down returning readers. When Polite Pop starts, it checks the page path and performs one `localStorage` read first.
 
-If it will not ask this reader today, it stops right there. Nothing is attached to the document, no scroll or pointer listeners run, and no shadow root is built. Even when active, the default script loads `async` after your content and weighs about 19 KB gzipped with every email provider built in.
+If it will not ask this reader today, it stops right there. Nothing is attached to the document, no scroll or pointer listeners run, and no shadow root is built. Even when active, the default script loads `async` after your content and weighs about 22 KB gzipped with every email provider built in.
 
 ## docs.how-it-works.why.heading
 Why all of these rules exist
@@ -87,7 +87,7 @@ Why all of these rules exist
 ## docs.how-it-works.why.text
 Your website is your home. When a guest walks in to read something you wrote, shoving a signup clipboard in front of their face at the door feels rude, even when the newsletter itself is worth reading.
 
-Every detail in Polite Pop exists so you can invite engaged readers to subscribe without bothering everyone else. The notice sits as a small card in a corner on desktop or across the bottom of the screen on phones, steals no focus, never blocks scrolling, and leaves by itself after resting if ignored. Try your own settings in the [configurator](/configurator/) or inspect every rule in [options](/docs/options/).
+Every detail in Polite Pop exists so you can invite engaged readers to subscribe without bothering everyone else. The notice sits as a small card in a corner on desktop or across the bottom of the screen on phones, steals no focus, never blocks scrolling, and leaves by itself after resting if ignored. Try your own settings in [Setup](/setup/) or inspect every rule in [options](/docs/options/).
 
 ## docs.table.option
 Option
@@ -129,7 +129,7 @@ Look up every Polite Pop configuration option, default value, custom trigger, DO
 Options, events, and methods
 
 ## docs.options.lede
-Set `window.politePopConfig` before the `async` script tag or pass an object to `PolitePop(config)`. You can also generate any setup visually in the [configurator](/configurator/).
+Set `window.politePopConfig` before the `async` script tag or pass an object to `PolitePop(config)`. You can also generate any setup visually in [Setup](/setup/).
 
 ## docs.options.events.heading
 Events
@@ -141,7 +141,7 @@ Methods
 Embed newsletter popup settings for platforms
 
 ## docs.platforms.description
-Give every writer on your publishing platform their own polite signup notice with isolated storage keys, live previews, and an embedded configurator.
+Give every writer on your publishing platform their own polite signup notice with isolated storage keys, live previews, and embedded Setup.
 
 ## docs.platforms.h1
 Polite Pop for writing platforms
@@ -155,23 +155,23 @@ Separate storage keys when writers share a domain
 ## docs.platforms.writers.text
 Polite Pop stores waiting periods in `localStorage` on the reader's browser so a reader who already subscribed or dismissed an ask is left in peace. When every writer on your platform lives under one shared domain, sharing the default storage key would silence every writer's notice after a reader saw just one.
 
-Give each writer a distinct `frequency.key` built from their account or publication identifier. Then subscribing to one writer never hides another writer's ask on the same site.
+Give each writer a distinct `storageKey` built from their account or publication identifier. Then subscribing to one writer never hides another writer's ask on the same site.
 
 ## docs.platforms.preview.heading
 Live previews as a writer edits settings
 
 ## docs.platforms.preview.text
-You can call `PolitePop(config)` again at any time on the same page to restart the library with a fresh setup. In a dashboard preview pane, turn off waiting periods with `frequency: false` and call `PolitePop.show()` right after updating the configuration.
+You can call `PolitePop(config)` again at any time on the same page to restart the library with a fresh setup. In a dashboard preview pane, turn off waiting periods with `waitDays: false` and call `PolitePop.show()` right after updating the configuration.
 
 The notice redraws immediately with the writer's latest copy, colors, corner placement, and character, without reloading the preview frame or writing test entries into `localStorage`.
 
 ## docs.platforms.embed.heading
-Embed the configurator in your settings screen
+Embed Setup in your settings screen
 
 ## docs.platforms.embed.text
-Instead of building your own form for characters, timing sliders, and provider detection, load `/configurator/?embed=1` inside an iframe with your dashboard's origin in the `origin` query parameter. Pass the writer's saved setup in the address after `#c=` as base64url of its JSON so the configurator opens with it.
+COPY-TODO(docs.platforms.embed.text): load /setup/?embed=1 in an iframe with the dashboard origin in the origin query parameter; pass the saved setup after #c= as base64url of its JSON so Setup opens with it
 
-When it opens and after each change, the embedded configurator sends a `postMessage` carrying `{ type: 'politepop:config', config, changed }` to that one origin, and it accepts no instructions from the parent window. Because `changed` is `false` until the writer edits something, verify `event.origin` in your listener and save `config` to the writer's profile only when `changed` is `true`.
+COPY-TODO(docs.platforms.embed.messages): Setup posts { type: 'politepop:ready', version: 2, config } once when it opens and { type: 'politepop:changed', version: 2, config } after each edit, only to that origin; it accepts no instructions; check event.origin and save config on politepop:changed; settings Setup does not know are kept as they were
 
 ## docs.platforms.self-host.heading
 Serve the bundles from your own infrastructure
@@ -179,22 +179,22 @@ Serve the bundles from your own infrastructure
 ## docs.platforms.self-host.text
 Platforms often prefer to serve every script from their own domain or content delivery network rather than loading files from `cdn.politepop.com`. Polite Pop is free for commercial and platform use under the [MIT license](/license/), with no account, telemetry, or usage limits.
 
-Download the release zip from the [configurator](/configurator/) or build from the source repository on GitHub, serve the `polite-pop.min.js` bundle and any character bundles from your own static asset path, and pass each writer's saved JSON object into `PolitePop(config)`.
+COPY-TODO(docs.platforms.selfhost.text): download the zip from Setup or build from source; serve polite-pop.min.js and the characters/ folder next to it from one path; pass each saved setup to PolitePop(config)
 
 ## docs.platforms-demo.title
-Embedded configurator live message demo
+Embedded Setup live message demo
 
 ## docs.platforms-demo.description
-Test the embedded Polite Pop configurator frame and inspect the live JSON configuration messages it posts to a host platform settings page.
+COPY-TODO(docs.platforms-demo.description): test the embedded Setup frame and see the messages it posts to a host settings page
 
 ## docs.platforms-demo.h1
-Embedded configurator demo
+Embedded Setup demo
 
 ## docs.platforms-demo.lede
-Change any setting inside the embedded configurator frame below to see the exact `postMessage` payload a [platform settings page](/docs/platforms/) receives.
+COPY-TODO(docs.platforms-demo.text): change a setting in the embedded Setup frame below to see the exact message a platform settings page receives
 
 ## docs.platforms-demo.frame
-Embedded Polite Pop configurator demo
+Embedded Polite Pop Setup demo
 
 ## docs.platforms-demo.received
 Latest configuration received from the embedded frame
@@ -215,9 +215,9 @@ A small character on the notice greets your reader once, waits quietly, and rest
 Choose a character or turn characters off
 
 ## docs.characters.use.text
-By default, Polite Pop shows a small waving hand on the corner notice. To switch to another character, pick one in the [configurator](/configurator/) or set `character` to the name shown in the [gallery](/characters/) and load its bundle.
+COPY-TODO(docs.characters.use.text): the default is the waving hand; pick another in Setup or set character to a name from the gallery; Polite Pop loads the character file by itself from the same folder as polite-pop.min.js, with an integrity check
 
-If your site prefers a quiet text card with no illustration at all, set `character: false`. When you use a character, you can also turn on the **Peek first** switch in the [configurator](/configurator/) or set `asks: [{ show: { notice: { peek: true } } }]` so only the character appears at first and the notice opens when your reader clicks it.
+If your site prefers a quiet text card with no illustration at all, set `character: false`. When you use a character, you can also turn on the **Peek first** switch in [Setup](/setup/) or set `notice: { peek: true }` so only the character appears at first and the notice opens when your reader clicks it.
 
 ## docs.characters.make.heading
 Make your own character with an AI prompt
@@ -225,7 +225,7 @@ Make your own character with an AI prompt
 ## docs.characters.make.text
 Anyone can create a custom character that matches their publication. Copy the prompt below into an AI coding assistant, describe your character on the `MY CHARACTER` line, and ask it to write both the module file and the `check.mjs` test script.
 
-Once `node check.mjs` passes, load the main Polite Pop script, register your module with `PolitePop.character(character.id, character)`, and set `character` to that `id`. Serve your test page over local HTTP so the browser allows JavaScript module imports.
+COPY-TODO(docs.characters.make.load): once node check.mjs passes, load polite-pop.min.js, call PolitePop.use({ characters: [character] }) and set character to its id; serve the test page over local HTTP
 
 ## docs.characters.rules.heading
 Rules every character follows
@@ -247,7 +247,7 @@ When the notice opens, `mount(host, ctx)` builds your SVG inside `host` within P
 Connect your newsletter provider
 
 ## docs.connect.untested
-Paste your newsletter signup form address or embed code into the [configurator](/configurator/) to test your setup right in the browser. Dedicated guides for individual email providers publish here as each live signup test is recorded. Until your provider's guide appears above, use [any HTML signup form](/docs/connect/any-form/) or [webhooks and custom endpoints](/docs/connect/webhook/).
+Paste your newsletter signup form address or embed code into [Setup](/setup/) to test your setup right in the browser. Dedicated guides for individual email providers publish here as each live signup test is recorded. Until your provider's guide appears above, use [any HTML signup form](/docs/connect/any-form/) or [webhooks and custom endpoints](/docs/connect/webhook/).
 
 ## docs.connect.title
 Connect your newsletter provider
@@ -286,7 +286,7 @@ Connect {name} to Polite Pop
 Find your form and connect it
 
 ## docs.connect.step.paste
-Paste that code or address into the [configurator](/configurator/) and send a test signup, or put it in `signup` as shown below.
+Paste that code or address into [Setup](/setup/) and send a test signup, or put it in `signup` as shown below.
 
 ## docs.connect.step.install
 Copy the generated script tag into your website using your [site builder guide](/docs/install/).
@@ -388,7 +388,7 @@ Connect your beehiiv subscribe form to Polite Pop and open the beehiiv embed ins
 3. Click the menu next to **Save** and select **Get embed code** to copy the iframe snippet.
 
 ## docs.connect.beehiiv.differs
-Polite Pop recognizes both `embeds.beehiiv.com` and `subscribe-forms.beehiiv.com` addresses. Rather than loading an embedded frame on every page view for visitors who skim and leave, Polite Pop runs in about 19 KB gzipped, waits for 20 seconds of active reading across half your article and a pause, and opens your beehiiv frame inside the corner card only when the reader clicks yes. It sets no cookies and includes a direct link below the frame.
+Polite Pop recognizes both `embeds.beehiiv.com` and `subscribe-forms.beehiiv.com` addresses. Rather than loading an embedded frame on every page view for visitors who skim and leave, Polite Pop runs in about 22 KB gzipped, waits for 20 seconds of active reading across half your article and a pause, and opens your beehiiv frame inside the corner card only when the reader clicks yes. It sets no cookies and includes a direct link below the frame.
 
 ## docs.connect.beehiiv.from-substack
 If you moved your newsletter from Substack to beehiiv while publishing articles on your own website, Polite Pop gives your site a calm way to invite subscribers without copying aggressive marketing popups. Your guest reads undisturbed on arrival, gets one quiet notice during a natural pause, and completes their beehiiv signup inside the card on desktop or in a dialog on phones.
@@ -443,7 +443,7 @@ Send newsletter signups straight from a quiet corner notice to your Buttondown l
 2. Scroll to the **Form** section and copy the HTML form snippet (or simply copy your `buttondown.com` newsletter URL).
 
 ## docs.connect.buttondown.differs
-Buttondown writers usually care deeply about clean, fast pages without tracking bloat. Polite Pop matches that spirit: it loads `async` in about 19 KB gzipped, sets zero cookies, calls no Polite Pop server, and costs a single `localStorage` read for visitors it will not ask. It accepts both `buttondown.com` and older `buttondown.email` addresses, waits for real reading and a pause, sits quietly in a corner on desktop or across the bottom on phones without stealing focus or blocking scrolling, and leaves on its own when ignored.
+Buttondown writers usually care deeply about clean, fast pages without tracking bloat. Polite Pop matches that spirit: it loads `async` in about 22 KB gzipped, sets zero cookies, calls no Polite Pop server, and costs a single `localStorage` read for visitors it will not ask. It accepts both `buttondown.com` and older `buttondown.email` addresses, waits for real reading and a pause, sits quietly in a corner on desktop or across the bottom on phones without stealing focus or blocking scrolling, and leaves on its own when ignored.
 
 ## docs.connect.buttondown.from-substack
 Many writers leave Substack for Buttondown and a personal blog specifically to get away from heavy platform prompts and full screen splash pages. Polite Pop lets your own site invite subscribers like a thoughtful host: your guest reads undisturbed, sees one small corner card during a quiet pause, and can ignore it without clicking a close button.
@@ -480,7 +480,7 @@ Connect your Brevo subscription form to Polite Pop with no API key in your page 
 3. Choose the **HTML** code option rather than the iframe and copy the form snippet.
 
 ## docs.connect.brevo.differs
-Polite Pop reads your `sibforms.com` form address from the HTML embed snippet and posts your reader's email and optional first name directly from the browser, so a secret Brevo API key never goes in your page (the [configurator](/configurator/) refuses secret keys). If your Brevo form requires a captcha, Polite Pop warns you instead of dropping signups and lets you move your on page form into the notice ([see any HTML form](/docs/connect/any-form/)).
+Polite Pop reads your `sibforms.com` form address from the HTML embed snippet and posts your reader's email and optional first name directly from the browser, so a secret Brevo API key never goes in your page ([Setup](/setup/) refuses secret keys). If your Brevo form requires a captcha, Polite Pop warns you instead of dropping signups and lets you move your on page form into the notice ([see any HTML form](/docs/connect/any-form/)).
 
 ## docs.connect.emailoctopus.intro
 Connect your EmailOctopus form to Polite Pop so readers get one small corner signup notice after they read your post and pause.
@@ -497,7 +497,7 @@ Paste your EmailOctopus form snippet into Polite Pop to send signups straight fr
 3. Click **Add to your website** in the upper right corner and copy the script snippet.
 
 ## docs.connect.emailoctopus.differs
-When you paste your EmailOctopus script snippet into the [configurator](/configurator/), Polite Pop extracts your form identifier and sends signups (email and optional first name) straight to your EmailOctopus form endpoint without loading external widget scripts on every visit. It measures active reading time on your article, waits for a quiet pause, never blocks scrolling or steals keyboard focus, and stays away for 3 days if ignored or forever after a signup, using only `localStorage`.
+When you paste your EmailOctopus script snippet into [Setup](/setup/), Polite Pop extracts your form identifier and sends signups (email and optional first name) straight to your EmailOctopus form endpoint without loading external widget scripts on every visit. It measures active reading time on your article, waits for a quiet pause, never blocks scrolling or steals keyboard focus, and stays away for 3 days if ignored or forever after a signup, using only `localStorage`.
 
 ## docs.connect.sendfox.intro
 Connect your SendFox form to Polite Pop so visitors who actually read your writing can subscribe from a calm corner card with no cookies.
@@ -547,7 +547,7 @@ Submit newsletter signups straight to your HubSpot form from a lightweight corne
 2. Open your newsletter form, click **Embed** or **Get embed code** in the top right, and copy the embed snippet containing your `portalId` and `formId`.
 
 ## docs.connect.hubspot.differs
-Paste your HubSpot form embed code (or submission URL) into the [configurator](/configurator/) and Polite Pop extracts your `portalId` and `formId` automatically. Rather than loading an external marketing bundle and tracking cookies for every casual visitor, Polite Pop loads `async` in about 19 KB gzipped, waits for active reading and a pause, and posts the reader's email, optional first name, page URL, and page title straight to HubSpot's form submission API.
+Paste your HubSpot form embed code (or submission URL) into [Setup](/setup/) and Polite Pop extracts your `portalId` and `formId` automatically. Rather than loading an external marketing bundle and tracking cookies for every casual visitor, Polite Pop loads `async` in about 22 KB gzipped, waits for active reading and a pause, and posts the reader's email, optional first name, page URL, and page title straight to HubSpot's form submission API.
 
 ## docs.connect.any-form.title
 Popup for any HTML newsletter signup form
@@ -559,13 +559,13 @@ Connect AWeber, ActiveCampaign, or any plain HTML signup form to Polite Pop, or 
 Connect any HTML signup form
 
 ## docs.connect.any-form.lede
-If your email provider is not listed by name, paste its HTML embed `<form>` into the [configurator](/configurator/) and Polite Pop will post straight to it.
+If your email provider is not listed by name, paste its HTML embed `<form>` into [Setup](/setup/) and Polite Pop will post straight to it.
 
 ## docs.connect.any-form.steps.heading
 Paste a standard HTML form
 
 ## docs.connect.any-form.steps.text
-Providers such as AWeber, ActiveCampaign, and custom mailing list tools give you a plain HTML `<form>` snippet with an `action` URL. Paste that HTML into the [configurator](/configurator/). Polite Pop reads the form's `action`, HTTP method, email field name, optional first name and consent checkbox names, hidden inputs, and bot honeypot traps, then turns them into a clean configuration like the example below.
+Providers such as AWeber, ActiveCampaign, and custom mailing list tools give you a plain HTML `<form>` snippet with an `action` URL. Paste that HTML into [Setup](/setup/). Polite Pop reads the form's `action`, HTTP method, email field name, optional first name and consent checkbox names, hidden inputs, and bot honeypot traps, then turns them into a clean configuration like the example below.
 
 Because browsers block scripts from reading cross origin form replies, your reader sees "Sent. Check your inbox." once the form submits.
 
@@ -593,7 +593,7 @@ Send signups straight from your reader's browser to Zapier, Make, Pipedream, For
 Send signups to a webhook URL
 
 ## docs.connect.webhook.hook.text
-Paste a webhook catch URL from Zapier, Make, Pipedream, or a form address from Formspree into the [configurator](/configurator/) or directly into `signup`. Polite Pop recognizes those addresses automatically and sends the signup straight from the browser with no secret API key in your page.
+Paste a webhook catch URL from Zapier, Make, Pipedream, or a form address from Formspree into [Setup](/setup/) or directly into `signup`. Polite Pop recognizes those addresses automatically and sends the signup straight from the browser with no secret API key in your page.
 
 Formspree returns readable JSON so your reader sees real confirmation or error feedback. Automation webhooks accept the submission opaquely across origins, so Polite Pop shows "Sent. Check your inbox." as soon as the request is sent.
 
@@ -630,7 +630,7 @@ Add a polite newsletter popup to your site
 Follow step by step instructions to install Polite Pop on WordPress, Ghost, Squarespace, Webflow, Blogger, static HTML, or any custom website.
 
 ## docs.install.lede
-Build your notice in the [configurator](/configurator/) with no login, then paste one small `async` script snippet into your site builder.
+Build your notice in [Setup](/setup/) with no login, then paste one small `async` script snippet into your site builder.
 
 ## docs.install.h1-builder
 {name}: Polite Pop setup
@@ -642,15 +642,15 @@ How to set it up
 Which script tag to choose
 
 ## docs.install.tag.text
-The [configurator](/configurator/) offers three ways to load Polite Pop. By default it copies a script tag pinned to one exact version with a subresource integrity hash, so the file running on your site never changes behind your back.
+[Setup](/setup/) offers three ways to load Polite Pop. By default it copies a script tag pinned to one exact version with a subresource integrity hash, so the file running on your site never changes behind your back.
 
-If you prefer automatic bug fixes without editing your template later, pick the self updating tag shown below (which carries no integrity hash). You can also download a zip archive to serve the files from your own domain. Every option loads `async` in about 19 KB gzipped and never blocks page rendering.
+If you prefer automatic bug fixes without editing your template later, pick the self updating tag shown below (which carries no integrity hash). You can also download a zip archive to serve the files from your own domain. Every option loads `async` in about 22 KB gzipped and never blocks page rendering.
 
 ## docs.install.check.heading
 Verify that it works
 
 ## docs.install.check.text
-Before pasting the snippet, use **Send a test signup** in the [configurator](/configurator/) with your own email address to confirm your provider connection.
+Before pasting the snippet, use **Send a test signup** in [Setup](/setup/) with your own email address to confirm your provider connection.
 
 After publishing your site, open any article and add `?politepop=debug` to the end of the page address: if Polite Pop decides at start not to ask, it prints one console line with the reason (for example `Polite Pop: not asking (shown)`), and prints nothing while it waits or when it shows. Read for 20 seconds across half the post and pause to watch the notice arrive naturally, or run `PolitePop.show()` in the console to open it at once.
 
@@ -664,7 +664,7 @@ Add a newsletter popup to WordPress
 Add Polite Pop to your WordPress site in minutes by pasting one lightweight async script tag into your header with no heavy popup builder plugin.
 
 ## docs.install.wordpress.steps
-1. Configure your notice in the [configurator](/configurator/) and copy the script snippet.
+1. Configure your notice in [Setup](/setup/) and copy the script snippet.
 2. In your WordPress dashboard, open **Plugins**, click **Add New Plugin**, and install and activate the free **WPCode** plugin (formerly Insert Headers and Footers).
 3. In the left sidebar, open **Code Snippets** and click **Header & Footer**.
 4. Paste your Polite Pop snippet into the **Header** box and click **Save Changes**.
@@ -679,7 +679,7 @@ Ghost code injection newsletter popup setup
 Paste one Polite Pop script snippet into Ghost Admin code injection to ask readers to subscribe only after they read your post and pause.
 
 ## docs.install.ghost.steps
-1. Set up your notice in the [configurator](/configurator/) and copy the script snippet.
+1. Set up your notice in [Setup](/setup/) and copy the script snippet.
 2. Sign in to **Ghost Admin** and click the **Settings** gear icon in the bottom left corner.
 3. Scroll to the **Advanced** section and click **Code injection**.
 4. Paste your Polite Pop snippet into the **Site footer** (or **Site header**) tab and click **Save**.
@@ -694,7 +694,7 @@ Squarespace newsletter popup with custom code
 Add Polite Pop to Squarespace through Website Tools Code Injection so visitors see one calm corner newsletter notice after real reading.
 
 ## docs.install.squarespace.steps
-1. Build your notice in the [configurator](/configurator/) and copy the script snippet.
+1. Build your notice in [Setup](/setup/) and copy the script snippet.
 2. In your Squarespace dashboard, open **Website** and click **Pages** (or press `/` on your keyboard and search for **Code Injection**).
 3. Scroll to the bottom of the side panel, click **Website Tools** (or **Custom Code**), and select **Code Injection**.
 4. Paste your snippet into the **Header** field and click **Save**.
@@ -709,7 +709,7 @@ Webflow email popup setup with custom code
 Add a quiet email signup notice to your Webflow blog template or site settings by pasting one async Polite Pop script inside the head tag.
 
 ## docs.install.webflow.steps
-1. Configure your notice in the [configurator](/configurator/) and copy the script snippet.
+1. Configure your notice in [Setup](/setup/) and copy the script snippet.
 2. Open your project in the Webflow Designer and click **Pages** in the left toolbar.
 3. Hover over your blog post template (or use **Site settings** and **Custom code** for the whole site) and click the **Settings** gear icon.
 4. Scroll to **Custom code**, paste the snippet into **Inside `<head>` tag**, click **Save**, and **Publish** your site.
@@ -724,7 +724,7 @@ Blogger email subscription popup setup
 Add an email subscription notice to your Blogger blog using an HTML and JavaScript layout gadget that waits for real reading before asking.
 
 ## docs.install.blogger.steps
-1. Build your notice in the [configurator](/configurator/) and copy the script snippet.
+1. Build your notice in [Setup](/setup/) and copy the script snippet.
 2. Sign in to Blogger and click **Layout** in the left menu.
 3. Click **Add a Gadget** in your footer or sidebar section and choose **HTML/JavaScript**.
 4. Leave the **Title** box empty, paste your snippet into **Content**, click **Save**, and click the **Save** icon at the bottom right of the Layout screen.
@@ -739,7 +739,7 @@ Newsletter popup for a static HTML site
 Paste one async script tag into your static HTML layout or serve the files from your own domain for a cookie free newsletter signup notice.
 
 ## docs.install.static-html.steps
-1. Set up your notice in the [configurator](/configurator/) and copy the script snippet (or download the zip file to host the bundle in your own repo).
+1. Set up your notice in [Setup](/setup/) and copy the script snippet (or download the zip file to host the bundle in your own repo).
 2. Open your shared page layout or the HTML file for your articles.
 3. Paste the snippet right before the closing `</head>` tag (or right before `</body>`).
 4. Save and deploy your static files as usual.
@@ -754,7 +754,7 @@ Newsletter popup for Framer, Carrd, and Wix
 Install Polite Pop on Framer, Carrd, Wix, or any site builder that supports custom header or footer scripts, with no account or cookies.
 
 ## docs.install.other.steps
-1. Build your notice in the [configurator](/configurator/) and copy the script snippet.
+1. Build your notice in [Setup](/setup/) and copy the script snippet.
 2. Open your website builder's site settings and look for **Custom Code** or **Code Injection** (or search your builder's help center for custom code).
 3. Paste the snippet into the site wide header or footer code field rather than a visual embed box inside the page body.
 4. Save and publish your site.
@@ -770,7 +770,7 @@ Substack pages block custom scripts, so learn how to install Polite Pop on your 
 
 ## docs.install.substack.steps
 1. In your Substack **Dashboard**, open **Settings** and click **Growth features** to copy your embed code (or your `substack.com` address).
-2. Paste it into the [configurator](/configurator/) and copy the Polite Pop script snippet.
+2. Paste it into [Setup](/setup/) and copy the Polite Pop script snippet.
 3. Open the website you own outside Substack (see [install guides](/docs/install/)) and paste the snippet into its header code.
 4. Publish your site so engaged readers there can subscribe to your Substack.
 
@@ -819,7 +819,7 @@ If you still want a desktop leaving rule
 ## docs.exit-intent.use.text
 Sometimes a writer wants to ask engaged desktop readers who finish a quick read and reach for the tab bar before pausing long enough on the page. Polite Pop includes an optional `leaving` trigger designed without the usual bad habits.
 
-It runs on desktop only, never on phones. More importantly, it does nothing at all until the reader has already logged 10 seconds of active reading time (you can raise `seconds` in [options](/docs/options/)). Someone who bounces right away is left in peace. Once 10 seconds of real reading have passed, moving the pointer out through the top of the window makes the ask polite for 1.5 seconds. Combine `reading` and `leaving` in the [configurator](/configurator/) or with the snippet below.
+It runs on desktop only, never on phones. More importantly, it does nothing at all until the reader has already logged 10 seconds of active reading time (you can raise `seconds` in [options](/docs/options/)). Someone who bounces right away is left in peace. Once 10 seconds of real reading have passed, moving the pointer out through the top of the window makes the ask polite for 1.5 seconds. Combine `reading` and `leaving` in [Setup](/setup/) or with the snippet below.
 
 ## docs.popups-and-seo.title
 Do popups hurt SEO: intrusive interstitials
@@ -858,7 +858,7 @@ Page speed and zero layout shift
 Slow third party scripts and jumping layouts hurt readers as much as blocking modals do. Polite Pop stays light and out of your document's layout flow:
 
 - Loads after content: the script tag uses `async`, so it never blocks HTML parsing or first paint.
-- Small footprint: the default bundle is about 19 KB gzipped with every newsletter provider included, and an animated character adds only a few KB.
+- Small footprint: the default bundle is about 22 KB gzipped with every newsletter provider included, and an animated character adds only a few KB.
 - Zero layout shift: the notice lives in its own shadow root outside normal page flow and slides in using CSS transforms only, so it never pushes paragraphs down the screen.
 - Quiet on repeat visits: for readers already subscribed or inside a waiting period, Polite Pop does one `localStorage` read and builds no DOM at all, with no cookies and no calls to a Polite Pop server.
 
@@ -873,7 +873,7 @@ Whether you use Polite Pop or another tool on your site, running through six qui
 - Verify the script loads `async` and shifts zero pixels of article text when the notice appears.
 - Check that keyboard focus stays where the reader left it and that pressing Escape anywhere on the page closes the card while it shows, unless one of your site's own dialogs is open.
 - Confirm dismissing or ignoring the ask keeps it away for days rather than firing again on the next post.
-- Test our [reading rules](/how-it-works/) or build your own setup in the [configurator](/configurator/).
+- Test our [reading rules](/how-it-works/) or build your own setup in [Setup](/setup/).
 
 ## docs.compare.checked
 Checked against public docs and pricing on {date}.
@@ -911,7 +911,7 @@ Every release of Polite Pop, starting with version 2.0 going free and open sourc
 - Shadow root notice (desktop corner, phone bottom) that steals no focus, blocks no scrolling, rests after 9 seconds, and leaves 45 seconds later, plus Peek first.
 - Connects to the provider you already use (Kit, Mailchimp, beehiiv, Substack, and others; [guides](/docs/connect/) publish once a real test signup passes), [any HTML form](/docs/connect/any-form/), and [webhooks](/docs/connect/webhook/), with no cookies or server.
 - Animated [characters](/docs/characters/) and a published prompt for making your own single file SVG character.
-- Login free [configurator](/configurator/) with version 1 import, test signups, integrity hashes, zip downloads, and [platform embedding](/docs/platforms/).
+- Login free [Setup](/setup/) with version 1 import, test signups, integrity hashes, zip downloads, and [platform embedding](/docs/platforms/).
 - About 19 KB gzipped `async` default bundle.
 
 ## docs.changelog.v1.heading
@@ -938,7 +938,7 @@ If you paid for version 1
 ## docs.license.bought.text
 Thank you for supporting Polite Pop early on and helping shape what it became. Your existing version 1 install keeps working exactly as it is today: none of the files your website loads have changed or moved.
 
-You can leave your current script untouched for as long as you like. Whenever you want the version 2 reading engine, characters, or new provider support, paste your old version 1 snippet into the [configurator](/configurator/) to carry your setup across for free.
+You can leave your current script untouched for as long as you like. Whenever you want the version 2 reading engine, characters, or new provider support, paste your old version 1 snippet into [Setup](/setup/) to carry your setup across for free.
 
 ## docs.index.title
 Polite Pop documentation and setup guides
@@ -999,11 +999,11 @@ Counting does not run when your browser sends Global Privacy Control or Do Not T
 
 This site sells nothing now. Orders made before Polite Pop went free were handled by LemonSqueezy, which keeps its own order records under its own privacy policy.
 
-## docs.privacy.configurator.heading
-The configurator
+## docs.privacy.setup.heading
+Setup
 
-## docs.privacy.configurator.text
-[The configurator](/configurator/) saves your setup in your browser's localStorage under politepop-configurator so it is there next visit. Share links carry the setup after #c= in the address, which browsers never send to the server. Its live preview uses a demo form and never sends a signup.
+## docs.privacy.setup.text
+COPY-TODO(docs.privacy.setup.text): [Setup](/setup/) saves your setup in localStorage under politepop-setup; share links carry it after #c=, which browsers never send to the server; the live preview uses a demo form and never sends a signup
 
 When you paste an old snippet into the "Coming from v1" box, it runs in a sealed frame on the page and only its settings come out. In embed mode inside the WordPress plugin, it saves nothing in the browser and is not counted.
 
@@ -1013,7 +1013,7 @@ The WordPress plugin
 ## docs.privacy.wordpress.text
 The WordPress plugin ships the Polite Pop script inside the plugin itself, so your readers never contact politepop.com.
 
-The configurator loads from politepop.com only when the site owner clicks the button on the plugin's settings screen. That sends the site's origin address, for example https://example.com, so the configurator can hand the setup back. The setup itself travels after # in the address.
+Setup loads from politepop.com only when the site owner clicks the button on the plugin's settings screen. That sends the site's origin address, for example https://example.com, so Setup can hand the setup back. The setup itself travels after # in the address.
 
 ## docs.privacy.contact.heading
 Contact
@@ -1032,7 +1032,7 @@ If you followed an old link to the paid member area, it is gone because Polite P
 
 ## docs.not-found.links
 - [Go to the homepage](/)
-- [Open the configurator](/configurator/)
+- [Open Setup](/setup/)
 - [Read the docs](/docs/)
 - [How it works](/how-it-works/)
 

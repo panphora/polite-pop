@@ -6,6 +6,12 @@ import { pathToFileURL } from 'node:url';
 export const ORIGIN = 'https://politepop.com';
 export const PENDING = {
   '/characters/': 'the gallery copy waits for the character art pick (M3)',
+  '/setup/': 'COPY-TODO lines for the 2.0 settings wait for Carbon',
+  '/docs/options/': 'COPY-TODO lines for the 2.0 settings wait for Carbon',
+  '/docs/platforms/': 'COPY-TODO lines for the 2.0 settings wait for Carbon',
+  '/docs/platforms/demo/': 'COPY-TODO lines for the 2.0 settings wait for Carbon',
+  '/docs/characters/': 'COPY-TODO lines for the 2.0 settings wait for Carbon',
+  '/privacy/': 'COPY-TODO lines for the 2.0 settings wait for Carbon',
 };
 export const NOT_FOUND = '404.html';
 export const LEGACY = ['/screencast/'];
@@ -88,7 +94,7 @@ export function checkSite({ root = '.', pending = PENDING, legacy = LEGACY, allo
   const passed = [];
   const copyProblems = page => {
     const own = [];
-    if (/\{\{[\w.-]+\}\}|\[COPY:/.test(page.markup)) own.push('copy placeholders left in the page');
+    if (/\{\{[\w.-]+\}\}|\[COPY:|COPY-TODO\(/.test(page.markup)) own.push('copy placeholders left in the page');
     if (!allowStandIn && /\[stand-in\]/.test(page.markup)) own.push('stand-in copy left in the page');
     return own;
   };
