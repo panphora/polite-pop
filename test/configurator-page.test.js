@@ -174,6 +174,19 @@ test('embedded in a platform, the page posts each change to that one origin and 
   assert.equal(win.localStorage.getItem(STORAGE_KEY), saved, 'nothing was written');
 });
 
+test('embedded, the credit link switch starts off and only the owner can turn it on', async () => {
+  const url = 'https://politepop.com/configurator/?embed=1&origin=https://app.example.com';
+  const embedded = await open({ url });
+  assert.equal(embedded.app.model().credit, false, 'a platform embed starts without the credit link');
+  assert.notEqual(embedded.posts.at(-1).message.config.credit, true, 'the posted setup asks for no credit link');
+  assert.equal(embedded.field('credit').checked, false, 'the switch shows off');
+  embedded.field('credit').checked = true;
+  embedded.fire(embedded.field('credit'), 'change');
+  assert.equal(embedded.posts.at(-1).message.config.credit, true, 'turning the switch on opts in');
+  const page = await open();
+  assert.notEqual(toConfig(page.app.model()).credit, false, 'the public page keeps the library default');
+});
+
 test('embedded, the page never takes instructions from the parent', async () => {
   const { win, app, posts, previews } = await open({ url: 'https://politepop.com/configurator/?embed=1&origin=https://app.example.com' });
   const before = JSON.stringify(app.model());

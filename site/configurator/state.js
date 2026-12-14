@@ -77,12 +77,13 @@ function signupConfig(m) {
   return signup;
 }
 
-export function toConfig(m) {
+export function toConfig(m, { embed = false } = {}) {
   const config = {};
   const signup = signupConfig(m);
   if (signup) config.signup = signup;
   if (m.character !== 'wave') config.character = m.character === 'none' ? false : m.character;
   if (!m.credit) config.credit = false;
+  else if (embed) config.credit = true;
   if (m.content) config.content = m.content;
   const pages = {};
   if (!same(m.include, MODEL.include)) pages.include = [...m.include];
@@ -142,11 +143,11 @@ function readOpen(open, m) {
   }
 }
 
-export function fromConfig(input = {}) {
+export function fromConfig(input = {}, { embed = false } = {}) {
   const c = normalize(input);
   const m = freshModel();
   m.character = c.character === false ? 'none' : String(c.character);
-  m.credit = c.credit !== false;
+  m.credit = embed && !('credit' in input) ? false : c.credit !== false;
   m.content = typeof c.content === 'string' && c.content !== 'auto' ? c.content : '';
   m.include = [...c.pages.include];
   m.exclude = [...c.pages.exclude];

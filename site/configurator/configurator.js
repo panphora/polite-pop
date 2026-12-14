@@ -47,14 +47,6 @@ function savedConfig(storage) {
   }
 }
 
-const safeModel = config => {
-  try {
-    return fromConfig(config);
-  } catch {
-    return freshModel();
-  }
-};
-
 function describeSignup(signup) {
   if (!signup) return { kind: 'empty' };
   if (!signup.provider) return readPaste(signup.action);
@@ -102,6 +94,15 @@ export function startConfigurator(win, deps = {}) {
   const embed = embedOrigin(win.location.search);
   const storage = embed === null ? storageOf(win) : null;
   const state = { catalog: null, failed: false, frameBundle: null, frameReady: false, progress: null, asked: false, carry: null, view: 'computer', timer: 0 };
+  const blankModel = () => (embed === null ? freshModel() : { ...freshModel(), credit: false });
+  const safeModel = config => {
+    try {
+      return fromConfig(config, { embed: embed !== null });
+    } catch {
+      return blankModel();
+    }
+  };
+  const configOf = next => toConfig(next, { embed: embed !== null });
   let startNote = '';
   let model = initialModel();
 
@@ -118,7 +119,7 @@ export function startConfigurator(win, deps = {}) {
       startNote = [copy['import.saved'], dropped.length && say('import.dropped', { list: dropped.map(group => copy[`import.group.${group}`]).join(', ') })].filter(Boolean).join(' ');
       return safeModel(config);
     }
-    return freshModel();
+    return blankModel();
   }
 
   function settle(next) {
@@ -234,7 +235,7 @@ export function startConfigurator(win, deps = {}) {
   }
 
   function update() {
-    const config = toConfig(model);
+    const config = configOf(model);
     all('[data-when-opens]').forEach(node => { node.hidden = node.dataset.whenOpens !== model.opens; });
     find('[data-consent-label]').hidden = !model.consent;
     control('peek').disabled = model.character === 'none';
@@ -301,7 +302,7 @@ export function startConfigurator(win, deps = {}) {
 
   async function copySnippet(latest) {
     const out = find('[data-get-result]');
-    const text = scriptTags(toConfig(model), { character: model.character, integrity: state.catalog.integrity, latest });
+    const text = scriptTags(configOf(model), { character: model.character, integrity: state.catalog.integrity, latest });
     try {
       await win.navigator.clipboard.writeText(text);
       out.textContent = copy[latest ? 'get.copiedLatest' : 'get.copied'];
@@ -317,8 +318,8 @@ export function startConfigurator(win, deps = {}) {
     const out = find('[data-get-result]');
     out.textContent = copy['get.preparing'];
     try {
-      const config = toConfig(model);
-      const ex = toConfig({ ...model, reached: '' });
+      const config = configOf(model);
+      const ex = configOf({ ...model, reached: '' });
       const [bundle, license] = await Promise.all([getBytes(`${RELEASE.folder}${bundleFor(model.character)}`), getText('/LICENSE.md')]);
       const reopen = `${win.location.origin}${win.location.pathname}${hashFor(config)}`;
       const files = selfHostFiles({ config, character: model.character, bundle, license, reopen, example: { asks: ex.asks ?? [{}] }, copy: Object.fromEntries(ZIP_COPY.map(key => [key, copy[key]])) });
@@ -387,7 +388,7 @@ export function startConfigurator(win, deps = {}) {
     else if (action === 'show') postPreview({ action: 'show' });
     else if (action === 'again') postPreview({ action: 'again' });
     else if (action === 'reset' && confirm(copy['reset.confirm'])) {
-      settle(freshModel());
+      settle(blankModel());
       fill();
       update();
     } else if (button.dataset.view) {

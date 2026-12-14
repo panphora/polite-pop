@@ -51,7 +51,7 @@ test('a saved setup keeps its empty objects, a pasted script tag or config file 
 });
 
 test('the footer prints the config before the script, escaped so no setup can end the script tag, with the character bundle the plugin has', { skip: noPhp }, () => {
-  const evil = '</script><script>window.hacked = 1</script> \u2028 \'"& <!--';
+  const evil = '<!--<script>x </script><script>window.hacked = 1</script> \u2028 \'"& -->';
   const config = JSON.stringify({ character: 'cat', asks: [{ show: { notice: { text: evil } } }] });
   const [setup, noCat, none, missing, shared, sharedOff, sharedOwn] = runPhp([
     { kind: 'setup', input: config, bundles: ['polite-pop.min.js', 'polite-pop.cat.min.js'] },
@@ -69,12 +69,14 @@ test('the footer prints the config before the script, escaped so no setup can en
   assert.equal(dom.window.hacked, undefined);
   assert.equal(dom.window.politePopConfig.asks[0].show.notice.text, evil);
   assert.equal(dom.window.politePopConfig.character, 'cat');
+  assert.doesNotMatch(setup.script, /[<>]/, 'no raw angle bracket, so no setup can end or re-open the script tag');
   dom.window.close();
   const read = s => JSON.parse(s.script.slice('window.politePopConfig = '.length, -1));
   assert.equal(noCat.file, 'polite-pop.min.js');
   assert.equal('character' in read(noCat), false, 'a character this plugin build lacks falls back to the wave');
   assert.equal(none.file, 'polite-pop.min.js');
   assert.equal(read(none).character, false);
+  assert.equal(read(none).credit, false, 'the credit link is opt-in on WordPress');
   assert.equal(missing, null, 'nothing prints when the plugin has no script files');
   assert.equal(read(shared).frequency.key, 'politepop-3');
   assert.equal(read(sharedOff).frequency, false);
