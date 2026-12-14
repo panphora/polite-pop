@@ -120,11 +120,11 @@ function run({ ctx, o, adapter, config, slot }) {
       ui.sending();
       const result = await send({ win, adapter, config, person, timeout: o.timeout });
       busy = false;
-      if (ended) return;
       const message = result.ok ? successText(o, result) : o.error ? String(o.error) : result.message || STRINGS.error;
       ctx.emit('signup', { ok: result.ok, email: person.email, name: person.name, provider: adapter.id, confirmed: result.ok ? result.confirmed : 'unknown', message });
+      if (result.ok && !result.demo) ctx.record?.('signedUp');
+      if (ended) return;
       if (result.ok) {
-        ctx.record?.('signedUp');
         thanks(message, result.next);
         ctx.react?.('success');
       } else {

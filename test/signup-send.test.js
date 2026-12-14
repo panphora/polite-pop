@@ -139,6 +139,12 @@ test('Ghost from another site fetches the integrity token first and sends it wit
   assert.deepEqual([body.integrityToken, body.emailType, body.email], ['tok-123', 'signup', 'reader@example.com']);
 });
 
+test('a web page answering 200 is not a signup: a WordPress page given as the endpoint', async () => {
+  const win = fakeWin({ fetch: async () => new Response('<!doctype html><title>Subscribe</title>', { status: 200 }) });
+  const r = await send({ win, adapter: adapter('endpoint'), config: { action: 'https://myblog.example/subscribe/' }, person });
+  assert.equal(r.ok, false);
+});
+
 test('an adapter whose reader throws is an error, not a retry', async () => {
   const broken = { ...adapter('formspree'), read() { throw new Error('bad'); } };
   const win = fakeWin({ fetch: async () => answer({ ok: true }) });

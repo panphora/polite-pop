@@ -36,7 +36,7 @@ export const SIGNUP_CSS = `
 .consent input { margin: 2px 0 0; }
 .note, .status, .thanks, .frame-link { margin: 0; font-size: 13px; }
 .status:empty { display: none; }
-[data-state="error"] .status { font-weight: 600; }
+.signup[data-state="error"] + .status { font-weight: 600; }
 .pp-signup a { color: inherit; }
 .pp-signup a.credit { justify-self: start; font-size: 11px; color: color-mix(in srgb, var(--pp-ink) 60%, transparent); text-decoration: none; }
 .pp-signup a.credit:hover { text-decoration: underline; }

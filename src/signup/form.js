@@ -53,10 +53,8 @@ export function signupForm(doc, o) {
     el(doc, 'div', { class: 'row' }, email, button),
     consent && el(doc, 'label', { class: 'consent' }, consent, el(doc, 'span', {}, String(o.consent))),
     o.note && el(doc, 'p', { class: 'note' }, String(o.note)),
-    status,
-    o.credit && credit(doc),
     trap);
-  const root = el(doc, 'div', { class: 'pp-signup' }, form);
+  const root = el(doc, 'div', { class: 'pp-signup' }, form, status, o.credit && credit(doc));
 
   const state = value => form.setAttribute('data-state', value);
   return {
@@ -82,10 +80,14 @@ export function signupForm(doc, o) {
     },
     done(message, next) {
       state('done');
-      const thanks = el(doc, 'p', { class: 'thanks', role: 'status' }, message);
+      const focused = root.contains(doc.activeElement) || root.contains(root.getRootNode().activeElement);
+      form.remove();
+      status.classList.add('thanks');
+      status.tabIndex = -1;
+      status.replaceChildren(message);
       const finish = link(doc, next, STRINGS.next);
-      if (finish) thanks.append(' ', finish);
-      root.replaceChildren(thanks, o.credit ? credit(doc) : null);
+      if (finish) status.append(' ', finish);
+      if (focused) status.focus({ preventScroll: true });
       return finish;
     },
   };

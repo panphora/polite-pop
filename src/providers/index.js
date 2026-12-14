@@ -1,6 +1,9 @@
+import { readForm } from '../signup/detect.js';
+
 const plain = text => String(text ?? '').replace(/<[^>]*>/g, '').replace(/^\d+ - /, '').trim();
 
-export function readOk({ ok, data }) {
+export function readOk({ ok, data, text = '' }) {
+  if (data === null && /^\s*</.test(text)) return { ok: false };
   if (ok && data?.success !== false && data?.ok !== false && data?.status !== 'error' && !data?.errors) return { ok: true };
   const listed = Array.isArray(data?.errors) ? data.errors[0]?.message : undefined;
   return { ok: false, message: plain(data?.message || listed) || undefined };
@@ -64,13 +67,15 @@ export const PROVIDERS = [
     config(m, text = '') {
       const q = new URLSearchParams(m[2]);
       const gdpr = /name\s*=\s*["']gdpr\[(\d+)\]/.exec(text);
-      return { host: m[1], u: q.get('u'), id: q.get('id'), f_id: q.get('f_id') || undefined, gdpr: gdpr?.[1] };
+      const hidden = (readForm(text)?.hidden || []).filter(([key]) => !['u', 'id', 'f_id'].includes(key));
+      return { host: m[1], u: q.get('u'), id: q.get('id'), f_id: q.get('f_id') || undefined, gdpr: gdpr?.[1], hidden };
     },
     build(c, p) {
       const form = [
         ['u', c.u],
         ['id', c.id],
         ['f_id', c.f_id],
+        ...(c.hidden || []),
         ['EMAIL', p.email],
         ['FNAME', p.name],
         [`b_${c.u}_${c.id}`, ''],

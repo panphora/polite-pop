@@ -147,7 +147,29 @@ test('nonsense is not detected as anything', () => {
   assert.equal(detect(PROVIDERS, ''), null);
 });
 
-test('provider-facts.json is valid and names only real providers', () => {
-  const facts = JSON.parse(readFileSync(new URL('../src/providers/provider-facts.json', import.meta.url), 'utf8'));
-  for (const id of Object.keys(facts)) assert.ok(adapter(id), id);
+test('provider-facts.json is valid, names only real providers and holds no email address', () => {
+  const text = readFileSync(new URL('../src/providers/provider-facts.json', import.meta.url), 'utf8');
+  for (const id of Object.keys(JSON.parse(text))) assert.ok(adapter(id), id);
+  assert.doesNotMatch(text, /@|%40/);
+});
+
+test('a pasted form whose required checkbox or last name Polite Pop would leave empty is refused', () => {
+  const box = '<form method="post" action="https://example-esp.com/subscribe"><input type="email" name="email"><input type="checkbox" name="agree" value="1" required></form>';
+  assert.throws(() => resolveSignup({ action: box }, PROVIDERS), /required fields/);
+  const ok = resolveSignup({ action: box, consent: 'I agree' }, PROVIDERS);
+  assert.deepEqual(request(ok.adapter.build(ok.config, person)).init.body, 'email=reader%40example.com&agree=1');
+  const last = '<form method="post" action="https://example-esp.com/subscribe"><input type="email" name="email"><input type="text" name="lastname" required></form>';
+  assert.equal(detect(PROVIDERS, last).refused, 'fields');
+});
+
+test('a named provider with a pasted address takes its ids from the address', () => {
+  const { config } = resolveSignup({ provider: 'buttondown', action: 'https://buttondown.com/ada' }, PROVIDERS);
+  assert.equal(adapter('buttondown').build(config, person).url, 'https://buttondown.com/api/emails/embed-subscribe/ada');
+});
+
+test('Mailchimp keeps the embed\'s own hidden fields, such as tags for a welcome automation', () => {
+  const pasted = cases[3][1].replace('</form>', '<input type="hidden" name="tags" value="2944"></form>');
+  const form = shapeFor(pasted).form;
+  assert.ok(form.some(([k, v]) => k === 'tags' && v === '2944'));
+  assert.equal(form.filter(([k]) => k === 'u').length, 1);
 });

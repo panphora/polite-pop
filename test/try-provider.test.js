@@ -39,6 +39,21 @@ test('--dry sends nothing; a wrong provider name is refused', async () => {
   await assert.rejects(tryProvider({ provider: 'mailchimp', address: KIT, email: 'd@example.com', fetchImpl }), /kit form, not mailchimp/);
 });
 
+test('a refused answer never passes: a 404 to a blind post, a preflight answered 405', async () => {
+  const notFound = async () => new Response('Not found', { status: 404 });
+  const a = await tryProvider({ provider: 'buttondown', address: 'https://buttondown.com/no-such-user', email: 'd@example.com', fetchImpl: notFound });
+  assert.equal(a.ok, false);
+  const refusesPreflight = async (url, init) => new Response(init.method === 'OPTIONS' ? null : '{"status":"success"}', { status: init.method === 'OPTIONS' ? 405 : 200, headers: { 'access-control-allow-origin': '*' } });
+  const b = await tryProvider({ provider: 'kit', address: KIT, email: 'd@example.com', fetchImpl: refusesPreflight });
+  assert.deepEqual([b.ok, b.readableInBrowser], [false, false]);
+});
+
+test('the test email never reaches the recorded entry', async () => {
+  const fetchImpl = async url => new Response(`${/c=(__politepop_cb_\w+)/.exec(url)[1]}({"result":"error","msg":"david.private@example.com is already subscribed"})`);
+  const entry = await tryProvider({ provider: 'mailchimp', address: 'https://ada.us8.list-manage.com/subscribe/post?u=U&id=I', email: 'david.private@example.com', fetchImpl });
+  assert.doesNotMatch(JSON.stringify(entry), /david\.private/);
+});
+
 test('recordFact keeps other providers and sorts the file', () => {
   const dir = mkdtempSync(join(tmpdir(), 'pp-facts-'));
   try {

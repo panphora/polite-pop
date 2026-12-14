@@ -231,6 +231,56 @@ test('a setting that cannot work is an error event and nothing shows: a captcha 
   }
 });
 
+test('closing the notice while it says Sending still records the signup the provider accepted', async () => {
+  let release;
+  const s = await open({ signup: KIT }, { fetch: () => new Promise(resolve => { release = () => resolve(answer({ status: 'success' })); }) });
+  s.yes();
+  await tick();
+  s.root.querySelector('input[type="email"]').value = 'reader@example.com';
+  s.root.querySelector('form').requestSubmit();
+  await tick();
+  s.root.querySelector('.close').click();
+  await tick(20);
+  release();
+  await tick(20);
+  assert.ok(saved(s.win).signedUp);
+  assert.equal(s.seen.signup[0]?.ok, true);
+});
+
+test('a demo signup is never stored, so a writer who tried the demo still sees the real ask', async () => {
+  const s = await open({ signup: { provider: 'demo' } });
+  s.yes();
+  await tick();
+  await submit(s.win, s.root);
+  assert.equal(saved(s.win).signedUp, undefined);
+  s.PolitePop.destroy();
+});
+
+test('after yes the notice stops its rest timer, so the form or the phone dialog never vanishes mid-signup', async () => {
+  const s = await open({ signup: KIT, asks: [{ show: { notice: { restAfter: 0.02, leaveAfter: 0.02 } }, open: 'signup' }] }, { width: 390 });
+  s.yes();
+  await tick();
+  const card = s.root.querySelector('.notice');
+  card.dispatchEvent(new s.win.Event('pointerenter'));
+  card.dispatchEvent(new s.win.Event('pointerleave'));
+  await tick(120);
+  assert.ok(s.win.document.querySelector('polite-pop-signup'), 'the dialog is still open');
+  assert.equal(s.seen.hide.length, 0);
+  s.PolitePop.destroy();
+});
+
+test('the thanks message is written into the live region that was already there', async () => {
+  const s = await open({ signup: KIT }, { fetch: async () => answer({ status: 'success' }) });
+  s.yes();
+  await tick();
+  const status = s.root.querySelector('.status');
+  assert.equal(status.getAttribute('aria-live'), 'polite');
+  await submit(s.win, s.root);
+  assert.equal(s.root.querySelector('.status'), status);
+  assert.match(status.textContent, /Check your inbox/);
+  s.PolitePop.destroy();
+});
+
 test('PolitePop.provider adds an adapter a signup can name', async () => {
   const win = makeWindow();
   await ready(win);

@@ -62,16 +62,19 @@ export async function tryProvider({ provider = 'auto', address, email, name, fet
   const pre = adapter.transport === 'json' && !isSimple(shape) ? await preflight(fetchImpl, shape) : null;
   const result = await send({ win: nodeWindow(fetchImpl, answers), adapter, config, person });
   const last = answers.at(-1);
+  const preOk = !pre || (pre.status < 300 && allows(pre.allowOrigin));
+  const answered = Boolean(last) && last.status < 400;
+  const hide = text => (text == null ? text : [email, encodeURIComponent(email)].reduce((s, e) => s.split(e).join('<email>'), String(text)));
   return {
     provider: adapter.id,
     date: today,
-    ok: result.ok,
+    ok: result.ok && answered && preOk && result.transport === adapter.transport,
     transport: result.transport,
     confirmed: result.ok ? result.confirmed : null,
-    message: result.message || null,
-    readableInBrowser: result.transport === 'jsonp' || (result.transport === 'json' && allows(last?.allowOrigin) && (!pre || allows(pre.allowOrigin))),
+    message: hide(result.message) || null,
+    readableInBrowser: result.transport === 'jsonp' || (result.transport === 'json' && allows(last?.allowOrigin) && preOk),
     preflight: pre,
-    answers,
+    answers: answers.map(a => ({ ...a, url: hide(a.url), body: hide(a.body) })),
   };
 }
 

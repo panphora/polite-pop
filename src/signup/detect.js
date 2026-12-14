@@ -25,7 +25,7 @@ export function readForm(html) {
     trap: hiddenByStyle(source),
   })).filter(f => f.name);
   const email = fields.find(f => f.type === 'email') || fields.find(f => /e-?mail/i.test(f.name) && f.type !== 'hidden');
-  const name = fields.find(f => f !== email && f.type === 'text' && /name|fname|first/i.test(f.name) && !f.trap);
+  const name = fields.find(f => f !== email && f.type === 'text' && /name|fname|first/i.test(f.name) && !/last|lname|surname/i.test(f.name) && !f.trap);
   const consent = fields.find(f => f.type === 'checkbox');
   const known = [email, name, consent];
   return {
@@ -38,6 +38,7 @@ export function readForm(html) {
     hidden: fields.filter(f => f.type === 'hidden').map(f => [f.name, f.value]),
     honeypots: fields.filter(f => f.trap && f.type !== 'hidden' && !known.includes(f)).map(f => f.name),
     required: fields.filter(f => f.required && f.type !== 'hidden' && !known.includes(f)).map(f => f.name),
+    needs: [name, consent].filter(f => f?.required).map(f => f.name),
   };
 }
 
@@ -78,10 +79,18 @@ const REFUSED = {
 export function resolveSignup(signup, providers) {
   let id = signup.provider;
   let config = signup;
+  if (id && signup.action) {
+    const named = providers.find(p => p.id === id);
+    const text = String(signup.action);
+    const m = named?.match && [...urlsIn(text), text].map(u => named.match(u, text)).find(Boolean);
+    if (m) config = { ...signup, ...named.config(m, text) };
+  }
   if (!id) {
     const found = detect(providers, signup.action);
     if (!found) throw new Error(`could not tell which newsletter provider ${JSON.stringify(String(signup.action ?? '').slice(0, 80))} belongs to: paste your signup form's address or embed code`);
     if (found.refused) throw new Error(REFUSED[found.refused]);
+    const shown = [[].concat(signup.fields || 'email').includes('name') && found.config.nameField, signup.consent && found.config.consentField];
+    if (found.config.needs?.some(field => !shown.includes(field))) throw new Error(REFUSED.fields);
     id = found.id;
     config = { ...signup, ...found.config };
   }
