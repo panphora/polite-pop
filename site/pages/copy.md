@@ -1006,58 +1006,73 @@ Reading rules, exit intent, and search
 How Polite Pop compares with popup builders
 
 ## docs.privacy.title
-{{m8.privacy.title}}
+Privacy policy: what is stored and sent
 
 ## docs.privacy.description
-{{m8.privacy.description}}
+Polite Pop sets no cookies and sends us nothing. Signups go straight to your email provider, and politepop.com counts visits without cookies.
 
 ## docs.privacy.h1
-{{m8.privacy.h1}}
+Privacy policy
 
 ## docs.privacy.lede
-{{m8.privacy.lede}}
+The Polite Pop script sets no cookies on your site and sends nothing to Polite Pop. Signups go straight to your email provider, and politepop.com counts visits without cookies.
 
 ## docs.privacy.library.heading
-{{m8.privacy.library.heading}}
+The script on your website
 
 ## docs.privacy.library.text
-{{m8.privacy.library.text}}
+Polite Pop sets no cookies and sends us nothing, with no server, account, or database. In your reader's browser, localStorage under politepop saves shown, opened, closed, and signup times, waiting 3 days after showing, 14 after closing, and never asking after signup. Default settings also write POLITE_POP_LAST_SEEN_DATE so version 1 setups agree.
+
+It checks the page address for newsletter marks like Kit's ck_subscriber_id or Mailchimp's mc_eid to skip subscribers, sending it nowhere. On signup, your reader's browser sends email, plus name or consent "yes" if asked, straight to your email provider under its terms and privacy policy. HubSpot, webhooks, and form endpoints also receive the page address.
+
+Cloudflare Pages serves cdn.politepop.com like any web host. Host the file yourself or use npm and nothing loads from politepop.com.
 
 ## docs.privacy.site.heading
-{{m8.privacy.site.heading}}
+Visits to politepop.com
 
 ## docs.privacy.site.text
-{{m8.privacy.site.text}}
+On politepop.com, we count visits with PostHog without cookies and without storing anything in your browser. Counting lives in memory and ends when the tab closes. It records page views, when a page is left, and clicks on links and buttons, with no session recordings, surveys, or profiles of people. PostHog's US servers receive this data and are set to discard visitor IP addresses.
+
+Counting does not run when your browser sends Global Privacy Control or Do Not Track, when a page is inside a frame such as the WordPress plugin, or on any address other than politepop.com.
+
+This site sells nothing now. Orders made before Polite Pop went free were handled by LemonSqueezy, which keeps its own order records under its own privacy policy.
 
 ## docs.privacy.configurator.heading
-{{m8.privacy.configurator.heading}}
+The configurator
 
 ## docs.privacy.configurator.text
-{{m8.privacy.configurator.text}}
+[The configurator](/configurator/) saves your setup in your browser's localStorage under politepop-configurator so it is there next visit. Share links carry the setup after #c= in the address, which browsers never send to the server. Its live preview uses a demo form and never sends a signup.
+
+When you paste an old snippet into the "Coming from v1" box, it runs in a sealed frame on the page and only its settings come out. In embed mode inside the WordPress plugin, it saves nothing in the browser and is not counted.
 
 ## docs.privacy.wordpress.heading
-{{m8.privacy.wordpress.heading}}
+The WordPress plugin
 
 ## docs.privacy.wordpress.text
-{{m8.privacy.wordpress.text}}
+The WordPress plugin ships the Polite Pop script inside the plugin itself, so your readers never contact politepop.com.
+
+The configurator loads from politepop.com only when the site owner clicks the button on the plugin's settings screen. That sends the site's origin address, for example https://example.com, so the configurator can hand the setup back. The setup itself travels after # in the address.
 
 ## docs.privacy.contact.heading
-{{m8.privacy.contact.heading}}
+Contact
 
 ## docs.privacy.contact.text
-{{m8.privacy.contact.text}}
+For questions about privacy or to report a problem, open an issue on [GitHub](https://github.com/panphora/polite-pop/issues).
 
 ## docs.not-found.title
-{{m8.404.title}}
+Page not found
 
 ## docs.not-found.h1
-{{m8.404.h1}}
+Page not found
 
 ## docs.not-found.lede
-{{m8.404.lede}}
+If you followed an old link to the paid member area, it is gone because Polite Pop is free now. Everything you need is linked below.
 
 ## docs.not-found.links
-{{m8.404.links}}
+- [Go to the homepage](/)
+- [Open the configurator](/configurator/)
+- [Read the docs](/docs/)
+- [How it works](/how-it-works/)
 
 ## notes
 Outside sources verified and read on 2026-12-14:

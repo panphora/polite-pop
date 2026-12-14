@@ -42,7 +42,7 @@ const headersFor = (list, address) => list
 test('no page, script or note left on the site sells Polite Pop or links to a checkout', () => {
   const sources = served.filter(path => /\.(html|js|mjs|css|md|txt|json|xml)$/.test(path) && !frozen(path) && !path.startsWith('member/downloads/') && !path.startsWith('test/'));
   assert.ok(sources.length > 100, String(sources.length));
-  assert.deepEqual(sources.filter(path => /lemonsqueezy|\$64\b|buy now|checkout/i.test(text(path))), []);
+  assert.deepEqual(sources.filter(path => /lemonsqueezy\.com|\$64\b|buy now|checkout/i.test(text(path))), []);
 });
 
 test('every old paid or member address redirects with 301, with and without its slash', () => {

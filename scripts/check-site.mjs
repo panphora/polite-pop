@@ -6,8 +6,6 @@ import { pathToFileURL } from 'node:url';
 export const ORIGIN = 'https://politepop.com';
 export const PENDING = {
   '/characters/': 'the gallery copy waits for the character art pick (M3)',
-  '/privacy/': 'the privacy page copy waits for Carbon (M8)',
-  '/404.html': 'the not-found page copy waits for Carbon (M8)',
 };
 export const NOT_FOUND = '404.html';
 export const LEGACY = ['/screencast/'];
