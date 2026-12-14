@@ -1,4 +1,4 @@
-const FIELD = 'input, textarea, select, [contenteditable=""], [contenteditable="true"]';
+const FIELD = 'textarea, select, [contenteditable=""], [contenteditable="true"], input:not([type=range], [type=checkbox], [type=radio], [type=button], [type=submit], [type=reset], [type=color], [type=file], [type=image])';
 const CONTENT = ['[data-polite-content]', 'article', 'main', '[role="main"]'];
 const SIGNS_OF_LIFE = [
   ['wheel', 'move'],

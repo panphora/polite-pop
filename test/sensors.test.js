@@ -53,3 +53,14 @@ test('content is the marked element, then article, then main, then body', () => 
   assert.equal(findContent(win.document).id, 'a');
   assert.equal(findContent(win.document, 'page'), win.document.documentElement);
 });
+
+test('a focused slider, checkbox or radio is not a field the reader is typing in; a text box is', () => {
+  const win = makeWindow({ html: '<!doctype html><body><input id=r type=range><input id=c type=checkbox><input id=t type=text></body>' });
+  const env = browserEnv(win);
+  win.document.getElementById('r').focus();
+  assert.equal(env.busy(), false, 'a slider the reader drags is not typing');
+  win.document.getElementById('c').focus();
+  assert.equal(env.busy(), false, 'a checkbox is not typing');
+  win.document.getElementById('t').focus();
+  assert.equal(env.busy(), true, 'a text box is typing');
+});
