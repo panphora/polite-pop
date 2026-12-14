@@ -1,0 +1,91 @@
+Make a character for Polite Pop, the small free library that asks website visitors
+to subscribe only once they have really read the page (https://politepop.com).
+
+MY CHARACTER: [describe it: what it is, its mood, how it greets, how it rests]
+
+What a character is
+A character is one JavaScript file: an ES module with a default export and no imports.
+Polite Pop shows a small notice card (300 px wide) at the bottom corner of the page.
+The character sits on the card's top edge, or beside the card, and carries the moment:
+it arrives, greets once, waits quietly, settles down when it is ignored, reacts to a
+click, and leaves.
+
+The module you must write
+
+export default {
+  id: 'my-character',       // lowercase letters and dashes
+  name: 'My character',
+  api: 1,
+  box: { width: 120, height: 100, ground: 100 },  // your drawing units; ground is the y your
+                                                   // character stands on (the card's top edge)
+  seat: 'on-top',           // 'on-top' of the card, 'beside' it, or 'corner' (its top right)
+  still(state, colors) {},  // state is 'idle' or 'rest'. Return one complete <svg> string.
+                            // colors is optional (see ctx.colors); without it, use a light page.
+  mount(host, ctx) {        // host is an empty element. Draw only inside it.
+    return {
+      enter() {},           // arrive. Return a Promise that resolves when seated (under 0.8 s).
+      idle() {},            // start the quiet loop: breathing, blinking, small movements only.
+      wave() {},            // greet once, under 1.5 s. Return a Promise.
+      attention(on) {},     // true: the visitor's pointer or focus is on the notice. If the
+                            // character is resting, it wakes up.
+      lookAt(x) {},         // optional: -1 (far left) to 1 (far right). May do nothing.
+      rest() {},            // ignored for a while: settle down or sleep. Return a Promise.
+      react(kind) {},       // 'yes' | 'no' | 'success' | 'error'. Short. Return a Promise.
+      exit() {},            // leave. Return a Promise that resolves when it is gone (under 0.6 s).
+      setColors(colors) {}, // the page colours changed: redraw with them.
+      destroy() {},         // stop every timer and animation frame, remove everything you added.
+    };
+  },
+};
+
+ctx is { height, side, reducedMotion, colors }:
+- height: the height in CSS pixels to draw at, from 56 to 120. Look right at 56 and at 120.
+  Set the width and height attributes of your <svg> yourself: height = ctx.height and
+  width = ctx.height × box.width ÷ box.ground. The notice does not size it for you.
+  On phones it is drawn 56 px tall and at most 60 px wide, so keep box.width close to
+  box.ground or the phone notice scales it down.
+- side: 'left' or 'right', the side of the screen the notice is on.
+- reducedMotion: true means draw still('idle') at once and never animate. Every method must
+  still work and its Promise must resolve at once; rest() may swap to the rest pose.
+- colors: { ink, paper, card, line, accent, onAccent, scheme }. ink is the page's text colour,
+  paper the page background, card the notice background, scheme 'light' or 'dark'. The notice
+  also sets them as CSS custom properties (--pp-ink, --pp-paper, --pp-card, --pp-line,
+  --pp-accent, --pp-on-accent), so fill="var(--pp-ink)" works too.
+
+Rules
+1. SVG built in code. No canvas, no image files, no fonts, no network requests of any kind.
+2. No style attributes anywhere (strict page security policies block them): use SVG
+   presentation attributes such as fill, stroke, opacity and transform, or element.style
+   in code. No id attributes and no url(#...) references: a page can hold several copies.
+3. It must read on a light page and on a dark page: draw in the given colours, or pick your
+   own palette by colors.scheme. Never pure white (#FFFFFF) or pure black (#000000).
+4. A clear outline first. Someone must know what it is at 56 pixels tall in under a second.
+5. Calm. Nothing loops fast, nothing flashes, nothing moves more than a few pixels while idle.
+   The greeting happens once per call. After rest() only very slow breathing is allowed.
+6. Animate with requestAnimationFrame only while something moves. destroy() must leave no
+   timer, no animation frame and no element behind, and no Promise may start a new timer
+   after destroy().
+7. Touch nothing outside host: no cookies, no storage, no reading the page.
+8. The file must be under 20 KB as written, and should be far less.
+9. Give the <svg> role="img" and an aria-label with the character's name.
+
+Also make check.mjs, run with node check.mjs (Node 20 or newer, no packages): it imports the
+module and fails loudly unless id, name, api, box, seat, still and mount exist; still('idle')
+and still('rest') each return a string starting with <svg, contain no style= and no id=,
+and differ from each other; and the file has no import statement and no fetch(,
+XMLHttpRequest, import( or url( (the SVG namespace http://www.w3.org/2000/svg is fine).
+
+When you are done, show the output of node check.mjs, give the file size, and show how to
+try it on a page. The page must be served over http (for example python3 -m http.server in
+the folder), because a page opened as a file cannot import modules. This shows the notice
+at once and every time, instead of waiting for a real reader:
+
+<script src="https://cdn.politepop.com/v2/polite-pop.min.js"></script>
+<script type="module">
+  import character from './my-character.js';
+  PolitePop.character(character.id, character);
+  PolitePop({ character: character.id, frequency: false });
+  PolitePop.show();
+</script>
+
+On a real site, drop frequency: false and PolitePop.show(), so Polite Pop waits for readers.

@@ -1,8 +1,8 @@
 import { build } from 'esbuild';
 import { gzipSync } from 'node:zlib';
 import { createHash } from 'node:crypto';
-import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
-import { join } from 'node:path';
+import { readFileSync, writeFileSync, mkdirSync, readdirSync } from 'node:fs';
+import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 export const BUDGET_GZIP = 20 * 1024;
@@ -27,10 +27,41 @@ export async function buildLibrary(outdir = 'dist/v2') {
   return { outdir, gzip, budget: BUDGET_GZIP, integrity };
 }
 
+export const CHARACTER_BUDGET = { vector: 6 * 1024, raster: 40 * 1024 };
+const NOT_CHARACTERS = ['rig.js', 'wave.js'];
+
+export function characterIds(dir = 'src/characters') {
+  return readdirSync(dir).filter(file => file.endsWith('.js') && !NOT_CHARACTERS.includes(file)).map(file => file.slice(0, -3)).sort();
+}
+
+export async function buildCharacters(outdir = 'dist/v2', { dir = 'src/characters', coreGzip } = {}) {
+  const { version } = JSON.parse(readFileSync('package.json', 'utf8'));
+  const banner = { js: `/*! Polite Pop v${version} | MIT | https://politepop.com */` };
+  const characters = [];
+  for (const id of characterIds(dir)) {
+    const file = `polite-pop.${id}.min.js`;
+    const entry = `import { boot } from ${JSON.stringify(resolve('src/boot.js'))};\nimport character from ${JSON.stringify(resolve(dir, `${id}.js`))};\nboot([character]);\n`;
+    await build({ stdin: { contents: entry, resolveDir: process.cwd(), sourcefile: `${id}-entry.js` }, bundle: true, target: 'es2020', banner, legalComments: 'none', logLevel: 'silent', format: 'iife', minify: true, outfile: join(outdir, file) });
+    const gzip = gzipSync(readFileSync(join(outdir, file)), { level: 9 }).length;
+    const kind = readFileSync(join(dir, `${id}.js`), 'utf8').includes('data:image/') ? 'raster' : 'vector';
+    characters.push({ id, file, gzip, extra: gzip - (coreGzip ?? 0), kind, budget: CHARACTER_BUDGET[kind] });
+  }
+  const integrityFile = join(outdir, 'integrity.json');
+  const integrity = JSON.parse(readFileSync(integrityFile, 'utf8'));
+  for (const { file } of characters) integrity[file] = `sha384-${createHash('sha384').update(readFileSync(join(outdir, file))).digest('base64')}`;
+  writeFileSync(integrityFile, `${JSON.stringify(integrity, null, 2)}\n`);
+  return characters;
+}
+
 if (import.meta.url === pathToFileURL(process.argv[1]).href) {
   const result = await buildLibrary(process.argv[2]);
   console.log(`built ${result.outdir}: polite-pop.min.js ${result.gzip} bytes gzipped (budget ${result.budget})`);
-  if (result.gzip > result.budget) {
+  let over = result.gzip > result.budget;
+  for (const c of await buildCharacters(result.outdir, { coreGzip: result.gzip })) {
+    console.log(`  ${c.file}: adds ${c.extra} bytes gzipped (${c.kind} budget ${c.budget})`);
+    over ||= c.extra > c.budget;
+  }
+  if (over) {
     console.error('over the size budget');
     process.exit(1);
   }
