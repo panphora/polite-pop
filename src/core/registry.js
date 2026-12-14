@@ -10,6 +10,7 @@ export function createRegistry() {
     get(kind, name) {
       return maps[kind].get(name);
     },
+    list: kind => [...maps[kind].values()],
   };
 }
 

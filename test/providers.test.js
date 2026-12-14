@@ -1,0 +1,153 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { PROVIDERS } from '../src/providers/index.js';
+import { detect, readForm, resolveSignup, looksSecret } from '../src/signup/detect.js';
+import { isSimple, request } from '../src/signup/send.js';
+
+const person = { email: 'reader@example.com', name: 'Ada', consent: true, pageUrl: 'https://blog.example/post', pageTitle: 'Post' };
+const adapter = id => PROVIDERS.find(p => p.id === id);
+const shapeFor = pasted => {
+  const found = detect(PROVIDERS, pasted);
+  return adapter(found.id).build(found.config, person);
+};
+
+const cases = [
+  ['Kit new URL', 'https://app.kit.com/forms/3683139/subscriptions', 'kit', 'json'],
+  ['Kit old URL (v1 customers)', 'https://app.convertkit.com/forms/2891053/subscriptions', 'kit', 'json'],
+  ['Kit embed code', '<form action="https://app.kit.com/forms/1234567/subscriptions" class="seva-form formkit-form" method="post" data-sv-form="1234567" data-uid="abc123"><input name="email_address" type="email"></form>', 'kit', 'json'],
+  ['Mailchimp embed with &amp;', '<form action="https://artisfy.us8.list-manage.com/subscribe/post?u=8c105c744b1173122d5fdf4e0&amp;id=3782d45537&amp;f_id=00a1c2e1f0" method="post"><input type="email" name="EMAIL"><div style="position: absolute; left: -5000px;"><input type="text" name="b_8c105c744b1173122d5fdf4e0_3782d45537" tabindex="-1" value=""></div></form>', 'mailchimp', 'jsonp'],
+  ['MailerLite new embed', '<form class="ml-block-form" action="https://assets.mailerlite.com/jsonp/123456/forms/98765432109876543/subscribe" data-code="" method="post" target="_blank"><input type="email" name="fields[email]"></form>', 'mailerlite', 'json'],
+  ['MailerLite classic URL', 'https://static.mailerlite.com/webforms/submit/x9y8z7', 'mailerlite-classic', 'jsonp'],
+  ['Buttondown embed', '<form action="https://buttondown.com/api/emails/embed-subscribe/ada" method="post" target="popupwindow"><input type="email" name="email" id="bd-email" /></form>', 'buttondown', 'opaque'],
+  ['Buttondown old domain', 'https://buttondown.email/ada', 'buttondown', 'opaque'],
+  ['Substack iframe', '<iframe src="https://adawrites.substack.com/embed" width="480" height="320" style="border:1px solid #EEE; background:white;" frameborder="0" scrolling="no"></iframe>', 'substack', 'frame'],
+  ['Substack bare address', 'adawrites.substack.com', 'substack', 'frame'],
+  ['beehiiv iframe', '<iframe src="https://embeds.beehiiv.com/2f1c3a9e-1111-4222-8333-abcdefabcdef" data-test-id="beehiiv-embed" width="100%" height="320"></iframe>', 'beehiiv', 'frame'],
+  ['beehiiv subscribe-forms iframe', '<iframe src="https://subscribe-forms.beehiiv.com/2f1c3a9e-1111-4222-8333-abcdefabcdef" class="beehiiv-embed"></iframe>', 'beehiiv', 'frame'],
+  ['Ghost portal script', '<script defer src="https://cdn.jsdelivr.net/ghost/portal@~2.50/umd/portal.min.js" data-i18n="true" data-ghost="https://www.adasletter.com/" data-key="abc" data-api="https://ada.ghost.io/ghost/api/content/" crossorigin="anonymous"></script>', 'ghost', 'json'],
+  ['EmailOctopus script', '<script async src="https://eocampaign1.com/form/0c82caa3-f104-11ec-9258-0241b9615763.js" data-form="0c82caa3-f104-11ec-9258-0241b9615763"></script>', 'emailoctopus', 'json'],
+  ['SendFox', 'https://sendfox.com/form/m4zown/19lxnd', 'sendfox', 'json'],
+  ['Brevo', '<form id="sib-form" method="POST" action="https://0a1b2c3d.sibforms.com/serve/MUIFAAbCdEf-123_xyz" data-type="subscription"><input type="text" id="EMAIL" name="EMAIL"><input type="text" name="email_address_check" value="" class="input--hidden"></form>', 'brevo', 'json'],
+  ['Loops', 'https://app.loops.so/api/newsletter-form/clu1a2b3c4d5e6f7g8h9i0j1k', 'loops', 'json'],
+  ['HubSpot embed', '<script>hbspt.forms.create({ region: "na1", portalId: "1234567", formId: "0a1b2c3d-1111-2222-3333-444455556666" });</script>', 'hubspot', 'json'],
+  ['Formspree', 'https://formspree.io/f/xbjepgrr', 'formspree', 'json'],
+  ['Zapier hook', 'https://hooks.zapier.com/hooks/catch/123456/abcdef/', 'webhook', 'opaque'],
+  ['Unknown provider form (AWeber)', '<form method="post" action="https://www.aweber.com/scripts/addlead.pl"><input type="hidden" name="meta_web_form_id" value="111" /><input type="hidden" name="listname" value="awlist222" /><input type="text" name="name" /><input type="email" name="email" /></form>', 'form', 'opaque'],
+  ['Unknown bare URL', 'https://api.myblog.example/subscribe', 'endpoint', 'json'],
+];
+
+for (const [label, pasted, id, transport] of cases) {
+  test(`detects ${label}`, () => {
+    const found = detect(PROVIDERS, pasted);
+    assert.ok(found, 'nothing detected');
+    assert.equal(found.refused, undefined);
+    assert.equal(found.id, id);
+    assert.equal(found.transport, transport);
+    const sent = JSON.stringify(shapeFor(pasted));
+    if (transport !== 'frame') assert.ok(sent.includes('reader@example.com'), 'the request carries the email');
+  });
+}
+
+test('every adapter has a unique id, a known transport and a build', () => {
+  const ids = PROVIDERS.map(p => p.id);
+  assert.equal(new Set(ids).size, ids.length);
+  for (const p of PROVIDERS) {
+    assert.ok(['json', 'jsonp', 'opaque', 'frame', 'demo'].includes(p.transport), p.id);
+    assert.equal(typeof p.build, 'function', p.id);
+    assert.ok(p.name, p.id);
+  }
+});
+
+test('MailerLite: the request goes to the pasted form, never to a fixed one (the v1 bug), and no adapter carries a fixed address', () => {
+  const a = shapeFor('https://static.mailerlite.com/webforms/submit/x9y8z7');
+  const b = shapeFor('https://static.mailerlite.com/webforms/submit/q1w2e3');
+  assert.equal(a.url, 'https://static.mailerlite.com/webforms/submit/x9y8z7');
+  assert.equal(b.url, 'https://static.mailerlite.com/webforms/submit/q1w2e3');
+  for (const [, pasted] of cases) {
+    const sent = JSON.stringify(shapeFor(pasted));
+    assert.doesNotMatch(sent, /a1p0p0|sammy|storylog/, pasted);
+  }
+});
+
+test('Mailchimp: keeps u, id and f_id, sends its honeypot empty, uses post-json with the c callback, falls back to the plain post', () => {
+  const shape = shapeFor(cases[3][1]);
+  const { url } = request({ ...shape, method: 'GET' });
+  assert.ok(url.startsWith('https://artisfy.us8.list-manage.com/subscribe/post-json?u=8c105c744b1173122d5fdf4e0&id=3782d45537&f_id=00a1c2e1f0&EMAIL=reader%40example.com&FNAME=Ada'), url);
+  assert.ok(url.endsWith('&b_8c105c744b1173122d5fdf4e0_3782d45537='), url);
+  assert.equal(shape.callbackParam, 'c');
+  assert.equal(shape.fallback.url, 'https://artisfy.us8.list-manage.com/subscribe/post');
+});
+
+test('Mailchimp: a GDPR checkbox in the pasted embed is ticked only when the visitor gave consent', () => {
+  const pasted = cases[3][1].replace('</form>', '<input type="checkbox" id="gdpr_123" name="gdpr[123]" value="Y"></form>');
+  const found = detect(PROVIDERS, pasted);
+  assert.equal(found.config.gdpr, '123');
+  const yes = adapter('mailchimp').build(found.config, person).form;
+  const no = adapter('mailchimp').build(found.config, { ...person, consent: false }).form;
+  assert.ok(yes.some(([k, v]) => k === 'gdpr[123]' && v === 'Y'));
+  assert.ok(!no.some(([k]) => k === 'gdpr[123]'));
+});
+
+test('a pasted unknown form keeps its hidden fields, finds the email and name fields and sends its own honeypots empty', () => {
+  const pasted = '<form method="post" action="https://example-esp.com/subscribe"><input type="hidden" name="list" value="7"><input type="text" name="first_name"><input type="email" name="addr"><div style="position:absolute;left:-5000px"><input type="text" name="trap_9" tabindex="-1"></div></form>';
+  const f = readForm(pasted);
+  assert.equal(f.emailField, 'addr');
+  assert.equal(f.nameField, 'first_name');
+  assert.deepEqual(f.honeypots, ['trap_9']);
+  const { init } = request(shapeFor(pasted));
+  assert.equal(init.body, 'list=7&addr=reader%40example.com&first_name=Ada&trap_9=');
+});
+
+test('a captcha refuses the blind post: a form that would throw the signup away is never used', () => {
+  const brevo = cases[15][1].replace('</form>', '<div class="g-recaptcha" data-sitekey="abc"></div></form>');
+  assert.equal(detect(PROVIDERS, brevo).refused, 'captcha');
+  const generic = cases[20][1].replace('</form>', '<div class="cf-turnstile" data-sitekey="x"></div></form>');
+  assert.equal(detect(PROVIDERS, generic).refused, 'captcha');
+  assert.throws(() => resolveSignup({ action: brevo }, PROVIDERS), /captcha/);
+});
+
+test('a pasted form with required fields Polite Pop cannot fill is refused', () => {
+  const pasted = '<form method="post" action="https://example-esp.com/subscribe"><input type="email" name="email"><input type="text" name="company" required></form>';
+  assert.equal(detect(PROVIDERS, pasted).refused, 'fields');
+  assert.throws(() => resolveSignup({ action: pasted }, PROVIDERS), /required fields/);
+});
+
+test('a secret API key is refused, never used', () => {
+  assert.ok(looksSecret('0123456789abcdef'.repeat(2) + '-us8'));
+  assert.ok(looksSecret('xkeysib-0123456789abcdef0123456789abcdef0123456789abcdef-AbCdEf'));
+  assert.ok(!looksSecret('https://app.kit.com/forms/1/subscriptions'));
+  assert.throws(() => resolveSignup({ action: '0123456789abcdef'.repeat(2) + '-us8' }, PROVIDERS), /secret API key/);
+});
+
+test('providers that refuse a preflight get simple requests: Loops answers OPTIONS with 405', () => {
+  for (const pasted of [cases[16][1], cases[19][1], cases[6][1], cases[4][1], cases[20][1], cases[18][1]]) {
+    const shape = shapeFor(pasted);
+    assert.equal(isSimple(shape), true, pasted);
+    assert.equal(request(shape).init.headers['Content-Type'], 'application/x-www-form-urlencoded');
+  }
+  for (const pasted of [cases[0][1], cases[17][1], cases[12][1], cases[14][1]]) assert.equal(isSimple(shapeFor(pasted)), false, pasted);
+});
+
+test('resolveSignup takes a provider by name with its ids, or detects one from a pasted address', () => {
+  assert.equal(resolveSignup({ provider: 'kit', formId: '9' }, PROVIDERS).adapter.id, 'kit');
+  const found = resolveSignup({ action: 'https://app.kit.com/forms/5/subscriptions', in: 'dialog' }, PROVIDERS);
+  assert.equal(found.adapter.id, 'kit');
+  assert.equal(found.config.formId, '5');
+  assert.equal(found.config.in, 'dialog');
+  const form = resolveSignup({ action: cases[20][1] }, PROVIDERS);
+  assert.equal(form.config.action, 'https://www.aweber.com/scripts/addlead.pl', 'the parsed form address replaces the pasted HTML');
+  assert.throws(() => resolveSignup({ provider: 'nope' }, PROVIDERS), /no newsletter provider named "nope"/);
+  assert.throws(() => resolveSignup({ action: 'hello there' }, PROVIDERS), /could not tell which newsletter provider/);
+});
+
+test('nonsense is not detected as anything', () => {
+  assert.equal(detect(PROVIDERS, 'hello there'), null);
+  assert.equal(detect(PROVIDERS, '<div>no form here</div>'), null);
+  assert.equal(detect(PROVIDERS, ''), null);
+});
+
+test('provider-facts.json is valid and names only real providers', () => {
+  const facts = JSON.parse(readFileSync(new URL('../src/providers/provider-facts.json', import.meta.url), 'utf8'));
+  for (const id of Object.keys(facts)) assert.ok(adapter(id), id);
+});

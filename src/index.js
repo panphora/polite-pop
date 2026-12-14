@@ -11,6 +11,8 @@ import * as triggers from './triggers/index.js';
 import { notice } from './targets/notice.js';
 import { element as elementTarget, event as eventTarget } from './targets/element.js';
 import * as actions from './actions/index.js';
+import { PROVIDERS } from './providers/index.js';
+import { createSignupAction } from './signup/action.js';
 import wave from './characters/wave.js';
 
 export const VERSION = '2.0.0-dev';
@@ -117,6 +119,8 @@ export function createPolitePop(win) {
   registry.add('target', 'event', eventTarget);
   for (const name of ['link', 'element', 'callback', 'event']) registry.add('action', name, actions[name]);
   registry.add('character', 'wave', wave);
+  for (const provider of PROVIDERS) registry.add('provider', provider.id, provider);
+  registry.add('action', 'signup', createSignupAction(() => registry.list('provider')));
 
   function PolitePop(config = {}) {
     input = config;
@@ -161,6 +165,7 @@ export function createPolitePop(win) {
     target: (name, factory) => registry.add('target', name, factory),
     action: (name, factory) => registry.add('action', name, factory),
     character: (name, module) => registry.add('character', name, module),
+    provider: adapter => registry.add('provider', adapter.id, adapter),
   });
   return PolitePop;
 }

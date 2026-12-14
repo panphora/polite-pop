@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Polite Pop v2, milestone 2 signup test page</title>
+  <style>
+    body { font: 17px/1.55 system-ui, sans-serif; max-width: 42rem; margin: 2.5rem auto; padding: 0 1rem; color: #1d1f24; background: #f6f7f9; }
+    textarea { width: 100%; min-height: 7rem; font: 14px ui-monospace, monospace; padding: .5rem; border: 1px solid #c9ccd3; border-radius: 3px; background: #fbfbfc; color: inherit; }
+    label { margin-right: 1rem; white-space: nowrap; }
+    button { font: inherit; padding: .35rem .9rem; border-radius: 3px; border: 1px solid #1d1f24; background: #1d1f24; color: #f6f7f9; cursor: pointer; }
+    #found { font-weight: 600; }
+    #log { font: 12px/1.5 ui-monospace, monospace; white-space: pre-wrap; background: #e9ebef; padding: .75rem; min-height: 4rem; }
+  </style>
+</head>
+<body>
+  <h1>Signup test page</h1>
+  <p>Serve the repository folder over http (for example <code>npx serve .</code>) and open <code>/examples/m2.html</code>. Paste a form address or embed code from your newsletter provider, then press the button. A real address you type into the notice is sent to that provider. Leave the box empty to use the demo provider, which sends nothing.</p>
+  <textarea id="paste" placeholder="https://app.kit.com/forms/1234567/subscriptions"></textarea>
+  <p>Detected: <span id="found">nothing yet (demo)</span></p>
+  <p>
+    <label><input type="checkbox" id="name"> ask for a first name</label>
+    <label><input type="checkbox" id="dialog"> always in a dialog</label>
+    <label><input type="checkbox" id="consent"> consent checkbox</label>
+    <label><input type="checkbox" id="credit" checked> credit link</label>
+  </p>
+  <p><button type="button" id="go">Show the ask</button></p>
+  <pre id="log"></pre>
+  <script type="module">
+    import { createPolitePop } from '../src/index.js';
+    import { detect } from '../src/signup/detect.js';
+    import { PROVIDERS } from '../src/providers/index.js';
+
+    const PolitePop = createPolitePop(window);
+    window.PolitePop = PolitePop;
+    const $ = id => document.getElementById(id);
+    const log = line => { $('log').textContent = `${new Date().toLocaleTimeString()} ${line}\n${$('log').textContent}`; };
+    for (const name of ['open', 'signup', 'dismiss', 'hide', 'error']) PolitePop.on(name, detail => log(`${name} ${JSON.stringify(detail)}`));
+
+    $('paste').addEventListener('input', () => {
+      const found = detect(PROVIDERS, $('paste').value);
+      $('found').textContent = !$('paste').value.trim() ? 'nothing yet (demo)' : !found ? 'not recognised' : found.refused ? `${found.name || 'refused'}: refused (${found.refused})` : `${found.name} (${found.transport})`;
+    });
+
+    $('go').addEventListener('click', async () => {
+      const pasted = $('paste').value.trim();
+      const signup = pasted ? { action: pasted } : { provider: 'demo' };
+      if ($('name').checked) signup.fields = ['name', 'email'];
+      if ($('dialog').checked) signup.in = 'dialog';
+      if ($('consent').checked) signup.consent = 'Yes, email me new posts';
+      PolitePop({ signup, credit: $('credit').checked, frequency: false, text: 'Enjoying this? Get the next post by email.', when: { event: { name: 'politepop-test-never' } } });
+      if (!(await PolitePop.show())) log('nothing shown: see the error above');
+    });
+  </script>
+</body>
+</html>
