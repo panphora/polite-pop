@@ -64,8 +64,8 @@ test('the gallery shows each character on the real notice, one at a time, and th
   assert.equal(doc.querySelectorAll('polite-pop').length, 0, 'switching the page hides the notice');
   assert.match(doc.querySelector('.character[data-id="cat"] [data-state="idle"]').innerHTML, new RegExp(`fill="${DARK.ink}"`));
   assert.equal(doc.querySelector('button[data-scheme="dark"]').getAttribute('aria-pressed'), 'true');
-  doc.querySelector('button[data-size="120"]').click();
-  assert.equal(doc.documentElement.style.getPropertyValue('--still'), '120px');
+  doc.querySelector('button[data-size="88"]').click();
+  assert.equal(doc.documentElement.style.getPropertyValue('--still'), '88px');
   PolitePop.destroy();
 });
 

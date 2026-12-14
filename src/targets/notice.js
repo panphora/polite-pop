@@ -10,7 +10,7 @@ export const NOTICE = {
   peek: false,
   restAfter: 9,
   leaveAfter: 45,
-  figureHeight: 72,
+  figureHeight: 80,
 };
 
 const sheets = new WeakMap();
@@ -142,7 +142,7 @@ export function notice(options = {}, ctx) {
     if (!module) return;
     const height = phone ? 56 : o.figureHeight;
     try {
-      character = module.mount(figure, { height, side: host.dataset.side, reducedMotion: reduced, colors: ctx.colors });
+      character = module.mount(figure, { height, side: host.dataset.side, reducedMotion: reduced, colors: ctx.colors, phone });
     } catch (error) {
       ctx.emit('error', { where: `character ${module.id}`, message: error.message });
     }

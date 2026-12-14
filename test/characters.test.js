@@ -24,9 +24,10 @@ const probe = character({
   },
 });
 
-const files = readdirSync(new URL('../src/characters/', import.meta.url)).filter(file => file.endsWith('.js') && file !== 'rig.js');
+const files = readdirSync(new URL('../src/characters/', import.meta.url)).filter(file => file.endsWith('.js') && !['rig.js', 'sprite.js'].includes(file));
 const builtIn = await Promise.all(files.map(async file => (await import(`../src/characters/${file}`)).default));
-const modules = [...builtIn, probe];
+const walker = (await import('./fixtures/sprite/walker.js')).default;
+const modules = [...builtIn, probe, walker];
 const METHODS = ['enter', 'idle', 'wave', 'attention', 'rest', 'react', 'exit', 'setColors', 'destroy'];
 const shapes = markup => [...markup.matchAll(/\s(d|cx|cy|r|rx|ry|points|x|y|href)="([^"]*)"/g)].map(([, name, value]) => `${name}=${value}`).join(' ');
 
@@ -82,7 +83,7 @@ for (const module of modules) {
     assert.equal(module.api, 1);
     for (const key of ['width', 'height', 'ground']) assert.ok(module.box[key] > 0, `box.${key}`);
     assert.ok(module.box.ground <= module.box.height);
-    assert.ok(['on-top', 'beside', 'corner'].includes(module.seat), `seat ${module.seat}`);
+    assert.ok(['on-top', 'beside', 'corner', 'walk'].includes(module.seat), `seat ${module.seat}`);
     assert.equal(typeof module.still, 'function');
     assert.equal(typeof module.mount, 'function');
   });

@@ -43,7 +43,7 @@ export function startGallery(win, { characters, tracks = null }) {
   const noticeText = doc.querySelector('#notice-text').content.textContent.trim();
   const PolitePop = createPolitePop(win);
   let shown = characters;
-  let size = 90;
+  let size = 80;
   let latest = 0;
   let queue = Promise.resolve();
   const swap = fn => {
