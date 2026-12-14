@@ -1,0 +1,123 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { notice } from '../src/targets/notice.js';
+import { element } from '../src/targets/element.js';
+import * as actions from '../src/actions/index.js';
+import wave from '../src/characters/wave.js';
+import { readColors } from '../src/core/colors.js';
+import { makeWindow, addPopover, tick } from './helpers/dom.js';
+
+function ctxFor(win, extra = {}) {
+  return { win, doc: win.document, isPhone: () => false, reducedMotion: true, character: wave, colors: readColors(win), hasAction: true, emit() {}, ...extra };
+}
+
+test('the notice lives in a shadow root under <html>, styled by a constructed sheet, never a <style> element', async () => {
+  const win = makeWindow();
+  const n = notice({ text: 'Hello' }, ctxFor(win));
+  await n.show();
+  assert.equal(n.host.parentNode, win.document.documentElement, 'a transformed body must not move a fixed notice');
+  assert.equal(n.root.adoptedStyleSheets.length, 1);
+  assert.equal(n.root.querySelector('style'), null, 'a strict style-src policy blocks <style> and the theme then hides the notice');
+  assert.equal(n.host.style.getPropertyValue('--pp-ink').length > 0, true);
+  assert.equal(n.root.querySelector('[style]'), null, 'no style attributes inside: CSP blocks them');
+  assert.equal(win.document.activeElement, win.document.body, 'showing does not take focus');
+  await n.hide();
+  assert.equal(n.host.isConnected, false);
+});
+
+test('notice text is text: markup in text is shown, not run', async () => {
+  const win = makeWindow();
+  const n = notice({ text: '<img src=x onerror=alert(1)>' }, ctxFor(win));
+  await n.show();
+  assert.equal(n.root.querySelector('img'), null);
+  assert.equal(n.root.querySelector('.text').textContent, '<img src=x onerror=alert(1)>');
+});
+
+test('yes, no, close and Escape inside report what happened', async () => {
+  const win = makeWindow();
+  const n = notice({}, ctxFor(win));
+  const got = [];
+  n.onYes(() => got.push('yes'));
+  n.onNo(how => got.push(how));
+  await n.show();
+  n.root.querySelector('.yes').click();
+  n.root.querySelector('.no').click();
+  n.root.querySelector('.close').click();
+  n.root.querySelector('.notice').dispatchEvent(new win.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+  win.document.body.dispatchEvent(new win.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+  assert.deepEqual(got, ['yes', 'no', 'close', 'escape'], 'Escape on the page outside the notice does nothing');
+});
+
+test('a link action makes yes a real link; no action means no yes button', async () => {
+  const win = makeWindow();
+  const a = notice({}, ctxFor(win, { yesHref: 'https://example.com/next', newTab: true }));
+  await a.show();
+  const yes = a.root.querySelector('a.yes');
+  assert.equal(yes.getAttribute('href'), 'https://example.com/next');
+  assert.equal(yes.getAttribute('target'), '_blank');
+  const b = notice({}, ctxFor(win, { hasAction: false }));
+  await b.show();
+  assert.equal(b.root.querySelector('.yes'), null);
+});
+
+test('peek shows only the character until it is clicked', async () => {
+  const win = makeWindow();
+  const n = notice({ peek: true }, ctxFor(win));
+  await n.show();
+  assert.equal(n.host.hasAttribute('data-peek'), true);
+  n.root.querySelector('.peek').click();
+  assert.equal(n.host.hasAttribute('data-peek'), false);
+});
+
+test('with Popover support the notice goes to the top layer', async () => {
+  const win = makeWindow();
+  addPopover(win);
+  const n = notice({}, ctxFor(win));
+  await n.show();
+  assert.equal(n.host.getAttribute('popover'), 'manual');
+  assert.equal(n.host.dataset.popoverOpen, 'true');
+});
+
+test('after restAfter with no attention the character rests, then the notice asks to leave', async () => {
+  const win = makeWindow();
+  const n = notice({ restAfter: 0.02, leaveAfter: 0.02 }, ctxFor(win));
+  let left = false;
+  n.onRest(() => { left = true; });
+  await n.show();
+  await tick(30);
+  assert.equal(n.isResting(), true);
+  await tick(40);
+  assert.equal(left, true);
+});
+
+test('element target: a dialog opens modal, a hidden block is revealed, data-polite-yes and the dialog close are reported', async () => {
+  const win = makeWindow({ html: '<!doctype html><body><dialog id=d><button data-polite-yes>Go</button></dialog><div id=b hidden></div></body>' });
+  const ctx = ctxFor(win);
+  const d = element('#d', ctx);
+  const got = [];
+  d.onYes(() => got.push('yes'));
+  d.onNo(how => got.push(how));
+  await d.show();
+  assert.equal(win.document.getElementById('d').dataset.modal, 'true');
+  win.document.querySelector('[data-polite-yes]').click();
+  win.document.getElementById('d').close();
+  assert.deepEqual(got, ['yes', 'close']);
+  const b = element({ selector: '#b' }, ctx);
+  await b.show();
+  assert.equal(win.document.getElementById('b').hidden, false);
+  await b.hide();
+  assert.equal(win.document.getElementById('b').hidden, true);
+  assert.throws(() => element('#missing', ctx), /no element matches/);
+});
+
+test('element action with move puts a form into the notice slot, and back when the notice closes', async () => {
+  const win = makeWindow({ html: '<!doctype html><body><div id=w><form id=f hidden></form></div></body>' });
+  const slot = win.document.createElement('div');
+  const closers = [];
+  const action = actions.element({ selector: '#f', move: true }, { ...ctxFor(win), onHide: fn => closers.push(fn) });
+  const done = action.run({ slot });
+  assert.equal(slot.firstChild.id, 'f');
+  closers.forEach(fn => fn());
+  assert.equal(await done, 'opened');
+  assert.equal(win.document.getElementById('f').parentNode.id, 'w');
+});

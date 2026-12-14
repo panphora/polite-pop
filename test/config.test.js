@@ -1,0 +1,46 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { normalize } from '../src/core/config.js';
+import { parsePlug } from '../src/core/registry.js';
+import { pageAllowed } from '../src/core/page.js';
+import { sanitize } from '../src/core/sanitize.js';
+import { makeWindow } from './helpers/dom.js';
+
+test('the two-line config becomes one reading ask that opens the signup', () => {
+  const c = normalize({ signup: 'https://app.kit.com/forms/1/subscriptions', character: 'cat' });
+  assert.deepEqual(c.signup, { action: 'https://app.kit.com/forms/1/subscriptions' });
+  assert.deepEqual(c.asks, [{ id: 'reading', when: { reading: {} }, show: { notice: {} }, open: 'signup' }]);
+});
+
+test('top-level text, yes, no, when and open are a shortcut for one ask', () => {
+  const c = normalize({ text: 'Hi', yes: 'Sure', when: { reading: { seconds: 30 } }, open: { link: 'https://example.com/x' } });
+  assert.deepEqual(c.asks[0], { id: 'reading', when: { reading: { seconds: 30 } }, show: { notice: { text: 'Hi', yes: 'Sure' } }, open: { link: 'https://example.com/x' } });
+  assert.equal('text' in c, false);
+});
+
+test('with no signup and no open, the ask has no action', () => {
+  assert.equal(normalize({}).asks[0].open, null);
+});
+
+test('a plug is a name or an object with exactly one key', () => {
+  assert.deepEqual(parsePlug('signup'), { name: 'signup', options: {} });
+  assert.deepEqual(parsePlug({ link: { url: 'u' } }), { name: 'link', options: { url: 'u' } });
+  assert.equal(parsePlug([{ reading: {} }]).name, 'any');
+  assert.throws(() => parsePlug({ link: {}, element: {} }), /one key/);
+});
+
+test('page rules match paths with and without a trailing slash', () => {
+  const rules = { include: ['/blog/*'], exclude: ['/blog/checkout'] };
+  assert.equal(pageAllowed('/blog/post', rules), true);
+  assert.equal(pageAllowed('/blog/post/', rules), true);
+  assert.equal(pageAllowed('/blog/checkout/', rules), false);
+  assert.equal(pageAllowed('/about/', rules), false);
+  assert.equal(pageAllowed('/', { include: ['/**'], exclude: [] }), true);
+});
+
+test('notice html keeps simple formatting and drops script, handlers and javascript links', () => {
+  const win = makeWindow();
+  const box = win.document.createElement('div');
+  box.append(sanitize(win.document, '<p onclick="x()">Hi <b>there</b> <a href="javascript:alert(1)">bad</a> <a href="https://a.b/">ok</a></p><script>alert(1)</script><img src=x onerror="alert(1)"><div>kept <i>text</i></div><iframe src="https://e.vil"></iframe>'));
+  assert.equal(box.innerHTML, '<p>Hi <b>there</b> <a rel="noopener">bad</a> <a href="https://a.b/" rel="noopener">ok</a></p><img src="x">kept <i>text</i>');
+});

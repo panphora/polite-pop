@@ -2,3 +2,4 @@ node_modules/
 .DS_Store
 TEMP-UNMINIFIED.js
 TEMP-MINIFIED.js
+dist/

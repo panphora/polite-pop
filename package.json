@@ -1,38 +1,17 @@
 {
   "name": "polite-pop",
-  "version": "1.5.0",
-  "description": "Polite Pop",
-  "scripts": {
-    "downloadable-package": "node ./scripts/generate-downloadable-package.js",
-    "changelog": "marked -i CHANGELOG.md -o ./changelog/index.html",
-    "server": "http-server ./ -p 8000",
-    "concat-css": "cat LICENSE src/css/polite-pop-shared.css src/css/pop.css src/css/modal.css > polite-pop-v1.5.0/polite-pop.css",
-    "minify-hedgie-css": "postcss src/css/hedgehog.css > polite-pop-v1.5.0/hedgehog.min.css",
-    "minify-css": "postcss polite-pop-v1.5.0/polite-pop.css > polite-pop-v1.5.0/polite-pop.min.css",
-    "build-css": "npm run concat-css && npm run minify-css && npm run minify-hedgie-css",
-    "build-js-unminified": "esbuild src/polite-pop.js --bundle --format=iife --target=edge79,chrome58,firefox57,ios11 --outfile=TEMP-UNMINIFIED.js && cat LICENSE TEMP-UNMINIFIED.js > polite-pop-v1.5.0/polite-pop.js",
-    "build-js-minified": "esbuild src/polite-pop.js --bundle --minify --format=iife --target=edge79,chrome58,firefox57,ios11 --outfile=TEMP-MINIFIED.js && cat LICENSE TEMP-MINIFIED.js > polite-pop-v1.5.0/polite-pop.min.js",
-    "build-js": "npm run build-js-unminified && npm run build-js-minified",
-    "build": "npm run build-css && npm run build-js && rm TEMP-UNMINIFIED.js && rm TEMP-MINIFIED.js",
-    "watch-build": "chokidar 'src/**/*.js' 'src/**/*.css' -c 'npm run build'",
-    "watch": "concurrently --kill-others \"npm:server\" \"npm:watch-build\""
-  },
+  "version": "2.0.0-dev",
+  "description": "Ask readers once, only after they have really read. A small, free newsletter notice.",
+  "license": "MIT",
   "author": "David Miranda",
-  "dependencies": {
-    "chokidar-cli": "^3.0.0",
-    "concurrently": "^7.2.2",
-    "crostini": "^1.5.1",
-    "cssnano": "^5.1.8",
-    "esbuild": "^0.14.38",
-    "http-server": "^14.1.0",
-    "lodash.merge": "^4.6.2",
-    "marked": "^4.0.17",
-    "micromodal": "^0.4.10",
-    "postcss": "^8.4.14",
-    "postcss-cli": "^9.1.0",
-    "rimraf": "^3.0.2",
-    "shelljs": "^0.8.5",
-    "upath": "^2.0.1",
-    "zip-a-folder": "^1.1.3"
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs dist/v2",
+    "check:frozen": "node scripts/check-frozen.mjs main",
+    "test": "node --test --test-concurrency=1 test/*.test.js"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "jsdom": "^29.1.1"
   }
 }

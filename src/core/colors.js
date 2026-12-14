@@ -1,0 +1,49 @@
+const OFF_WHITE = [246, 247, 249];
+const OFF_BLACK = [11, 12, 19];
+
+export function parseColor(value) {
+  const match = String(value).match(/rgba?\(([^)]+)\)/);
+  if (!match) return null;
+  const [r, g, b, a = 1] = match[1].split(/[\s,/]+/).filter(Boolean).map(Number);
+  return a === 0 ? null : [r, g, b];
+}
+
+const channel = v => {
+  const c = v / 255;
+  return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+};
+export const luminance = ([r, g, b]) => 0.2126 * channel(r) + 0.7152 * channel(g) + 0.0722 * channel(b);
+export const contrast = (a, b) => {
+  const [hi, lo] = [luminance(a) + 0.05, luminance(b) + 0.05].sort((x, y) => y - x);
+  return hi / lo;
+};
+const hex = rgb => `#${rgb.map(v => Math.round(v).toString(16).padStart(2, '0')).join('').toUpperCase()}`;
+const mix = (a, b, amount) => a.map((v, i) => v + (b[i] - v) * amount);
+
+export function readColors(win, given = 'auto') {
+  const doc = win.document;
+  const style = el => (el ? win.getComputedStyle(el) : null);
+  const paper = parseColor(style(doc.body)?.backgroundColor) || parseColor(style(doc.documentElement)?.backgroundColor) || OFF_WHITE;
+  const scheme = luminance(paper) < 0.18 ? 'dark' : 'light';
+  const text = parseColor(style(doc.body)?.color);
+  const ink = text && contrast(text, paper) >= 4.5 ? text : scheme === 'dark' ? OFF_WHITE : OFF_BLACK;
+  const auto = {
+    ink: hex(ink),
+    paper: hex(paper),
+    card: hex(mix(paper, ink, scheme === 'dark' ? 0.08 : 0.035)),
+    line: hex(mix(paper, ink, 0.22)),
+    accent: hex(ink),
+    onAccent: hex(paper),
+    scheme,
+  };
+  if (given === 'auto' || !given) return auto;
+  const colors = { ...auto, ...given };
+  const accent = parseHex(colors.accent);
+  if (accent && !given.onAccent) colors.onAccent = hex(contrast(accent, OFF_WHITE) >= contrast(accent, OFF_BLACK) ? OFF_WHITE : OFF_BLACK);
+  return colors;
+}
+
+function parseHex(value) {
+  const match = /^#([0-9a-f]{6})$/i.exec(String(value));
+  return match ? [0, 2, 4].map(i => parseInt(match[1].slice(i, i + 2), 16)) : null;
+}
