@@ -1,0 +1,89 @@
+.doc {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 48px 32px 56px;
+  font-size: 18px;
+  line-height: 1.6;
+  overflow-wrap: break-word;
+}
+
+.doc h1 {
+  margin: 0 0 16px;
+  font-size: clamp(32px, 2vw + 22px, 48px);
+  line-height: 1.12;
+  letter-spacing: -0.01em;
+  color: var(--green-text);
+}
+
+.doc .lede { margin: 0 0 32px; font-size: clamp(19px, 0.6vw + 16px, 22px); line-height: 1.45; }
+
+.doc section { padding: 24px 0 8px; border-top: 1px solid var(--line); }
+
+.doc h2 {
+  margin: 0 0 12px;
+  font-size: clamp(23px, 0.8vw + 18px, 28px);
+  line-height: 1.25;
+  color: var(--green-text);
+}
+
+.doc h3 { margin: 24px 0 8px; font-size: 20px; line-height: 1.3; }
+.doc h4 { margin: 20px 0 6px; font-size: 17px; line-height: 1.3; color: var(--ink-soft); }
+
+.doc p, .doc ul, .doc ol { margin: 0 0 16px; }
+.doc li + li { margin-top: 4px; }
+
+.doc code {
+  padding: 0 4px;
+  font: 0.88em/1.4 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  background: var(--tint);
+  border-radius: 2px;
+  overflow-wrap: anywhere;
+}
+
+.doc pre {
+  margin: 0 0 20px;
+  padding: 14px 16px;
+  overflow-x: auto;
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--paper);
+  background: var(--ink);
+  border-radius: var(--radius);
+}
+
+.doc pre code { padding: 0; color: inherit; background: none; overflow-wrap: normal; white-space: pre; }
+
+.table-wrap { margin: 0 0 20px; overflow-x: auto; }
+
+.doc table { width: 100%; min-width: 520px; border-collapse: collapse; font-size: 15px; line-height: 1.45; }
+.doc th, .doc td { padding: 8px 10px 8px 0; text-align: left; vertical-align: top; border-top: 1px solid var(--line); }
+.doc thead th { font-size: 14px; color: var(--ink-soft); border-top: 0; border-bottom: 1px solid var(--line-strong); }
+.doc td:first-child { white-space: nowrap; }
+
+.doc-list { padding: 0; list-style: none; }
+.doc-list li { padding: 12px 0; border-top: 1px solid var(--line); }
+.doc-list li + li { margin-top: 0; }
+.doc-list a { display: inline-block; font-weight: 700; }
+.doc-list span { display: block; font-size: 16px; color: var(--ink-soft); }
+
+.steps { padding-left: 24px; }
+
+.doc-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  margin-top: 32px;
+  padding-top: 20px;
+  font-size: 16px;
+  border-top: 1px solid var(--line);
+}
+
+.way h2 { margin: 0 0 8px; font-size: 22px; line-height: 1.3; color: var(--green-text); }
+.way.intro { padding-top: 0; border-top: 0; }
+
+.embed-demo { display: block; width: 100%; height: 640px; margin: 0 0 24px; background: var(--paper); border: 1px solid var(--line-strong); border-radius: var(--radius); }
+
+@media (max-width: 589px) {
+  .doc { padding: 32px 20px 40px; }
+  .doc td:first-child { white-space: normal; }
+}

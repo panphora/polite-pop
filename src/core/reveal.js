@@ -1,4 +1,6 @@
-export function reveal(el, { how = 'auto', modal = true } = {}) {
+export const REVEAL = { how: 'auto', modal: true };
+
+export function reveal(el, { how = REVEAL.how, modal = REVEAL.modal } = {}) {
   const kind = how !== 'auto' ? how
     : el.tagName === 'DIALOG' ? 'dialog'
     : el.hasAttribute('popover') && typeof el.showPopover === 'function' ? 'popover'

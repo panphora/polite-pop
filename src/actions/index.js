@@ -1,12 +1,14 @@
 import { reveal } from '../core/reveal.js';
 import { safeUrl } from '../core/sanitize.js';
 
+export const LINK = { newTab: true };
+
 export function link(options = {}) {
   const o = typeof options === 'string' ? { url: options } : options;
   if (typeof o.url !== 'string' || !o.url || !safeUrl(o.url)) throw new Error(`link needs an http, https, mailto or relative address, got ${JSON.stringify(o.url)}`);
   return {
     href: o.url,
-    newTab: o.newTab ?? true,
+    newTab: o.newTab ?? LINK.newTab,
     run: async () => 'opened',
   };
 }

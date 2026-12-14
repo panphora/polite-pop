@@ -1,4 +1,6 @@
 export const READING = { seconds: 20, read: 50, depth: 0 };
+export const LEAVING = { seconds: 10 };
+export const REACHED = { selector: '', visible: 0.5, seconds: 0 };
 
 export const part = (id, value, required) => ({ id, value: Math.min(value, required), required, met: value >= required });
 
@@ -18,7 +20,7 @@ export function reading(options = {}) {
 }
 
 export function leaving(options = {}, ctx) {
-  const want = { seconds: 10, ...options };
+  const want = { ...LEAVING, ...options };
   let leftAt = null;
   const onOut = event => {
     if (event.relatedTarget || event.clientY > 20) return;
@@ -40,7 +42,7 @@ export function leaving(options = {}, ctx) {
 }
 
 export function reached(options = {}, ctx) {
-  const want = { selector: '', visible: 0.5, seconds: 0, ...(typeof options === 'string' ? { selector: options } : options) };
+  const want = { ...REACHED, ...(typeof options === 'string' ? { selector: options } : options) };
   let inView = false;
   let seen = false;
   let inViewSeconds = 0;

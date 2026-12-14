@@ -4,6 +4,8 @@ import { signupForm, frameView, el, STRINGS } from './form.js';
 import { SIGNUP_CSS, SHEET_CSS } from './css.js';
 import { applyColors } from '../targets/notice.js';
 
+export const CLOSE_AFTER = 5;
+
 const sheets = new WeakMap();
 function adopt(root, win) {
   if (!sheets.has(win)) {
@@ -93,7 +95,7 @@ function run({ ctx, o, adapter, config, slot }) {
     const thanks = (message, next) => {
       outcome = 'done';
       ui.done(message, next);
-      const seconds = o.closeAfter ?? 5;
+      const seconds = o.closeAfter ?? CLOSE_AFTER;
       if (!next && seconds > 0) timer = win.setTimeout(end, seconds * 1000);
     };
 

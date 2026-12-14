@@ -1,0 +1,181 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { mkdtempSync, rmSync, existsSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { makeWindow, ready, tick } from './helpers/dom.js';
+import { loadInputs, renderSite, writeCards } from '../scripts/build-site.mjs';
+import { characterIds } from '../scripts/build.mjs';
+import { readPage } from '../scripts/check-site.mjs';
+import { PROVIDER_PAGES } from '../site/pages/data/providers.js';
+import { OPTION_GROUPS, METHODS } from '../site/pages/data/options.js';
+import { parseFragment, renderChangelog } from '../site/pages/pages.js';
+import { socialCard } from '../site/pages/social.js';
+import { imageFor } from '../site/pages/layout.js';
+import { PROVIDERS } from '../src/providers/index.js';
+import { detect } from '../src/signup/detect.js';
+import { normalize } from '../src/core/config.js';
+import { FREQUENCY } from '../src/core/frequency.js';
+import { READING } from '../src/triggers/index.js';
+import { createPolitePop } from '../src/index.js';
+import { RELEASE } from '../site/shared/release.js';
+
+const root = new URL('..', import.meta.url).pathname;
+const inputs = loadInputs(root);
+const build = (overrides = {}) => renderSite({ ...inputs, ...overrides }, { standIn: true, today: '2026-12-14' });
+const pageAt = (site, path) => site.pages.find(page => page.path === path);
+const passed = provider => ({ provider, date: '2026-12-20', ok: true, transport: 'json', confirmed: 'pending', message: null, readableInBrowser: true });
+
+test('every example address on a provider page is detected as that provider', () => {
+  for (const page of PROVIDER_PAGES) assert.equal(detect(PROVIDERS, page.example)?.id, page.ids[0], page.slug);
+});
+
+test('every provider page names adapters that exist in the library', () => {
+  const ids = new Set(PROVIDERS.map(provider => provider.id));
+  for (const page of PROVIDER_PAGES) for (const id of page.ids) assert.ok(ids.has(id), `${page.slug}: no adapter ${id}`);
+});
+
+test('a provider page ships only after a real signup passed, and then the index links it', () => {
+  const none = build({ facts: {} });
+  assert.equal(PROVIDER_PAGES.filter(page => pageAt(none, `/docs/connect/${page.slug}/`)).length, 0);
+  assert.deepEqual(none.waiting, PROVIDER_PAGES.map(page => page.slug));
+
+  const failed = build({ facts: { kit: { ...passed('kit'), ok: false }, beehiiv: passed('kit') } });
+  assert.equal(pageAt(failed, '/docs/connect/kit/'), undefined, 'a failed signup ships no page');
+  assert.equal(pageAt(failed, '/docs/connect/beehiiv/'), undefined, 'a fact recorded for another provider does not count');
+
+  const kit = build({ facts: { kit: passed('kit') } });
+  const page = pageAt(kit, '/docs/connect/kit/');
+  assert.ok(page, 'the Kit page ships');
+  assert.match(page.html, /<time datetime="2026-12-20">/);
+  assert.match(page.html, /app\.kit\.com\/forms\/1234567\/subscriptions/);
+  assert.match(pageAt(kit, '/docs/connect/').html, /href="\/docs\/connect\/kit\/"/);
+  assert.match(pageAt(kit, '/docs/').html, /href="\/docs\/connect\/kit\/"/);
+});
+
+test('the options page documents every config key, every frequency rule and every method', () => {
+  const documented = OPTION_GROUPS.flatMap(group => group.rows.map(row => row.name));
+  for (const key of Object.keys(normalize({}))) assert.ok(documented.includes(key), `config key ${key}`);
+  const frequency = OPTION_GROUPS.find(group => group.id === 'frequency').rows.map(row => row.name);
+  assert.deepEqual(frequency.sort(), Object.keys(FREQUENCY).sort());
+
+  const PolitePop = createPolitePop(makeWindow());
+  const methods = METHODS.map(method => method.name);
+  for (const name of Object.keys(PolitePop)) assert.ok(methods.some(method => method.startsWith(`PolitePop.${name}`)), `method ${name}`);
+});
+
+test('the options page shows the defaults the library uses', () => {
+  const reading = OPTION_GROUPS.find(group => group.id === 'when').rows.find(row => row.name === 'reading');
+  assert.equal(reading.default, READING);
+  const html = pageAt(build(), '/docs/options/').html;
+  assert.ok(html.includes(`<code>${JSON.stringify(READING).replace(/"/g, '&quot;')}</code>`));
+  assert.ok(html.includes('<code>&quot;never&quot;</code>'));
+});
+
+test('a build stops when a competitor page or a copy key is missing, and names what is missing', () => {
+  assert.throws(() => renderSite({ ...inputs, compare: { sumo: null } }, { today: '2026-12-14' }), /no competitor page yet for sumo/);
+  const fragment = '---\ntitle: T\ndescription: D\nh1: H\nchecked: 2026-12-15\n---\n<p>Body</p>';
+  assert.throws(() => renderSite({ ...inputs, copy: {}, compare: { sumo: fragment } }, { today: '2026-12-14' }), /copy is missing for \d+ keys[\s\S]*docs\.how-it-works\.title/);
+});
+
+test('every page has one h1, its own canonical address, a social image path and structured data that parses', () => {
+  const site = build({ facts: { kit: passed('kit') } });
+  const titles = new Set();
+  for (const page of site.pages) {
+    const read = readPage(page.html);
+    assert.equal(read.h1, 1, page.path);
+    assert.equal(read.canonical, `https://politepop.com${page.path}`);
+    assert.equal(read.image, `https://politepop.com${imageFor(page.path)}`);
+    assert.match(page.path, /^\/(?:[a-z0-9-]+\/)*$/);
+    for (const block of read.jsonld) JSON.parse(block);
+    assert.ok(!titles.has(read.title), `${page.path} repeats a title`);
+    titles.add(read.title);
+  }
+  assert.ok(site.pages.length >= 26, String(site.pages.length));
+  assert.equal(readPage(pageAt(site, '/docs/platforms/demo/').html).noindex, true);
+});
+
+test('how it works runs the homepage meter on its own text', () => {
+  const html = pageAt(build(), '/how-it-works/').html;
+  assert.match(html, /<article class="ways" id="rules" data-polite-content>/);
+  assert.match(html, /<aside class="instrument demo-only" id="instrument"/);
+  assert.match(html, /<template id="demo-copy">/);
+  assert.match(html, /<template id="stand-in">/);
+  assert.match(html, /<script type="module" src="\/site\/home\/main\.js"><\/script>/);
+  assert.match(html, /href="\/website-assets\/css\/home\.css"/);
+});
+
+test('a page left out of the homepage partials fails loudly instead of building without a header', () => {
+  assert.throws(() => build({ home: '<html></html>' }), /index\.html has no site header/);
+});
+
+test('the social card holds the escaped title in the site colours and no CSS variables', () => {
+  const svg = socialCard({ title: 'Kit & <friends> wait for real reading before asking', still: '<svg viewBox="0 0 10 10" width="34" height="34"><path stroke="var(--pp-ink)"/></svg>' });
+  assert.match(svg, /width="1200" height="630"/);
+  assert.match(svg, /Kit &amp; &lt;friends&gt;/);
+  assert.doesNotMatch(svg, /var\(/);
+  assert.match(svg, /<svg x="880" y="215" width="220" height="220" viewBox="0 0 10 10">/);
+});
+
+test('social images are drawn again only when a card changes', async () => {
+  const out = mkdtempSync(join(tmpdir(), 'politepop-cards-'));
+  try {
+    let drawn = 0;
+    const render = () => {
+      drawn++;
+      return Buffer.from('png');
+    };
+    const pages = [{ path: '/docs/', title: 'Docs', character: 'wave' }, { path: '/license/', title: 'License', character: 'wave' }];
+    assert.equal(await writeCards(out, pages, { render }), 2);
+    assert.equal(await writeCards(out, pages, { render }), 0);
+    assert.equal(await writeCards(out, [{ ...pages[0], title: 'Docs and guides' }, pages[1]], { render }), 1);
+    assert.equal(drawn, 3);
+    assert.ok(existsSync(join(out, 'website-assets/social/docs.png')));
+  } finally {
+    rmSync(out, { recursive: true, force: true });
+  }
+});
+
+test('a competitor page is refused when it holds a script, a style or an unknown tag', () => {
+  const head = '---\ntitle: T\ndescription: D\nh1: H\nchecked: 2026-12-15\n---\n';
+  assert.equal(parseFragment(`${head}<p>Fine <a href="https://example.com/">source</a></p>`, 'x').meta.checked, '2026-12-15');
+  assert.throws(() => parseFragment(`${head}<script>alert(1)</script>`, 'x'), /<script>/);
+  assert.throws(() => parseFragment(`${head}<p style="color:red">x</p>`, 'x'), /script, style/);
+  assert.throws(() => parseFragment(`${head}<p onclick="x()">x</p>`, 'x'), /script, style/);
+  assert.throws(() => parseFragment('<p>no front matter</p>', 'x'), /must start with/);
+  assert.throws(() => parseFragment('---\ntitle: T\n---\n<p>x</p>', 'x'), /has no description/);
+});
+
+test('the v1 changelog keeps every entry with balanced lists', () => {
+  const html = renderChangelog(inputs.changelog);
+  assert.equal((html.match(/<ul>/g) || []).length, (html.match(/<\/ul>/g) || []).length);
+  assert.equal((html.match(/<li>/g) || []).length, (inputs.changelog.match(/^\s*- /gm) || []).length);
+  for (const version of ['v1.4.17', 'v1.2.4-beta', 'v1.0.0-beta']) assert.match(html, new RegExp(`<h3>${version.replace(/\./g, '\\.')}</h3>`));
+  assert.match(html, /<code>loadWhenPageIs<\/code>/);
+});
+
+const unescape = html => html.replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
+
+test('every script example on the docs pages loads a bundle the build makes and starts the library without an error', async () => {
+  const facts = Object.fromEntries(PROVIDER_PAGES.flatMap(page => page.ids).map(id => [id, passed(id)]));
+  const characters = characterIds(join(root, 'src/characters'));
+  const bundles = ['polite-pop.min.js', ...characters.map(id => `polite-pop.${id}.min.js`)];
+  const examples = build({ facts }).pages.flatMap(page => [...page.html.matchAll(/window\.politePopConfig = ([\s\S]*?);\n&lt;\/script&gt;\n&lt;script async src=&quot;([^&]*)&quot;/g)].map(match => ({ path: page.path, config: JSON.parse(unescape(match[1])), src: match[2] })));
+  assert.ok(examples.length >= 25, `found ${examples.length} examples`);
+  for (const { path, config, src } of examples) {
+    assert.ok(src.startsWith(RELEASE.latest) && bundles.includes(src.slice(RELEASE.latest.length)), `${path} loads ${src}`);
+    const win = makeWindow({ html: '<!doctype html><html><body><article><p>Post</p></article><form id="subscribe"><input type="email" name="email"></form></body></html>' });
+    await ready(win);
+    win.fetch = () => Promise.reject(new TypeError('Failed to fetch'));
+    const PolitePop = createPolitePop(win);
+    if (characters.includes(config.character)) PolitePop.character(config.character, (await import(`../src/characters/${config.character}.js`)).default);
+    const errors = [];
+    PolitePop.on('error', detail => errors.push(detail));
+    PolitePop(config);
+    assert.equal(await PolitePop.show(), true, `${path}: ${JSON.stringify(config)} shows`);
+    win.document.querySelector('polite-pop').shadowRoot.querySelector('.yes')?.click();
+    await tick(20);
+    assert.deepEqual(errors, [], `${path}: ${JSON.stringify(config)}`);
+    PolitePop.destroy();
+  }
+});
