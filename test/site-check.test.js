@@ -77,6 +77,7 @@ const PLANTED = [
   ['a redirect to a page that does not exist', { _redirects: '/old/ /gone/ 301\n' }, '_redirects points to /gone/, which does not exist'],
   ['a copy placeholder left in a page', { 'docs/index.html': page('/docs/', { body: '<p>{{docs.x.text}}</p>' }) }, '/docs/: copy placeholders left in the page'],
   ['stand-in copy left in a page', { 'docs/index.html': page('/docs/', { body: '<p>[stand-in] docs.x.text</p>' }) }, '/docs/: stand-in copy left in the page'],
+  ['stand-in copy inside an attribute', { 'docs/index.html': page('/docs/', { body: '<nav aria-label="[stand-in] docs.nav.label"></nav>' }) }, '/docs/: stand-in copy left in the page'],
 ];
 
 for (const [name, files, expected] of PLANTED) {
@@ -104,6 +105,14 @@ test('a pending address may be linked before it exists, and its own problems are
   assert.deepEqual(result.problems, []);
   assert.ok(result.held.some(line => line.startsWith('/characters/: description is 5 characters')));
   assert.ok(!result.passed.includes('/characters/'), 'a held page stays out of the sitemap');
+});
+
+test('a release check fails while a pending address owes work', () => {
+  const root = site();
+  assert.deepEqual(run(root, { pending: { '/characters/': 'M3' } }).problems, []);
+  const result = run(root, { release: true, pending: { '/characters/': 'M3' } });
+  assert.deepEqual(result.problems, ['pending /characters/: M3 (release needs it done)']);
+  assert.equal(result.sitemap, null);
 });
 
 test('legacy pages kept as they are and redirected pages are not checked', () => {

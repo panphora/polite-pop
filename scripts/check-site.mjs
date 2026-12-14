@@ -31,6 +31,7 @@ export function readPage(html) {
     jsonld: [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/gi)].map(match => match[1]),
     links: tags.filter(tag => tag.tag !== 'meta').flatMap(tag => [tag.href, tag.src]).filter(Boolean),
     text: html.replace(/<script[\s\S]*?<\/script>/gi, '').replace(/<[^>]+>/g, ' '),
+    markup: html.replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/gi, ' '),
   };
 }
 
@@ -57,6 +58,14 @@ export function findPages(root, dir = '', found = []) {
   return found;
 }
 
+function changedToday(root, path) {
+  try {
+    return execFileSync('git', ['status', '--porcelain', '--', join(path.slice(1), 'index.html')], { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim().length > 0;
+  } catch {
+    return false;
+  }
+}
+
 function lastChange(root, path) {
   try {
     return execFileSync('git', ['log', '-1', '--format=%cs', '--', join(path.slice(1), 'index.html')], { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim() || null;
@@ -65,13 +74,14 @@ function lastChange(root, path) {
   }
 }
 
-export function checkSite({ root = '.', pending = PENDING, legacy = LEGACY, allowStandIn = false, today = new Date().toISOString().slice(0, 10), write = true } = {}) {
+export function checkSite({ root = '.', pending = PENDING, legacy = LEGACY, allowStandIn = false, release = false, today = new Date().toISOString().slice(0, 10), write = true } = {}) {
   const { rules, problems: redirectProblems } = readRedirects(root);
   const redirectFrom = new Map(rules.map(rule => [rule.from, rule.to]));
   const pages = findPages(root).filter(path => !redirectFrom.has(path) && !legacy.includes(path)).sort();
   const exists = path => existsSync(join(root, path));
   const resolves = path => pending[path] !== undefined || redirectFrom.has(path) || (path.endsWith('/') ? exists(join(path, 'index.html')) : exists(path));
   const problems = [...redirectProblems];
+  if (release) for (const [path, why] of Object.entries(pending)) problems.push(`pending ${path}: ${why} (release needs it done)`);
   const held = [];
   const seen = { title: new Map(), description: new Map() };
   const passed = [];
@@ -100,8 +110,8 @@ export function checkSite({ root = '.', pending = PENDING, legacy = LEGACY, allo
         own.push('structured data that does not parse');
       }
     }
-    if (/\{\{[\w.-]+\}\}|\[COPY:/.test(page.text + page.title + page.description)) own.push('copy placeholders left in the page');
-    if (!allowStandIn && /\[stand-in\]/.test(page.text + page.title + page.description)) own.push('stand-in copy left in the page');
+    if (/\{\{[\w.-]+\}\}|\[COPY:/.test(page.markup)) own.push('copy placeholders left in the page');
+    if (!allowStandIn && /\[stand-in\]/.test(page.markup)) own.push('stand-in copy left in the page');
     for (const link of page.links) {
       const local = link.startsWith(`${ORIGIN}/`) ? link.slice(ORIGIN.length) : link;
       if (!local.startsWith('/') || local.startsWith('//')) continue;
@@ -127,7 +137,7 @@ export function checkSite({ root = '.', pending = PENDING, legacy = LEGACY, allo
 
   let sitemap = null;
   if (!problems.length) {
-    const urls = passed.map(path => `  <url><loc>${ORIGIN}${path}</loc><lastmod>${lastChange(root, path) || today}</lastmod></url>`);
+    const urls = passed.map(path => `  <url><loc>${ORIGIN}${path}</loc><lastmod>${changedToday(root, path) ? today : lastChange(root, path) || today}</lastmod></url>`);
     sitemap = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join('\n')}\n</urlset>\n`;
     if (write) writeFileSync(join(root, 'sitemap.xml'), sitemap);
   }
@@ -135,7 +145,7 @@ export function checkSite({ root = '.', pending = PENDING, legacy = LEGACY, allo
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const result = checkSite({ allowStandIn: process.argv.includes('--allow-stand-in') });
+  const result = checkSite({ allowStandIn: process.argv.includes('--allow-stand-in'), release: process.argv.includes('--release') });
   for (const [path, why] of Object.entries(PENDING)) console.log(`pending ${path}: ${why}`);
   for (const line of result.held) console.log(`  held, not counted: ${line}`);
   for (const line of result.problems) console.error(line);
