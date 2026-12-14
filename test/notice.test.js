@@ -43,9 +43,41 @@ test('yes, no, close and Escape inside report what happened', async () => {
   n.root.querySelector('.yes').click();
   n.root.querySelector('.no').click();
   n.root.querySelector('.close').click();
-  n.root.querySelector('.notice').dispatchEvent(new win.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
-  win.document.body.dispatchEvent(new win.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
-  assert.deepEqual(got, ['yes', 'no', 'close', 'escape'], 'Escape on the page outside the notice does nothing');
+  n.root.querySelector('.notice').dispatchEvent(new win.KeyboardEvent('keydown', { key: 'Escape', bubbles: true, composed: true }));
+  assert.deepEqual(got, ['yes', 'no', 'close', 'escape'], 'Escape inside the card reports once');
+});
+
+test('Escape anywhere on the page closes the notice, except while a dialog is open, when the page already handled it, or after hide', async () => {
+  const win = makeWindow({ html: '<!doctype html><html><body><article><p>Post</p><input id="field"></article><dialog id="d"></dialog><div id="m" aria-modal="true"></div></body></html>' });
+  const doc = win.document;
+  const n = notice({}, ctxFor(win));
+  const got = [];
+  n.onNo(how => got.push(how));
+  const escape = (target = doc.body) => {
+    const event = new win.KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true });
+    target.dispatchEvent(event);
+    return event;
+  };
+  await n.show();
+  escape(doc.getElementById('field'));
+  assert.deepEqual(got, ['escape'], 'Escape with focus in the page closes the card');
+  doc.getElementById('d').showModal();
+  escape();
+  doc.getElementById('d').close();
+  doc.getElementById('m').getClientRects = () => [{ width: 10, height: 10 }];
+  escape();
+  assert.deepEqual(got, ['escape'], 'an open dialog or a shown aria-modal element keeps its Escape');
+  doc.getElementById('m').getClientRects = () => [];
+  const handled = event => event.preventDefault();
+  doc.body.addEventListener('keydown', handled);
+  escape();
+  doc.body.removeEventListener('keydown', handled);
+  assert.deepEqual(got, ['escape'], 'Escape the page already handled is left alone');
+  escape(doc.getElementById('field'));
+  assert.deepEqual(got, ['escape', 'escape']);
+  await n.hide();
+  escape();
+  assert.deepEqual(got, ['escape', 'escape'], 'the page listener goes away with the card');
 });
 
 test('a link action makes yes a real link; no action means no yes button', async () => {

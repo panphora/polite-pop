@@ -20,8 +20,8 @@ const cases = [
   ['Mailchimp embed with &amp;', '<form action="https://artisfy.us8.list-manage.com/subscribe/post?u=8c105c744b1173122d5fdf4e0&amp;id=3782d45537&amp;f_id=00a1c2e1f0" method="post"><input type="email" name="EMAIL"><div style="position: absolute; left: -5000px;"><input type="text" name="b_8c105c744b1173122d5fdf4e0_3782d45537" tabindex="-1" value=""></div></form>', 'mailchimp', 'jsonp'],
   ['MailerLite new embed', '<form class="ml-block-form" action="https://assets.mailerlite.com/jsonp/123456/forms/98765432109876543/subscribe" data-code="" method="post" target="_blank"><input type="email" name="fields[email]"></form>', 'mailerlite', 'json'],
   ['MailerLite classic URL', 'https://static.mailerlite.com/webforms/submit/x9y8z7', 'mailerlite-classic', 'jsonp'],
-  ['Buttondown embed', '<form action="https://buttondown.com/api/emails/embed-subscribe/ada" method="post" target="popupwindow"><input type="email" name="email" id="bd-email" /></form>', 'buttondown', 'opaque'],
-  ['Buttondown old domain', 'https://buttondown.email/ada', 'buttondown', 'opaque'],
+  ['Buttondown embed', '<form action="https://buttondown.com/api/emails/embed-subscribe/ada" method="post" target="popupwindow"><input type="email" name="email" id="bd-email" /></form>', 'buttondown', 'json'],
+  ['Buttondown old domain', 'https://buttondown.email/ada', 'buttondown', 'json'],
   ['Substack iframe', '<iframe src="https://adawrites.substack.com/embed" width="480" height="320" style="border:1px solid #EEE; background:white;" frameborder="0" scrolling="no"></iframe>', 'substack', 'frame'],
   ['Substack bare address', 'adawrites.substack.com', 'substack', 'frame'],
   ['beehiiv iframe', '<iframe src="https://embeds.beehiiv.com/2f1c3a9e-1111-4222-8333-abcdefabcdef" data-test-id="beehiiv-embed" width="100%" height="320"></iframe>', 'beehiiv', 'frame'],
@@ -199,4 +199,82 @@ test('a Mailchimp setup from a shared link with a host that is not Mailchimp sen
   assert.equal(created.filter(name => name === 'script').length, 0, 'no script tag was even made');
   assert.equal(win.document.querySelectorAll('script').length, 0);
   win.close();
+});
+
+const fixture = name => readFileSync(new URL(`./fixtures/providers/${name}`, import.meta.url), 'utf8');
+
+test('real embeds: the code each dashboard gave on 2026-12-14 resolves to the request that worked in the real signup', () => {
+  const expected = [
+    ['kit-html.html', 'kit', 'https://app.kit.com/forms/10331763/subscriptions'],
+    ['mailchimp.html', 'mailchimp', 'https://hyperclay.us3.list-manage.com/subscribe/post-json'],
+    ['mailerlite-html.html', 'mailerlite', 'https://assets.mailerlite.com/jsonp/2868005/forms/206842606671365883/subscribe'],
+    ['emailoctopus.html', 'emailoctopus', 'https://eomail5.com/form/c3ff2782-f7cf-11f1-8645-19cf3505ecaa'],
+    ['buttondown.html', 'buttondown', 'https://buttondown.com/api/emails/embed-subscribe/panphora'],
+    ['ghost.html', 'ghost', 'https://inspo.ghost.io/members/api/send-magic-link/'],
+  ];
+  for (const [name, id, url] of expected) {
+    const { adapter: found, config } = resolveSignup({ action: fixture(name) }, PROVIDERS);
+    assert.equal(found.id, id, name);
+    assert.equal(found.build(config, person).url, url, name);
+  }
+});
+
+test('Kit and MailerLite: the default JavaScript embeds hold no form address, so they never send anywhere (the configurator names the tab to copy instead)', () => {
+  for (const name of ['kit-js.html', 'mailerlite-js.html']) {
+    assert.equal(detect(PROVIDERS, fixture(name)), null, name);
+    assert.throws(() => resolveSignup({ action: fixture(name) }, PROVIDERS), /could not tell which newsletter provider/, name);
+  }
+  assert.equal(detect(PROVIDERS, fixture('kit-html.html')).refused, undefined, 'the HTML tab of the same Kit form works');
+});
+
+test('MailerLite: the HTML embed is not a captcha form just because its CSS styles .g-recaptcha', () => {
+  const html = fixture('mailerlite-html.html');
+  assert.match(html, /\.g-recaptcha \{/, 'the real embed carries the CSS rule');
+  const found = detect(PROVIDERS, html);
+  assert.deepEqual([found.id, found.refused], ['mailerlite', undefined]);
+});
+
+test('a real captcha is still refused: its element, its sitekey or its script, but not a word in a style sheet or a comment', () => {
+  const form = '<form action="https://assets.mailerlite.com/jsonp/1/forms/2/subscribe"><input type="email" name="fields[email]">';
+  for (const extra of ['<div class="ml-form-recaptcha"><div class="g-recaptcha" data-sitekey="k"></div></div>', '<div data-sitekey="k"></div>', '<script src="https://www.google.com/recaptcha/api.js"></script>', '<script src="https://js.hcaptcha.com/1/api.js"></script>', '<div class="cf-turnstile"></div>']) {
+    assert.equal(detect(PROVIDERS, `${form}${extra}</form>`).refused, 'captcha', extra);
+  }
+  for (const extra of ['<style>.g-recaptcha { height: 0 } .h-captcha {}</style>', '<!-- <div class="g-recaptcha"></div> -->']) {
+    assert.equal(detect(PROVIDERS, `${form}${extra}</form>`).refused, undefined, extra);
+  }
+});
+
+
+test('Ghost: the official signup-form embed and a bare ghost.io address both reach the members API', () => {
+  for (const pasted of [fixture('ghost.html'), 'inspo.ghost.io', 'https://inspo.ghost.io/', 'https://inspo.ghost.io/welcome/']) {
+    const found = detect(PROVIDERS, pasted);
+    assert.deepEqual([found.id, found.config.site], ['ghost', 'https://inspo.ghost.io'], pasted);
+  }
+  assert.equal(detect(PROVIDERS, 'https://www.adasletter.com/').id, 'endpoint', 'a custom domain alone could be any site, so it stays a plain address');
+  assert.equal(detect(PROVIDERS, '<p>see https://inspo.ghost.io/</p><form action="https://example-esp.com/s"><input type="email" name="e"></form>').id, 'form', 'a ghost.io link inside other code is not a Ghost signup');
+});
+
+test('beehiiv: today\'s v3 loader embed resolves to beehiiv\'s own form in a frame at its natural size', () => {
+  const found = detect(PROVIDERS, fixture('beehiiv.html'));
+  assert.deepEqual([found.id, found.transport], ['beehiiv', 'frame']);
+  assert.deepEqual(adapter('beehiiv').build(found.config, person), { frame: 'https://subscribe-forms.beehiiv.com/c1975ecf-8165-4b8c-9ea5-de3da8796671', height: 291 });
+});
+
+test('Substack: the dashboard embed resolves to its frame, 320 high', () => {
+  const found = detect(PROVIDERS, fixture('substack.html'));
+  assert.deepEqual(adapter('substack').build(found.config, person), { frame: 'https://davidmiranda.substack.com/embed', height: 320 });
+});
+
+test('beehiiv frame messages: sizes are clamped, success and its redirect both mean done, anything else is ignored', () => {
+  const said = data => adapter('beehiiv').frameMessage(Object(data));
+  assert.deepEqual(said({ type: 'beehiiv:child-loaded' }), { reply: { type: 'beehiiv:parent-loaded', payload: { handlesRedirect: true } } });
+  assert.deepEqual(said({ type: 'beehiiv:styles', payload: { height: '291px', width: '560px' } }), { height: 291 });
+  assert.deepEqual(said({ type: 'beehiiv:challenge', payload: { height: '350px' } }), { height: 350 });
+  assert.equal(said({ type: 'beehiiv:styles', payload: { height: '99999px' } }), null);
+  assert.deepEqual(said({ type: 'beehiiv:submitted' }), { done: true });
+  assert.deepEqual(said({ type: 'beehiiv:success-toast', payload: { templateString: '<b>hi</b>' } }), { done: true });
+  assert.deepEqual(said({ type: 'beehiiv:redirect', url: 'https://ada.example/thanks' }), { done: true }, 'the reader is never taken away from the page');
+  assert.equal(said(null), null);
+  assert.equal(said({ type: 'something-else' }), null);
+  assert.equal(said('beehiiv:submitted'), null);
 });

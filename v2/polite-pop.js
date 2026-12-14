@@ -107,6 +107,7 @@
     return doc.body;
   }
   var onScreen = (el2) => el2.getClientRects().length > 0;
+  var modalOpen = (doc) => Boolean(doc.querySelector("dialog[open]") || [...doc.querySelectorAll('[aria-modal="true"]')].some(onScreen));
   function browserEnv(win, { content = "auto", quietWhile = "" } = {}) {
     const doc = win.document;
     let el2 = null;
@@ -124,7 +125,7 @@
         return { top: r.top, height: r.height };
       },
       busy: () => Boolean(
-        doc.querySelector("dialog[open]") || [...doc.querySelectorAll('[aria-modal="true"]')].some(onScreen) || doc.fullscreenElement || doc.activeElement?.matches?.(FIELD) || String(win.getSelection?.() || "").length > 0 || quiet()
+        modalOpen(doc) || doc.fullscreenElement || doc.activeElement?.matches?.(FIELD) || String(win.getSelection?.() || "").length > 0 || quiet()
       )
     };
   }
@@ -158,7 +159,7 @@
     afterSignup: "never",
     perPage: 1,
     key: "politepop",
-    subscriberParams: ["ck_subscriber_id", "mc_eid", "utm_medium=email", "utm_medium=newsletter"]
+    subscriberParams: ["ck_subscriber_id", "mc_eid"]
   };
   var EVENTS = ["shown", "dismissed", "opened", "signedUp"];
   var RULE = { shown: "afterShown", dismissed: "afterDismissed", opened: "afterOpened", signedUp: "afterSignup" };
@@ -912,15 +913,16 @@
         character?.wave?.();
       }
     });
-    card.addEventListener("keydown", (event4) => {
-      if (event4.key === "Escape") handlers.no.forEach((fn) => fn("escape"));
-    });
     card.addEventListener("pointerenter", () => attend(true));
     card.addEventListener("pointerleave", () => attend(false));
     card.addEventListener("focusin", () => attend(true));
     card.addEventListener("focusout", (event4) => {
       if (!card.contains(event4.relatedTarget)) attend(false);
     });
+    const onPageKey = (event4) => {
+      if (event4.key !== "Escape" || event4.defaultPrevented || modalOpen(doc)) return;
+      handlers.no.forEach((fn) => fn("escape"));
+    };
     function mountCharacter() {
       const module = ctx.character;
       if (!module) return;
@@ -936,6 +938,7 @@
       root,
       async show() {
         doc.documentElement.append(host);
+        doc.addEventListener("keydown", onPageKey);
         if (typeof host.showPopover === "function") {
           host.setAttribute("popover", "manual");
           host.showPopover();
@@ -952,6 +955,7 @@
         if (!reduced) later(0.6, () => character?.wave?.());
       },
       async hide() {
+        doc.removeEventListener("keydown", onPageKey);
         clearTimers();
         await settle(win, character?.exit?.(), 600);
         host.removeAttribute("data-in");
@@ -1106,7 +1110,8 @@
   }
 
   // src/signup/detect.js
-  var CAPTCHA = /g-recaptcha|h-captcha|cf-turnstile|data-sitekey/i;
+  var CAPTCHA = /class\s*=\s*["'][^"']*\b(?:g-recaptcha|h-captcha|cf-turnstile)\b|data-sitekey\s*=|(?:recaptcha|hcaptcha\.com|turnstile)\/[^"'\s]*\.js/i;
+  var hasCaptcha = (html) => CAPTCHA.test(String(html).replace(/<style\b[\s\S]*?<\/style>|<!--[\s\S]*?-->/gi, ""));
   var SECRET = /xkeysib-|^[a-f0-9]{32}-us\d{1,2}$/i;
   var looksSecret = (text) => SECRET.test(text) || !/[/.<\s@:]/.test(text) && /^[\w-]{24,}$/.test(text);
   function urlsIn(text) {
@@ -1151,7 +1156,7 @@
     if (looksSecret(text)) return { id: null, refused: "secret" };
     const urls = urlsIn(text);
     if (!urls.length && /^[\w-]+(?:\.[\w-]+)+(?:\/\S*)?$/i.test(text)) urls.push(`https://${text}`);
-    const captcha = CAPTCHA.test(text);
+    const captcha = hasCaptcha(text);
     for (const provider of providers) {
       if (!provider.match) continue;
       for (const u of [...urls, text]) {
@@ -1215,6 +1220,10 @@
       return false;
     }
   };
+  var beehiivLoader = (text) => {
+    const form = /src\s*=\s*["']https:\/\/subscribe-forms\.beehiiv\.com\/v\d+\/loader\.js["']/i.test(text) && /data-beehiiv-form\s*=\s*["']([0-9a-f-]{36})["']/i.exec(text);
+    return form ? [form[0], "subscribe-forms.beehiiv.com", form[1]] : null;
+  };
   var personFields = (p) => [["email", p.email], ["name", p.name], ["consent", p.consent ? "yes" : void 0], ["page", p.pageUrl]];
   var PROVIDERS = [
     {
@@ -1251,11 +1260,17 @@
       id: "beehiiv",
       name: "beehiiv",
       transport: "frame",
-      match: (u) => /^https:\/\/((?:embeds|subscribe-forms)\.beehiiv\.com)\/([0-9a-f-]{36})/i.exec(u),
+      match: (u, text = "") => /^https:\/\/((?:embeds|subscribe-forms)\.beehiiv\.com)\/([0-9a-f-]{36})/i.exec(u) || beehiivLoader(text),
       config: (m) => ({ host: m[1].toLowerCase(), embedId: m[2] }),
       build: (c) => {
         if (!/^(?:embeds|subscribe-forms)\.beehiiv\.com$/i.test(String(c.host)) || !/^[0-9a-f-]{36}$/i.test(String(c.embedId))) throw new Error("not a beehiiv address");
-        return c.host === "embeds.beehiiv.com" ? { frame: `https://embeds.beehiiv.com/${c.embedId}?slim=true`, height: 52 } : { frame: `https://${c.host}/${c.embedId}`, height: 240 };
+        return c.host === "embeds.beehiiv.com" ? { frame: `https://embeds.beehiiv.com/${c.embedId}?slim=true`, height: 52 } : { frame: `https://${c.host}/${c.embedId}`, height: 291 };
+      },
+      frameMessage({ type, payload } = {}) {
+        const height = Math.round(Number.parseFloat(payload?.height));
+        if (type === "beehiiv:child-loaded") return { reply: { type: "beehiiv:parent-loaded", payload: { handlesRedirect: true } } };
+        if (/^beehiiv:(?:styles|challenge)$/.test(type)) return height >= 40 && height <= 900 ? { height } : null;
+        return /^beehiiv:(?:submitted|success-toast|redirect)$/.test(type) ? { done: true } : null;
       },
       hosted: (c) => `https://${c.host}/${c.embedId}`
     },
@@ -1286,7 +1301,7 @@
         return { url: `https://${c.host}/subscribe/post-json`, form, callbackParam: "c", fallback: { url: `https://${c.host}/subscribe/post`, form } };
       },
       read({ data }) {
-        if (data?.result === "success") return { ok: true };
+        if (data?.result === "success") return { ok: true, confirmed: /^thank you for subscribing/i.test(data.msg) ? "done" : /confirm/i.test(data.msg) ? "pending" : void 0 };
         if (/already subscribed/i.test(data?.msg)) return { ok: true, already: true };
         return { ok: false, message: plain(data?.msg) || void 0 };
       },
@@ -1297,7 +1312,7 @@
       name: "Ghost",
       transport: "json",
       confirms: true,
-      match: (u, text = "") => /portal(?:@[^/]*)?\/umd\/portal\.min\.js/.test(text) && /data-ghost\s*=\s*["'](https:\/\/[^"']+)["']/.exec(text) || /^(https:\/\/[^/]+)\/members\/api\//.exec(u),
+      match: (u, text = "") => /(portal|signup-form)(?:@[^/]*)?\/umd\/\1\.min\.js/.test(text) && /data-(?:ghost|site)\s*=\s*["'](https:\/\/[^"']+)["']/.exec(text) || /^(https:\/\/[^/]+)\/members\/api\//.exec(u) || !/<\w/.test(text) && /^(https:\/\/[a-z0-9-]+\.ghost\.io)(?:[/?#]|$)/i.exec(u),
       config: (m) => ({ site: m[1].replace(/\/+$/, "") }),
       handOff(c, win) {
         if (!sameOrigin(c.site, win)) return false;
@@ -1309,17 +1324,18 @@
         url: `${c.site}/members/api/send-magic-link/`,
         json: { email: p.email, emailType: "signup", name: p.name || void 0 }
       }),
-      read: ({ ok }) => ({ ok }),
+      read: ({ ok }) => ({ ok, confirmed: "pending" }),
       hosted: (c) => `${c.site}/#/portal/signup`
     },
     {
       id: "buttondown",
       name: "Buttondown",
-      transport: "opaque",
+      transport: "json",
       confirms: true,
       match: (u) => /^https:\/\/buttondown\.(?:com|email)\/(?:api\/emails\/embed-subscribe\/)?([a-z0-9_.-]+)\/?$/i.exec(u),
       config: (m) => ({ username: m[1] }),
       build: (c, p) => ({ url: `https://buttondown.com/api/emails/embed-subscribe/${c.username}`, form: [["email", p.email], ["embed", "1"]] }),
+      read: ({ ok }) => ({ ok }),
       hosted: (c) => `https://buttondown.com/${c.username}`
     },
     {
@@ -1378,7 +1394,11 @@
         if (!/^eo(?:campaign|mail)\d*\.com$/i.test(String(c.host)) || !/^[0-9a-f-]{36}$/i.test(String(c.formId))) throw new Error("not an EmailOctopus address");
         return { url: `https://${c.host}/form/${c.formId}`, form: [["field_0", p.email], ["field_1", p.name]] };
       },
-      read: readOk
+      read(answer) {
+        const read = readOk(answer);
+        const status = answer.data?.contact?.status;
+        return read.ok ? { ...read, confirmed: status === "SUBSCRIBED" ? "done" : status === "PENDING" ? "pending" : void 0 } : read;
+      }
     },
     {
       id: "sendfox",
@@ -1559,7 +1579,7 @@
       hosted,
       already: Boolean(read.already),
       next: read.next || null,
-      confirmed: transport === "opaque" ? "unknown" : read.already ? "done" : adapter.confirms || read.next ? "pending" : "done"
+      confirmed: transport === "opaque" ? "unknown" : read.already ? "done" : read.next ? "pending" : read.confirmed || (adapter.confirms ? "unknown" : "done")
     } : { ok: false, transport, hosted, message: read.message };
     if (adapter.transport === "demo") return { ok: true, transport: "demo", demo: true, hosted: null, already: false, next: null, confirmed: "unknown" };
     let shape;
@@ -1623,16 +1643,17 @@
   }
   var link2 = (doc, href, text, cls) => href && safeUrl(href) ? el(doc, "a", { class: cls, href, target: "_blank", rel: "noopener" }, text) : null;
   var credit = (doc) => el(doc, "a", { class: "credit", href: "https://politepop.com/", target: "_blank", rel: "nofollow noopener" }, STRINGS.credit);
-  function frameView(doc, adapter, config) {
-    const shape = adapter.build(config, {});
+  function frameView(doc, adapter, config, shape = adapter.build(config, {})) {
     const hosted = adapter.hosted?.(config) || config.link;
-    return el(
+    const frame = el(doc, "iframe", { class: "frame", src: shape.frame, title: `${adapter.name} signup form`, height: String(shape.height || 320) });
+    const root = el(
       doc,
       "div",
       { class: "pp-signup" },
-      el(doc, "iframe", { class: "frame", src: shape.frame, title: `${adapter.name} signup form`, height: String(shape.height || 320) }),
+      frame,
       hosted && el(doc, "p", { class: "frame-link" }, link2(doc, hosted, STRINGS.frame.replace("{name}", adapter.name)))
     );
+    return { root, frame };
   }
   function signupForm(doc, o) {
     const fields = [].concat(o.fields || "email");
@@ -1735,6 +1756,13 @@
 .pp-signup a.credit:hover { text-decoration: underline; }
 .trap { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
 .frame { display: block; width: 100%; border: 0; background: transparent; }
+:host([data-frame="substack"]) { --pp-frame-width: 480px; --pp-frame-close-ink: #757575; --pp-frame-close-radius: 50%; }
+:host([data-frame="beehiiv"]) { --pp-frame-width: 560px; --pp-frame-close-radius: 6px; }
+:host([data-frame]) .notice, :host([data-frame]) dialog { width: min(var(--pp-frame-width, 300px), calc(100vw - 16px)); padding: 0; color: #0B0C13; background: #FEFEFE; }
+:host([data-frame]) .text { display: none; }
+:host([data-frame]) .slot { margin: 0; }
+:host([data-frame]) .frame-link { padding: 6px 12px 8px; font-size: 12px; opacity: 0.7; }
+:host([data-frame]) .close { color: var(--pp-frame-close-ink, inherit); background: #FEFEFE; border-radius: var(--pp-frame-close-radius, 3px); }
 `;
   var SHEET_CSS = `
 :host { all: initial !important; display: contents !important; }
@@ -1791,11 +1819,11 @@ dialog::backdrop { background: rgb(11 12 19 / 0.4); }
   }
   function inNotice(slot, win) {
     const root = slot.getRootNode();
-    if (root instanceof win.ShadowRoot) {
-      adopt(root, win);
-      root.host.setAttribute("data-signup", "");
-    }
-    return { body: slot, remove() {
+    if (!(root instanceof win.ShadowRoot)) return { body: slot, host: null, remove() {
+    } };
+    adopt(root, win);
+    root.host.setAttribute("data-signup", "");
+    return { body: slot, host: root.host, remove() {
     } };
   }
   function inDialog(ctx, onClose) {
@@ -1814,6 +1842,7 @@ dialog::backdrop { background: rgb(11 12 19 / 0.4); }
     dialog.showModal();
     return {
       body,
+      host,
       remove() {
         dialog.removeEventListener("close", onClose);
         if (dialog.open) dialog.close();
@@ -1838,19 +1867,47 @@ dialog::backdrop { background: rgb(11 12 19 / 0.4); }
       let outcome = "cancelled";
       let ended = false;
       let timer = 0;
+      let unlisten = () => {
+      };
       const end = () => {
         if (ended) return;
         ended = true;
         win.clearTimeout(timer);
+        unlisten();
         view.remove();
         resolve(outcome);
+      };
+      const closeLater = () => {
+        const seconds = o.closeAfter ?? CLOSE_AFTER;
+        if (seconds > 0) timer = win.setTimeout(end, seconds * 1e3);
       };
       const view = asDialog ? inDialog(ctx, end) : inNotice(slot, win);
       ctx.onHide(end);
       if (adapter.transport === "frame") {
-        view.body.append(frameView(doc, adapter, config));
+        const shape = adapter.build(config, {});
+        const { root, frame } = frameView(doc, adapter, config, shape);
+        view.host?.setAttribute("data-frame", adapter.id);
+        view.body.append(root);
         ctx.record?.("opened");
         outcome = "done";
+        if (!adapter.frameMessage) return;
+        const origin = new URL(shape.frame).origin;
+        let signed = false;
+        const onMessage = (event4) => {
+          if (event4.origin !== origin || !frame.contentWindow || event4.source !== frame.contentWindow) return;
+          const said = adapter.frameMessage(Object(event4.data));
+          if (!said) return;
+          if (said.reply) frame.contentWindow.postMessage(said.reply, origin);
+          if (said.height) frame.setAttribute("height", String(said.height));
+          if (!said.done || signed) return;
+          signed = true;
+          ctx.emit("signup", { ok: true, provider: adapter.id, confirmed: "unknown" });
+          ctx.record?.("signedUp");
+          ctx.react?.("success");
+          closeLater();
+        };
+        win.addEventListener("message", onMessage);
+        unlisten = () => win.removeEventListener("message", onMessage);
         return;
       }
       const ui = signupForm(doc, { ...o, credit: ctx.config.credit !== false });
@@ -1859,8 +1916,7 @@ dialog::backdrop { background: rgb(11 12 19 / 0.4); }
       const thanks = (message, next) => {
         outcome = "done";
         ui.done(message, next);
-        const seconds = o.closeAfter ?? CLOSE_AFTER;
-        if (!next && seconds > 0) timer = win.setTimeout(end, seconds * 1e3);
+        if (!next) closeLater();
       };
       let busy = false;
       ui.form.addEventListener("submit", async (event4) => {

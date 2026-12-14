@@ -14,7 +14,7 @@ test('a real-signup check records what a browser would see: Kit with an open COR
     return new Response(init.method === 'OPTIONS' ? null : '{"status":"success"}', { status: 200, headers: { 'access-control-allow-origin': '*' } });
   };
   const entry = await tryProvider({ provider: 'kit', address: KIT, email: 'david-test@example.com', fetchImpl, today: '2026-12-14' });
-  assert.deepEqual([entry.ok, entry.transport, entry.confirmed, entry.readableInBrowser, entry.date], [true, 'json', 'pending', true, '2026-12-14']);
+  assert.deepEqual([entry.ok, entry.transport, entry.confirmed, entry.readableInBrowser, entry.date], [true, 'json', 'unknown', true, '2026-12-14']);
   assert.deepEqual(seen.map(([m]) => m), ['OPTIONS', 'POST']);
   assert.ok(seen.every(([, , origin]) => origin === 'https://politepop.com'));
 });
@@ -52,6 +52,14 @@ test('the test email never reaches the recorded entry', async () => {
   const fetchImpl = async url => new Response(`${/c=(__politepop_cb_\w+)/.exec(url)[1]}({"result":"error","msg":"david.private@example.com is already subscribed"})`);
   const entry = await tryProvider({ provider: 'mailchimp', address: 'https://ada.us8.list-manage.com/subscribe/post?u=U&id=I', email: 'david.private@example.com', fetchImpl });
   assert.doesNotMatch(JSON.stringify(entry), /david\.private/);
+});
+
+test('the test email is hidden before an answer is cut short, so a cut never leaves part of it (Ghost\'s inbox links)', async () => {
+  const email = 'david.private@example.com';
+  const body = `{"inboxLinks":{"desktop":"${'x'.repeat(220)}https://mail.google.com/mail/u/0/?authuser=${encodeURIComponent(email)}"}}`;
+  const fetchImpl = async url => new Response(url.endsWith('integrity-token/') ? 'tok' : body, { status: url.endsWith('integrity-token/') ? 200 : 201, headers: { 'access-control-allow-origin': '*' } });
+  const entry = await tryProvider({ provider: 'ghost', address: 'https://ada.ghost.io/members/api/', email, fetchImpl });
+  assert.doesNotMatch(JSON.stringify(entry), /david\.pri/);
 });
 
 test('recordFact keeps other providers and sorts the file', () => {

@@ -5,7 +5,7 @@ import { cpSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writ
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { JSDOM } from 'jsdom';
-import { PLUGIN, pluginVersions, pluginZip } from '../scripts/build-wordpress.mjs';
+import { PLUGIN, pluginVersions, pluginZip, leftPlaceholders } from '../scripts/build-wordpress.mjs';
 import { configFromHash } from '../site/configurator/state.js';
 
 const noPhp = spawnSync('php', ['-v']).status === 0 ? false : 'php is not installed here; the plugin is checked on wp-env in the final pass';
@@ -143,6 +143,15 @@ test('the settings screen escapes the saved setup, and its configurator opens wi
   post({ character: 'cat' });
   assert.deepEqual(JSON.parse(field.value), { character: 'cat' }, 'changing back is a change too');
   win.close();
+});
+
+test('the readme carries the WordPress.org facts and no placeholder is left in the plugin', () => {
+  const readme = readFileSync(join(PLUGIN, 'readme.txt'), 'utf8');
+  assert.match(readme, /^Contributors: psiph$/m);
+  assert.match(readme, /^Tested up to: \d+\.\d+$/m, 'major.minor, as WordPress.org reads it');
+  assert.ok(readme.includes('https://github.com/panphora/polite-pop'));
+  assert.ok(readme.includes('https://politepop.com/privacy/'));
+  assert.deepEqual(leftPlaceholders(), []);
 });
 
 test('the plugin version agrees in its header, its constant and the readme Stable tag', () => {

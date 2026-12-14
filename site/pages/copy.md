@@ -71,7 +71,7 @@ Asking once and remembering the answer
 ## docs.how-it-works.once.text
 Repeating an ask on every page view wears out a reader's patience. Polite Pop shows at most one ask per page view and remembers what happened in `localStorage` on the reader's own browser, with no cookies.
 
-By default it waits 3 days after a notice was shown or left on its own, 14 days after no, close, or Escape, and 60 days after yes opened an embedded provider form whose result cannot be read. After a confirmed signup, it never asks again. Polite Pop also treats a visit as coming from your newsletter, and stops asking that reader, when the address carries `ck_subscriber_id`, `mc_eid`, `utm_medium=email`, or `utm_medium=newsletter`.
+By default it waits 3 days after a notice was shown or left on its own, 14 days after no, close, or Escape, and 60 days after yes opened an embedded provider form whose result cannot be read. After a confirmed signup, it never asks again. A reader who arrives through a link with Kit's `ck_subscriber_id` or Mailchimp's `mc_eid` in the address also counts as already subscribed and is not asked. General marks such as `utm_medium=email` do not count, because other people's newsletters add them too.
 
 ## docs.how-it-works.cost.heading
 Almost zero cost when staying quiet
@@ -871,7 +871,7 @@ Whether you use Polite Pop or another tool on your site, running through six qui
 - Open your article from a phone browser and confirm the headline and opening paragraphs are completely uncovered on arrival.
 - Scroll up a few lines on a phone to make sure rereading a paragraph does not trigger a fake exit popup.
 - Verify the script loads `async` and shifts zero pixels of article text when the notice appears.
-- Check that keyboard focus stays where the reader left it and that pressing Escape closes the notice when focused.
+- Check that keyboard focus stays where the reader left it and that pressing Escape anywhere on the page closes the card while it shows, unless one of your site's own dialogs is open.
 - Confirm dismissing or ignoring the ask keeps it away for days rather than firing again on the next post.
 - Test our [reading rules](/how-it-works/) or build your own setup in the [configurator](/configurator/).
 

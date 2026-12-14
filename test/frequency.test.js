@@ -58,13 +58,17 @@ test('blocked storage never throws and memory still stops a second ask', () => {
   f.reset();
 });
 
-test('a reader who arrives from the newsletter counts as signed up', () => {
-  const storage = memoryStorage();
-  createFrequency({ storage, search: '?utm_source=kit&utm_medium=email' });
-  assert.equal(createFrequency({ storage }).check().reason, 'signedUp');
-  const other = memoryStorage();
-  createFrequency({ storage: other, search: '?utm_medium=social' });
-  assert.equal(createFrequency({ storage: other }).check().ok, true);
+test('a reader who arrives from the newsletter counts as signed up, but a utm_medium mark alone does not', () => {
+  for (const search of ['?ck_subscriber_id=123', '?mc_eid=abc&utm_medium=email']) {
+    const storage = memoryStorage();
+    createFrequency({ storage, search });
+    assert.equal(createFrequency({ storage }).check().reason, 'signedUp', search);
+  }
+  for (const search of ['?utm_source=kit&utm_medium=email', '?utm_medium=newsletter', '?utm_medium=social']) {
+    const storage = memoryStorage();
+    createFrequency({ storage, search });
+    assert.equal(createFrequency({ storage }).check().ok, true, `${search} is someone else's newsletter as often as yours`);
+  }
 });
 
 test('a stored time in the future is treated as now, so a jumped clock cannot block for years', () => {

@@ -1,5 +1,6 @@
 import { NOTICE_CSS } from './notice-css.js';
 import { sanitize } from '../core/sanitize.js';
+import { modalOpen } from '../core/sensors.js';
 
 export const NOTICE = {
   text: 'Enjoying this? Want the next piece by email?',
@@ -130,15 +131,17 @@ export function notice(options = {}, ctx) {
       character?.wave?.();
     }
   });
-  card.addEventListener('keydown', event => {
-    if (event.key === 'Escape') handlers.no.forEach(fn => fn('escape'));
-  });
   card.addEventListener('pointerenter', () => attend(true));
   card.addEventListener('pointerleave', () => attend(false));
   card.addEventListener('focusin', () => attend(true));
   card.addEventListener('focusout', event => {
     if (!card.contains(event.relatedTarget)) attend(false);
   });
+
+  const onPageKey = event => {
+    if (event.key !== 'Escape' || event.defaultPrevented || modalOpen(doc)) return;
+    handlers.no.forEach(fn => fn('escape'));
+  };
 
   function mountCharacter() {
     const module = ctx.character;
@@ -156,6 +159,7 @@ export function notice(options = {}, ctx) {
     root,
     async show() {
       doc.documentElement.append(host);
+      doc.addEventListener('keydown', onPageKey);
       if (typeof host.showPopover === 'function') {
         host.setAttribute('popover', 'manual');
         host.showPopover();
@@ -172,6 +176,7 @@ export function notice(options = {}, ctx) {
       if (!reduced) later(0.6, () => character?.wave?.());
     },
     async hide() {
+      doc.removeEventListener('keydown', onPageKey);
       clearTimers();
       await settle(win, character?.exit?.(), 600);
       host.removeAttribute('data-in');

@@ -114,7 +114,7 @@
 <section id="once" class="way">
 <h2>Asking once and remembering the answer</h2>
 <p>Repeating an ask on every page view wears out a reader's patience. Polite Pop shows at most one ask per page view and remembers what happened in <code>localStorage</code> on the reader's own browser, with no cookies.</p>
-<p>By default it waits 3 days after a notice was shown or left on its own, 14 days after no, close, or Escape, and 60 days after yes opened an embedded provider form whose result cannot be read. After a confirmed signup, it never asks again. Polite Pop also treats a visit as coming from your newsletter, and stops asking that reader, when the address carries <code>ck_subscriber_id</code>, <code>mc_eid</code>, <code>utm_medium=email</code>, or <code>utm_medium=newsletter</code>.</p>
+<p>By default it waits 3 days after a notice was shown or left on its own, 14 days after no, close, or Escape, and 60 days after yes opened an embedded provider form whose result cannot be read. After a confirmed signup, it never asks again. A reader who arrives through a link with Kit's <code>ck_subscriber_id</code> or Mailchimp's <code>mc_eid</code> in the address also counts as already subscribed and is not asked. General marks such as <code>utm_medium=email</code> do not count, because other people's newsletters add them too.</p>
 </section>
 <section id="cost" class="way">
 <h2>Almost zero cost when staying quiet</h2>

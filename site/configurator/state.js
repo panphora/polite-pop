@@ -235,8 +235,15 @@ export function previewConfig(m, { phone = false } = {}) {
 
 const compact = object => Object.fromEntries(Object.entries(object).filter(([, value]) => value !== undefined && value !== '' && !(Array.isArray(value) && value.length === 0)));
 
+const SCRIPT_EMBEDS = [
+  { kind: 'kitScript', name: 'Kit', pattern: /\.(?:kit\.com|ck\.page)\/[0-9a-f]+\/index\.js/i },
+  { kind: 'mailerliteScript', name: 'MailerLite', pattern: /mailerlite\.com\/js\/universal\.js|ml-embedded/i },
+];
+
 export function readPaste(text) {
   const found = detect(PROVIDERS, text);
+  const script = (!found || found.id === 'endpoint') && SCRIPT_EMBEDS.find(embed => embed.pattern.test(String(text)));
+  if (script) return { kind: script.kind, name: script.name, signup: null };
   if (!found) return { kind: String(text ?? '').trim() ? 'unknown' : 'empty', signup: null };
   if (found.refused) return { kind: found.refused, name: found.name, signup: null };
   const { required, needs = [], ...config } = found.config;

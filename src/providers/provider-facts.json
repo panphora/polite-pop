@@ -1,1 +1,131 @@
-{}
+{
+  "buttondown": {
+    "provider": "buttondown",
+    "date": "2026-12-14",
+    "ok": true,
+    "transport": "json",
+    "confirmed": "unknown",
+    "message": null,
+    "readableInBrowser": true,
+    "preflight": null,
+    "answers": [
+      {
+        "url": "https://buttondown.com/api/emails/embed-subscribe/panphora",
+        "mode": "no-cors",
+        "status": 200,
+        "allowOrigin": "*",
+        "body": "\n\n\n\n\n\n\n<!DOCTYPE html>\n<html lang=\"en\"\n      >\n    <head>\n        \n        \n\n\n\n<meta charset=\"utf-8\" />\n<meta http-equiv=\"Content-Language\" content=\"en\">\n<meta name=\"google\" content=\"notranslate\" />\n<meta name=\"viewport\"\n      content=\"width=device-width, initial-scale=1.0\" />\n<meta name=\"generator\""
+      }
+    ]
+  },
+  "emailoctopus": {
+    "provider": "emailoctopus",
+    "date": "2026-12-14",
+    "ok": true,
+    "transport": "json",
+    "confirmed": "done",
+    "message": null,
+    "readableInBrowser": true,
+    "preflight": null,
+    "answers": [
+      {
+        "url": "https://eomail5.com/form/c3ff2782-f7cf-11f1-8645-19cf3505ecaa",
+        "mode": "cors",
+        "status": 200,
+        "allowOrigin": "*",
+        "body": "{\"success\":true,\"contact\":{\"id\":\"fc7f5f64-f7cf-11f1-bd6f-efc9c2156e80\",\"list_id\":\"786dbae6-f7c9-11f1-bf9d-2768b2670b78\",\"email_address\":\"<email>\",\"status\":\"SUBSCRIBED\",\"created_at\":\"2026-12-14T15:06:49+00:00\"}}"
+      }
+    ]
+  },
+  "ghost": {
+    "provider": "ghost",
+    "date": "2026-12-14",
+    "ok": true,
+    "transport": "json",
+    "confirmed": "pending",
+    "message": null,
+    "readableInBrowser": true,
+    "preflight": {
+      "status": 204,
+      "allowOrigin": "*",
+      "allowHeaders": "content-type"
+    },
+    "answers": [
+      {
+        "url": "https://inspo.ghost.io/members/api/integrity-token/",
+        "mode": "cors",
+        "status": 200,
+        "allowOrigin": "*",
+        "body": "1797261593800:3f799db943df93350b805eae6f01b2ad:d9f2306f9350c37ff798427d793df87675b043984ccc87f2cf33893cea7beb64"
+      },
+      {
+        "url": "https://inspo.ghost.io/members/api/send-magic-link/",
+        "mode": "cors",
+        "status": 201,
+        "allowOrigin": "*",
+        "body": "{\"inboxLinks\":{\"android\":\"intent:#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10000000;package=com.google.android.gm;S.browser_fallback_url=https%3A%2F%2Fmail.google.com%2F;end\",\"desktop\":\"https://mail.google.com/mail/u/0/?authuser=<email>"
+      }
+    ]
+  },
+  "kit": {
+    "provider": "kit",
+    "date": "2026-12-14",
+    "ok": true,
+    "transport": "json",
+    "confirmed": "unknown",
+    "message": null,
+    "readableInBrowser": true,
+    "preflight": {
+      "status": 200,
+      "allowOrigin": "*",
+      "allowHeaders": "accept,content-type"
+    },
+    "answers": [
+      {
+        "url": "https://app.kit.com/forms/10331763/subscriptions",
+        "mode": "cors",
+        "status": 200,
+        "allowOrigin": "*",
+        "body": "{\"consent\":{\"enabled\":false,\"url\":\"https://app.kit.com/forms/consents/eyJfcmFpbHMiOnsiZGF0YSI6NTYyOTI0NTA3LCJleHAiOiIyMDI2LTEyLTE0VDE3OjU0OjMwLjczMloiLCJwdXIiOiJnZHByX2NvbnNlbnQvY29uc2VudF9saW5rIn19--7c6da4f9ad6941d4264f93a7d50123bfe028acde5c99caba972c10416c7b04c4\"},\"status\":\"success\",\"redirect_url\""
+      }
+    ]
+  },
+  "mailchimp": {
+    "provider": "mailchimp",
+    "date": "2026-12-14",
+    "ok": true,
+    "transport": "jsonp",
+    "confirmed": "done",
+    "message": null,
+    "readableInBrowser": true,
+    "preflight": null,
+    "answers": [
+      {
+        "url": "https://hyperclay.us3.list-manage.com/subscribe/post-json?u=5beafc3f3ca6f25a6e792cf1e&id=e28a9fcaa7&f_id=0062ace2f0&EMAIL=<email>&b_5beafc3f3ca6f25a6e792cf1e_e28a9fcaa7=&c=__politepop_cb_gkqyx51",
+        "mode": "script",
+        "status": 200,
+        "allowOrigin": null,
+        "body": "__politepop_cb_gkqyx51({\"result\":\"success\",\"msg\":\"Thank you for subscribing!\",\"type\":\"default\",\"webEngagementCookieValue\":null})"
+      }
+    ]
+  },
+  "mailerlite": {
+    "provider": "mailerlite",
+    "date": "2026-12-14",
+    "ok": true,
+    "transport": "json",
+    "confirmed": "unknown",
+    "message": null,
+    "readableInBrowser": true,
+    "preflight": null,
+    "answers": [
+      {
+        "url": "https://assets.mailerlite.com/jsonp/2868005/forms/206842606671365883/subscribe",
+        "mode": "cors",
+        "status": 200,
+        "allowOrigin": "*",
+        "body": "{\"success\":true}"
+      }
+    ]
+  }
+}

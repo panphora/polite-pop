@@ -1,0 +1,45 @@
+{
+  "_source": "Real answers recorded by scripts/try-provider.mjs on 2026-12-14 (round2 provider report). The test address is replaced by reader@example.com; Kit's signed consent link is dropped.",
+  "kit": {
+    "status": 200,
+    "allowOrigin": "*",
+    "body": {
+      "status": "success"
+    }
+  },
+  "mailchimp": {
+    "status": 200,
+    "body": {
+      "result": "success",
+      "msg": "Thank you for subscribing!",
+      "type": "default",
+      "webEngagementCookieValue": null
+    }
+  },
+  "mailerlite": {
+    "status": 200,
+    "allowOrigin": "*",
+    "body": {
+      "success": true
+    }
+  },
+  "emailoctopus": {
+    "status": 200,
+    "allowOrigin": "*",
+    "body": {
+      "success": true,
+      "contact": {
+        "id": "fc7f5f64-f7cf-11f1-bd6f-efc9c2156e80",
+        "list_id": "786dbae6-f7c9-11f1-bf9d-2768b2670b78",
+        "email_address": "reader@example.com",
+        "status": "SUBSCRIBED",
+        "created_at": "2026-12-14T15:06:49+00:00"
+      }
+    }
+  },
+  "buttondown": {
+    "status": 200,
+    "allowOrigin": "*",
+    "body": "\n\n\n\n\n\n\n<!DOCTYPE html>\n<html lang=\"en\"\n      >\n    <head>\n        \n        \n\n\n\n<meta charset=\"utf-8\" />\n<meta http-equiv=\"Content-Language\" content=\"en\">\n<meta name=\"google\" content=\"notranslate\" />\n<meta name=\"viewport\"\n      content=\"width=device-width, initial-scale=1.0\" />\n<meta name=\"generator\""
+  }
+}

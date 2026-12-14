@@ -8,7 +8,7 @@ export const FREQUENCY = {
   afterSignup: 'never',
   perPage: 1,
   key: 'politepop',
-  subscriberParams: ['ck_subscriber_id', 'mc_eid', 'utm_medium=email', 'utm_medium=newsletter'],
+  subscriberParams: ['ck_subscriber_id', 'mc_eid'],
 };
 
 const EVENTS = ['shown', 'dismissed', 'opened', 'signedUp'];

@@ -32,12 +32,13 @@ export function el(doc, tag, attrs = {}, ...children) {
 const link = (doc, href, text, cls) => (href && safeUrl(href) ? el(doc, 'a', { class: cls, href, target: '_blank', rel: 'noopener' }, text) : null);
 const credit = doc => el(doc, 'a', { class: 'credit', href: 'https://politepop.com/', target: '_blank', rel: 'nofollow noopener' }, STRINGS.credit);
 
-export function frameView(doc, adapter, config) {
-  const shape = adapter.build(config, {});
+export function frameView(doc, adapter, config, shape = adapter.build(config, {})) {
   const hosted = adapter.hosted?.(config) || config.link;
-  return el(doc, 'div', { class: 'pp-signup' },
-    el(doc, 'iframe', { class: 'frame', src: shape.frame, title: `${adapter.name} signup form`, height: String(shape.height || 320) }),
+  const frame = el(doc, 'iframe', { class: 'frame', src: shape.frame, title: `${adapter.name} signup form`, height: String(shape.height || 320) });
+  const root = el(doc, 'div', { class: 'pp-signup' },
+    frame,
     hosted && el(doc, 'p', { class: 'frame-link' }, link(doc, hosted, STRINGS.frame.replace('{name}', adapter.name))));
+  return { root, frame };
 }
 
 export function signupForm(doc, o) {

@@ -19,7 +19,7 @@ function nodeWindow(fetchImpl, answers) {
       const { mode, ...rest } = init;
       const res = await fetchImpl(url, { ...rest, headers: { ...rest.headers, Origin: ORIGIN } });
       const body = await res.clone().text().catch(() => '');
-      answers.push({ url, mode: mode || 'cors', status: res.status, allowOrigin: res.headers.get('access-control-allow-origin'), body: body.slice(0, 300) });
+      answers.push({ url, mode: mode || 'cors', status: res.status, allowOrigin: res.headers.get('access-control-allow-origin'), body });
       return res;
     },
   };
@@ -74,7 +74,7 @@ export async function tryProvider({ provider = 'auto', address, email, name, fet
     message: hide(result.message) || null,
     readableInBrowser: result.transport === 'jsonp' || (result.transport === 'json' && allows(last?.allowOrigin) && preOk),
     preflight: pre,
-    answers: answers.map(a => ({ ...a, url: hide(a.url), body: hide(a.body) })),
+    answers: answers.map(a => ({ ...a, url: hide(a.url), body: hide(a.body).slice(0, 300) })),
   };
 }
 

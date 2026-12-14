@@ -1,4 +1,5 @@
 import test from 'node:test';
+import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import { MODEL, freshModel, toConfig, fromConfig, encodeConfig, decodeConfig, hashFor, configFromHash, politeTags, previewConfig, readPaste, addressOf, missingFor, cannotShow } from '../site/configurator/state.js';
 import { NOTICE } from '../src/targets/notice.js';
@@ -150,4 +151,15 @@ test('a setup that cannot open anything is caught before the writer copies it', 
   assert.equal(missingFor(model({ opens: 'link', link: '/offer/' })), null);
   assert.equal(missingFor(model({ opens: 'element' })), 'selector');
   assert.equal(missingFor(model({ opens: 'element', selector: '#offer' })), null);
+});
+
+const embed = name => readFileSync(new URL(`./fixtures/providers/${name}`, import.meta.url), 'utf8');
+
+test('a pasted Kit or MailerLite JavaScript embed gets its own message naming the tab to copy instead, while the HTML tab of the same form still works', () => {
+  assert.deepEqual(readPaste(embed('kit-js.html')), { kind: 'kitScript', name: 'Kit', signup: null });
+  assert.deepEqual(readPaste('https://david-miranda-2.kit.com/04231d659d/index.js'), { kind: 'kitScript', name: 'Kit', signup: null }, 'the bare script address is not taken as a signup address');
+  assert.deepEqual(readPaste(embed('mailerlite-js.html')), { kind: 'mailerliteScript', name: 'MailerLite', signup: null });
+  assert.deepEqual(readPaste(embed('kit-html.html')).signup, { provider: 'kit', formId: '10331763' });
+  assert.equal(readPaste(`${embed('kit-html.html')}<!-- <script async data-uid="04231d659d" src="https://david-miranda-2.kit.com/04231d659d/index.js"></script> -->`).kind, 'provider', 'an HTML embed wins over a script address beside it');
+  assert.equal(readPaste(embed('mailerlite-html.html')).kind, 'provider');
 });

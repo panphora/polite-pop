@@ -112,6 +112,13 @@ export function startHome(win, { load = loadLibrary } = {}) {
     await showNow();
   }
 
+  function liftOverNotice() {
+    const card = [...doc.documentElement.children].find(node => node.localName === 'polite-pop');
+    root.toggleAttribute('data-lifted', Boolean(card));
+    if (card) root.style.setProperty('--lift', `${Math.round(Math.max(0, win.innerHeight - card.getBoundingClientRect().top)) + 8}px`);
+    else root.style.removeProperty('--lift');
+  }
+
   function setOpen(open) {
     root.toggleAttribute('data-open', open);
     bar.setAttribute('aria-expanded', String(open));
@@ -130,10 +137,12 @@ export function startHome(win, { load = loadLibrary } = {}) {
   bar.addEventListener('click', () => setOpen(!root.hasAttribute('data-open')));
   root.addEventListener('keydown', event => {
     if (event.key !== 'Escape' || !root.hasAttribute('data-open')) return;
+    event.preventDefault();
     setOpen(false);
     bar.focus();
   });
 
+  new win.MutationObserver(liftOverNotice).observe(doc.documentElement, { childList: true });
   render();
   const ready = use(character).then(restart, () => root.setAttribute('data-failed', ''));
   return { ready };

@@ -189,7 +189,7 @@ export interface PolitePopEvents {
   hide: { askId: string; how: string };
   open: { askId: string; action: string };
   dismiss: { askId: string; how: 'no' | 'close' | 'escape' | 'rest' | 'cancelled' };
-  signup: { ok: boolean; email: string; name?: string; provider: string; confirmed: 'unknown' | 'pending' | 'done'; message: string };
+  signup: { ok: boolean; email?: string; name?: string; provider: string; confirmed: 'unknown' | 'pending' | 'done'; message?: string };
   error: { where: string; message: string };
 }
 
@@ -283,9 +283,10 @@ export interface ProviderAdapter {
   match?(address: string): RegExpExecArray | null;
   config?(match: RegExpExecArray): Record<string, unknown>;
   build(config: Record<string, any>, person: { email: string; name?: string; consent?: boolean; pageUrl?: string; pageTitle?: string }): Record<string, unknown>;
-  read?(answer: { ok: boolean; status?: number; data: any; text?: string }): { ok: boolean; message?: string; next?: string; already?: boolean };
+  read?(answer: { ok: boolean; status?: number; data: any; text?: string }): { ok: boolean; message?: string; next?: string; already?: boolean; confirmed?: 'pending' | 'done' };
   hosted?(config: Record<string, any>, person?: Record<string, unknown>): string | undefined;
   handOff?(config: Record<string, any>, win: Window): boolean;
+  frameMessage?(data: Record<string, any>): { reply?: unknown; height?: number; done?: boolean } | null;
 }
 
 export type Remember = 'shown' | 'dismissed' | 'opened' | 'signedUp';

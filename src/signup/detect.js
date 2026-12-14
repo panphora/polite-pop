@@ -1,4 +1,5 @@
-const CAPTCHA = /g-recaptcha|h-captcha|cf-turnstile|data-sitekey/i;
+const CAPTCHA = /class\s*=\s*["'][^"']*\b(?:g-recaptcha|h-captcha|cf-turnstile)\b|data-sitekey\s*=|(?:recaptcha|hcaptcha\.com|turnstile)\/[^"'\s]*\.js/i;
+const hasCaptcha = html => CAPTCHA.test(String(html).replace(/<style\b[\s\S]*?<\/style>|<!--[\s\S]*?-->/gi, ''));
 const SECRET = /xkeysib-|^[a-f0-9]{32}-us\d{1,2}$/i;
 
 export const looksSecret = text => SECRET.test(text) || (!/[/.<\s@:]/.test(text) && /^[\w-]{24,}$/.test(text));
@@ -48,7 +49,7 @@ export function detect(providers, pasted) {
   if (looksSecret(text)) return { id: null, refused: 'secret' };
   const urls = urlsIn(text);
   if (!urls.length && /^[\w-]+(?:\.[\w-]+)+(?:\/\S*)?$/i.test(text)) urls.push(`https://${text}`);
-  const captcha = CAPTCHA.test(text);
+  const captcha = hasCaptcha(text);
   for (const provider of providers) {
     if (!provider.match) continue;
     for (const u of [...urls, text]) {

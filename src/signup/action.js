@@ -23,11 +23,10 @@ function adopt(root, win) {
 
 function inNotice(slot, win) {
   const root = slot.getRootNode();
-  if (root instanceof win.ShadowRoot) {
-    adopt(root, win);
-    root.host.setAttribute('data-signup', '');
-  }
-  return { body: slot, remove() {} };
+  if (!(root instanceof win.ShadowRoot)) return { body: slot, host: null, remove() {} };
+  adopt(root, win);
+  root.host.setAttribute('data-signup', '');
+  return { body: slot, host: root.host, remove() {} };
 }
 
 function inDialog(ctx, onClose) {
@@ -46,6 +45,7 @@ function inDialog(ctx, onClose) {
   dialog.showModal();
   return {
     body,
+    host,
     remove() {
       dialog.removeEventListener('close', onClose);
       if (dialog.open) dialog.close();
@@ -72,20 +72,47 @@ function run({ ctx, o, adapter, config, slot }) {
     let outcome = 'cancelled';
     let ended = false;
     let timer = 0;
+    let unlisten = () => {};
     const end = () => {
       if (ended) return;
       ended = true;
       win.clearTimeout(timer);
+      unlisten();
       view.remove();
       resolve(outcome);
+    };
+    const closeLater = () => {
+      const seconds = o.closeAfter ?? CLOSE_AFTER;
+      if (seconds > 0) timer = win.setTimeout(end, seconds * 1000);
     };
     const view = asDialog ? inDialog(ctx, end) : inNotice(slot, win);
     ctx.onHide(end);
 
     if (adapter.transport === 'frame') {
-      view.body.append(frameView(doc, adapter, config));
+      const shape = adapter.build(config, {});
+      const { root, frame } = frameView(doc, adapter, config, shape);
+      view.host?.setAttribute('data-frame', adapter.id);
+      view.body.append(root);
       ctx.record?.('opened');
       outcome = 'done';
+      if (!adapter.frameMessage) return;
+      const origin = new URL(shape.frame).origin;
+      let signed = false;
+      const onMessage = event => {
+        if (event.origin !== origin || !frame.contentWindow || event.source !== frame.contentWindow) return;
+        const said = adapter.frameMessage(Object(event.data));
+        if (!said) return;
+        if (said.reply) frame.contentWindow.postMessage(said.reply, origin);
+        if (said.height) frame.setAttribute('height', String(said.height));
+        if (!said.done || signed) return;
+        signed = true;
+        ctx.emit('signup', { ok: true, provider: adapter.id, confirmed: 'unknown' });
+        ctx.record?.('signedUp');
+        ctx.react?.('success');
+        closeLater();
+      };
+      win.addEventListener('message', onMessage);
+      unlisten = () => win.removeEventListener('message', onMessage);
       return;
     }
 
@@ -95,8 +122,7 @@ function run({ ctx, o, adapter, config, slot }) {
     const thanks = (message, next) => {
       outcome = 'done';
       ui.done(message, next);
-      const seconds = o.closeAfter ?? CLOSE_AFTER;
-      if (!next && seconds > 0) timer = win.setTimeout(end, seconds * 1000);
+      if (!next) closeLater();
     };
 
     let busy = false;

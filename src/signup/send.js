@@ -97,7 +97,7 @@ export async function send({ win, adapter, config, person, timeout = TIMEOUT }) 
         hosted,
         already: Boolean(read.already),
         next: read.next || null,
-        confirmed: transport === 'opaque' ? 'unknown' : read.already ? 'done' : adapter.confirms || read.next ? 'pending' : 'done',
+        confirmed: transport === 'opaque' ? 'unknown' : read.already ? 'done' : read.next ? 'pending' : read.confirmed || (adapter.confirms ? 'unknown' : 'done'),
       }
     : { ok: false, transport, hosted, message: read.message });
 

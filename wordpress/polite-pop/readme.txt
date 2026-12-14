@@ -1,8 +1,8 @@
 === Polite Pop ===
-Contributors: {{fact.wporgUsername}}
+Contributors: psiph
 Tags: newsletter, email signup, subscribe, mailing list, email list
 Requires at least: 6.0
-Tested up to: {{fact.testedUpTo}}
+Tested up to: 7.2
 Requires PHP: 7.4
 Stable tag: 2.0.0
 License: MIT
@@ -31,7 +31,7 @@ Polite Pop works with Kit, Substack, beehiiv, Mailchimp, Ghost, Buttondown, Mail
 
 = Source code =
 
-This plugin ships a readable copy of the script, and the full source and build tools are public: {{fact.sourceUrl}}
+This plugin ships a readable copy of the script, and the full source and build tools are public: https://github.com/panphora/polite-pop
 
 == External services ==
 
@@ -40,7 +40,7 @@ The configurator loads from politepop.com only when you click the button on the 
 When one of your readers signs up, their browser sends their email address, and their name if the form asks for it, straight to the email provider you chose in your setup. That provider's own terms and privacy policy apply.
 
 * Polite Pop terms and license: https://politepop.com/license/
-* Polite Pop privacy policy: {{fact.privacyUrl}}
+* Polite Pop privacy policy: https://politepop.com/privacy/
 
 == Installation ==
 

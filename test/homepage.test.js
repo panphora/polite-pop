@@ -331,6 +331,36 @@ test('when the library cannot load, the meter says so', async () => {
   assert.equal(page.meter.hasAttribute('data-failed'), true);
 });
 
+test('while the notice shows, the meter is marked lifted by the card height, and drops back when it leaves', async () => {
+  const page = await homepage({ width: 390 });
+  assert.equal(page.meter.hasAttribute('data-lifted'), false);
+  page.click('[data-action="now"]');
+  await until(() => page.notice());
+  await tick(0);
+  assert.equal(page.meter.hasAttribute('data-lifted'), true, 'the bar is lifted as soon as the card arrives, before the verdict says asked');
+  assert.match(page.meter.style.getPropertyValue('--lift'), /^\d+px$/);
+  await until(page.asked);
+  page.notice().shadowRoot.querySelector('.close').click();
+  await until(() => !page.notice());
+  await tick(0);
+  assert.equal(page.meter.hasAttribute('data-lifted'), false);
+  assert.equal(page.meter.style.getPropertyValue('--lift'), '');
+  assert.match(read('website-assets/css/home.css'), /@media \(max-width: 899px\) \{[^@]*\.instrument\[data-lifted\] \{ bottom: var\(--lift, 0px\); \}/, 'the phone styles move the bar by --lift');
+});
+
+test('Escape that closes the phone meter does not also close the notice', async () => {
+  const page = await homepage({ width: 390 });
+  page.click('[data-action="now"]');
+  await until(page.asked);
+  page.meter.querySelector('.bar').click();
+  page.meter.querySelector('[data-control="seconds"]').dispatchEvent(new page.win.KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+  assert.equal(page.meter.hasAttribute('data-open'), false);
+  await tick(300);
+  assert.ok(page.notice(), 'the notice is still on screen');
+  page.doc.body.dispatchEvent(new page.win.KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+  await until(() => !page.notice());
+});
+
 test('on a phone the bar opens the meter, and Escape closes it and returns to the bar', async () => {
   const page = await homepage({ width: 390 });
   const bar = page.meter.querySelector('.bar');

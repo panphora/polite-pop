@@ -247,6 +247,8 @@
     border-radius: 0;
   }
 
+  .instrument[data-lifted] { bottom: var(--lift, 0px); }
+
   .instrument .bar {
     display: grid;
     grid-template-columns: 32px 20px minmax(0, 1fr) auto;

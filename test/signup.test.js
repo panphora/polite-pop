@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createPolitePop } from '../src/index.js';
 import { makeWindow, ready, tick } from './helpers/dom.js';
+import { SIGNUP_CSS } from '../src/signup/css.js';
 
 const answer = body => new Response(JSON.stringify(body), { status: 200 });
 const KIT = 'https://app.kit.com/forms/123/subscriptions';
@@ -56,9 +57,9 @@ test('a signup reaches the provider, the visitor reads the truth, it is stored a
   await tick();
   await submit(s.win, s.root);
   assert.equal(s.calls[0].address, KIT);
-  assert.match(s.root.querySelector('.thanks').textContent, /Check your inbox to confirm/);
+  assert.match(s.root.querySelector('.thanks').textContent, /Check your inbox/);
   assert.ok(s.root.querySelector('.pp-signup a.credit'), 'the credit stays on the thanks message');
-  assert.deepEqual(s.seen.signup, [{ ok: true, email: 'reader@example.com', name: undefined, provider: 'kit', confirmed: 'pending', message: 'Almost there. Check your inbox to confirm.' }]);
+  assert.deepEqual(s.seen.signup, [{ ok: true, email: 'reader@example.com', name: undefined, provider: 'kit', confirmed: 'unknown', message: 'Sent. Check your inbox.' }]);
   assert.ok(saved(s.win).signedUp, 'stored before the thanks message closes');
   for (let i = 0; i < s.win.localStorage.length; i++) assert.doesNotMatch(s.win.localStorage.getItem(s.win.localStorage.key(i)), /reader@example/);
   await tick(400);
@@ -340,5 +341,81 @@ test('a Kit signup held for a check shows the link to finish it, and the notice 
   assert.equal(s.root.querySelector('.thanks a')?.getAttribute('href'), held);
   await tick(150);
   assert.ok(s.win.document.querySelector('polite-pop'), 'the notice does not close before the reader finishes');
+  s.PolitePop.destroy();
+});
+
+const BEEHIIV = '<script async src="https://subscribe-forms.beehiiv.com/v3/loader.js" data-beehiiv-form="c1975ecf-8165-4b8c-9ea5-de3da8796671"></script>';
+const BEEHIIV_ORIGIN = 'https://subscribe-forms.beehiiv.com';
+const message = (win, frame, data, origin = BEEHIIV_ORIGIN, source = frame.contentWindow) => win.dispatchEvent(new win.MessageEvent('message', { data, origin, source }));
+function frameWindow(frame) {
+  const child = makeWindow({ url: 'https://subscribe-forms.beehiiv.com/c1975ecf-8165-4b8c-9ea5-de3da8796671' });
+  const posted = [];
+  child.postMessage = (data, origin) => posted.push([data.type, origin]);
+  Object.defineProperty(frame, 'contentWindow', { value: child, configurable: true });
+  return posted;
+}
+
+test('a frame provider\'s card is marked with the provider, whose style entry sets its natural width and close button look', async () => {
+  const s = await open({ signup: '<iframe src="https://davidmiranda.substack.com/embed" width="480" height="320" style="border: 1px solid #EEE; background: white" frameborder="0" scrolling="no"></iframe>' });
+  s.yes();
+  await tick();
+  assert.equal(s.host.getAttribute('data-frame'), 'substack');
+  assert.match(SIGNUP_CSS, /:host\(\[data-frame="substack"\]\) \{ --pp-frame-width: 480px; --pp-frame-close-ink: #757575; --pp-frame-close-radius: 50%; \}/);
+  assert.match(SIGNUP_CSS, /:host\(\[data-frame="beehiiv"\]\) \{ --pp-frame-width: 560px; --pp-frame-close-radius: 6px; \}/);
+  assert.equal(s.root.querySelector('iframe').getAttribute('height'), '320');
+  assert.equal(s.root.querySelector('[style]'), null);
+  s.PolitePop.destroy();
+});
+
+test('beehiiv: the frame answers and resizes only for beehiiv\'s own frame, and a signup inside it is recorded and closes the card', async () => {
+  const s = await open({ signup: { action: BEEHIIV, closeAfter: 0.05 } });
+  s.yes();
+  await tick();
+  const frame = s.root.querySelector('iframe');
+  assert.equal(frame.getAttribute('src'), 'https://subscribe-forms.beehiiv.com/c1975ecf-8165-4b8c-9ea5-de3da8796671');
+  assert.equal(frame.getAttribute('height'), '291');
+  const posted = frameWindow(frame);
+  message(s.win, frame, { type: 'beehiiv:child-loaded' });
+  assert.deepEqual(posted, [['beehiiv:parent-loaded', BEEHIIV_ORIGIN]], 'the reply goes to beehiiv\'s origin only');
+  message(s.win, frame, { type: 'beehiiv:styles', payload: { height: '333px' } }, 'https://evil.example');
+  message(s.win, frame, { type: 'beehiiv:styles', payload: { height: '333px' } }, BEEHIIV_ORIGIN, s.win);
+  assert.equal(frame.getAttribute('height'), '291', 'a message from another origin or another window changes nothing');
+  message(s.win, frame, { type: 'beehiiv:submitted' }, 'https://evil.example');
+  assert.equal(s.seen.signup.length, 0);
+  message(s.win, frame, { type: 'beehiiv:styles', payload: { height: '333px' } });
+  assert.equal(frame.getAttribute('height'), '333');
+  message(s.win, frame, { type: 'beehiiv:submitted' });
+  message(s.win, frame, { type: 'beehiiv:success-toast', payload: {} });
+  assert.deepEqual(s.seen.signup, [{ ok: true, provider: 'beehiiv', confirmed: 'unknown' }], 'one signup, however many success messages');
+  assert.ok(saved(s.win).signedUp);
+  assert.ok(saved(s.win).opened);
+  await tick(150);
+  assert.equal(s.win.document.querySelector('polite-pop'), null, 'the card closes after beehiiv says the signup went through');
+});
+
+test('beehiiv: its after-signup redirect is never followed, so the reader stays on the page; the card closes', async () => {
+  const s = await open({ signup: { action: BEEHIIV, closeAfter: 0.05 } });
+  s.yes();
+  await tick();
+  const frame = s.root.querySelector('iframe');
+  frameWindow(frame);
+  const before = s.win.location.href;
+  message(s.win, frame, { type: 'beehiiv:redirect', url: 'https://ada.example/welcome' });
+  await tick(150);
+  assert.equal(s.win.location.href, before);
+  assert.ok(saved(s.win).signedUp);
+  assert.equal(s.win.document.querySelector('polite-pop'), null);
+});
+
+test('Substack sends no message after a signup, so its card stays until the visitor closes it', async () => {
+  const s = await open({ signup: { action: 'https://davidmiranda.substack.com/', closeAfter: 0.05 } });
+  s.yes();
+  await tick();
+  const frame = s.root.querySelector('iframe');
+  frameWindow(frame);
+  message(s.win, frame, { type: 'beehiiv:submitted' }, 'https://davidmiranda.substack.com');
+  await tick(150);
+  assert.ok(s.win.document.querySelector('polite-pop'), 'still open');
+  assert.equal(s.seen.signup.length, 0);
   s.PolitePop.destroy();
 });

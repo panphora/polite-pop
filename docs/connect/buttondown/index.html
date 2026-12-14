@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Buttondown popup form after real reading | Polite Pop</title>
+  <meta name="description" content="Send newsletter signups straight from a quiet corner notice to your Buttondown list after active reading and a pause, with no cookies or login.">
+  <link rel="canonical" href="https://politepop.com/docs/connect/buttondown/">
+  <meta name="theme-color" content="#3755BD">
+  <link rel="icon" type="image/png" sizes="32x32" href="/website-assets/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/website-assets/favicon-16x16.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/website-assets/apple-touch-icon.png">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://politepop.com/docs/connect/buttondown/">
+  <meta property="og:title" content="Buttondown popup form after real reading | Polite Pop">
+  <meta property="og:description" content="Send newsletter signups straight from a quiet corner notice to your Buttondown list after active reading and a pause, with no cookies or login.">
+  <meta property="og:image" content="https://politepop.com/website-assets/social/docs-connect-buttondown.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:creator" content="@panphora">
+  <link rel="preload" href="/website-assets/fonts/dm-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/site/shared/site.css">
+  <link rel="stylesheet" href="/site/docs/docs.css">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Polite Pop",
+          "item": "https://politepop.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Docs",
+          "item": "https://politepop.com/docs/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Connect",
+          "item": "https://politepop.com/docs/connect/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 4,
+          "name": "Connect Buttondown to Polite Pop",
+          "item": "https://politepop.com/docs/connect/buttondown/"
+        }
+      ]
+    },
+    {
+      "@type": "TechArticle",
+      "headline": "Connect Buttondown to Polite Pop",
+      "description": "Send newsletter signups straight from a quiet corner notice to your Buttondown list after active reading and a pause, with no cookies or login.",
+      "url": "https://politepop.com/docs/connect/buttondown/",
+      "image": "https://politepop.com/website-assets/social/docs-connect-buttondown.png",
+      "publisher": {
+        "@type": "Organization",
+        "name": "Polite Pop",
+        "url": "https://politepop.com/"
+      }
+    }
+  ]
+}
+  </script>
+  <script type="module" src="/site/shared/analytics.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#content">Skip to content</a>
+  <div class="page">
+    <header class="site-header">
+      <a class="brand" href="/"><img src="/website-assets/images/logo.png" alt="Polite Pop" width="1115" height="270"></a>
+      <nav class="site-nav">
+        <a href="/how-it-works/">How it works</a>
+        <a href="/docs/">Docs</a>
+        <a class="button button--small" href="/configurator/">Set it up</a>
+      </nav>
+    </header>
+    <main id="content">
+      <article class="doc">
+        <h1>Connect Buttondown to Polite Pop</h1>
+        <p class="lede">Connect your Buttondown newsletter to Polite Pop so signups go straight from a quiet corner notice to Buttondown after real reading and a pause.</p>
+<section id="steps">
+<h2>Find your form and connect it</h2>
+<ol><li>Sign in to Buttondown, open <strong>Settings</strong>, and click <strong>Embedding</strong>.</li><li>Scroll to the <strong>Form</strong> section and copy the HTML form snippet (or simply copy your <code>buttondown.com</code> newsletter URL).</li></ol>
+<ol class="steps"><li>Paste that code or address into the <a href="/configurator/">configurator</a> and send a test signup, or put it in <code>signup</code> as shown below.</li><li>Copy the generated script tag into your website using your <a href="/docs/install/">site builder guide</a>.</li></ol>
+<pre><code>&lt;script&gt;
+window.politePopConfig = {
+  &quot;signup&quot;: &quot;https://buttondown.com/yourname&quot;
+};
+&lt;/script&gt;
+&lt;script async src=&quot;https://cdn.politepop.com/v2/polite-pop.min.js&quot;&gt;&lt;/script&gt;</code></pre>
+</section>
+<section id="facts">
+<h2>How Buttondown signups behave</h2>
+<div class="table-wrap"><table>
+<thead><tr><th scope="col">What</th><th scope="col">Answer</th></tr></thead>
+<tbody>
+<tr><td>What your reader sees</td><td>Polite Pop's email form inside the notice on desktop, or in a dialog on phones.</td></tr>
+<tr><td>After submitting</td><td>&quot;Sent. Check your inbox.&quot; right away, because the browser cannot read the reply.</td></tr>
+<tr><td>Outcome readable in browser</td><td>Yes</td></tr>
+<tr><td>Last live signup check</td><td><time datetime="2026-12-14">2026-12-14</time></td></tr>
+</tbody>
+</table></div>
+</section>
+<section id="unknown">
+<h2>What Polite Pop can and cannot see</h2>
+<p>Your reader's browser sends the signup straight to Buttondown and reads back its JSON response when Buttondown replies. When that response arrives, Polite Pop sees whether Buttondown accepted or rejected the email address, shows the matching confirmation or error message, and remembers locally never to ask again once accepted, though inbox confirmation still happens in email. If Buttondown does not answer within 8 seconds, Polite Pop shows the reader an honest message and, where Buttondown has its own signup page, offers a link to it.</p>
+</section>
+<section id="differs">
+<h2>Why use Polite Pop with Buttondown</h2>
+<p>Buttondown writers usually care deeply about clean, fast pages without tracking bloat. Polite Pop matches that spirit: it loads <code>async</code> in about 19 KB gzipped, sets zero cookies, calls no Polite Pop server, and costs a single <code>localStorage</code> read for visitors it will not ask. It accepts both <code>buttondown.com</code> and older <code>buttondown.email</code> addresses, waits for real reading and a pause, sits quietly in a corner on desktop or across the bottom on phones without stealing focus or blocking scrolling, and leaves on its own when ignored.</p>
+</section>
+<section id="from-substack">
+<h2>Moving from Substack to your own site</h2>
+<p>Many writers leave Substack for Buttondown and a personal blog specifically to get away from heavy platform prompts and full screen splash pages. Polite Pop lets your own site invite subscribers like a thoughtful host: your guest reads undisturbed, sees one small corner card during a quiet pause, and can ignore it without clicking a close button.</p>
+</section>
+<nav class="doc-nav" aria-label="Documentation navigation"><a href="/docs/">All docs</a> <a href="/docs/connect/">Connect your newsletter provider</a></nav>
+      </article>
+    </main>
+    <footer class="site-footer">
+      <p>Polite Pop by @panphora. Free under the MIT license.</p>
+      <nav>
+        <a href="/license/">License</a>
+        <a href="/changelog/">Changelog</a>
+        <a href="/privacy/">Privacy</a>
+        <a href="https://github.com/panphora/polite-pop">GitHub</a>
+      </nav>
+    </footer>
+  </div>
+
+</body>
+</html>

@@ -23,6 +23,8 @@ export function findContent(doc, content = 'auto') {
 
 const onScreen = el => el.getClientRects().length > 0;
 
+export const modalOpen = doc => Boolean(doc.querySelector('dialog[open]') || [...doc.querySelectorAll('[aria-modal="true"]')].some(onScreen));
+
 export function browserEnv(win, { content = 'auto', quietWhile = '' } = {}) {
   const doc = win.document;
   let el = null;
@@ -40,8 +42,7 @@ export function browserEnv(win, { content = 'auto', quietWhile = '' } = {}) {
       return { top: r.top, height: r.height };
     },
     busy: () => Boolean(
-      doc.querySelector('dialog[open]') ||
-      [...doc.querySelectorAll('[aria-modal="true"]')].some(onScreen) ||
+      modalOpen(doc) ||
       doc.fullscreenElement ||
       doc.activeElement?.matches?.(FIELD) ||
       String(win.getSelection?.() || '').length > 0 ||

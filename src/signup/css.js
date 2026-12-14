@@ -42,6 +42,13 @@ export const SIGNUP_CSS = `
 .pp-signup a.credit:hover { text-decoration: underline; }
 .trap { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
 .frame { display: block; width: 100%; border: 0; background: transparent; }
+:host([data-frame="substack"]) { --pp-frame-width: 480px; --pp-frame-close-ink: #757575; --pp-frame-close-radius: 50%; }
+:host([data-frame="beehiiv"]) { --pp-frame-width: 560px; --pp-frame-close-radius: 6px; }
+:host([data-frame]) .notice, :host([data-frame]) dialog { width: min(var(--pp-frame-width, 300px), calc(100vw - 16px)); padding: 0; color: #0B0C13; background: #FEFEFE; }
+:host([data-frame]) .text { display: none; }
+:host([data-frame]) .slot { margin: 0; }
+:host([data-frame]) .frame-link { padding: 6px 12px 8px; font-size: 12px; opacity: 0.7; }
+:host([data-frame]) .close { color: var(--pp-frame-close-ink, inherit); background: #FEFEFE; border-radius: var(--pp-frame-close-radius, 3px); }
 `;
 
 export const SHEET_CSS = `

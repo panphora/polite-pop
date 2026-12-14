@@ -146,6 +146,63 @@ test('a release without the cat falls back to the wave, and nobody uses the core
   assert.equal(field('peek').disabled, true, 'peek needs a character');
 });
 
+test('a shared link opens without its signup unless this browser saved that same signup; embeds keep theirs', async () => {
+  const shared = toConfig({ ...freshModel(), seconds: 40, signup: { provider: 'kit', formId: '1234567' } });
+  const url = `https://politepop.com/configurator/${hashFor(shared)}`;
+  const copyOf = (doc, key) => doc.getElementById('cfg-copy').content.querySelector(`[data-copy="${key}"]`).textContent.trim();
+  const stranger = await open({ url });
+  assert.equal(stranger.app.model().seconds, 40, 'the rest of the link is kept');
+  assert.equal(stranger.app.model().signup, null);
+  assert.equal(stranger.field('paste').value, '');
+  assert.equal(stranger.doc.querySelector('[data-found]').textContent, copyOf(stranger.doc, 'found.linkNoSignup'));
+  assert.doesNotMatch(stranger.doc.querySelector('[data-snippet]').value, /1234567/);
+  stranger.type('paste', KIT);
+  assert.notEqual(stranger.doc.querySelector('[data-found]').textContent, copyOf(stranger.doc, 'found.linkNoSignup'), 'pasting a form replaces the note');
+  const other = await open({ url, storage: { [STORAGE_KEY]: JSON.stringify({ signup: { provider: 'kit', formId: '999' } }) } });
+  assert.equal(other.app.model().signup, null, 'a different signup saved here does not vouch for this one');
+  const own = await open({ url, storage: { [STORAGE_KEY]: JSON.stringify(shared) } });
+  assert.deepEqual(own.app.model().signup, shared.signup, 'reopening your own setup keeps where signups go');
+  assert.equal(own.doc.querySelector('[data-found]').textContent, copyOf(own.doc, 'found.provider').replace('{name}', 'Kit'));
+  const embedded = await open({ url: `https://politepop.com/configurator/?embed=1&origin=https%3A%2F%2Fexample.com${hashFor(shared)}` });
+  assert.deepEqual(embedded.app.model().signup, shared.signup, 'a platform passes its writer\'s own setup in');
+  const later = await open();
+  later.win.location.hash = hashFor(shared);
+  later.win.dispatchEvent(new later.win.HashChangeEvent('hashchange'));
+  assert.equal(later.app.model().signup, null, 'a link pasted into the address bar later is treated the same');
+});
+
+test('below the two-column width the preview is a bottom sheet: a real button opens it, Escape closes it, and it keeps updating while closed', async () => {
+  const { win, doc, previews, type, fromFrame } = await open();
+  const bar = doc.querySelector('[data-sheet]');
+  const sheet = doc.getElementById(bar.getAttribute('aria-controls'));
+  const main = doc.getElementById('configurator');
+  assert.equal(bar.localName, 'button');
+  assert.equal(bar.type, 'button');
+  assert.ok(sheet.classList.contains('cfg-preview'));
+  assert.equal(bar.getAttribute('aria-expanded'), 'false');
+  fromFrame({ type: 'politepop:preview-ready' });
+  type('text', 'Changed while the sheet is shut');
+  await tick(250);
+  assert.equal(previews.at(-1).config.asks[0].show.notice.text, 'Changed while the sheet is shut', 'the closed sheet still gets every change');
+  bar.click();
+  assert.equal(main.hasAttribute('data-sheet-open'), true);
+  assert.equal(bar.getAttribute('aria-expanded'), 'true');
+  assert.equal(doc.activeElement, doc.getElementById('preview-title'), 'focus moves into the sheet');
+  const escape = new win.KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true });
+  doc.querySelector('[data-action="show"]').dispatchEvent(escape);
+  assert.equal(main.hasAttribute('data-sheet-open'), false);
+  assert.equal(bar.getAttribute('aria-expanded'), 'false');
+  assert.equal(doc.activeElement, bar, 'focus goes back to the button');
+  assert.equal(escape.defaultPrevented, true, 'the page knows this Escape was used');
+  bar.click();
+  bar.click();
+  assert.equal(main.hasAttribute('data-sheet-open'), false, 'the same button closes it');
+  const css = read('site/configurator/configurator.css');
+  const phone = css.slice(css.indexOf('@media (max-width: 999px) {'));
+  assert.match(phone, /\.cfg\[data-sheet-open\] \.cfg-preview \{ visibility: visible; transform: none;/);
+  assert.match(phone.slice(phone.indexOf('.cfg-preview {')), /^\.cfg-preview \{[^}]*position: fixed;[^}]*visibility: hidden;/);
+});
+
 test('the page address wins over the saved setup, which wins over an old v1 setup', async () => {
   const hashed = toConfig({ ...freshModel(), seconds: 40 });
   const saved = JSON.stringify(toConfig({ ...freshModel(), seconds: 50 }));

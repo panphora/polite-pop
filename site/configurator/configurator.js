@@ -104,17 +104,24 @@ export function startConfigurator(win, deps = {}) {
   };
   const configOf = next => toConfig(next, { embed: embed !== null });
   let startNote = '';
+  let signupLeftOut = false;
   let model = initialModel();
   let touched = false;
 
   if (embed !== null) doc.documentElement.setAttribute('data-embed', '');
+
+  function fromLink(config) {
+    const { signup, ...rest } = config;
+    signupLeftOut = embed === null && Boolean(signup) && JSON.stringify(signup) !== JSON.stringify(savedConfig(storage)?.signup);
+    return signupLeftOut ? rest : config;
+  }
 
   function initialModel() {
     const fromHash = configFromHash(win.location.hash);
     if (fromHash) {
       const lost = cannotShow(fromHash);
       if (lost.length) startNote = say('import.cannotShow', { list: lost.join(', ') });
-      return safeModel(fromHash);
+      return safeModel(fromLink(fromHash));
     }
     const saved = savedConfig(storage);
     if (saved) return safeModel(saved);
@@ -173,10 +180,12 @@ export function startConfigurator(win, deps = {}) {
   }
 
   function showFound(result) {
-    find('[data-found]').textContent = result.kind === 'empty' ? '' : say(`found.${result.kind}`, { name: result.name || '' });
+    const empty = signupLeftOut ? copy['found.linkNoSignup'] : '';
+    find('[data-found]').textContent = result.kind === 'empty' ? empty : say(`found.${result.kind}`, { name: result.name || '' });
   }
 
   function onPaste() {
+    signupLeftOut = false;
     const result = readPaste(control('paste').value);
     model = { ...readForm(), signup: result.signup };
     if (result.needsName) model.nameField = true;
@@ -379,6 +388,19 @@ export function startConfigurator(win, deps = {}) {
     out.textContent = [copy['import.done'], left && say('import.dropped', { list: left })].filter(Boolean).join(' ');
   }
 
+  const sheet = find('[data-sheet]');
+  function setSheet(open) {
+    root.toggleAttribute('data-sheet-open', open);
+    sheet.setAttribute('aria-expanded', String(open));
+    if (open) find('#preview-title').focus();
+  }
+  root.addEventListener('keydown', event => {
+    if (event.key !== 'Escape' || !root.hasAttribute('data-sheet-open')) return;
+    event.preventDefault();
+    setSheet(false);
+    sheet.focus();
+  });
+
   form.addEventListener('submit', event => event.preventDefault());
   form.addEventListener('input', event => {
     const field = event.target.dataset?.field;
@@ -399,7 +421,8 @@ export function startConfigurator(win, deps = {}) {
     const button = event.target.closest('button');
     if (!button) return;
     const action = button.dataset.action;
-    if (action === 'test-signup') testSignup();
+    if (button === sheet) setSheet(!root.hasAttribute('data-sheet-open'));
+    else if (action === 'test-signup') testSignup();
     else if (action === 'import') importV1();
     else if (action === 'copy' || action === 'copy-latest') copySnippet(action === 'copy-latest');
     else if (action === 'download') download();
@@ -407,6 +430,7 @@ export function startConfigurator(win, deps = {}) {
     else if (action === 'again') postPreview({ action: 'again' });
     else if (action === 'reset' && confirm(copy['reset.confirm'])) {
       touched = true;
+      signupLeftOut = false;
       settle(blankModel());
       fill();
       update();
@@ -445,7 +469,7 @@ export function startConfigurator(win, deps = {}) {
   win.addEventListener('hashchange', () => {
     const config = configFromHash(win.location.hash);
     if (!config) return;
-    settle(safeModel(config));
+    settle(safeModel(fromLink(config)));
     fill();
     update();
   });

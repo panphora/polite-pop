@@ -295,9 +295,13 @@
           </section>
         </form>
 
-        <aside class="cfg-preview" aria-labelledby="preview-title">
+        <button type="button" class="sheet-bar" data-sheet aria-expanded="false" aria-controls="cfg-preview">
+          <span class="sheet-handle" aria-hidden="true"></span>
+          <span>Preview</span>
+        </button>
+        <aside class="cfg-preview" id="cfg-preview" aria-labelledby="preview-title">
           <div class="preview-head">
-            <h2 id="preview-title">Preview</h2>
+            <h2 id="preview-title" tabindex="-1">Preview</h2>
             <div class="views" role="group" aria-label="Preview size">
               <button type="button" data-view="computer" aria-pressed="true">Computer</button>
               <button type="button" data-view="phone" aria-pressed="false">Phone</button>
@@ -351,12 +355,15 @@
   </div>
   <template id="cfg-copy">
     <p data-copy="found.provider">Found your {name} form, and signups go straight to it.</p>
+    <p data-copy="found.kitScript">Kit's JavaScript embed hides the form's address, so Polite Pop cannot use it. Copy from the "HTML" tab in the same Kit embed dialog instead.</p>
+    <p data-copy="found.mailerliteScript">MailerLite's JavaScript snippet hides the form's address, so Polite Pop cannot use it. Copy from the "HTML code" tab on the same MailerLite embed page instead.</p>
     <p data-copy="found.frame">Found {name}. Its form opens in its own small window, so a test signup is not offered here.</p>
     <p data-copy="found.endpoint">Found a signup address, and Polite Pop will send each email straight to it.</p>
     <p data-copy="found.form">Found a signup form, and Polite Pop will send to its address with the same fields.</p>
     <p data-copy="found.secret">This looks like a secret API key, which must never sit on a public web page. Paste your public signup form or its address instead.</p>
     <p data-copy="found.captcha">This form uses a captcha, which only works on your provider's page. Use a form without one, or link to your signup page in step 5.</p>
     <p data-copy="found.fields">This form requires more than an email and a name. Make the extra fields optional at your provider, or link to the form in step 5.</p>
+    <p data-copy="found.linkNoSignup">This setup link left out where signups go, for safety. Paste your signup form or address above.</p>
     <p data-copy="found.unknown">Polite Pop could not find a signup form or address here. The provider guides show what to paste for each service.</p>
     <p data-copy="consent.default">Yes, send me new posts by email.</p>
     <p data-copy="who.wave">Wave</p>

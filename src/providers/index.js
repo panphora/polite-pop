@@ -17,6 +17,11 @@ const sameOrigin = (address, win) => {
   }
 };
 
+const beehiivLoader = text => {
+  const form = /src\s*=\s*["']https:\/\/subscribe-forms\.beehiiv\.com\/v\d+\/loader\.js["']/i.test(text) && /data-beehiiv-form\s*=\s*["']([0-9a-f-]{36})["']/i.exec(text);
+  return form ? [form[0], 'subscribe-forms.beehiiv.com', form[1]] : null;
+};
+
 const personFields = p => [['email', p.email], ['name', p.name], ['consent', p.consent ? 'yes' : undefined], ['page', p.pageUrl]];
 
 export const PROVIDERS = [
@@ -54,13 +59,19 @@ export const PROVIDERS = [
     id: 'beehiiv',
     name: 'beehiiv',
     transport: 'frame',
-    match: u => /^https:\/\/((?:embeds|subscribe-forms)\.beehiiv\.com)\/([0-9a-f-]{36})/i.exec(u),
+    match: (u, text = '') => /^https:\/\/((?:embeds|subscribe-forms)\.beehiiv\.com)\/([0-9a-f-]{36})/i.exec(u) || beehiivLoader(text),
     config: m => ({ host: m[1].toLowerCase(), embedId: m[2] }),
     build: c => {
       if (!/^(?:embeds|subscribe-forms)\.beehiiv\.com$/i.test(String(c.host)) || !/^[0-9a-f-]{36}$/i.test(String(c.embedId))) throw new Error('not a beehiiv address');
       return c.host === 'embeds.beehiiv.com'
         ? { frame: `https://embeds.beehiiv.com/${c.embedId}?slim=true`, height: 52 }
-        : { frame: `https://${c.host}/${c.embedId}`, height: 240 };
+        : { frame: `https://${c.host}/${c.embedId}`, height: 291 };
+    },
+    frameMessage({ type, payload } = {}) {
+      const height = Math.round(Number.parseFloat(payload?.height));
+      if (type === 'beehiiv:child-loaded') return { reply: { type: 'beehiiv:parent-loaded', payload: { handlesRedirect: true } } };
+      if (/^beehiiv:(?:styles|challenge)$/.test(type)) return height >= 40 && height <= 900 ? { height } : null;
+      return /^beehiiv:(?:submitted|success-toast|redirect)$/.test(type) ? { done: true } : null;
     },
     hosted: c => `https://${c.host}/${c.embedId}`,
   },
@@ -91,7 +102,7 @@ export const PROVIDERS = [
       return { url: `https://${c.host}/subscribe/post-json`, form, callbackParam: 'c', fallback: { url: `https://${c.host}/subscribe/post`, form } };
     },
     read({ data }) {
-      if (data?.result === 'success') return { ok: true };
+      if (data?.result === 'success') return { ok: true, confirmed: /^thank you for subscribing/i.test(data.msg) ? 'done' : /confirm/i.test(data.msg) ? 'pending' : undefined };
       if (/already subscribed/i.test(data?.msg)) return { ok: true, already: true };
       return { ok: false, message: plain(data?.msg) || undefined };
     },
@@ -102,7 +113,9 @@ export const PROVIDERS = [
     name: 'Ghost',
     transport: 'json',
     confirms: true,
-    match: (u, text = '') => (/portal(?:@[^/]*)?\/umd\/portal\.min\.js/.test(text) && /data-ghost\s*=\s*["'](https:\/\/[^"']+)["']/.exec(text)) || /^(https:\/\/[^/]+)\/members\/api\//.exec(u),
+    match: (u, text = '') => (/(portal|signup-form)(?:@[^/]*)?\/umd\/\1\.min\.js/.test(text) && /data-(?:ghost|site)\s*=\s*["'](https:\/\/[^"']+)["']/.exec(text))
+      || /^(https:\/\/[^/]+)\/members\/api\//.exec(u)
+      || (!/<\w/.test(text) && /^(https:\/\/[a-z0-9-]+\.ghost\.io)(?:[/?#]|$)/i.exec(u)),
     config: m => ({ site: m[1].replace(/\/+$/, '') }),
     handOff(c, win) {
       if (!sameOrigin(c.site, win)) return false;
@@ -114,17 +127,18 @@ export const PROVIDERS = [
       url: `${c.site}/members/api/send-magic-link/`,
       json: { email: p.email, emailType: 'signup', name: p.name || undefined },
     }),
-    read: ({ ok }) => ({ ok }),
+    read: ({ ok }) => ({ ok, confirmed: 'pending' }),
     hosted: c => `${c.site}/#/portal/signup`,
   },
   {
     id: 'buttondown',
     name: 'Buttondown',
-    transport: 'opaque',
+    transport: 'json',
     confirms: true,
     match: u => /^https:\/\/buttondown\.(?:com|email)\/(?:api\/emails\/embed-subscribe\/)?([a-z0-9_.-]+)\/?$/i.exec(u),
     config: m => ({ username: m[1] }),
     build: (c, p) => ({ url: `https://buttondown.com/api/emails/embed-subscribe/${c.username}`, form: [['email', p.email], ['embed', '1']] }),
+    read: ({ ok }) => ({ ok }),
     hosted: c => `https://buttondown.com/${c.username}`,
   },
   {
@@ -183,7 +197,11 @@ export const PROVIDERS = [
       if (!/^eo(?:campaign|mail)\d*\.com$/i.test(String(c.host)) || !/^[0-9a-f-]{36}$/i.test(String(c.formId))) throw new Error('not an EmailOctopus address');
       return { url: `https://${c.host}/form/${c.formId}`, form: [['field_0', p.email], ['field_1', p.name]] };
     },
-    read: readOk,
+    read(answer) {
+      const read = readOk(answer);
+      const status = answer.data?.contact?.status;
+      return read.ok ? { ...read, confirmed: status === 'SUBSCRIBED' ? 'done' : status === 'PENDING' ? 'pending' : undefined } : read;
+    },
   },
   {
     id: 'sendfox',

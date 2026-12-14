@@ -92,7 +92,7 @@
 <tr><td><code>quietWhile</code></td><td><code>&quot;&quot;</code></td><td>selector</td><td>Every ask waits while an element that matches is on screen, such as a cookie banner.</td></tr>
 <tr><td><code>pages</code></td><td><code>{&quot;include&quot;:[&quot;/**&quot;],&quot;exclude&quot;:[]}</code></td><td>{ include, exclude }</td><td>Path patterns for the pages it runs on. <code>*</code> matches inside one folder, <code>**</code> across folders. A trailing slash never matters.</td></tr>
 <tr><td><code>phone</code></td><td><code>{&quot;below&quot;:640,&quot;enabled&quot;:true}</code></td><td>{ below, enabled }</td><td>Screens narrower than <code>below</code> pixels count as phones. <code>enabled: false</code> turns Polite Pop off on phones.</td></tr>
-<tr><td><code>frequency</code></td><td><code>{&quot;afterShown&quot;:3,&quot;afterDismissed&quot;:14,&quot;afterOpened&quot;:60,&quot;afterSignup&quot;:&quot;never&quot;,&quot;perPage&quot;:1,&quot;key&quot;:&quot;politepop&quot;,&quot;subscriberParams&quot;:[&quot;ck_subscriber_id&quot;,&quot;mc_eid&quot;,&quot;utm_medium=email&quot;,&quot;utm_medium=newsletter&quot;]}</code></td><td>object | false</td><td>How long it stays away after each outcome (below). <code>false</code> remembers nothing, for demos.</td></tr>
+<tr><td><code>frequency</code></td><td><code>{&quot;afterShown&quot;:3,&quot;afterDismissed&quot;:14,&quot;afterOpened&quot;:60,&quot;afterSignup&quot;:&quot;never&quot;,&quot;perPage&quot;:1,&quot;key&quot;:&quot;politepop&quot;,&quot;subscriberParams&quot;:[&quot;ck_subscriber_id&quot;,&quot;mc_eid&quot;]}</code></td><td>object | false</td><td>How long it stays away after each outcome (below). <code>false</code> remembers nothing, for demos.</td></tr>
 <tr><td><code>signup</code></td><td><code>null</code></td><td>string | object</td><td>Your newsletter: a pasted form address or embed code, or <code>{ provider, ...ids }</code> (below).</td></tr>
 <tr><td><code>credit</code></td><td><code>true</code></td><td>boolean</td><td>A small Polite Pop link in the signup step, never on the first notice. <code>false</code> hides it.</td></tr>
 <tr><td><code>debug</code></td><td><code>false</code></td><td>boolean</td><td>Logs why it is not asking. <code>?politepop=debug</code> in the page address does the same.</td></tr>
@@ -113,7 +113,7 @@
 <tr><td><code>afterSignup</code></td><td><code>&quot;never&quot;</code></td><td>days | 'never'</td><td>Wait after a signup.</td></tr>
 <tr><td><code>perPage</code></td><td><code>1</code></td><td>number</td><td>Asks one page view may show.</td></tr>
 <tr><td><code>key</code></td><td><code>&quot;politepop&quot;</code></td><td>string</td><td>The <code>localStorage</code> key. Platforms whose writers share one site set one key per writer.</td></tr>
-<tr><td><code>subscriberParams</code></td><td><code>[&quot;ck_subscriber_id&quot;,&quot;mc_eid&quot;,&quot;utm_medium=email&quot;,&quot;utm_medium=newsletter&quot;]</code></td><td>array</td><td>Marks in the page address that mean the reader came from your newsletter, so they count as subscribed. <code>name</code> matches the parameter, <code>name=value</code> its value.</td></tr>
+<tr><td><code>subscriberParams</code></td><td><code>[&quot;ck_subscriber_id&quot;,&quot;mc_eid&quot;]</code></td><td>array</td><td>Marks in the page address that mean the reader came from your newsletter, so they count as subscribed. <code>name</code> matches the parameter, <code>name=value</code> its value.</td></tr>
 </tbody>
 </table></div>
 </section>

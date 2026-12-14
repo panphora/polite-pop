@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { PROVIDERS } from '../src/providers/index.js';
+import { readFileSync } from 'node:fs';
 import { send } from '../src/signup/send.js';
 
 const person = { email: 'reader@example.com', name: 'Ada', pageUrl: 'https://blog.example/post', pageTitle: 'Post' };
@@ -28,10 +29,10 @@ function fakeWin({ fetch, jsonp } = {}) {
 }
 const callbackOf = script => /[?&](?:c|callback)=(__politepop_cb_\w+)/.exec(script.src)[1];
 
-test('Kit: a readable yes is a success that waits for the confirmation email', async () => {
+test('Kit: a readable yes is a success; its answer does not say whether a confirmation email follows, so confirmed is unknown', async () => {
   const win = fakeWin({ fetch: async () => answer({ status: 'success' }) });
   const r = await send({ win, adapter: adapter('kit'), config: { formId: '42' }, person });
-  assert.deepEqual([r.ok, r.confirmed, r.transport], [true, 'pending', 'json']);
+  assert.deepEqual([r.ok, r.confirmed, r.transport], [true, 'unknown', 'json']);
   assert.equal(win.calls[0].url, 'https://app.kit.com/forms/42/subscriptions');
   assert.equal(win.calls[0].mode, 'cors');
   assert.equal(win.calls[0].headers['Content-Type'], 'application/json');
@@ -80,7 +81,7 @@ test('a request that hangs is cut off at the timeout and then falls back', async
 
 test('Mailchimp JSONP: a unique callback per send, a success, and the global removed afterwards', async () => {
   const names = [];
-  const win = fakeWin({ jsonp: (script, w) => { const name = callbackOf(script); names.push(name); w[name]({ result: 'success', msg: 'Almost finished' }); } });
+  const win = fakeWin({ jsonp: (script, w) => { const name = callbackOf(script); names.push(name); w[name]({ result: 'success', msg: 'Almost finished... We need to confirm your email address. To complete the subscription process, please click the link in the email we just sent you.' }); } });
   const config = { host: 'ada.us8.list-manage.com', u: 'U', id: 'I' };
   const a = await send({ win, adapter: adapter('mailchimp'), config, person });
   const b = await send({ win, adapter: adapter('mailchimp'), config, person });
@@ -151,4 +152,45 @@ test('an adapter whose reader throws is an error, not a retry', async () => {
   const r = await send({ win, adapter: broken, config: { formId: 'f' }, person });
   assert.equal(r.ok, false);
   assert.equal(win.calls.length, 1);
+});
+
+const recorded = JSON.parse(readFileSync(new URL('./fixtures/providers/answers.json', import.meta.url), 'utf8'));
+const replay = ({ status, allowOrigin, body }) => async () => new Response(typeof body === 'string' ? body : JSON.stringify(body), { status, headers: allowOrigin ? { 'access-control-allow-origin': allowOrigin } : {} });
+
+test('confirmed comes from the real answer: Mailchimp and EmailOctopus single opt-in lists say done, answers that do not say stay unknown', async () => {
+  const mailchimp = fakeWin({ jsonp: (s, w) => w[callbackOf(s)](recorded.mailchimp.body) });
+  const mc = await send({ win: mailchimp, adapter: adapter('mailchimp'), config: { host: 'hyperclay.us3.list-manage.com', u: '5beafc3f3ca6f25a6e792cf1e', id: 'e28a9fcaa7' }, person });
+  assert.deepEqual([mc.ok, mc.confirmed], [true, 'done']);
+  const eo = await send({ win: fakeWin({ fetch: replay(recorded.emailoctopus) }), adapter: adapter('emailoctopus'), config: { host: 'eomail5.com', formId: 'c3ff2782-f7cf-11f1-8645-19cf3505ecaa' }, person });
+  assert.deepEqual([eo.ok, eo.confirmed], [true, 'done']);
+  const pendingBody = { ...recorded.emailoctopus.body, contact: { ...recorded.emailoctopus.body.contact, status: 'PENDING' } };
+  const eoPending = await send({ win: fakeWin({ fetch: replay({ ...recorded.emailoctopus, body: pendingBody }) }), adapter: adapter('emailoctopus'), config: { host: 'eomail5.com', formId: 'c3ff2782-f7cf-11f1-8645-19cf3505ecaa' }, person });
+  assert.equal(eoPending.confirmed, 'pending');
+  const ml = await send({ win: fakeWin({ fetch: replay(recorded.mailerlite) }), adapter: adapter('mailerlite'), config: { account: '2868005', formId: '206842606671365883' }, person });
+  assert.deepEqual([ml.ok, ml.confirmed], [true, 'unknown']);
+  const kit = await send({ win: fakeWin({ fetch: replay(recorded.kit) }), adapter: adapter('kit'), config: { formId: '10331763' }, person });
+  assert.deepEqual([kit.ok, kit.confirmed], [true, 'unknown']);
+});
+
+test('Ghost always sends a magic link, so its yes is pending', async () => {
+  const win = fakeWin({ fetch: async (url, init, n) => (n === 1 ? answer('tok') : new Response('{}', { status: 201 })) });
+  const r = await send({ win, adapter: adapter('ghost'), config: { site: 'https://inspo.ghost.io' }, person });
+  assert.deepEqual([r.ok, r.confirmed], [true, 'pending']);
+});
+
+test('Buttondown: its recorded answer is readable (200 with Access-Control-Allow-Origin *), so a 200 is a sent signup and an error page is an error', async () => {
+  const ok = fakeWin({ fetch: replay(recorded.buttondown) });
+  const r = await send({ win: ok, adapter: adapter('buttondown'), config: { username: 'panphora' }, person });
+  assert.deepEqual([r.ok, r.transport, r.confirmed], [true, 'json', 'unknown']);
+  assert.equal(ok.calls[0].mode, 'cors');
+  assert.equal(ok.calls[0].headers['Content-Type'], 'application/x-www-form-urlencoded');
+  const missing = await send({ win: fakeWin({ fetch: async () => new Response('<!doctype html>Not found', { status: 404 }) }), adapter: adapter('buttondown'), config: { username: 'no-such-user' }, person });
+  assert.deepEqual([missing.ok, missing.hosted], [false, 'https://buttondown.com/no-such-user']);
+});
+
+test('Buttondown: when the readable post is blocked, the blind post still goes out once', async () => {
+  const win = fakeWin({ fetch: async (url, init, n) => (n === 1 ? Promise.reject(new TypeError('blocked')) : new Response(null)) });
+  const r = await send({ win, adapter: adapter('buttondown'), config: { username: 'panphora' }, person });
+  assert.deepEqual([r.ok, r.transport, r.confirmed], [true, 'opaque', 'unknown']);
+  assert.deepEqual(win.calls.map(c => c.mode), ['cors', 'no-cors']);
 });
