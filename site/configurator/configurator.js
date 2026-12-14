@@ -452,7 +452,7 @@ export function startConfigurator(win, deps = {}) {
 
   fill();
   find('[data-import-result]').textContent = startNote;
-  update();
+  if (startNote) find('[data-import-result]').closest('details').open = true;  update();
   renderMeter();
 
   const ready = loadCatalog({ getJson, load }).then(catalog => {

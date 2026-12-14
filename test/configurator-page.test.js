@@ -159,6 +159,7 @@ test('the page address wins over the saved setup, which wins over an old v1 setu
   const look = await open({ storage: { [V1_SAVED_KEY]: JSON.stringify({ popTextColor: 'purple' }) } });
   const copyOf = (doc, key) => doc.getElementById('cfg-copy').content.querySelector(`[data-copy="${key}"]`).textContent.trim();
   assert.equal(look.doc.querySelector('[data-import-result]').textContent, `${copyOf(look.doc, 'import.saved')} ${copyOf(look.doc, 'import.dropped').replace('{list}', copyOf(look.doc, 'import.group.look'))}`, 'a saved v1 setup says that some of its options were left out');
+  assert.equal(look.doc.querySelector('[data-import-result]').closest('details').open, true, 'the start-up note is in view, not inside a closed box');
 });
 
 test('embedded in a platform, the page posts each change to that one origin and keeps nothing in storage', async () => {
