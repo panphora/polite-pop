@@ -3,7 +3,7 @@ const ATTRS = { A: ['href', 'title'], IMG: ['src', 'alt', 'width', 'height'] };
 const URL_ATTRS = new Set(['href', 'src']);
 const SCHEME = /^([a-z][a-z0-9+.-]*):/i;
 const SAFE_SCHEMES = new Set(['http', 'https', 'mailto']);
-const safeUrl = value => {
+export const safeUrl = value => {
   const scheme = SCHEME.exec(value.replace(/[\u0000-\u0020]/g, ''));
   return !scheme || SAFE_SCHEMES.has(scheme[1].toLowerCase());
 };

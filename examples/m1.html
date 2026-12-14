@@ -49,7 +49,7 @@
       dialog: { element: '#dlg' },
       callback: { callback: () => { document.getElementById('meter').textContent = 'callback ran'; } },
     }[kind];
-    document.getElementById('reset').onclick = e => { e.preventDefault(); localStorage.removeItem('politepop'); location.reload(); };
+    document.getElementById('reset').onclick = e => { e.preventDefault(); PolitePop.reset(); location.reload(); };
     PolitePop.on('progress', d => {
       const a = d.attention;
       document.getElementById('meter').textContent = d.parts.map(p => p.id + ' ' + Math.round(p.value) + '/' + p.required).join(' · ') + (a.paused ? ' · paused' : '') + (a.present ? '' : ' · away') + (d.polite ? ' · polite now' : '');

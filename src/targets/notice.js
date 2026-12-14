@@ -177,7 +177,7 @@ export function notice(options = {}, ctx) {
       host.remove();
     },
     react(kind) {
-      return character?.react?.(kind);
+      return settle(win, character?.react?.(kind), 1500);
     },
     slot: () => slot,
     isResting: () => resting,

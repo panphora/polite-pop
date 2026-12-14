@@ -47,9 +47,13 @@ export function reached(options = {}, ctx) {
   const IO = ctx.win.IntersectionObserver;
   const observer = el && IO
     ? new IO(entries => {
-      inView = entries.some(entry => entry.isIntersecting && entry.intersectionRatio >= want.visible);
+      inView = entries.some(entry => {
+        if (!entry.isIntersecting) return false;
+        const fit = Math.min(entry.boundingClientRect.height, entry.rootBounds?.height ?? Infinity);
+        return fit === 0 || entry.intersectionRect.height / fit >= want.visible;
+      });
       seen ||= inView;
-    }, { threshold: [want.visible] })
+    }, { threshold: [0, 0.05, 0.1, 0.15, 0.2, 0.25, 0.3, 0.4, 0.5, 0.75, 1] })
     : null;
   observer?.observe(el);
   return {

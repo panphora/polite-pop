@@ -32,6 +32,7 @@ test('show() skips the trigger, events reach PolitePop.on and document listeners
   await PolitePop.hide();
   assert.equal(win.document.querySelector('polite-pop'), null);
   PolitePop.reset();
+  assert.equal(win.localStorage.getItem('politepop'), null, 'reset forgets the visitor');
   assert.equal(await PolitePop.show(), true);
   PolitePop.destroy();
   await tick(10);
@@ -64,5 +65,33 @@ test('blocked storage does not break start', async () => {
   const PolitePop = createPolitePop(win);
   PolitePop({});
   assert.equal(await PolitePop.show(), true);
+  PolitePop.destroy();
+});
+
+test('a mistyped selector is an error event, not errors on the host page', async () => {
+  const win = makeWindow();
+  await ready(win);
+  const PolitePop = createPolitePop(win);
+  const errors = [];
+  const uncaught = [];
+  PolitePop.on('error', d => errors.push(d.where));
+  win.addEventListener('error', e => uncaught.push(e.message));
+  PolitePop({ quietWhile: '#cookie-banner,' });
+  await tick(600);
+  assert.deepEqual(errors, ['quietWhile']);
+  assert.deepEqual(uncaught, []);
+  PolitePop.destroy();
+});
+
+test('a javascript: link is refused as an error and never rendered', async () => {
+  const win = makeWindow();
+  await ready(win);
+  const PolitePop = createPolitePop(win);
+  const errors = [];
+  PolitePop.on('error', d => errors.push(d.message));
+  PolitePop({ open: { link: { url: 'javascript:alert(1)', newTab: false } } });
+  assert.equal(await PolitePop.show(), false);
+  assert.equal(win.document.querySelector('polite-pop'), null);
+  assert.match(errors[0], /link needs/);
   PolitePop.destroy();
 });

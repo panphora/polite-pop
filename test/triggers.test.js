@@ -45,7 +45,7 @@ test('reached needs the element in view, and with seconds, engaged time while in
   win.IntersectionObserver = class { constructor(fn) { callback = fn; } observe() {} disconnect() {} };
   const t = triggers.reached({ selector: '#end', seconds: 3 }, ctxFor(win));
   assert.equal(t.evaluate(reader({ engagedSeconds: 10 })).earned, false);
-  callback([{ isIntersecting: true, intersectionRatio: 0.8 }]);
+  callback([{ isIntersecting: true, intersectionRatio: 0.8, boundingClientRect: { height: 0 }, intersectionRect: { height: 0 }, rootBounds: { height: 800 } }]);
   t.evaluate(reader({ engagedSeconds: 10 }));
   assert.equal(t.evaluate(reader({ engagedSeconds: 12 })).earned, false);
   assert.equal(t.evaluate(reader({ engagedSeconds: 13.5 })).polite, true);

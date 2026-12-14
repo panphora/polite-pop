@@ -3,6 +3,7 @@ import { gzipSync } from 'node:zlib';
 import { createHash } from 'node:crypto';
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
+import { pathToFileURL } from 'node:url';
 
 export const BUDGET_GZIP = 12 * 1024;
 
@@ -26,7 +27,7 @@ export async function buildLibrary(outdir = 'dist/v2') {
   return { outdir, gzip, budget: BUDGET_GZIP, integrity };
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (import.meta.url === pathToFileURL(process.argv[1]).href) {
   const result = await buildLibrary(process.argv[2]);
   console.log(`built ${result.outdir}: polite-pop.min.js ${result.gzip} bytes gzipped (budget ${result.budget})`);
   if (result.gzip > result.budget) {

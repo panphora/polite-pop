@@ -86,7 +86,10 @@ export function createRunner({ config, registry, frequency, events, ctx, onShown
       fail(`action ${name}`, error);
       outcome = 'cancelled';
     }
-    if (outcome === 'signedUp') await run.target.react?.('success');
+    if (outcome === 'signedUp') {
+      frequency.record('signedUp');
+      await run.target.react?.('success');
+    }
     await finish(run, RECORD[outcome] || null, outcome === 'cancelled' ? 'cancelled' : 'done');
   }
 

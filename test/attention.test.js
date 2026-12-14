@@ -51,10 +51,12 @@ test('a hidden tab earns nothing, and coming back does not bank the gap', () => 
   engine.input('scroll');
   run(engine, p, 2);
   p.visible = false;
-  run(engine, p, 600);
+  engine.tick();
+  p.t += 600000;
   p.visible = true;
-  const s = run(engine, p, 1);
-  assert.ok(s.engagedSeconds <= 3.01, `engaged ${s.engagedSeconds}`);
+  engine.input('move');
+  engine.tick();
+  assert.ok(engine.state().engagedSeconds <= 2.01, `engaged ${engine.state().engagedSeconds}`);
 });
 
 test('one scroll then walking away stops the clock after idleAfter, and is never "paused"', () => {

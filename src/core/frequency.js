@@ -24,6 +24,7 @@ export function fromNewsletter(search, params) {
 
 export function createFrequency({ storage = null, now = Date.now, rules = {}, search = '' } = {}) {
   const r = { ...FREQUENCY, ...rules };
+  const legacy = r.key === FREQUENCY.key;
   let memory = {};
   let shownThisPage = 0;
 
@@ -31,7 +32,7 @@ export function createFrequency({ storage = null, now = Date.now, rules = {}, se
     let saved = {};
     try {
       saved = JSON.parse(storage?.getItem(r.key) || 'null') || {};
-      const v1 = Number(storage?.getItem(V1_KEY)) || 0;
+      const v1 = legacy ? Number(storage?.getItem(V1_KEY)) || 0 : 0;
       if (v1 > (saved.shown || 0)) saved.shown = v1;
       const t = now();
       const future = EVENTS.filter(event => saved[event] > t);
@@ -47,7 +48,7 @@ export function createFrequency({ storage = null, now = Date.now, rules = {}, se
     memory = { ...memory, ...patch };
     try {
       storage?.setItem(r.key, JSON.stringify({ ...read(), ...patch }));
-      if (patch.shown) storage?.setItem(V1_KEY, String(patch.shown));
+      if (patch.shown && legacy) storage?.setItem(V1_KEY, String(patch.shown));
     } catch {}
   };
 
@@ -81,7 +82,7 @@ export function createFrequency({ storage = null, now = Date.now, rules = {}, se
       shownThisPage = 0;
       try {
         storage?.removeItem(r.key);
-        storage?.removeItem(V1_KEY);
+        if (legacy) storage?.removeItem(V1_KEY);
       } catch {}
     },
   };

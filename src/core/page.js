@@ -7,7 +7,7 @@ export function globToRegExp(glob) {
     .split('**')
     .map(part => part.split('*').map(escape).join('[^/]*'))
     .join('.*');
-  return new RegExp(`^${body}$`);
+  return new RegExp(`^${body.replace(/\/\.\*$/, '(?:/.*)?')}$`);
 }
 
 export function pageAllowed(path, { include, exclude }) {

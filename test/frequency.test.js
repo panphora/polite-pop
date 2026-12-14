@@ -74,3 +74,9 @@ test('a stored time in the future is treated as now, so a jumped clock cannot bl
   c.days(14.1);
   assert.equal(createFrequency({ storage, now: c.now }).check().ok, true);
 });
+
+test('writers with their own key on one site do not share the v1 key', () => {
+  const storage = memoryStorage();
+  createFrequency({ storage, rules: { key: 'writer-a' } }).record('shown');
+  assert.equal(createFrequency({ storage, rules: { key: 'writer-b' } }).check().ok, true);
+});

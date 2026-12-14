@@ -38,6 +38,14 @@ test('page rules match paths with and without a trailing slash', () => {
   assert.equal(pageAllowed('/', { include: ['/**'], exclude: [] }), true);
 });
 
+test('a trailing slash never matters, so /checkout/** excludes the page itself', () => {
+  const rules = { include: ['/**'], exclude: ['/checkout/**'] };
+  assert.equal(pageAllowed('/checkout/', rules), false);
+  assert.equal(pageAllowed('/checkout', rules), false);
+  assert.equal(pageAllowed('/checkout/pay', rules), false);
+  assert.equal(pageAllowed('/checkouts', rules), true);
+});
+
 test('notice html keeps simple formatting and drops script, handlers and javascript links', () => {
   const win = makeWindow();
   const box = win.document.createElement('div');

@@ -3,7 +3,7 @@ import { browserEnv, listen } from './core/sensors.js';
 import { createFrequency } from './core/frequency.js';
 import { createEvents } from './core/events.js';
 import { createRegistry } from './core/registry.js';
-import { normalize } from './core/config.js';
+import { normalize, DEFAULTS } from './core/config.js';
 import { pageAllowed, isPhone } from './core/page.js';
 import { readColors } from './core/colors.js';
 import { createRunner } from './core/runner.js';
@@ -21,6 +21,16 @@ function safeStorage(win) {
     return win.localStorage;
   } catch {
     return null;
+  }
+}
+
+function validSelector(doc, value) {
+  if (typeof value !== 'string' || ['', 'auto', 'page'].includes(value)) return true;
+  try {
+    doc.querySelector(value);
+    return true;
+  } catch {
+    return false;
   }
 }
 
@@ -48,6 +58,12 @@ function start(win, config, { registry, events }) {
   };
   if (!config.phone.enabled && isPhone(win, config.phone)) return quiet('phones are turned off');
   if (!pageAllowed(win.location.pathname, config.pages)) return quiet('this page is not included');
+
+  for (const key of ['content', 'quietWhile']) {
+    if (validSelector(doc, config[key])) continue;
+    events.emit('error', { where: key, message: `"${config[key]}" is not a valid CSS selector` });
+    config = { ...config, [key]: DEFAULTS[key] };
+  }
 
   const env = browserEnv(win, config);
   const character = config.character === false ? null : registry.get('character', config.character) || null;

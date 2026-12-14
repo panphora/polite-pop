@@ -123,3 +123,13 @@ test('an unknown action is an error event, not a thrown error on the host page',
   assert.deepEqual(s.log, []);
   assert.ok(s.seen.some(([n, d]) => n === 'error' && /no action named "nope"/.test(d.message)));
 });
+
+test('a signup is stored before the character celebrates', async () => {
+  const s = setup({ open: 'thing' }, { outcome: 'signedUp' });
+  s.runner.tick(reader());
+  await tick();
+  s.hold.target.react = () => new Promise(() => {});
+  s.hold.target.click();
+  await tick(20);
+  assert.ok(JSON.parse(s.storage.getItem('politepop')).signedUp);
+});

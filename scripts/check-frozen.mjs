@@ -1,4 +1,5 @@
 import { execFileSync } from 'node:child_process';
+import { pathToFileURL } from 'node:url';
 import { existsSync } from 'node:fs';
 
 export const FROZEN = [
@@ -29,7 +30,7 @@ export function changedFrozenFiles(ref = 'main') {
   return { total: files.length, changed, missing };
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (import.meta.url === pathToFileURL(process.argv[1]).href) {
   const ref = process.argv[2] || 'main';
   const { total, changed, missing } = changedFrozenFiles(ref);
   if (total === 0) {

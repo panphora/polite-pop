@@ -20,12 +20,28 @@ export const contrast = (a, b) => {
 const hex = rgb => `#${rgb.map(v => Math.round(v).toString(16).padStart(2, '0')).join('').toUpperCase()}`;
 const mix = (a, b, amount) => a.map((v, i) => v + (b[i] - v) * amount);
 
+function toRgb(win, value) {
+  const direct = parseColor(value);
+  if (direct || !/^(oklch|oklab|lab|lch|color|hwb)\(/.test(String(value))) return direct;
+  try {
+    const canvas = win.document.createElement('canvas');
+    canvas.width = canvas.height = 1;
+    const c = canvas.getContext('2d');
+    c.fillStyle = value;
+    c.fillRect(0, 0, 1, 1);
+    const [r, g, b, a] = c.getImageData(0, 0, 1, 1).data;
+    return a === 0 ? null : [r, g, b];
+  } catch {
+    return null;
+  }
+}
+
 export function readColors(win, given = 'auto') {
   const doc = win.document;
   const style = el => (el ? win.getComputedStyle(el) : null);
-  const paper = parseColor(style(doc.body)?.backgroundColor) || parseColor(style(doc.documentElement)?.backgroundColor) || OFF_WHITE;
+  const paper = toRgb(win, style(doc.body)?.backgroundColor) || toRgb(win, style(doc.documentElement)?.backgroundColor) || OFF_WHITE;
   const scheme = luminance(paper) < 0.18 ? 'dark' : 'light';
-  const text = parseColor(style(doc.body)?.color);
+  const text = toRgb(win, style(doc.body)?.color);
   const ink = text && contrast(text, paper) >= 4.5 ? text : scheme === 'dark' ? OFF_WHITE : OFF_BLACK;
   const auto = {
     ink: hex(ink),
