@@ -110,11 +110,38 @@ export function readWhen(when) {
   return out;
 }
 
-export function writeWhen({ seconds, read, leaving, reached }) {
-  const reading = {};
-  if (seconds !== READING.seconds) reading.seconds = seconds;
-  if (read !== READING.read) reading.read = read;
-  const base = reached ? { all: [{ reading }, { reached }] } : Object.keys(reading).length ? { reading } : 'reading';
+function whenShape(when) {
+  const out = { readable: false, reading: {}, reached: null };
+  if (when === undefined) return { ...out, readable: true };
+  const list = Array.isArray(when) ? when : [when];
+  const leaving = list.find(item => plug(item).name === 'leaving');
+  const rest = list.filter(item => item !== leaving);
+  let base = rest.length === 1 ? plug(rest[0]) : { name: null, options: {} };
+  if (base.name === 'all' && Array.isArray(base.options) && base.options.length === 2) {
+    const parts = base.options.map(plug);
+    const reached = parts.find(part => part.name === 'reached');
+    base = parts.find(part => part.name === 'reading') || { name: null, options: {} };
+    out.reached = reached || null;
+  }
+  if (base.name !== 'reading') return out;
+  out.readable = true;
+  if (isObject(base.options)) out.reading = base.options;
+  return out;
+}
+
+export function writeWhen({ seconds, read, leaving, reached }, existing) {
+  const shape = whenShape(existing);
+  const reading = shape.readable ? { ...shape.reading } : {};
+  if (seconds === READING.seconds) delete reading.seconds;
+  else reading.seconds = seconds;
+  if (read === READING.read) delete reading.read;
+  else reading.read = read;
+  let reachedOut;
+  if (reached) {
+    const old = shape.reached?.options;
+    reachedOut = isObject(old) ? { ...old, selector: reached } : reached;
+  }
+  const base = reachedOut ? { all: [{ reading }, { reached: reachedOut }] } : Object.keys(reading).length ? { reading } : 'reading';
   if (leaving) return [base, 'leaving'];
   return base === 'reading' ? undefined : base;
 }
@@ -128,9 +155,14 @@ export function readOpen(open) {
   return { opens: null, link: '', newTab: true, selector: '', move: false };
 }
 
-export function writeOpen({ opens, link, newTab, selector, move }) {
+export function writeOpen({ opens, link, newTab, selector, move }, existing) {
   if (opens === 'link') return { link: newTab ? link : { url: link, newTab: false } };
-  if (opens === 'element') return move ? { move: selector } : { reveal: selector };
+  if (opens === 'element') {
+    if (move) return { move: selector };
+    const before = plug(existing);
+    const base = before.name === 'reveal' && isObject(before.options) ? before.options : null;
+    return { reveal: base ? { ...base, selector } : selector };
+  }
   return undefined;
 }
 
@@ -151,8 +183,8 @@ export function fieldsOf(config, { embed = false } = {}) {
 }
 
 export function edit(config, name, values, { embed = false } = {}) {
-  if (GROUPS.when.includes(name)) setPath(config, 'when', writeWhen(values));
-  else if (GROUPS.open.includes(name)) setPath(config, 'open', writeOpen(values));
+  if (GROUPS.when.includes(name)) setPath(config, 'when', writeWhen(values, config.when));
+  else if (GROUPS.open.includes(name)) setPath(config, 'open', writeOpen(values, config.open));
   else if (GROUPS.consent.includes(name)) {
     if (!config.signup) return config;
     config.signup = signupObject(config.signup);
@@ -173,12 +205,12 @@ export function edit(config, name, values, { embed = false } = {}) {
   return config;
 }
 
-export function setSignup(config, source) {
+export function setSignup(config, source, kept) {
   if (!source) {
     delete config.signup;
     return config;
   }
-  const options = optionsOf(config.signup);
+  const options = kept ?? optionsOf(config.signup);
   config.signup = Object.keys(options).length ? { ...(typeof source === 'string' ? { form: source } : source), ...options } : source;
   return config;
 }

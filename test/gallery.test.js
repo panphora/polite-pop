@@ -15,7 +15,7 @@ const blob = character({
   id: 'cat',
   name: 'Cat <b>',
   box: { width: 20, height: 20, ground: 20 },
-  draw: (f, colors) => `<rect x="2" y="${(4 + 6 * f.rest).toFixed(1)}" width="16" height="10" fill="${colors.ink}"/>`,
+  draw: (f, colors) => `<rect x="2" y="${(4 + 6 * f.rest).toFixed(1)}" width="16" height="10" fill="${colors.text}"/>`,
 });
 
 test('cards list the cat first, show idle and rest stills, and escape names', () => {
@@ -62,7 +62,7 @@ test('the gallery shows each character on the real notice, one at a time, and th
   await tick(30);
   assert.equal(doc.body.dataset.scheme, 'dark');
   assert.equal(doc.querySelectorAll('polite-pop').length, 0, 'switching the page hides the notice');
-  assert.match(doc.querySelector('.character[data-id="cat"] [data-state="idle"]').innerHTML, new RegExp(`fill="${DARK.ink}"`));
+  assert.match(doc.querySelector('.character[data-id="cat"] [data-state="idle"]').innerHTML, new RegExp(`fill="${DARK.text}"`));
   assert.equal(doc.querySelector('button[data-scheme="dark"]').getAttribute('aria-pressed'), 'true');
   doc.querySelector('button[data-size="88"]').click();
   assert.equal(doc.documentElement.style.getPropertyValue('--still'), '88px');

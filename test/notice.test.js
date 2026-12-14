@@ -215,3 +215,31 @@ test('an unknown style falls back to the plain card', async () => {
   assert.equal(host.shadowRoot.querySelector('.shelf'), null);
   PolitePop.destroy();
 });
+
+test('a character that is not callable or throws never blocks the notice: it still shows, hides on No thanks and fires hidden', async () => {
+  const cases = [
+    ['no play or destroy', { id: 'empty-character', name: 'Empty', api: 1, seat: 'corner', still: () => '', mount: () => ({}) }],
+    ['play throws', { id: 'throwing-character', name: 'Throwing', api: 1, seat: 'corner', still: () => '', mount: () => ({ play() { throw new Error('boom'); }, destroy() {} }) }],
+    ['play rejects', { id: 'rejecting-character', name: 'Rejecting', api: 1, seat: 'corner', still: () => '', mount: () => ({ play: async () => { throw new Error('no'); }, destroy() {} }) }],
+  ];
+  for (const [label, module] of cases) {
+    const win = makeWindow();
+    await ready(win);
+    const PolitePop = createPolitePop(win);
+    const errors = [];
+    const hidden = [];
+    PolitePop.on('error', d => errors.push(d));
+    PolitePop.on('hidden', d => hidden.push(d));
+    PolitePop({ character: module, waitDays: false, text: 'Hi', open: () => new Promise(() => {}) });
+    assert.equal(await PolitePop.show(), true, label);
+    const host = win.document.querySelector('polite-pop');
+    assert.ok(host, label);
+    host.shadowRoot.querySelector('button.no').click();
+    await tick(50);
+    assert.equal(win.document.querySelector('polite-pop'), null, label);
+    assert.equal(hidden.length, 1, label);
+    if (label !== 'no play or destroy') assert.ok(errors.some(e => e.where === 'character'), label);
+    PolitePop.destroy();
+    win.close();
+  }
+});

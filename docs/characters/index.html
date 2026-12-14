@@ -114,41 +114,31 @@ export default {
   id: 'my-character',       // lowercase letters and dashes
   name: 'My character',
   api: 1,
-  box: { width: 120, height: 100, ground: 100 },  // your drawing units; ground is the y your
-                                                   // character stands on (the card's top edge)
-  seat: 'on-top',           // 'on-top' of the card, 'beside' it, or 'corner' (its top right)
-  still(state, colors) {},  // state is 'idle' or 'rest'. Return one complete &lt;svg&gt; string.
-                            // colors is optional (see ctx.colors); without it, use a light page.
+  seat: 'on-top',           // 'on-top' of the card, 'beside' it, 'corner' (its top right), or 'walk'
+  still(pose, { colors, height }) {},  // pose is 'idle' or 'rest'. Return one complete &lt;svg&gt; string.
+                                       // COPY-TODO(characters-contract-1): { colors, height } are optional; without colors use a light page, and height is the height in CSS pixels to draw at
   mount(host, ctx) {        // host is an empty element. Draw only inside it.
     return {
-      enter() {},           // arrive. Return a Promise that resolves when seated (under 0.8 s).
-      idle() {},            // start the quiet loop: breathing, blinking, small movements only.
-      wave() {},            // greet once, under 1.5 s. Return a Promise.
-      attention(on) {},     // true: the visitor's pointer or focus is on the notice. If the
-                            // character is resting, it wakes up.
-      lookAt(x) {},         // optional: -1 (far left) to 1 (far right). May do nothing.
-      rest() {},            // ignored for a while: settle down or sleep. Return a Promise.
-      react(kind) {},       // 'yes' | 'no' | 'success' | 'error'. Short. Return a Promise.
-      exit() {},            // leave. Return a Promise that resolves when it is gone (under 0.6 s).
-      setColors(colors) {}, // the page colours changed: redraw with them.
+      play(moment) {},      // 'enter' | 'greet' | 'rest' | 'wake' | 'yes' | 'success' | 'error' | 'exit'
       destroy() {},         // stop every timer and animation frame, remove everything you added.
     };
   },
 };
 
-ctx is { height, side, reducedMotion, colors }:
+ctx is { height, width, floor, side, phone, reducedMotion, colors }:
 - height: the height in CSS pixels to draw at, from 56 to 120. Look right at 56 and at 120.
-  Set the width and height attributes of your &lt;svg&gt; yourself: height = ctx.height and
-  width = ctx.height × box.width ÷ box.ground. The notice does not size it for you.
-  On phones it is drawn 56 px tall and at most 60 px wide, so keep box.width close to
-  box.ground or the phone notice scales it down.
+  COPY-TODO(characters-contract-2): set the width and height attributes of your &lt;svg&gt; yourself from ctx.height and ctx.width; the notice does not size it for you
+  COPY-TODO(characters-contract-3): on phones the character is drawn 56 px tall and at most 60 px wide
+- width: COPY-TODO(characters-contract-4): the card width in pixels
+- floor: COPY-TODO(characters-contract-5): the shelf floor offset: 0 for card, 20 for storybook
 - side: 'left' or 'right', the side of the screen the notice is on.
-- reducedMotion: true means draw still('idle') at once and never animate. Every method must
-  still work and its Promise must resolve at once; rest() may swap to the rest pose.
-- colors: { ink, paper, card, line, accent, onAccent, scheme }. ink is the page's text colour,
-  paper the page background, card the notice background, scheme 'light' or 'dark'. The notice
-  also sets them as CSS custom properties (--pp-ink, --pp-paper, --pp-card, --pp-line,
-  --pp-accent, --pp-on-accent), so fill=&quot;var(--pp-ink)&quot; works too.
+- phone: COPY-TODO(characters-contract-6): true when the notice is on a phone
+- reducedMotion: true means draw still('idle') at once and never animate. Every moment must
+  still work and its Promise must resolve at once; play('rest') may swap to the rest pose.
+- colors: { text, page, card, border, button, buttonText, scheme }. text is the page's text colour,
+  page the page background, card the notice background, scheme 'light' or 'dark'. The notice
+  also sets them as CSS custom properties (--pp-text, --pp-page, --pp-card, --pp-border,
+  --pp-button, --pp-button-text), so fill=&quot;var(--pp-text)&quot; works too.
 
 Rules
 1. SVG built in code. No canvas, no image files, no fonts, no network requests of any kind.
@@ -182,11 +172,11 @@ at once and every time, instead of waiting for a real reader:
 &lt;script type=&quot;module&quot;&gt;
   import character from './my-character.js';
   PolitePop.use({ characters: [character] });
-  PolitePop({ character: character.id, frequency: false });
+  PolitePop({ character: character.id, waitDays: false });
   PolitePop.show();
 &lt;/script&gt;
 
-On a real site, drop frequency: false and PolitePop.show(), so Polite Pop waits for readers.</code></pre>
+On a real site, drop waitDays: false and PolitePop.show(), so Polite Pop waits for readers.</code></pre>
 </section>
 <section id="rules">
 <h2>Rules every character follows</h2>
@@ -199,19 +189,15 @@ On a real site, drop frequency: false and PolitePop.show(), so Polite Pop waits 
 <p>When the notice opens, <code>mount(host, ctx)</code> builds your SVG inside <code>host</code> within Polite Pop's shadow root and returns lifecycle methods for arriving, greeting, resting, reacting to clicks, updating colors, and stopping every timer and animation frame on <code>destroy()</code>.</p>
 <pre><code>interface CharacterModule {
   id: string, name: string, api: 1,
-  box: { width: number, height: number, ground: number },
-  seat: 'on-top' | 'beside' | 'corner',
-  still(state: 'idle' | 'rest', colors?: Colors): string,
-  scrub?(t: number): string,
-  mount(host: HTMLElement, ctx: { height: number, side: 'left' | 'right', reducedMotion: boolean, colors: Colors }): Character,
+  seat: 'on-top' | 'beside' | 'corner' | 'walk',
+  still(pose: 'idle' | 'rest', { colors, height }: { colors?: Colors, height?: number }): string,
+  mount(host: HTMLElement, ctx: { height: number, width: number, floor: number, side: 'left' | 'right', phone: boolean, reducedMotion: boolean, colors: Colors }): Character,
 }
 interface Character {
-  enter(): Promise&lt;void&gt;, idle(): void, wave(): Promise&lt;void&gt;,
-  attention(on: boolean): void, lookAt?(x: number): void,
-  rest(): Promise&lt;void&gt;, react(kind: 'yes' | 'no' | 'success' | 'error'): Promise&lt;void&gt;,
-  exit(): Promise&lt;void&gt;, setColors(colors: Colors): void, destroy(): void,
+  play(moment: 'enter' | 'greet' | 'rest' | 'wake' | 'yes' | 'success' | 'error' | 'exit'): Promise&lt;void&gt;,
+  destroy(): void,
 }
-type Colors = { ink, paper, card, line, accent, onAccent, scheme: 'light' | 'dark' };</code></pre>
+type Colors = { text, page, card, border, button, buttonText, scheme: 'light' | 'dark' };</code></pre>
 </section>
 <nav class="doc-nav" aria-label="Documentation navigation"><a href="/docs/">All docs</a></nav>
       </article>

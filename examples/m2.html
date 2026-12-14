@@ -48,7 +48,7 @@
       if ($('name').checked) signup.fields = ['name', 'email'];
       if ($('dialog').checked) signup.in = 'dialog';
       if ($('consent').checked) signup.consent = 'Yes, email me new posts';
-      PolitePop({ signup, credit: $('credit').checked, frequency: false, text: 'Enjoying this? Get the next post by email.', when: { event: { name: 'politepop-test-never' } } });
+      PolitePop({ signup, credit: $('credit').checked, waitDays: false, text: 'Enjoying this? Get the next post by email.', when: { event: { name: 'politepop-test-never' } } });
       if (!(await PolitePop.show())) log('nothing shown: see the error above');
     });
   </script>

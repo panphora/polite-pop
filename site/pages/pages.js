@@ -72,19 +72,15 @@ export function renderChangelog(markdown) {
 
 const SLOT_CONTRACT = `interface CharacterModule {
   id: string, name: string, api: 1,
-  box: { width: number, height: number, ground: number },
-  seat: 'on-top' | 'beside' | 'corner',
-  still(state: 'idle' | 'rest', colors?: Colors): string,
-  scrub?(t: number): string,
-  mount(host: HTMLElement, ctx: { height: number, side: 'left' | 'right', reducedMotion: boolean, colors: Colors }): Character,
+  seat: 'on-top' | 'beside' | 'corner' | 'walk',
+  still(pose: 'idle' | 'rest', { colors, height }: { colors?: Colors, height?: number }): string,
+  mount(host: HTMLElement, ctx: { height: number, width: number, floor: number, side: 'left' | 'right', phone: boolean, reducedMotion: boolean, colors: Colors }): Character,
 }
 interface Character {
-  enter(): Promise<void>, idle(): void, wave(): Promise<void>,
-  attention(on: boolean): void, lookAt?(x: number): void,
-  rest(): Promise<void>, react(kind: 'yes' | 'no' | 'success' | 'error'): Promise<void>,
-  exit(): Promise<void>, setColors(colors: Colors): void, destroy(): void,
+  play(moment: 'enter' | 'greet' | 'rest' | 'wake' | 'yes' | 'success' | 'error' | 'exit'): Promise<void>,
+  destroy(): void,
 }
-type Colors = { ink, paper, card, line, accent, onAccent, scheme: 'light' | 'dark' };`;
+type Colors = { text, page, card, border, button, buttonText, scheme: 'light' | 'dark' };`;
 
 const HOW_IT_WORKS = ['clock', 'tick', 'writing', 'slices', 'pause', 'short', 'once', 'cost', 'why'];
 const EXIT_INTENT = ['what', 'phones', 'instead', 'use'];

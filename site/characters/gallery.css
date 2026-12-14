@@ -21,12 +21,12 @@ body {
   background: var(--paper);
   color: var(--ink);
   font: 16px/1.55 "DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --pp-ink: var(--ink);
-  --pp-paper: var(--paper);
+  --pp-text: var(--ink);
+  --pp-page: var(--paper);
   --pp-card: var(--card);
-  --pp-line: var(--line);
-  --pp-accent: var(--ink);
-  --pp-on-accent: var(--paper);
+  --pp-border: var(--line);
+  --pp-button: var(--ink);
+  --pp-button-text: var(--paper);
 }
 .top { display: flex; align-items: center; height: 56px; padding: 0 24px; border-bottom: 1px solid var(--line); }
 .brand { color: inherit; font-weight: 700; text-decoration: none; }

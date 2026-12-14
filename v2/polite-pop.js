@@ -454,7 +454,7 @@
       const ask = askId ? asks.find((a) => a.id === askId) : asks[0];
       if (!ask || current) return false;
       if (!force && (shownHere || !frequency.check().ok)) return false;
-      const run2 = { ask, target: null, action: null, ended: false, opening: false, hideFns: [] };
+      const run2 = { ask, target: null, action: null, ended: false, opening: false, signedUp: false, hideFns: [] };
       current = run2;
       shownHere = true;
       try {
@@ -501,6 +501,7 @@
         outcome = "dismissed";
       }
       if (outcome === "signedUp") {
+        run2.signedUp = true;
         frequency.record("signedUp");
         await run2.target.react?.("success");
       }
@@ -509,7 +510,7 @@
     async function finish(run2, outcome, how) {
       if (run2.ended) return;
       run2.ended = true;
-      if (outcome && outcome !== "ignored") frequency.record(outcome);
+      if (outcome && outcome !== "ignored" && !(outcome === "signedUp" && run2.signedUp)) frequency.record(outcome);
       if (outcome === "dismissed" || outcome === "ignored") events.emit("dismissed", { askId: run2.ask.id, how });
       run2.hideFns.forEach((fn) => fn());
       await run2.target.hide(how);
@@ -852,7 +853,26 @@
     const handlers = { yes: [], no: [], rest: [] };
     const timers = /* @__PURE__ */ new Set();
     let character = null;
-    const play = (moment) => character?.play(moment);
+    const characterError = (error) => ctx.emit("error", { where: "character", message: error?.message ?? String(error) });
+    const play = (moment) => {
+      if (typeof character?.play !== "function") return void 0;
+      try {
+        return Promise.resolve(character.play(moment)).catch(characterError);
+      } catch (error) {
+        characterError(error);
+        return void 0;
+      }
+    };
+    const destroyCharacter = () => {
+      const current = character;
+      character = null;
+      if (typeof current?.destroy !== "function") return;
+      try {
+        Promise.resolve(current.destroy()).catch(characterError);
+      } catch (error) {
+        characterError(error);
+      }
+    };
     let attended = false;
     let resting = false;
     let shown = false;
@@ -949,13 +969,13 @@
     };
     function mountCharacter() {
       const module = ctx.character;
-      if (!module) return;
+      if (!module || typeof module.mount !== "function") return;
       const height = phone ? 56 : o.characterHeight;
       const width = Math.round(card.getBoundingClientRect().width) || 300;
       try {
         character = module.mount(figure, { height, width, floor: FLOOR[style], side: host.dataset.side, phone, reducedMotion: reduced, colors });
       } catch (error) {
-        ctx.emit("error", { where: `character ${module.id}`, message: error.message });
+        characterError(error);
       }
     }
     return {
@@ -984,7 +1004,7 @@
         await settle(win, play("exit"), 600);
         host.removeAttribute("data-in");
         await wait(win, reduced ? 0 : 240);
-        character?.destroy();
+        destroyCharacter();
         host.remove();
       },
       react(moment) {
@@ -2079,7 +2099,7 @@ dialog::backdrop { background: rgb(11 12 19 / 0.4); }
     }
   }
   function loadCharacter(win, base, id, table = CHARACTERS) {
-    const integrity = table[id];
+    const integrity = Object.hasOwn(table, id) ? table[id] : void 0;
     if (!integrity || !base) return Promise.reject(new Error(`no character named "${id}"${base ? "" : ": import it from polite-pop/characters/" + id + " and pass it as character"}`));
     const doc = win.document;
     return new Promise((resolve, reject) => {

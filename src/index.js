@@ -40,7 +40,7 @@ function validSelector(doc, value) {
 }
 
 export function loadCharacter(win, base, id, table = CHARACTERS) {
-  const integrity = table[id];
+  const integrity = Object.hasOwn(table, id) ? table[id] : undefined;
   if (!integrity || !base) return Promise.reject(new Error(`no character named "${id}"${base ? '' : ': import it from polite-pop/characters/' + id + ' and pass it as character'}`));
   const doc = win.document;
   return new Promise((resolve, reject) => {

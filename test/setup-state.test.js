@@ -183,3 +183,19 @@ test('the preview runs the main ask with a demo signup and no waiting', () => {
   assert.equal(preview.waitDays, false);
   assert.equal('asks' in preview, false);
 });
+
+test('editing a when field keeps the reading and reached options Setup has no field for', () => {
+  const reading = { when: { reading: { seconds: 30, read: 50, depth: 80 } } };
+  edit(reading, 'seconds', { ...fieldsOf(reading), seconds: 40 });
+  assert.equal(reading.when.reading.seconds, 40);
+  assert.equal(reading.when.reading.depth, 80, 'depth has no field in Setup and stays');
+  const reached = { when: { all: [{ reading: { seconds: 30 } }, { reached: { selector: '#comments', visible: 0.1, seconds: 5 } }] } };
+  edit(reached, 'seconds', { ...fieldsOf(reached), seconds: 40 });
+  assert.deepEqual(reached.when.all[1], { reached: { selector: '#comments', visible: 0.1, seconds: 5 } }, 'visible and seconds inside reached stay');
+});
+
+test('changing the reveal selector keeps how and modal on open', () => {
+  const config = { open: { reveal: { selector: '#a', how: 'dialog', modal: true } } };
+  edit(config, 'selector', { ...fieldsOf(config), selector: '#b' });
+  assert.deepEqual(config.open, { reveal: { selector: '#b', how: 'dialog', modal: true } });
+});

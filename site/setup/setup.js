@@ -1,7 +1,7 @@
-import { fieldsOf, edit, setSignup, readPaste, addressOf, missingFor, politeTags, previewConfig, configFromHash, hashFor, signupObject, copyOf, writeWhen } from './state.js';
+import { fieldsOf, edit, setSignup, optionsOf, readPaste, addressOf, missingFor, politeTags, previewConfig, configFromHash, hashFor, signupObject, copyOf, writeWhen } from './state.js';
 import { scriptTags, selfHostFiles } from './snippet.js';
 import { zip } from './zip.js';
-import { loadCatalog } from './catalog.js';
+import { loadCatalog, pickCharacter } from './catalog.js';
 import { fromV1, readSavedV1, captureV1 } from './import-v1.js';
 import { RELEASE } from '../shared/release.js';
 import { verdict, dialOffset } from '../home/meter.js';
@@ -94,7 +94,7 @@ export function startSetup(win, deps = {}) {
   const say = (key, values = {}) => Object.entries(values).reduce((text, [name, value]) => text.replaceAll(`{${name}}`, value), copy[key] || '');
   const embed = embedOrigin(win.location.search);
   const storage = embed === null ? storageOf(win) : null;
-  const state = { catalog: null, failed: false, frameReady: false, progress: null, asked: false, carry: null, view: 'computer', timer: 0 };
+  const state = { catalog: null, failed: false, frameReady: false, progress: null, asked: false, carry: null, view: 'computer', timer: 0, signupOptions: {} };
   const options = { embed: embed !== null };
   const read = () => fieldsOf(config, options);
   let startNote = '';
@@ -102,6 +102,7 @@ export function startSetup(win, deps = {}) {
   let fresh = false;
   let touched = false;
   let announced = false;
+  let fixCharacter = false;
   let config = initialConfig();
 
   if (embed !== null) doc.documentElement.setAttribute('data-embed', '');
@@ -125,6 +126,7 @@ export function startSetup(win, deps = {}) {
     const v1 = readSavedV1(storage);
     if (v1) {
       const { config: imported, dropped } = fromV1(v1);
+      fixCharacter = true;
       startNote = [copy['import.saved'], dropped.length && say('import.dropped', { list: dropped.map(group => copy[`import.group.${group}`]).join(', ') })].filter(Boolean).join(' ');
       return imported;
     }
@@ -134,6 +136,13 @@ export function startSetup(win, deps = {}) {
   function pickFirstCharacter() {
     const first = state.catalog?.characters[0]?.id;
     if (fresh && first && config.character === undefined) config.character = first;
+  }
+
+  function fixImportedCharacter() {
+    if (!fixCharacter || !state.catalog) return;
+    fixCharacter = false;
+    if (config.character === false) return;
+    config.character = pickCharacter(config.character, state.catalog);
   }
 
   function ensureOption(select, value) {
@@ -185,10 +194,15 @@ export function startSetup(win, deps = {}) {
     find('[data-found]').textContent = result.kind === 'empty' ? empty : say(`found.${result.kind}`, { name: result.name || '' });
   }
 
+  function rememberSignup() {
+    if (config.signup) state.signupOptions = optionsOf(config.signup);
+  }
+
   function onPaste() {
     signupLeftOut = false;
     const result = readPaste(control('paste').value);
-    setSignup(config, result.signup);
+    rememberSignup();
+    setSignup(config, result.signup, state.signupOptions);
     const values = readForm();
     if (result.needsName) edit(config, 'askName', { ...values, askName: true }, options);
     if (result.needsConsent && !values.consentOn) edit(config, 'consentOn', { ...values, consentOn: true, consent: copy['consent.default'] }, options);
@@ -258,6 +272,7 @@ export function startSetup(win, deps = {}) {
   }
 
   function update() {
+    rememberSignup();
     const values = read();
     all('[data-when-opens]').forEach(node => { node.hidden = node.dataset.whenOpens !== values.opens; });
     find('[data-consent-label]').hidden = !values.consentOn;
@@ -391,6 +406,8 @@ export function startSetup(win, deps = {}) {
     touched = true;
     fresh = false;
     config = imported;
+    fixCharacter = true;
+    fixImportedCharacter();
     fill();
     update();
     const left = dropped.map(group => copy[`import.group.${group}`]).join(', ');
@@ -496,6 +513,7 @@ export function startSetup(win, deps = {}) {
 
   const ready = loadCatalog({ getJson, load }).then(catalog => {
     state.catalog = catalog;
+    fixImportedCharacter();
     buildPicker();
     pickFirstCharacter();
   }, () => {

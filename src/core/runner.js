@@ -50,7 +50,7 @@ export function createRunner({ config, registry, frequency, events, ctx, onShown
     const ask = askId ? asks.find(a => a.id === askId) : asks[0];
     if (!ask || current) return false;
     if (!force && (shownHere || !frequency.check().ok)) return false;
-    const run = { ask, target: null, action: null, ended: false, opening: false, hideFns: [] };
+    const run = { ask, target: null, action: null, ended: false, opening: false, signedUp: false, hideFns: [] };
     current = run;
     shownHere = true;
     try {
@@ -98,6 +98,7 @@ export function createRunner({ config, registry, frequency, events, ctx, onShown
       outcome = 'dismissed';
     }
     if (outcome === 'signedUp') {
+      run.signedUp = true;
       frequency.record('signedUp');
       await run.target.react?.('success');
     }
@@ -107,7 +108,7 @@ export function createRunner({ config, registry, frequency, events, ctx, onShown
   async function finish(run, outcome, how) {
     if (run.ended) return;
     run.ended = true;
-    if (outcome && outcome !== 'ignored') frequency.record(outcome);
+    if (outcome && outcome !== 'ignored' && !(outcome === 'signedUp' && run.signedUp)) frequency.record(outcome);
     if (outcome === 'dismissed' || outcome === 'ignored') events.emit('dismissed', { askId: run.ask.id, how });
     run.hideFns.forEach(fn => fn());
     await run.target.hide(how);

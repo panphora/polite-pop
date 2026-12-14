@@ -218,6 +218,8 @@ test('the page address wins over the saved setup, which wins over an old v1 setu
   const fromV1 = await open({ storage: { [V1_SAVED_KEY]: v1 } });
   assert.equal(fromV1.view().seconds, 9);
   assert.equal(fromV1.app.config().credit, false, 'a paying v1 writer gets no credit link');
+  assert.notEqual(fromV1.app.config().character, 'hedgehog');
+  assert.ok([CAT.id, 'wave'].includes(fromV1.app.config().character), 'a saved v1 setup picks a character this release has');
   assert.notEqual(fromV1.doc.querySelector('[data-import-result]').textContent, '');
   const look = await open({ storage: { [V1_SAVED_KEY]: JSON.stringify({ popTextColor: 'purple' }) } });
   const copyOf = (doc, key) => doc.getElementById('setup-copy').content.querySelector(`[data-copy="${key}"]`).textContent.trim();
@@ -451,7 +453,9 @@ test('importing an old snippet replaces the setup, with no credit, and says what
   assert.equal(app.config().signup, 'https://app.convertkit.com/forms/3683139/subscriptions');
   assert.equal(field('credit').checked, false);
   assert.equal(view().leaving, true);
-  assert.equal(app.config().character, 'hedgehog');
+  const importedCharacter = app.config().character;
+  assert.notEqual(importedCharacter, 'hedgehog');
+  assert.ok([CAT.id, 'wave'].includes(importedCharacter), 'the v1 hedgehog falls back to a character this release has');
   assert.notEqual(doc.querySelector('[data-import-result]').textContent, '');
 });
 
@@ -483,4 +487,12 @@ test('embedded in a platform, editing one setting posts the whole config with on
   assert.deepEqual(posts[0].config, writer);
   assert.deepEqual(posts.at(-1).config, { ...writer, text: 'Liked this? Get the next one.', notice: { style: 'storybook' } });
   win.close();
+});
+
+test('a bad or empty paste keeps the signup options for the next good address', async () => {
+  const saved = { signup: { form: KIT, button: 'Join', success: 'Thanks for joining!', consent: 'I agree to emails', askName: true } };
+  const { app, type } = await open({ storage: { [STORAGE_KEY]: JSON.stringify(saved) } });
+  type('paste', '<script async data-uid="abc123" src="https://example.kit.com/abc123/index.js"></script>');
+  type('paste', KIT);
+  assert.deepEqual(app.config().signup, saved.signup);
 });

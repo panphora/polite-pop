@@ -16,10 +16,10 @@ import wave from '../src/characters/wave.js';
 import { RELEASE } from '../site/shared/release.js';
 
 const pkg = JSON.parse(readFileSync('package.json', 'utf8'));
-const ALLOWED = [/^package\.json$/, /^README\.md$/, /^LICENSE(\.md)?$/, /^index\.d\.ts$/, /^characters\.d\.ts$/, /^src\//, /^dist\/v2\/polite-pop(\.[a-z0-9-]+)?(\.min|\.esm)?\.js$/, /^dist\/v2\/integrity\.json$/];
+const ALLOWED = [/^package\.json$/, /^README\.md$/, /^LICENSE(\.md)?$/, /^index\.d\.ts$/, /^characters\.d\.ts$/, /^src\//, /^dist\/v2\/polite-pop(\.[a-z0-9-]+)?(\.min|\.esm)?\.js$/, /^dist\/v2\/integrity\.json$/, /^dist\/v2\/characters\//];
 
 async function built() {
-  await buildLibrary('dist/v2');
+  await buildLibrary('dist/v2', { dir: 'test/fixtures/characters' });
 }
 
 const npm = (...args) => execFileSync('npm', [...args, '--ignore-scripts', '--json'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
@@ -36,6 +36,7 @@ test('npm pack ships only the library, its types, the readme and the licence, an
   const files = report.files.map(f => f.path).sort();
   const strays = files.filter(path => !ALLOWED.some(rule => rule.test(path)));
   assert.deepEqual(strays, [], 'files outside the package list');
+  assert.ok(files.some(path => /^dist\/v2\/characters\/[^/]+\.min\.js$/.test(path)), 'character files are packed');
   for (const must of ['package.json', 'README.md', 'LICENSE.md', 'index.d.ts', 'characters.d.ts', 'src/index.js', 'src/characters/wave.js', 'dist/v2/polite-pop.min.js', 'dist/v2/polite-pop.js', 'dist/v2/polite-pop.esm.js', 'dist/v2/integrity.json']) {
     assert.ok(files.includes(must), `${must} is missing from the package`);
   }

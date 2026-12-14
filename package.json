@@ -35,6 +35,7 @@
   "files": [
     "dist/v2/*.js",
     "dist/v2/integrity.json",
+    "dist/v2/characters/*",
     "src/",
     "index.d.ts",
     "characters.d.ts"

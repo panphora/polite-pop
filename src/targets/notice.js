@@ -54,7 +54,26 @@ export function notice(options = {}, ctx) {
   const handlers = { yes: [], no: [], rest: [] };
   const timers = new Set();
   let character = null;
-  const play = moment => character?.play(moment);
+  const characterError = error => ctx.emit('error', { where: 'character', message: error?.message ?? String(error) });
+  const play = moment => {
+    if (typeof character?.play !== 'function') return undefined;
+    try {
+      return Promise.resolve(character.play(moment)).catch(characterError);
+    } catch (error) {
+      characterError(error);
+      return undefined;
+    }
+  };
+  const destroyCharacter = () => {
+    const current = character;
+    character = null;
+    if (typeof current?.destroy !== 'function') return;
+    try {
+      Promise.resolve(current.destroy()).catch(characterError);
+    } catch (error) {
+      characterError(error);
+    }
+  };
   let attended = false;
   let resting = false;
   let shown = false;
@@ -152,13 +171,13 @@ export function notice(options = {}, ctx) {
 
   function mountCharacter() {
     const module = ctx.character;
-    if (!module) return;
+    if (!module || typeof module.mount !== 'function') return;
     const height = phone ? 56 : o.characterHeight;
     const width = Math.round(card.getBoundingClientRect().width) || 300;
     try {
       character = module.mount(figure, { height, width, floor: FLOOR[style], side: host.dataset.side, phone, reducedMotion: reduced, colors });
     } catch (error) {
-      ctx.emit('error', { where: `character ${module.id}`, message: error.message });
+      characterError(error);
     }
   }
 
@@ -188,7 +207,7 @@ export function notice(options = {}, ctx) {
       await settle(win, play('exit'), 600);
       host.removeAttribute('data-in');
       await wait(win, reduced ? 0 : 240);
-      character?.destroy();
+      destroyCharacter();
       host.remove();
     },
     react(moment) {

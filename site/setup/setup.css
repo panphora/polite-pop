@@ -126,7 +126,7 @@
 
 .pick:has(input:checked) { background: var(--green-tint); border-color: var(--green-ink); }
 .pick:has(input:focus-visible) { outline: 2px solid var(--ink); outline-offset: 2px; }
-.pick-art { display: grid; place-items: center; width: 72px; height: 64px; color: var(--ink); --pp-ink: var(--ink); }
+.pick-art { display: grid; place-items: center; width: 72px; height: 64px; color: var(--ink); --pp-text: var(--ink); }
 .pick-art svg, .pick-art img { max-width: 72px; max-height: 64px; width: auto; height: auto; }
 
 .switch { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin: 12px 0; font-size: 16px; cursor: pointer; }
