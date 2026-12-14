@@ -1,0 +1,25 @@
+.polite-pop-settings .polite-pop-configurator {
+  max-width: 1200px;
+}
+
+.polite-pop-settings .polite-pop-frame {
+  display: block;
+  width: 100%;
+  height: 80vh;
+  min-height: 640px;
+  border: 1px solid #c3c4c7;
+  border-radius: 2px;
+  background: #F6F7F9;
+}
+
+.polite-pop-settings textarea.code {
+  max-width: 1200px;
+}
+
+.polite-pop-settings .polite-pop-status[data-on="true"] {
+  font-weight: 600;
+}
+
+.polite-pop-settings .polite-pop-unsaved {
+  font-weight: 600;
+}

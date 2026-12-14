@@ -3,3 +3,4 @@ node_modules/
 TEMP-UNMINIFIED.js
 TEMP-MINIFIED.js
 dist/
+wordpress/polite-pop/js/

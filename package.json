@@ -2,12 +2,48 @@
   "name": "polite-pop",
   "version": "2.0.0-dev",
   "description": "Ask readers once, only after they have really read. A small, free newsletter notice.",
+  "keywords": [
+    "newsletter",
+    "signup",
+    "popup",
+    "notice",
+    "email",
+    "subscribe",
+    "reading"
+  ],
+  "homepage": "https://politepop.com",
   "license": "MIT",
   "author": "David Miranda",
   "type": "module",
+  "main": "./src/index.js",
+  "types": "./index.d.ts",
+  "unpkg": "./dist/v2/polite-pop.min.js",
+  "jsdelivr": "./dist/v2/polite-pop.min.js",
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "default": "./src/index.js"
+    },
+    "./characters/rig": null,
+    "./characters/*": {
+      "types": "./characters.d.ts",
+      "default": "./src/characters/*.js"
+    },
+    "./dist/*": "./dist/*",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist/v2/*.js",
+    "dist/v2/integrity.json",
+    "src/",
+    "index.d.ts",
+    "characters.d.ts"
+  ],
   "scripts": {
     "build": "node scripts/build.mjs dist/v2",
+    "build:wordpress": "node scripts/build-wordpress.mjs",
     "check:frozen": "node scripts/check-frozen.mjs main",
+    "prepack": "node scripts/build.mjs dist/v2",
     "test": "node --test --test-concurrency=1 test/*.test.js"
   },
   "devDependencies": {
