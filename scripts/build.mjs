@@ -5,7 +5,7 @@ import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
-export const BUDGET_GZIP = 12 * 1024;
+export const BUDGET_GZIP = 20 * 1024;
 
 export async function buildLibrary(outdir = 'dist/v2') {
   const { version } = JSON.parse(readFileSync('package.json', 'utf8'));

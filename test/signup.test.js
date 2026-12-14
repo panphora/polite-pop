@@ -1,0 +1,302 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { createPolitePop } from '../src/index.js';
+import { makeWindow, ready, tick } from './helpers/dom.js';
+
+const answer = body => new Response(JSON.stringify(body), { status: 200 });
+const KIT = 'https://app.kit.com/forms/123/subscriptions';
+
+async function open(config, { width = 1280, url, fetch, html } = {}) {
+  const win = makeWindow({ width, url, html });
+  await ready(win);
+  const calls = [];
+  win.fetch = (address, init = {}) => {
+    calls.push({ address, ...init });
+    return fetch ? fetch(address, init) : Promise.reject(new TypeError('Failed to fetch'));
+  };
+  const PolitePop = createPolitePop(win);
+  const seen = { signup: [], error: [], hide: [] };
+  for (const name of Object.keys(seen)) PolitePop.on(name, d => seen[name].push(d));
+  PolitePop({ text: 'More like this?', ...config });
+  const shown = await PolitePop.show();
+  const host = win.document.querySelector('polite-pop');
+  const root = host?.shadowRoot;
+  return { win, PolitePop, calls, seen, shown, host, root, yes: () => root.querySelector('.yes').click() };
+}
+
+const saved = win => JSON.parse(win.localStorage.getItem('politepop') || '{}');
+async function submit(win, root, email = 'reader@example.com') {
+  root.querySelector('input[type="email"]').value = email;
+  root.querySelector('form').requestSubmit();
+  await tick(20);
+}
+
+test('desktop: yes opens the form inside the notice, styled from its shadow root, with the credit link', async () => {
+  const s = await open({ signup: KIT });
+  s.yes();
+  await tick();
+  const email = s.root.querySelector('.slot input[type="email"]');
+  assert.ok(email, 'the form is in the notice slot');
+  for (const [name, value] of [['required', ''], ['autocomplete', 'email'], ['inputmode', 'email'], ['enterkeyhint', 'send']]) assert.equal(email.getAttribute(name), value, name);
+  assert.equal(s.root.activeElement, email, 'the visitor asked for the form, so the field takes focus');
+  assert.ok(s.host.hasAttribute('data-signup'), 'the yes and no buttons step aside');
+  assert.equal(s.root.adoptedStyleSheets.length, 2);
+  assert.equal(s.root.querySelector('[style]'), null);
+  const trap = s.root.querySelector('input[name="website"]');
+  assert.equal(trap.getAttribute('tabindex'), '-1');
+  const credit = s.root.querySelector('a.credit');
+  assert.equal(credit.getAttribute('href'), 'https://politepop.com/');
+  assert.equal(credit.getAttribute('rel'), 'nofollow noopener');
+  s.PolitePop.destroy();
+});
+
+test('a signup reaches the provider, the visitor reads the truth, it is stored at once and the email is never stored', async () => {
+  const s = await open({ signup: { action: KIT, closeAfter: 0.05 } }, { fetch: async () => answer({ status: 'success' }) });
+  s.yes();
+  await tick();
+  await submit(s.win, s.root);
+  assert.equal(s.calls[0].address, KIT);
+  assert.match(s.root.querySelector('.thanks').textContent, /Check your inbox to confirm/);
+  assert.ok(s.root.querySelector('.pp-signup a.credit'), 'the credit stays on the thanks message');
+  assert.deepEqual(s.seen.signup, [{ ok: true, email: 'reader@example.com', name: undefined, provider: 'kit', confirmed: 'pending', message: 'Almost there. Check your inbox to confirm.' }]);
+  assert.ok(saved(s.win).signedUp, 'stored before the thanks message closes');
+  for (let i = 0; i < s.win.localStorage.length; i++) assert.doesNotMatch(s.win.localStorage.getItem(s.win.localStorage.key(i)), /reader@example/);
+  await tick(400);
+  assert.equal(s.win.document.querySelector('polite-pop'), null, 'the notice leaves after the thanks');
+});
+
+test('a provider error keeps the form open for a retry, tells the visitor why, and the character reacts', async () => {
+  const replies = [{ status: 'failed', errors: { messages: ['Email address is invalid'] } }, { status: 'success' }];
+  const s = await open({ signup: KIT, character: 'spy' }, { fetch: async () => answer(replies.shift()) });
+  s.PolitePop.destroy();
+  const reacts = [];
+  s.PolitePop.character('spy', { id: 'spy', mount: () => ({ enter: async () => {}, idle() {}, wave: async () => {}, attention() {}, rest: async () => {}, react: async kind => reacts.push(kind), exit: async () => {}, setColors() {}, destroy() {} }) });
+  s.PolitePop({ signup: KIT, character: 'spy' });
+  await s.PolitePop.show();
+  const root = s.win.document.querySelector('polite-pop').shadowRoot;
+  root.querySelector('.yes').click();
+  await tick();
+  await submit(s.win, root);
+  const form = root.querySelector('form');
+  assert.equal(form.dataset.state, 'error');
+  assert.match(root.querySelector('.status').textContent, /Email address is invalid/);
+  assert.equal(root.querySelector('.send').disabled, false);
+  assert.equal(saved(s.win).signedUp, undefined, 'an error is never stored as a signup');
+  assert.deepEqual(reacts, ['yes', 'error']);
+  await submit(s.win, root);
+  assert.ok(root.querySelector('.thanks'));
+  assert.deepEqual(reacts, ['yes', 'error', 'success']);
+  s.PolitePop.destroy();
+});
+
+test('when nothing gets through, the visitor gets an error and a link to the provider\'s own page', async () => {
+  const s = await open({ signup: { action: 'https://ada.us8.list-manage.com/subscribe/post?u=U&id=I', timeout: 20 } });
+  s.yes();
+  await tick();
+  await submit(s.win, s.root);
+  await tick(60);
+  assert.equal(s.root.querySelector('form').dataset.state, 'error');
+  assert.equal(s.calls.at(-1).mode, 'no-cors', 'the blind post was tried after the script never answered');
+  const link = s.root.querySelector('.status a');
+  assert.equal(link.getAttribute('href'), 'https://ada.us8.list-manage.com/subscribe?u=U&id=I');
+  assert.equal(s.seen.signup[0].ok, false);
+  s.PolitePop.destroy();
+});
+
+test('a filled honeypot shows thanks and sends nothing', async () => {
+  const s = await open({ signup: KIT });
+  s.yes();
+  await tick();
+  s.root.querySelector('input[name="website"]').value = 'http://spam.example';
+  await submit(s.win, s.root);
+  assert.equal(s.calls.length, 0);
+  assert.ok(s.root.querySelector('.thanks'));
+  assert.deepEqual(s.seen.signup, []);
+  s.PolitePop.destroy();
+});
+
+test('Enter and a click together send once', async () => {
+  let release;
+  const s = await open({ signup: KIT }, { fetch: () => new Promise(resolve => { release = () => resolve(answer({ status: 'success' })); }) });
+  s.yes();
+  await tick();
+  s.root.querySelector('input[type="email"]').value = 'reader@example.com';
+  s.root.querySelector('form').requestSubmit();
+  s.root.querySelector('form').requestSubmit();
+  await tick();
+  assert.equal(s.calls.length, 1);
+  release();
+  s.PolitePop.destroy();
+});
+
+test('consent: a required checkbox with the writer\'s label; nothing is sent until it is ticked', async () => {
+  const s = await open({ signup: { action: KIT, consent: 'Yes, email me new posts' } }, { fetch: async () => answer({ status: 'success' }) });
+  s.yes();
+  await tick();
+  const box = s.root.querySelector('input[name="consent"]');
+  assert.equal(box.required, true);
+  assert.match(box.closest('label').textContent, /Yes, email me new posts/);
+  await submit(s.win, s.root);
+  assert.equal(s.calls.length, 0);
+  box.checked = true;
+  await submit(s.win, s.root);
+  assert.equal(s.calls.length, 1);
+  s.PolitePop.destroy();
+});
+
+test('credit: false removes the link', async () => {
+  const s = await open({ signup: KIT, credit: false });
+  s.yes();
+  await tick();
+  assert.equal(s.root.querySelector('a.credit'), null);
+  s.PolitePop.destroy();
+});
+
+test('phones: the form opens in a modal dialog in its own shadow root; closing it dismisses the ask', async () => {
+  const s = await open({ signup: KIT }, { width: 390 });
+  s.yes();
+  await tick();
+  const sheet = s.win.document.querySelector('polite-pop-signup');
+  assert.equal(sheet.parentNode, s.win.document.documentElement);
+  const dialog = sheet.shadowRoot.querySelector('dialog');
+  assert.equal(dialog.dataset.modal, 'true');
+  assert.ok(dialog.querySelector('input[type="email"]'));
+  assert.equal(s.root.querySelector('.slot').children.length, 0);
+  assert.equal(sheet.shadowRoot.querySelector('[style]'), null);
+  dialog.close();
+  await tick(20);
+  assert.equal(s.win.document.querySelector('polite-pop-signup'), null);
+  assert.equal(s.win.document.querySelector('polite-pop'), null);
+  assert.ok(saved(s.win).dismissed);
+});
+
+test('signup.in: "dialog" uses the dialog on desktop too, and "notice" keeps it in the notice on phones', async () => {
+  const a = await open({ signup: { action: KIT, in: 'dialog' } });
+  a.yes();
+  await tick();
+  assert.ok(a.win.document.querySelector('polite-pop-signup'));
+  a.PolitePop.destroy();
+  await tick(20);
+  assert.equal(a.win.document.querySelector('polite-pop-signup'), null, 'destroy closes the dialog too');
+  const b = await open({ signup: { action: KIT, in: 'notice' } }, { width: 390 });
+  b.yes();
+  await tick();
+  assert.equal(b.win.document.querySelector('polite-pop-signup'), null);
+  assert.ok(b.root.querySelector('.slot input[type="email"]'));
+  b.PolitePop.destroy();
+});
+
+test('the demo provider says nothing was sent and sends nothing', async () => {
+  const s = await open({ signup: { provider: 'demo' }, frequency: false });
+  s.yes();
+  await tick();
+  await submit(s.win, s.root);
+  assert.equal(s.calls.length, 0);
+  assert.equal(s.root.querySelector('.thanks').textContent, 'This is a demo. Nothing was sent.');
+  assert.equal(s.seen.signup[0].provider, 'demo');
+  assert.equal(s.win.localStorage.getItem('politepop'), null);
+  s.PolitePop.destroy();
+});
+
+test('Substack: yes shows Substack\'s own form in a frame with a plain link under it, and records opened', async () => {
+  const s = await open({ signup: 'https://adawrites.substack.com/' });
+  s.yes();
+  await tick();
+  assert.equal(s.root.querySelector('iframe').getAttribute('src'), 'https://adawrites.substack.com/embed');
+  assert.equal(s.root.querySelector('.frame-link a').getAttribute('href'), 'https://adawrites.substack.com/subscribe');
+  assert.equal(s.root.querySelector('input[type="email"]'), null);
+  assert.ok(saved(s.win).opened);
+  s.PolitePop.destroy();
+});
+
+test('Ghost on its own site: yes opens Portal\'s signup and the notice steps away', async () => {
+  const portal = '<script src="https://cdn.jsdelivr.net/ghost/portal@~2.50/umd/portal.min.js" data-ghost="https://www.adasletter.com/"></script>';
+  const s = await open({ signup: portal }, { url: 'https://www.adasletter.com/post/' });
+  s.yes();
+  await tick(20);
+  assert.equal(s.win.location.hash, '#/portal/signup');
+  assert.equal(s.win.document.querySelector('polite-pop'), null);
+  assert.ok(saved(s.win).opened);
+  assert.equal(s.calls.length, 0);
+});
+
+test('a setting that cannot work is an error event and nothing shows: a captcha form, a secret key, no signup setting', async () => {
+  const captcha = '<form action="https://x.sibforms.com/serve/ABC"><input name="EMAIL"><div class="g-recaptcha" data-sitekey="k"></div></form>';
+  for (const [config, pattern] of [[{ signup: captcha }, /captcha/], [{ signup: '0123456789abcdef'.repeat(2) + '-us8' }, /secret API key/], [{ open: 'signup' }, /needs a signup setting/]]) {
+    const s = await open(config);
+    assert.equal(s.shown, false);
+    assert.equal(s.host, null);
+    assert.match(s.seen.error[0].message, pattern);
+    s.PolitePop.destroy();
+  }
+});
+
+test('closing the notice while it says Sending still records the signup the provider accepted', async () => {
+  let release;
+  const s = await open({ signup: KIT }, { fetch: () => new Promise(resolve => { release = () => resolve(answer({ status: 'success' })); }) });
+  s.yes();
+  await tick();
+  s.root.querySelector('input[type="email"]').value = 'reader@example.com';
+  s.root.querySelector('form').requestSubmit();
+  await tick();
+  s.root.querySelector('.close').click();
+  await tick(20);
+  release();
+  await tick(20);
+  assert.ok(saved(s.win).signedUp);
+  assert.equal(s.seen.signup[0]?.ok, true);
+});
+
+test('a demo signup is never stored, so a writer who tried the demo still sees the real ask', async () => {
+  const s = await open({ signup: { provider: 'demo' } });
+  s.yes();
+  await tick();
+  await submit(s.win, s.root);
+  assert.equal(saved(s.win).signedUp, undefined);
+  s.PolitePop.destroy();
+});
+
+test('after yes the notice stops its rest timer, so the form or the phone dialog never vanishes mid-signup', async () => {
+  const s = await open({ signup: KIT, asks: [{ show: { notice: { restAfter: 0.02, leaveAfter: 0.02 } }, open: 'signup' }] }, { width: 390 });
+  s.yes();
+  await tick();
+  const card = s.root.querySelector('.notice');
+  card.dispatchEvent(new s.win.Event('pointerenter'));
+  card.dispatchEvent(new s.win.Event('pointerleave'));
+  await tick(120);
+  assert.ok(s.win.document.querySelector('polite-pop-signup'), 'the dialog is still open');
+  assert.equal(s.seen.hide.length, 0);
+  s.PolitePop.destroy();
+});
+
+test('the thanks message is written into the live region that was already there', async () => {
+  const s = await open({ signup: KIT }, { fetch: async () => answer({ status: 'success' }) });
+  s.yes();
+  await tick();
+  const status = s.root.querySelector('.status');
+  assert.equal(status.getAttribute('aria-live'), 'polite');
+  await submit(s.win, s.root);
+  assert.equal(s.root.querySelector('.status'), status);
+  assert.match(status.textContent, /Check your inbox/);
+  s.PolitePop.destroy();
+});
+
+test('PolitePop.provider adds an adapter a signup can name', async () => {
+  const win = makeWindow();
+  await ready(win);
+  const sent = [];
+  win.fetch = async (address, init) => {
+    sent.push([address, init.body]);
+    return new Response('{}');
+  };
+  const PolitePop = createPolitePop(win);
+  PolitePop.provider({ id: 'mine', name: 'Mine', transport: 'json', build: (c, p) => ({ url: c.url, json: { who: p.email } }) });
+  PolitePop({ signup: { provider: 'mine', url: 'https://lists.example/add' } });
+  await PolitePop.show();
+  const root = win.document.querySelector('polite-pop').shadowRoot;
+  root.querySelector('.yes').click();
+  await tick();
+  await submit(win, root);
+  assert.deepEqual(sent, [['https://lists.example/add', '{"who":"reader@example.com"}']]);
+  PolitePop.destroy();
+});

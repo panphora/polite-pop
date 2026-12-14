@@ -1,0 +1,261 @@
+import { readForm } from '../signup/detect.js';
+
+const plain = text => String(text ?? '').replace(/<[^>]*>/g, '').replace(/^\d+ - /, '').trim();
+
+export function readOk({ ok, data, text = '' }) {
+  if (data === null && /^\s*</.test(text)) return { ok: false };
+  if (ok && data?.success !== false && data?.ok !== false && data?.status !== 'error' && !data?.errors) return { ok: true };
+  const listed = Array.isArray(data?.errors) ? data.errors[0]?.message : undefined;
+  return { ok: false, message: plain(data?.message || listed) || undefined };
+}
+
+const sameOrigin = (address, win) => {
+  try {
+    return new URL(address).origin === win.location.origin;
+  } catch {
+    return false;
+  }
+};
+
+const personFields = p => [['email', p.email], ['name', p.name], ['consent', p.consent ? 'yes' : undefined], ['page', p.pageUrl]];
+
+export const PROVIDERS = [
+  {
+    id: 'kit',
+    name: 'Kit',
+    transport: 'json',
+    confirms: true,
+    match: u => /^https:\/\/app\.(?:kit|convertkit)\.com\/forms\/(\d+)/.exec(u),
+    config: m => ({ formId: m[1] }),
+    build: (c, p) => ({
+      url: `https://app.kit.com/forms/${c.formId}/subscriptions`,
+      headers: { Accept: 'application/json' },
+      json: { email_address: p.email, first_name: p.name || undefined },
+    }),
+    read({ data }) {
+      if (data?.status === 'success') return { ok: true };
+      if (data?.status === 'quarantined') return { ok: true, next: data.url };
+      return { ok: false, message: plain(data?.errors?.messages?.[0]) || undefined };
+    },
+  },
+  {
+    id: 'substack',
+    name: 'Substack',
+    transport: 'frame',
+    match: u => /^https:\/\/([a-z0-9-]+\.substack\.com)(?:\/|$)/i.exec(u),
+    config: m => ({ host: m[1].toLowerCase() }),
+    build: c => ({ frame: `https://${c.host}/embed`, height: 320 }),
+    hosted: c => `https://${c.host}/subscribe`,
+  },
+  {
+    id: 'beehiiv',
+    name: 'beehiiv',
+    transport: 'frame',
+    match: u => /^https:\/\/((?:embeds|subscribe-forms)\.beehiiv\.com)\/([0-9a-f-]{36})/i.exec(u),
+    config: m => ({ host: m[1].toLowerCase(), embedId: m[2] }),
+    build: c => (c.host === 'embeds.beehiiv.com'
+      ? { frame: `https://embeds.beehiiv.com/${c.embedId}?slim=true`, height: 52 }
+      : { frame: `https://${c.host}/${c.embedId}`, height: 240 }),
+    hosted: c => `https://${c.host}/${c.embedId}`,
+  },
+  {
+    id: 'mailchimp',
+    name: 'Mailchimp',
+    transport: 'jsonp',
+    confirms: true,
+    match: u => /^https:\/\/([\w.-]+\.list-manage\.com)\/subscribe\/post(?:-json)?\?(.*)$/.exec(u),
+    config(m, text = '') {
+      const q = new URLSearchParams(m[2]);
+      const gdpr = /name\s*=\s*["']gdpr\[(\d+)\]/.exec(text);
+      const hidden = (readForm(text)?.hidden || []).filter(([key]) => !['u', 'id', 'f_id'].includes(key));
+      return { host: m[1], u: q.get('u'), id: q.get('id'), f_id: q.get('f_id') || undefined, gdpr: gdpr?.[1], hidden };
+    },
+    build(c, p) {
+      const form = [
+        ['u', c.u],
+        ['id', c.id],
+        ['f_id', c.f_id],
+        ...(c.hidden || []),
+        ['EMAIL', p.email],
+        ['FNAME', p.name],
+        [`b_${c.u}_${c.id}`, ''],
+        c.gdpr && p.consent ? [`gdpr[${c.gdpr}]`, 'Y'] : null,
+      ].filter(Boolean);
+      return { url: `https://${c.host}/subscribe/post-json`, form, callbackParam: 'c', fallback: { url: `https://${c.host}/subscribe/post`, form } };
+    },
+    read({ data }) {
+      if (data?.result === 'success') return { ok: true };
+      if (/already subscribed/i.test(data?.msg)) return { ok: true, already: true };
+      return { ok: false, message: plain(data?.msg) || undefined };
+    },
+    hosted: c => `https://${c.host}/subscribe?u=${encodeURIComponent(c.u)}&id=${encodeURIComponent(c.id)}`,
+  },
+  {
+    id: 'ghost',
+    name: 'Ghost',
+    transport: 'json',
+    confirms: true,
+    match: (u, text = '') => (/portal(?:@[^/]*)?\/umd\/portal\.min\.js/.test(text) && /data-ghost\s*=\s*["'](https:\/\/[^"']+)["']/.exec(text)) || /^(https:\/\/[^/]+)\/members\/api\//.exec(u),
+    config: m => ({ site: m[1].replace(/\/+$/, '') }),
+    handOff(c, win) {
+      if (!sameOrigin(c.site, win)) return false;
+      win.location.hash = '#/portal/signup';
+      return true;
+    },
+    build: (c, p) => ({
+      before: { url: `${c.site}/members/api/integrity-token/`, as: 'integrityToken' },
+      url: `${c.site}/members/api/send-magic-link/`,
+      json: { email: p.email, emailType: 'signup', name: p.name || undefined },
+    }),
+    read: ({ ok }) => ({ ok }),
+    hosted: c => `${c.site}/#/portal/signup`,
+  },
+  {
+    id: 'buttondown',
+    name: 'Buttondown',
+    transport: 'opaque',
+    confirms: true,
+    match: u => /^https:\/\/buttondown\.(?:com|email)\/(?:api\/emails\/embed-subscribe\/)?([a-z0-9_.-]+)\/?$/i.exec(u),
+    config: m => ({ username: m[1] }),
+    build: (c, p) => ({ url: `https://buttondown.com/api/emails/embed-subscribe/${c.username}`, form: [['email', p.email], ['embed', '1']] }),
+    hosted: c => `https://buttondown.com/${c.username}`,
+  },
+  {
+    id: 'mailerlite',
+    name: 'MailerLite',
+    transport: 'json',
+    confirms: true,
+    match: u => /^https:\/\/assets\.mailerlite\.com\/jsonp\/(\d+)\/forms\/(\d+)\/subscribe/.exec(u),
+    config: m => ({ account: m[1], formId: m[2] }),
+    build: (c, p) => ({
+      url: `https://assets.mailerlite.com/jsonp/${c.account}/forms/${c.formId}/subscribe`,
+      form: [['fields[email]', p.email], ['fields[name]', p.name], ['ml-submit', '1'], ['anticsrf', 'true']],
+    }),
+    read: readOk,
+  },
+  {
+    id: 'mailerlite-classic',
+    name: 'MailerLite',
+    transport: 'jsonp',
+    confirms: true,
+    match: u => /^https:\/\/(?:static|app)\.mailerlite\.com\/webforms\/submit\/([a-z0-9]+)/i.exec(u),
+    config: m => ({ code: m[1] }),
+    build(c, p) {
+      const url = `https://static.mailerlite.com/webforms/submit/${c.code}`;
+      const form = [['fields[email]', p.email], ['fields[name]', p.name], ['ml-submit', '1'], ['anticsrf', 'true'], ['ajax', '1']];
+      return { url, form, callbackParam: 'callback', fallback: { url, form } };
+    },
+    read: ({ data }) => ({ ok: data?.success === true }),
+  },
+  {
+    id: 'brevo',
+    name: 'Brevo',
+    transport: 'json',
+    confirms: true,
+    match: u => /^https:\/\/([a-z0-9-]+\.sibforms\.com)\/serve\/([A-Za-z0-9_+=-]+)/.exec(u),
+    config: m => ({ host: m[1], token: m[2] }),
+    build: (c, p) => ({
+      url: `https://${c.host}/serve/${c.token}?isAjax=1`,
+      form: [['EMAIL', p.email], ['FIRSTNAME', p.name], ['email_address_check', ''], ['locale', 'en']],
+    }),
+    read: readOk,
+    hosted: c => `https://${c.host}/serve/${c.token}`,
+  },
+  {
+    id: 'emailoctopus',
+    name: 'EmailOctopus',
+    transport: 'json',
+    confirms: true,
+    match: u => /^https:\/\/(eo(?:campaign|mail)\d*\.com)\/form\/([0-9a-f-]{36})/i.exec(u),
+    config: m => ({ host: m[1].toLowerCase(), formId: m[2] }),
+    build: (c, p) => ({ url: `https://${c.host}/form/${c.formId}`, form: [['field_0', p.email], ['field_1', p.name]] }),
+    read: readOk,
+  },
+  {
+    id: 'sendfox',
+    name: 'SendFox',
+    transport: 'json',
+    confirms: true,
+    match: u => /^https:\/\/sendfox\.com\/form\/([a-z0-9]+)\/([a-z0-9]+)/i.exec(u),
+    config: m => ({ a: m[1], b: m[2] }),
+    build: (c, p) => ({
+      url: `https://sendfox.com/form/${c.a}/${c.b}`,
+      headers: { 'X-Requested-With': 'XMLHttpRequest' },
+      form: [['email', p.email], ['first_name', p.name], ['a_password', '']],
+    }),
+    read: readOk,
+    hosted: c => `https://sendfox.com/form/${c.a}/${c.b}`,
+  },
+  {
+    id: 'loops',
+    name: 'Loops',
+    transport: 'json',
+    match: u => /^https:\/\/app\.loops\.so\/api\/newsletter-form\/([a-z0-9]+)/i.exec(u),
+    config: m => ({ formId: m[1] }),
+    build: (c, p) => ({ url: `https://app.loops.so/api/newsletter-form/${c.formId}`, form: [['email', p.email], ['firstName', p.name]] }),
+    read: readOk,
+  },
+  {
+    id: 'hubspot',
+    name: 'HubSpot',
+    transport: 'json',
+    match: (u, text = '') => /portalId:\s*["']?(\d+)["']?[\s\S]*?formId:\s*["']([0-9a-f-]{36})["']/i.exec(text) || /^https:\/\/api\.hsforms\.com\/submissions\/v3\/integration\/submit\/(\d+)\/([0-9a-f-]{36})/i.exec(u),
+    config: m => ({ portalId: m[1], formId: m[2] }),
+    build: (c, p) => ({
+      url: `https://api.hsforms.com/submissions/v3/integration/submit/${c.portalId}/${c.formId}`,
+      json: {
+        fields: [{ name: 'email', value: p.email }, ...(p.name ? [{ name: 'firstname', value: p.name }] : [])],
+        context: { pageUri: p.pageUrl, pageName: p.pageTitle },
+      },
+    }),
+    read: readOk,
+  },
+  {
+    id: 'formspree',
+    name: 'Formspree',
+    transport: 'json',
+    match: u => /^https:\/\/formspree\.io\/f\/([a-z0-9]+)/i.exec(u),
+    config: m => ({ formId: m[1] }),
+    build: (c, p) => ({ url: `https://formspree.io/f/${c.formId}`, headers: { Accept: 'application/json' }, form: personFields(p) }),
+    read: readOk,
+  },
+  {
+    id: 'webhook',
+    name: 'Webhook',
+    transport: 'opaque',
+    match: u => /^https:\/\/(?:hooks\.zapier\.com\/hooks\/catch\/|hook\.[a-z0-9]+\.make\.com\/|[^/]+\/webhook(?:-test)?\/|eo[a-z0-9]+\.m\.pipedream\.net)/i.exec(u) && [u, u],
+    config: m => ({ action: m[1] }),
+    build: (c, p) => ({ url: c.action, form: personFields(p) }),
+  },
+  {
+    id: 'endpoint',
+    name: 'Your own endpoint',
+    transport: 'json',
+    build: (c, p) => (c.format === 'form'
+      ? { url: c.action, form: personFields(p) }
+      : { url: c.action, headers: { Accept: 'application/json' }, json: Object.fromEntries(personFields(p).filter(([, v]) => v != null)) }),
+    read: readOk,
+  },
+  {
+    id: 'form',
+    name: 'Your form',
+    transport: 'opaque',
+    build: (c, p) => ({
+      url: c.action,
+      method: c.method,
+      form: [
+        ...(c.hidden || []),
+        [c.emailField, p.email],
+        c.nameField ? [c.nameField, p.name] : null,
+        c.consentField && p.consent ? [c.consentField, c.consentValue || 'on'] : null,
+        ...(c.honeypots || []).map(name => [name, '']),
+      ].filter(Boolean),
+    }),
+  },
+  {
+    id: 'demo',
+    name: 'Demo',
+    transport: 'demo',
+    build: () => ({}),
+  },
+];

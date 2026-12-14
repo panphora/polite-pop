@@ -52,6 +52,7 @@ export function notice(options = {}, ctx) {
   let attended = false;
   let resting = false;
   let shown = false;
+  let held = false;
 
   const host = make(doc, 'polite-pop', { 'data-side': o.side === 'right' ? 'right' : 'left', 'data-phone': phone, 'data-peek': o.peek && Boolean(ctx.character), 'data-seat': ctx.character?.seat });
   const root = host.attachShadow({ mode: 'open' });
@@ -92,7 +93,7 @@ export function notice(options = {}, ctx) {
   };
   const armRest = () => {
     clearTimers();
-    if (!o.restAfter) return;
+    if (!o.restAfter || held) return;
     later(o.restAfter, () => {
       resting = true;
       character?.rest?.();
@@ -115,6 +116,8 @@ export function notice(options = {}, ctx) {
     const button = event.target.closest('button, a');
     if (!button) return;
     if (button.classList.contains('yes')) {
+      held = true;
+      clearTimers();
       character?.react?.('yes');
       handlers.yes.forEach(fn => fn(event));
     } else if (button.classList.contains('no')) {

@@ -50,7 +50,7 @@ export function createRunner({ config, registry, frequency, events, ctx, onShown
     if (!force && !frequency.check().ok) return false;
     const run = { ask, target: null, action: null, ended: false, opening: false, hideFns: [] };
     try {
-      run.action = ask.open ? build('action', ask.open, { askId: ask.id, onHide: fn => run.hideFns.push(fn), react: kind => run.target?.react?.(kind) }) : null;
+      run.action = ask.open ? build('action', ask.open, { askId: ask.id, onHide: fn => run.hideFns.push(fn), react: kind => run.target?.react?.(kind), record: what => frequency.record(what) }) : null;
       run.target = build('target', ask.show, {
         askId: ask.id,
         hasAction: Boolean(run.action),
