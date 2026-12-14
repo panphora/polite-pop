@@ -69,6 +69,24 @@ test('the gallery shows each character on the real notice, one at a time, and th
   PolitePop.destroy();
 });
 
+test('quick clicks on two characters end with one notice, showing the last one clicked', async () => {
+  const win = makeWindow({ html: PAGE, reducedMotion: false });
+  const PolitePop = startGallery(win, { characters: [dot, blob] });
+  const doc = win.document;
+  doc.querySelector('.try[data-id="dot"]').click();
+  await tick(1200);
+  doc.querySelector('.try[data-id="cat"]').click();
+  await tick(100);
+  doc.querySelector('.try[data-id="dot"]').click();
+  for (let i = 0; i < 30; i += 1) {
+    await tick(100);
+    assert.ok(doc.querySelectorAll('polite-pop').length <= 1, 'never two notices at once');
+  }
+  assert.equal(doc.querySelectorAll('polite-pop').length, 1);
+  assert.match(doc.querySelector('polite-pop').shadowRoot.querySelector('.figure').innerHTML, /aria-label="Dot"/);
+  PolitePop.destroy();
+});
+
 test('bake-off tracks: a track switch swaps the whole set', async () => {
   const win = makeWindow({ html: PAGE });
   const PolitePop = startGallery(win, { characters: [], tracks: { one: [dot], two: [blob] } });

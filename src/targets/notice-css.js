@@ -83,7 +83,8 @@ export const NOTICE_CSS = `
 :host([data-seat="beside"][data-side="right"]:not([data-phone])) .figure { left: auto; right: calc(100% + 8px); }
 :host([data-seat="corner"]:not([data-phone])) .figure { left: auto; right: 44px; bottom: calc(100% - 4px); }
 :host([data-seat="corner"][data-side="right"]:not([data-phone])) .figure { left: 16px; right: auto; }
-:host([data-phone]) .figure { left: 10px; right: auto; bottom: 10px; }
+:host([data-phone]) .figure { left: 10px; right: auto; bottom: 10px; max-width: 60px; }
+:host([data-phone]) .figure > * { max-width: 100%; height: auto; }
 .slot { margin-top: 10px; }
 .slot:empty { display: none; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

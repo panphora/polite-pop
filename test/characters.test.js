@@ -28,7 +28,14 @@ const files = readdirSync(new URL('../src/characters/', import.meta.url)).filter
 const builtIn = await Promise.all(files.map(async file => (await import(`../src/characters/${file}`)).default));
 const modules = [...builtIn, probe];
 const METHODS = ['enter', 'idle', 'wave', 'attention', 'rest', 'react', 'exit', 'setColors', 'destroy'];
-const unsized = markup => markup.replace(/\s(width|height)="[^"]*"/g, '');
+const shapes = markup => [...markup.matchAll(/\s(d|cx|cy|r|rx|ry|points|x|y|href)="([^"]*)"/g)].map(([, name, value]) => `${name}=${value}`).join(' ');
+
+function asBrowser(win) {
+  const saved = { requestAnimationFrame: globalThis.requestAnimationFrame, cancelAnimationFrame: globalThis.cancelAnimationFrame };
+  globalThis.requestAnimationFrame = (...args) => win.requestAnimationFrame(...args);
+  globalThis.cancelAnimationFrame = (...args) => win.cancelAnimationFrame(...args);
+  return () => Object.assign(globalThis, saved);
+}
 
 function instrument(win) {
   const live = { frames: new Set(), timers: new Set(), requested: 0 };
@@ -89,15 +96,21 @@ for (const module of modules) {
     assert.notEqual(module.still('idle'), module.still('rest'), 'a rest pose that looks like idle never shows the visitor it gave up');
   });
 
-  test(`${module.id}: with reduced motion, mount draws still('idle') and every method resolves at once`, async () => {
+  test(`${module.id}: with reduced motion, mount draws still('idle') and every method resolves at once`, async t => {
+    const after = fn => t.after(fn);
     const win = makeWindow();
+    const restore = asBrowser(win);
+    after(restore);
     const host = win.document.createElement('div');
     win.document.body.append(host);
     const colors = readColors(win);
     const c = module.mount(host, { height: 72, side: 'left', reducedMotion: true, colors });
+    const tall = Number(host.firstElementChild?.getAttribute('height'));
+    assert.ok(tall > 0 && tall <= 72, `the drawing sets its own height, at most ctx.height (got ${tall}): the notice does not size it`);
     const parsed = win.document.createElement('div');
     parsed.innerHTML = module.still('idle', colors);
-    assert.equal(unsized(host.innerHTML), unsized(parsed.innerHTML), 'reduced motion shows the idle still');
+    assert.ok(shapes(parsed.innerHTML).length > 0, 'the still draws shapes');
+    assert.equal(shapes(host.innerHTML), shapes(parsed.innerHTML), 'reduced motion shows the idle pose');
     for (const name of METHODS) assert.equal(typeof c[name], 'function', name);
     c.idle();
     c.attention(true);
@@ -111,9 +124,12 @@ for (const module of modules) {
     assert.equal(host.innerHTML, '');
   });
 
-  test(`${module.id}: destroy() stops every timer and animation frame (a leftover loop burns battery on every page)`, async () => {
+  test(`${module.id}: destroy() stops every timer and animation frame (a leftover loop burns battery on every page)`, async t => {
+    const after = fn => t.after(fn);
     const win = makeWindow({ reducedMotion: false });
     const live = instrument(win);
+    const restore = asBrowser(win);
+    after(restore);
     const host = win.document.createElement('div');
     win.document.body.append(host);
     const c = module.mount(host, { height: 90, side: 'left', reducedMotion: false, colors: readColors(win) });
@@ -123,7 +139,7 @@ for (const module of modules) {
     c.rest();
     c.lookAt?.(-0.5);
     c.react('error');
-    await tick(120);
+    await tick(600);
     c.destroy();
     const asked = live.requested;
     await tick(150);
@@ -168,6 +184,17 @@ test('rig: rest() settles fully, attention(true) wakes a resting character, wave
   c.destroy();
 });
 
+test('rig: destroy() in the middle of a wave settles the wave, so nothing awaiting it hangs', async () => {
+  const win = makeWindow({ reducedMotion: false });
+  const host = win.document.createElement('div');
+  win.document.body.append(host);
+  const c = probe.mount(host, { height: 60, side: 'left', reducedMotion: false, colors: STILL_COLORS });
+  const waving = c.wave();
+  await tick(550);
+  c.destroy();
+  assert.equal(await settlesWithin(waving, 50), true);
+});
+
 test('rig: setColors() redraws with the new colours, and still() takes colours for the gallery', async () => {
   const win = makeWindow();
   const host = win.document.createElement('div');
@@ -189,7 +216,8 @@ test('the notice carries the character seat, and seat rules never override the p
   assert.match(n.root.querySelector('.figure').innerHTML, /aria-label="Probe"/);
   await n.hide();
   for (const seat of ['beside', 'corner']) assert.match(NOTICE_CSS, new RegExp(`:host\\(\\[data-seat="${seat}"\\]:not\\(\\[data-phone\\]\\)\\) \\.figure`), `${seat} rule exists and skips phones`);
-  assert.match(NOTICE_CSS, /:host\(\[data-phone\]\) \.figure \{ left: 10px; right: auto; bottom: 10px; \}/, 'on phones the character sits inside the card at its left, whatever the side');
+  assert.match(NOTICE_CSS, /:host\(\[data-phone\]\) \.figure \{ left: 10px; right: auto; bottom: 10px; max-width: 60px; \}/, 'on phones the character sits inside the card at its left, whatever the side, and never wider than the space beside the text');
+  assert.match(NOTICE_CSS, /:host\(\[data-phone\]\) \.figure > \* \{ max-width: 100%; height: auto; \}/);
 });
 
 test('each character gets its own bundle: under budget, true integrity hash, and its character is the default', async () => {
@@ -214,6 +242,11 @@ test('each character gets its own bundle: under budget, true integrity hash, and
     const host = dom.window.document.querySelector('polite-pop');
     assert.equal(host.dataset.seat, 'beside');
     assert.match(host.shadowRoot.querySelector('.figure').innerHTML, /aria-label="Dot"/, 'a page that loads the dot bundle gets the dot, not the wave');
+    assert.equal(dom.window.politePopConfig.character, undefined, "the page's own config is left as written");
+    dom.window.PolitePop.destroy();
+    dom.window.PolitePop({ text: 'Again' });
+    assert.equal(await dom.window.PolitePop.show(), true);
+    assert.match(dom.window.document.querySelector('polite-pop').shadowRoot.querySelector('.figure').innerHTML, /aria-label="Dot"/, 'a page that starts Polite Pop itself also gets the bundle character');
     dom.window.PolitePop.destroy();
   } finally {
     rmSync(outdir, { recursive: true, force: true });

@@ -10,7 +10,7 @@ export function frameSVG(def, frame = {}, colors = STILL_COLORS, height = def.bo
   const f = { ...POSE, ...frame };
   const { width, ground } = def.box;
   const w = Math.round((height * width) / ground);
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${ground}" width="${w}" height="${Math.round(height)}" overflow="hidden" role="img" aria-label="${def.name}"><g transform="translate(0 ${lift(def, f.enter).toFixed(2)})">${def.draw(f, colors)}</g></svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${ground}" width="${w}" height="${Math.round(height)}" overflow="hidden" role="img" aria-label="${String(def.name).replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`)}"><g transform="translate(0 ${lift(def, f.enter).toFixed(2)})">${def.draw(f, colors)}</g></svg>`;
 }
 
 function mount(def, host, ctx) {
@@ -19,6 +19,7 @@ function mount(def, host, ctx) {
   const f = { ...POSE, enter: reduced ? 1 : 0 };
   const tweens = new Map();
   const timers = new Set();
+  const pauses = new Set();
   let colors = { ...STILL_COLORS, ...ctx.colors };
   let ambient = false;
   let alive = true;
@@ -47,7 +48,16 @@ function mount(def, host, ctx) {
     }, seconds * 1000);
     timers.add(id);
   };
-  const pause = seconds => (reduced ? Promise.resolve() : new Promise(resolve => later(seconds, resolve)));
+  const pause = seconds => {
+    if (reduced) return Promise.resolve();
+    return new Promise(resolve => {
+      pauses.add(resolve);
+      later(seconds, () => {
+        pauses.delete(resolve);
+        resolve();
+      });
+    });
+  };
 
   const step = ms => {
     frame = 0;
@@ -136,6 +146,8 @@ function mount(def, host, ctx) {
       frame = 0;
       timers.forEach(id => win.clearTimeout(id));
       timers.clear();
+      pauses.forEach(resolve => resolve());
+      pauses.clear();
       tweens.forEach(tw => tw.resolve());
       tweens.clear();
       host.textContent = '';

@@ -44,7 +44,7 @@ export async function buildCharacters(outdir = 'dist/v2', { dir = 'src/character
     await build({ stdin: { contents: entry, resolveDir: process.cwd(), sourcefile: `${id}-entry.js` }, bundle: true, target: 'es2020', banner, legalComments: 'none', logLevel: 'silent', format: 'iife', minify: true, outfile: join(outdir, file) });
     const gzip = gzipSync(readFileSync(join(outdir, file)), { level: 9 }).length;
     const kind = readFileSync(join(dir, `${id}.js`), 'utf8').includes('data:image/') ? 'raster' : 'vector';
-    characters.push({ id, file, gzip, extra: gzip - coreGzip, kind, budget: CHARACTER_BUDGET[kind] });
+    characters.push({ id, file, gzip, extra: gzip - (coreGzip ?? 0), kind, budget: CHARACTER_BUDGET[kind] });
   }
   const integrityFile = join(outdir, 'integrity.json');
   const integrity = JSON.parse(readFileSync(integrityFile, 'utf8'));

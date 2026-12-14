@@ -104,7 +104,7 @@ function start(win, config, { registry, events }) {
   };
 }
 
-export function createPolitePop(win) {
+export function createPolitePop(win, { character: ownCharacter } = {}) {
   const registry = createRegistry();
   const events = createEvents(win.document);
   let session = null;
@@ -120,7 +120,7 @@ export function createPolitePop(win) {
 
   function PolitePop(config = {}) {
     input = config;
-    const normalized = normalize(config);
+    const normalized = normalize(ownCharacter && config && config.character === undefined ? { ...config, character: ownCharacter } : config);
     session?.destroy();
     session = null;
     const begin = () => {

@@ -44,6 +44,17 @@ export function startGallery(win, { characters, tracks = null }) {
   const PolitePop = createPolitePop(win);
   let shown = characters;
   let size = 90;
+  let latest = 0;
+  let queue = Promise.resolve();
+  const swap = fn => {
+    const mine = ++latest;
+    queue = queue.then(async () => {
+      if (mine !== latest) return;
+      await PolitePop.hide();
+      if (mine === latest) await fn();
+    });
+    return queue;
+  };
 
   const scheme = () => (doc.body.dataset.scheme === 'dark' ? 'dark' : 'light');
   const use = set => {
@@ -64,30 +75,31 @@ export function startGallery(win, { characters, tracks = null }) {
     select.setAttribute('aria-label', 'Bake-off track');
     select.setAttribute('data-dev-only', '');
     for (const name of Object.keys(tracks)) select.append(new win.Option(name, name));
-    select.addEventListener('change', async () => {
-      await PolitePop.hide();
-      use(tracks[select.value]);
-    });
+    select.addEventListener('change', () => swap(() => use(tracks[select.value])));
     doc.querySelector('.controls').append(select);
     use(tracks[select.value]);
   }
 
-  doc.addEventListener('click', async event => {
+  doc.addEventListener('click', event => {
     const button = event.target.closest('button');
-    if (!button || button.closest('polite-pop')) return;
+    if (!button) return;
     if (button.dataset.scheme) {
-      await PolitePop.hide();
-      doc.body.dataset.scheme = button.dataset.scheme;
-      press('scheme', button.dataset.scheme);
-      use(shown);
+      const value = button.dataset.scheme;
+      swap(() => {
+        doc.body.dataset.scheme = value;
+        press('scheme', value);
+        use(shown);
+      });
     } else if (button.dataset.size) {
       size = Number(button.dataset.size);
       doc.documentElement.style.setProperty('--still', `${size}px`);
       press('size', size);
     } else if (button.classList.contains('try')) {
-      await PolitePop.hide();
-      PolitePop(demoConfig(win, button.dataset.id, size, noticeText));
-      await PolitePop.show();
+      const id = button.dataset.id;
+      swap(() => {
+        PolitePop(demoConfig(win, id, size, noticeText));
+        return PolitePop.show();
+      });
     }
   });
   return PolitePop;

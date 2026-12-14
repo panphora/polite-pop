@@ -10,11 +10,10 @@ function configFromTag(tag) {
 
 export function boot(characters = []) {
   const script = document.currentScript;
-  const PolitePop = createPolitePop(window);
+  const PolitePop = createPolitePop(window, { character: characters[0]?.id });
   for (const module of characters) PolitePop.character(module.id, module);
   window.PolitePop = PolitePop;
   const config = window.politePopConfig || configFromTag(script);
   if (!config) return;
-  if (characters.length && config.character === undefined) config.character = characters[0].id;
   PolitePop(config);
 }
