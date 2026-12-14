@@ -5,7 +5,6 @@ import { pathToFileURL } from 'node:url';
 
 export const ORIGIN = 'https://politepop.com';
 export const PENDING = {
-  '/configurator/': 'M5 builds the configurator',
   '/characters/': 'the gallery copy waits for the character art pick (M3)',
 };
 export const LEGACY = ['/screencast/'];

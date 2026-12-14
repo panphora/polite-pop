@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Do popups hurt SEO: intrusive interstitials | Polite Pop</title>
+  <meta name="description" content="Read what Google Search Central says about intrusive interstitials, how a small corner notice after reading differs, and why page speed stays fast.">
+  <link rel="canonical" href="https://politepop.com/docs/popups-and-seo/">
+  <meta name="theme-color" content="#3755BD">
+  <link rel="icon" type="image/png" sizes="32x32" href="/website-assets/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/website-assets/favicon-16x16.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/website-assets/apple-touch-icon.png">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://politepop.com/docs/popups-and-seo/">
+  <meta property="og:title" content="Do popups hurt SEO: intrusive interstitials | Polite Pop">
+  <meta property="og:description" content="Read what Google Search Central says about intrusive interstitials, how a small corner notice after reading differs, and why page speed stays fast.">
+  <meta property="og:image" content="https://politepop.com/website-assets/social/docs-popups-and-seo.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:creator" content="@panphora">
+  <link rel="preload" href="/website-assets/fonts/dm-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/site/shared/site.css">
+  <link rel="stylesheet" href="/site/docs/docs.css">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Polite Pop",
+          "item": "https://politepop.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Docs",
+          "item": "https://politepop.com/docs/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Popups, search, and intrusive interstitials",
+          "item": "https://politepop.com/docs/popups-and-seo/"
+        }
+      ]
+    },
+    {
+      "@type": "TechArticle",
+      "headline": "Popups, search, and intrusive interstitials",
+      "description": "Read what Google Search Central says about intrusive interstitials, how a small corner notice after reading differs, and why page speed stays fast.",
+      "url": "https://politepop.com/docs/popups-and-seo/",
+      "image": "https://politepop.com/website-assets/social/docs-popups-and-seo.png",
+      "publisher": {
+        "@type": "Organization",
+        "name": "Polite Pop",
+        "url": "https://politepop.com/"
+      }
+    }
+  ]
+}
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#content">Skip to content</a>
+  <div class="page">
+    <header class="site-header">
+      <a class="brand" href="/"><img src="/website-assets/images/logo.png" alt="Polite Pop" width="1115" height="270"></a>
+      <nav class="site-nav">
+        <a href="/how-it-works/">How it works</a>
+        <a href="/docs/">Docs</a>
+        <a class="button button--small" href="/configurator/">Set it up</a>
+      </nav>
+    </header>
+    <main id="content">
+      <article class="doc">
+        <h1>Popups, search, and intrusive interstitials</h1>
+        <p class="lede">Search guidance targets popups that cover the writing people came to read, especially right after arriving on a phone. A small corner notice after reading is a different pattern.</p>
+<section id="rule">
+<h2>What Google says about intrusive interstitials</h2>
+<p>Google Search Central's guidance on intrusive interstitials and dialogs focuses on overlays that block a visitor's view of the primary content they clicked a search result to read. When someone taps a link on a phone and immediately hits a full screen promotional modal or a standalone gate they must dismiss before seeing the article, the page frustrates readers and makes the underlying content harder to access.</p>
+<p>That guidance draws a clear line between blocking overlays that obscure main text on arrival and modest banners that use a small, reasonable share of the screen and stay easy to dismiss. No script can promise higher search rankings, and Google does not certify or approve third party popup libraries. What you control as a publisher is whether your site blocks readers or lets them read.</p>
+</section>
+<section id="notice">
+<h2>How a corner notice after reading differs</h2>
+<p>An arrival interstitial interrupts every visitor at zero seconds and hides the main column. Polite Pop is built around the opposite behavior so a guest arriving from search reads your article right away without anything in front of the words:</p>
+<ul><li>Nothing shows on arrival: by default a reader must spend 20 seconds actively reading across half of the writing and come to a 0.7 second pause before anything appears.</li><li>Main text stays uncovered: on desktop the card sits in a bottom corner; on phones (under 640 px) it sits across the bottom edge, 8 px from each side, without stealing keyboard focus.</li><li>Silence works as no: if the reader keeps reading and ignores the card, the character rests after 9 seconds and the notice leaves by itself 45 seconds later.</li></ul>
+</section>
+<section id="speed">
+<h2>Page speed and zero layout shift</h2>
+<p>Slow third party scripts and jumping layouts hurt readers as much as blocking modals do. Polite Pop stays light and out of your document's layout flow:</p>
+<ul><li>Loads after content: the script tag uses <code>async</code>, so it never blocks HTML parsing or first paint.</li><li>Small footprint: the default bundle is about 19 KB gzipped with every newsletter provider included, and an animated character adds only a few KB.</li><li>Zero layout shift: the notice lives in its own shadow root outside normal page flow and slides in using CSS transforms only, so it never pushes paragraphs down the screen.</li><li>Quiet on repeat visits: for readers already subscribed or inside a waiting period, Polite Pop does one <code>localStorage</code> read and builds no DOM at all, with no cookies and no calls to a Polite Pop server.</li></ul>
+</section>
+<section id="checklist">
+<h2>A practical checklist before adding any signup ask</h2>
+<p>Whether you use Polite Pop or another tool on your site, running through six quick checks keeps your pages welcoming for readers arriving from search:</p>
+<ul><li>Open your article from a phone browser and confirm the headline and opening paragraphs are completely uncovered on arrival.</li><li>Scroll up a few lines on a phone to make sure rereading a paragraph does not trigger a fake exit popup.</li><li>Verify the script loads <code>async</code> and shifts zero pixels of article text when the notice appears.</li><li>Check that keyboard focus stays where the reader left it and that pressing Escape closes the notice when focused.</li><li>Confirm dismissing or ignoring the ask keeps it away for days rather than firing again on the next post.</li><li>Test our <a href="/how-it-works/">reading rules</a> or build your own setup in the <a href="/configurator/">configurator</a>.</li></ul>
+</section>
+<nav class="doc-nav" aria-label="Documentation navigation"><a href="/docs/">All docs</a></nav>
+      </article>
+    </main>
+    <footer class="site-footer">
+      <p>Polite Pop by @panphora. Free under the MIT license.</p>
+      <nav>
+        <a href="/license/">License</a>
+        <a href="/changelog/">Changelog</a>
+        <a href="https://github.com/panphora/polite-pop">GitHub</a>
+      </nav>
+    </footer>
+  </div>
+
+</body>
+</html>

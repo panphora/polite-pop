@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Newsletter popup for a static HTML site | Polite Pop</title>
+  <meta name="description" content="Paste one async script tag into your static HTML layout or serve the files from your own domain for a cookie free newsletter signup notice.">
+  <link rel="canonical" href="https://politepop.com/docs/install/static-html/">
+  <meta name="theme-color" content="#3755BD">
+  <link rel="icon" type="image/png" sizes="32x32" href="/website-assets/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/website-assets/favicon-16x16.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/website-assets/apple-touch-icon.png">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://politepop.com/docs/install/static-html/">
+  <meta property="og:title" content="Newsletter popup for a static HTML site | Polite Pop">
+  <meta property="og:description" content="Paste one async script tag into your static HTML layout or serve the files from your own domain for a cookie free newsletter signup notice.">
+  <meta property="og:image" content="https://politepop.com/website-assets/social/docs-install-static-html.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:creator" content="@panphora">
+  <link rel="preload" href="/website-assets/fonts/dm-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/site/shared/site.css">
+  <link rel="stylesheet" href="/site/docs/docs.css">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Polite Pop",
+          "item": "https://politepop.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Docs",
+          "item": "https://politepop.com/docs/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Install",
+          "item": "https://politepop.com/docs/install/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 4,
+          "name": "Static HTML: Polite Pop setup",
+          "item": "https://politepop.com/docs/install/static-html/"
+        }
+      ]
+    },
+    {
+      "@type": "TechArticle",
+      "headline": "Static HTML: Polite Pop setup",
+      "description": "Paste one async script tag into your static HTML layout or serve the files from your own domain for a cookie free newsletter signup notice.",
+      "url": "https://politepop.com/docs/install/static-html/",
+      "image": "https://politepop.com/website-assets/social/docs-install-static-html.png",
+      "publisher": {
+        "@type": "Organization",
+        "name": "Polite Pop",
+        "url": "https://politepop.com/"
+      }
+    }
+  ]
+}
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#content">Skip to content</a>
+  <div class="page">
+    <header class="site-header">
+      <a class="brand" href="/"><img src="/website-assets/images/logo.png" alt="Polite Pop" width="1115" height="270"></a>
+      <nav class="site-nav">
+        <a href="/how-it-works/">How it works</a>
+        <a href="/docs/">Docs</a>
+        <a class="button button--small" href="/configurator/">Set it up</a>
+      </nav>
+    </header>
+    <main id="content">
+      <article class="doc">
+        <h1>Static HTML: Polite Pop setup</h1>
+        <p class="lede">Add Polite Pop to any hand coded HTML site or static site generator by pasting one <code>async</code> script tag into your layout or hosting the files yourself.</p>
+<section id="steps">
+<h2>How to set it up</h2>
+<ol><li>Set up your notice in the <a href="/configurator/">configurator</a> and copy the script snippet (or download the zip file to host the bundle in your own repo).</li><li>Open your shared page layout or the HTML file for your articles.</li><li>Paste the snippet right before the closing <code>&lt;/head&gt;</code> tag (or right before <code>&lt;/body&gt;</code>).</li><li>Save and deploy your static files as usual.</li></ol>
+</section>
+<section id="tag">
+<h2>Which script tag to choose</h2>
+<p>The <a href="/configurator/">configurator</a> offers three ways to load Polite Pop. By default it copies a script tag pinned to one exact version with a subresource integrity hash, so the file running on your site never changes behind your back.</p>
+<p>If you prefer automatic bug fixes without editing your template later, pick the self updating tag shown below (which carries no integrity hash). You can also download a zip archive to serve the files from your own domain. Every option loads <code>async</code> in about 19 KB gzipped and never blocks your writing.</p>
+<pre><code>&lt;script&gt;
+window.politePopConfig = {
+  &quot;signup&quot;: &quot;https://app.kit.com/forms/1234567/subscriptions&quot;
+};
+&lt;/script&gt;
+&lt;script async src=&quot;https://cdn.politepop.com/v2/polite-pop.min.js&quot;&gt;&lt;/script&gt;</code></pre>
+</section>
+<section id="check">
+<h2>Verify that it works</h2>
+<p>Before pasting the snippet, use <strong>Send a test signup</strong> in the <a href="/configurator/">configurator</a> with your own email address to confirm your provider connection.</p>
+<p>After publishing your site, open any article and add <code>?politepop=debug</code> to the end of the page address to read live status notes in the browser developer console. Read for 20 seconds across half the post and pause to watch the notice arrive naturally, or run <code>PolitePop.show()</code> in the console to open it at once.</p>
+</section>
+<nav class="doc-nav" aria-label="Documentation navigation"><a href="/docs/">All docs</a> <a href="/docs/install/">Install Polite Pop on your website</a></nav>
+      </article>
+    </main>
+    <footer class="site-footer">
+      <p>Polite Pop by @panphora. Free under the MIT license.</p>
+      <nav>
+        <a href="/license/">License</a>
+        <a href="/changelog/">Changelog</a>
+        <a href="https://github.com/panphora/polite-pop">GitHub</a>
+      </nav>
+    </footer>
+  </div>
+
+</body>
+</html>

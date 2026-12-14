@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Popup for any HTML newsletter signup form | Polite Pop</title>
+  <meta name="description" content="Connect AWeber, ActiveCampaign, or any plain HTML signup form to Polite Pop, or move an existing on page form with a captcha into the notice.">
+  <link rel="canonical" href="https://politepop.com/docs/connect/any-form/">
+  <meta name="theme-color" content="#3755BD">
+  <link rel="icon" type="image/png" sizes="32x32" href="/website-assets/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/website-assets/favicon-16x16.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/website-assets/apple-touch-icon.png">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://politepop.com/docs/connect/any-form/">
+  <meta property="og:title" content="Popup for any HTML newsletter signup form | Polite Pop">
+  <meta property="og:description" content="Connect AWeber, ActiveCampaign, or any plain HTML signup form to Polite Pop, or move an existing on page form with a captcha into the notice.">
+  <meta property="og:image" content="https://politepop.com/website-assets/social/docs-connect-any-form.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:creator" content="@panphora">
+  <link rel="preload" href="/website-assets/fonts/dm-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/site/shared/site.css">
+  <link rel="stylesheet" href="/site/docs/docs.css">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Polite Pop",
+          "item": "https://politepop.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Docs",
+          "item": "https://politepop.com/docs/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Connect",
+          "item": "https://politepop.com/docs/connect/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 4,
+          "name": "Connect any HTML signup form",
+          "item": "https://politepop.com/docs/connect/any-form/"
+        }
+      ]
+    },
+    {
+      "@type": "TechArticle",
+      "headline": "Connect any HTML signup form",
+      "description": "Connect AWeber, ActiveCampaign, or any plain HTML signup form to Polite Pop, or move an existing on page form with a captcha into the notice.",
+      "url": "https://politepop.com/docs/connect/any-form/",
+      "image": "https://politepop.com/website-assets/social/docs-connect-any-form.png",
+      "publisher": {
+        "@type": "Organization",
+        "name": "Polite Pop",
+        "url": "https://politepop.com/"
+      }
+    }
+  ]
+}
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#content">Skip to content</a>
+  <div class="page">
+    <header class="site-header">
+      <a class="brand" href="/"><img src="/website-assets/images/logo.png" alt="Polite Pop" width="1115" height="270"></a>
+      <nav class="site-nav">
+        <a href="/how-it-works/">How it works</a>
+        <a href="/docs/">Docs</a>
+        <a class="button button--small" href="/configurator/">Set it up</a>
+      </nav>
+    </header>
+    <main id="content">
+      <article class="doc">
+        <h1>Connect any HTML signup form</h1>
+        <p class="lede">If your email provider is not listed by name, paste its HTML embed <code>&lt;form&gt;</code> into the <a href="/configurator/">configurator</a> and Polite Pop will post straight to it.</p>
+<section id="steps">
+<h2>Paste a standard HTML form</h2>
+<p>Providers such as AWeber, ActiveCampaign, and custom mailing list tools give you a plain HTML <code>&lt;form&gt;</code> snippet with an <code>action</code> URL. Paste that HTML into the <a href="/configurator/">configurator</a>. Polite Pop reads the form's <code>action</code>, HTTP method, email field name, optional first name and consent checkbox names, hidden inputs, and bot honeypot traps, then turns them into a clean configuration like the example below.</p>
+<p>Because browsers block scripts from reading cross origin form replies, your reader sees &quot;Sent. Check your inbox.&quot; once the form submits.</p>
+<pre><code>&lt;script&gt;
+window.politePopConfig = {
+  &quot;signup&quot;: {
+    &quot;provider&quot;: &quot;form&quot;,
+    &quot;action&quot;: &quot;https://example.com/subscribe&quot;,
+    &quot;emailField&quot;: &quot;email&quot;
+  }
+};
+&lt;/script&gt;
+&lt;script async src=&quot;https://cdn.politepop.com/v2/polite-pop.min.js&quot;&gt;&lt;/script&gt;</code></pre>
+</section>
+<section id="limits">
+<h2>Forms with a captcha or extra required fields</h2>
+<p>Polite Pop refuses to post blindly to a pasted form that contains a captcha, extra required fields beyond first name and consent, or anything that looks like a secret API key. Sending without a required captcha token would cause your provider to drop the signup silently.</p>
+<p>For those forms, render your provider's own form element on your page (hidden if you prefer) and tell Polite Pop to move that element into the notice when your reader clicks yes, using <code>open.element</code> with <code>move: true</code> as shown below.</p>
+<pre><code>&lt;script&gt;
+window.politePopConfig = {
+  &quot;open&quot;: {
+    &quot;element&quot;: {
+      &quot;selector&quot;: &quot;#subscribe&quot;,
+      &quot;move&quot;: true
+    }
+  }
+};
+&lt;/script&gt;
+&lt;script async src=&quot;https://cdn.politepop.com/v2/polite-pop.min.js&quot;&gt;&lt;/script&gt;</code></pre>
+</section>
+<nav class="doc-nav" aria-label="Documentation navigation"><a href="/docs/">All docs</a> <a href="/docs/connect/">Connect your newsletter provider</a></nav>
+      </article>
+    </main>
+    <footer class="site-footer">
+      <p>Polite Pop by @panphora. Free under the MIT license.</p>
+      <nav>
+        <a href="/license/">License</a>
+        <a href="/changelog/">Changelog</a>
+        <a href="https://github.com/panphora/polite-pop">GitHub</a>
+      </nav>
+    </footer>
+  </div>
+
+</body>
+</html>

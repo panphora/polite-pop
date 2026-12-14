@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Exit intent alternative for desktop and mobile | Polite Pop</title>
+  <meta name="description" content="Learn why exit intent popups misfire on phones and interrupt readers, and how waiting for real reading and a pause offers a calmer alternative.">
+  <link rel="canonical" href="https://politepop.com/docs/exit-intent/">
+  <meta name="theme-color" content="#3755BD">
+  <link rel="icon" type="image/png" sizes="32x32" href="/website-assets/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/website-assets/favicon-16x16.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/website-assets/apple-touch-icon.png">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://politepop.com/docs/exit-intent/">
+  <meta property="og:title" content="Exit intent alternative for desktop and mobile | Polite Pop">
+  <meta property="og:description" content="Learn why exit intent popups misfire on phones and interrupt readers, and how waiting for real reading and a pause offers a calmer alternative.">
+  <meta property="og:image" content="https://politepop.com/website-assets/social/docs-exit-intent.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:creator" content="@panphora">
+  <link rel="preload" href="/website-assets/fonts/dm-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/site/shared/site.css">
+  <link rel="stylesheet" href="/site/docs/docs.css">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Polite Pop",
+          "item": "https://politepop.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Docs",
+          "item": "https://politepop.com/docs/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "A calmer alternative to exit intent popups",
+          "item": "https://politepop.com/docs/exit-intent/"
+        }
+      ]
+    },
+    {
+      "@type": "TechArticle",
+      "headline": "A calmer alternative to exit intent popups",
+      "description": "Learn why exit intent popups misfire on phones and interrupt readers, and how waiting for real reading and a pause offers a calmer alternative.",
+      "url": "https://politepop.com/docs/exit-intent/",
+      "image": "https://politepop.com/website-assets/social/docs-exit-intent.png",
+      "publisher": {
+        "@type": "Organization",
+        "name": "Polite Pop",
+        "url": "https://politepop.com/"
+      }
+    }
+  ]
+}
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#content">Skip to content</a>
+  <div class="page">
+    <header class="site-header">
+      <a class="brand" href="/"><img src="/website-assets/images/logo.png" alt="Polite Pop" width="1115" height="270"></a>
+      <nav class="site-nav">
+        <a href="/how-it-works/">How it works</a>
+        <a href="/docs/">Docs</a>
+        <a class="button button--small" href="/configurator/">Set it up</a>
+      </nav>
+    </header>
+    <main id="content">
+      <article class="doc">
+        <h1>A calmer alternative to exit intent popups</h1>
+        <p class="lede">Exit intent popups try to catch people at the door, and on phones they guess wrong. Waiting for real reading and a pause treats visitors far better.</p>
+<section id="what">
+<h2>What exit intent does and why it grates</h2>
+<p>An exit intent popup watches the mouse pointer and fires an overlay the moment the pointer moves toward the top of the browser window, as if the visitor is about to close the tab or click the address bar.</p>
+<p>In practice, people reach toward the top of their browser for plenty of ordinary reasons: switching tabs to check a reference, bookmarking your essay to finish tonight, or copying the link to share with a colleague. Firing a screen blocking modal when a guest has barely read three lines feels less like an invitation and more like someone blocking the doorway. Even saying no forces the reader to stop and hunt for a close button.</p>
+</section>
+<section id="phones">
+<h2>Why exit intent fails on phones</h2>
+<p>Phones have no hovering mouse pointer, so there is no cursor moving toward the top of a window to measure. Popup tools that promise mobile exit intent have to guess from other gestures instead, most often upward scrolling or back button behavior.</p>
+<p>On a narrow phone screen, scrolling up a few paragraphs is how a careful reader rereads a sentence, checks a subheading, or looks back at a chart. Triggering a popup on an upward scroll punishes the exact people paying the closest attention to your writing. For that reason, Polite Pop never runs exit intent on phones. Phone readers only ever see a quiet bottom card after real reading and a pause.</p>
+</section>
+<section id="instead">
+<h2>Ask during a pause after real reading</h2>
+<p>The best moment to invite someone to your newsletter is right after they have enjoyed a piece of your writing and paused to take it in, not while they are trying to leave. Polite Pop makes that its default rule (<a href="/how-it-works/">see every detail in how it works</a>):</p>
+<ul><li>Active reading clock: counts only while the tab is visible and the reader moved within the last 30 seconds.</li><li>Real article depth: splits your writing into ten slices and requires half of them to stay in view for real reading time (20 seconds by default).</li><li>A quiet pause: waits until scrolling stopped at least 0.7 seconds ago and nothing on the page is busy.</li><li>Zero work to ignore: slides a small card into the corner without covering text, and leaves on its own after resting if ignored.</li></ul>
+</section>
+<section id="use">
+<h2>If you still want a desktop leaving rule</h2>
+<p>Sometimes a writer wants to ask engaged desktop readers who finish a quick read and reach for the tab bar before pausing long enough on the page. Polite Pop includes an optional <code>leaving</code> trigger designed without the usual bad habits.</p>
+<p>It runs on desktop only, never on phones. More importantly, it does nothing at all until the reader has already logged 10 seconds of active reading time (you can raise <code>seconds</code> in <a href="/docs/options/">options</a>). Someone who bounces right away is left in peace. Once 10 seconds of real reading have passed, moving the pointer out through the top of the window makes the ask polite for 1.5 seconds. Combine <code>reading</code> and <code>leaving</code> in the <a href="/configurator/">configurator</a> or with the snippet below.</p>
+<pre><code>&lt;script&gt;
+window.politePopConfig = {
+  &quot;signup&quot;: &quot;https://app.kit.com/forms/1234567/subscriptions&quot;,
+  &quot;when&quot;: [
+    {
+      &quot;reading&quot;: {}
+    },
+    {
+      &quot;leaving&quot;: {}
+    }
+  ]
+};
+&lt;/script&gt;
+&lt;script async src=&quot;https://cdn.politepop.com/v2/polite-pop.min.js&quot;&gt;&lt;/script&gt;</code></pre>
+</section>
+<nav class="doc-nav" aria-label="Documentation navigation"><a href="/docs/">All docs</a></nav>
+      </article>
+    </main>
+    <footer class="site-footer">
+      <p>Polite Pop by @panphora. Free under the MIT license.</p>
+      <nav>
+        <a href="/license/">License</a>
+        <a href="/changelog/">Changelog</a>
+        <a href="https://github.com/panphora/polite-pop">GitHub</a>
+      </nav>
+    </footer>
+  </div>
+
+</body>
+</html>

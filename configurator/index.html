@@ -3,10 +3,18 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{{cfg.meta.title}}</title>
-  <meta name="description" content="{{cfg.meta.description}}">
+  <title>Free newsletter signup configurator, no login: Polite Pop</title>
+  <meta name="description" content="Set up Polite Pop in your browser: connect your email provider, pick who asks, set when it is polite, copy one tag or download the files. Free, no account.">
   <link rel="canonical" href="https://politepop.com/configurator/">
   <meta name="theme-color" content="#3755BD">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://politepop.com/configurator/">
+  <meta property="og:title" content="Free newsletter signup configurator, no login: Polite Pop">
+  <meta property="og:description" content="Set up Polite Pop in your browser: connect your email provider, pick who asks, set when it is polite, copy one tag or download the files. Free, no account.">
+  <meta property="og:image" content="https://politepop.com/website-assets/social/configurator.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" type="image/png" sizes="32x32" href="/website-assets/favicon-32x32.png">
   <link rel="icon" type="image/png" sizes="16x16" href="/website-assets/favicon-16x16.png">
   <link rel="apple-touch-icon" sizes="180x180" href="/website-assets/apple-touch-icon.png">
@@ -28,126 +36,126 @@
     </header>
     <main class="cfg" id="configurator">
       <section class="cfg-intro" data-chrome aria-labelledby="cfg-title">
-        <h1 id="cfg-title">{{cfg.intro.title}}</h1>
-        <p class="lede">{{cfg.intro.lede}}</p>
+        <h1 id="cfg-title">Set up your polite ask</h1>
+        <p class="lede">Answer six short steps, watch the live preview, then copy one script tag. No account and nothing to install first.</p>
       </section>
-      <noscript><p class="cfg-noscript">{{cfg.intro.noscript}}</p></noscript>
+      <noscript><p class="cfg-noscript">The configurator needs JavaScript to run in this browser.</p></noscript>
       <div class="cfg-layout">
         <form class="cfg-steps" data-form autocomplete="off" novalidate>
           <section class="step" id="step-newsletter" aria-labelledby="step-newsletter-title">
-            <h2 id="step-newsletter-title"><span class="step-number" aria-hidden="true">1</span>{{cfg.newsletter.title}}</h2>
-            <p class="help">{{cfg.newsletter.help}}</p>
+            <h2 id="step-newsletter-title"><span class="step-number" aria-hidden="true">1</span>Your newsletter</h2>
+            <p class="help">Paste your signup form, its address, or your newsletter page, and this page works out your provider. Secret API keys never go here.</p>
             <label class="field">
-              <span class="field-name">{{cfg.newsletter.pasteLabel}}</span>
-              <textarea data-field="paste" rows="3" spellcheck="false" placeholder="{{cfg.newsletter.pastePlaceholder}}"></textarea>
+              <span class="field-name">Signup form or newsletter address</span>
+              <textarea data-field="paste" rows="3" spellcheck="false" placeholder="https://newsletter.example.com/subscribe"></textarea>
             </label>
             <p class="found" data-found role="status"></p>
             <div class="test-signup" data-test-signup hidden>
               <label class="field">
-                <span class="field-name">{{cfg.newsletter.testLabel}}</span>
+                <span class="field-name">Try a real signup</span>
                 <span class="inline">
-                  <input type="email" data-field="testEmail" autocomplete="email" inputmode="email" placeholder="{{cfg.newsletter.testPlaceholder}}">
-                  <button type="button" class="plain-button" data-action="test-signup">{{cfg.newsletter.testButton}}</button>
+                  <input type="email" data-field="testEmail" autocomplete="email" inputmode="email" placeholder="you@yourdomain.com">
+                  <button type="button" class="plain-button" data-action="test-signup">Send a test signup</button>
                 </span>
               </label>
-              <p class="help">{{cfg.newsletter.testHelp}}</p>
+              <p class="help">Pressing the button sends only this address straight to your provider, and nothing goes to Polite Pop.</p>
               <p class="result" data-test-result role="status"></p>
             </div>
             <details class="import">
-              <summary>{{cfg.import.summary}}</summary>
-              <p class="help">{{cfg.import.help}}</p>
+              <summary>Coming from v1? Paste your old snippet</summary>
+              <p class="help">Your old snippet runs in a sealed frame on this page, and only its settings come out. The credit link stays off, because you already paid for v1.</p>
               <label class="field">
-                <span class="field-name">{{cfg.import.label}}</span>
+                <span class="field-name">Your old v1 snippet</span>
                 <textarea data-field="v1" rows="5" spellcheck="false"></textarea>
               </label>
-              <button type="button" class="plain-button" data-action="import">{{cfg.import.button}}</button>
+              <button type="button" class="plain-button" data-action="import">Import snippet</button>
               <p class="result" data-import-result role="status"></p>
             </details>
           </section>
 
           <section class="step" id="step-who" aria-labelledby="step-who-title">
-            <h2 id="step-who-title"><span class="step-number" aria-hidden="true">2</span>{{cfg.who.title}}</h2>
-            <p class="help">{{cfg.who.help}}</p>
+            <h2 id="step-who-title"><span class="step-number" aria-hidden="true">2</span>Who asks</h2>
+            <p class="help">A character sits on the card and reacts to the answer, while the wave or nobody keeps it plain.</p>
             <fieldset class="picks">
-              <legend class="sr-only">{{cfg.who.pickLegend}}</legend>
-              <div class="pick-list" data-characters><p class="help">{{cfg.who.loading}}</p></div>
+              <legend class="sr-only">Notice character</legend>
+              <div class="pick-list" data-characters><p class="help">Loading the characters.</p></div>
             </fieldset>
             <fieldset class="segmented">
-              <legend class="field-name">{{cfg.who.sideLegend}}</legend>
-              <label><input type="radio" name="side" value="left" data-field="side"><span>{{cfg.who.sideLeft}}</span></label>
-              <label><input type="radio" name="side" value="right" data-field="side"><span>{{cfg.who.sideRight}}</span></label>
+              <legend class="field-name">Which corner</legend>
+              <label><input type="radio" name="side" value="left" data-field="side"><span>Left</span></label>
+              <label><input type="radio" name="side" value="right" data-field="side"><span>Right</span></label>
             </fieldset>
             <label class="switch">
                 <input type="checkbox" role="switch" data-field="peek">
                 <span class="switch-track" aria-hidden="true"></span>
-                <span>{{cfg.who.peek}}</span>
+                <span>Peek first</span>
                 <span class="tag" data-tag="peek">Extra polite</span>
               </label>
-            <p class="help">{{cfg.who.peekHelp}}</p>
+            <p class="help">Only the character appears at first, and the card opens only if your reader clicks it.</p>
           </section>
 
           <section class="step" id="step-say" aria-labelledby="step-say-title">
-            <h2 id="step-say-title"><span class="step-number" aria-hidden="true">3</span>{{cfg.say.title}}</h2>
+            <h2 id="step-say-title"><span class="step-number" aria-hidden="true">3</span>What it says</h2>
             <label class="field">
-              <span class="field-name">{{cfg.say.text}}</span>
+              <span class="field-name">The question</span>
               <textarea data-field="text" rows="3"></textarea>
             </label>
             <div class="pair">
               <label class="field">
-                <span class="field-name">{{cfg.say.yes}}</span>
+                <span class="field-name">Yes button</span>
                 <input type="text" data-field="yes">
               </label>
               <label class="field">
-                <span class="field-name">{{cfg.say.no}}</span>
+                <span class="field-name">No button</span>
                 <input type="text" data-field="no">
               </label>
             </div>
-            <p class="help">{{cfg.say.noHelp}}</p>
+            <p class="help">Leave the no button empty to show only the small close button.</p>
             <div data-when-opens="signup">
               <div class="pair">
                 <label class="field">
-                  <span class="field-name">{{cfg.say.button}}</span>
+                  <span class="field-name">Signup button</span>
                   <input type="text" data-field="button">
                 </label>
                 <label class="field">
-                  <span class="field-name">{{cfg.say.success}}</span>
-                  <input type="text" data-field="success" placeholder="{{cfg.say.successPlaceholder}}">
+                  <span class="field-name">After a signup</span>
+                  <input type="text" data-field="success" placeholder="Leave empty for the default thank you">
                 </label>
               </div>
               <label class="switch">
                 <input type="checkbox" role="switch" data-field="nameField">
                 <span class="switch-track" aria-hidden="true"></span>
-                <span>{{cfg.say.nameField}}</span>
+                <span>Ask for first name too</span>
               </label>
               <label class="switch">
                 <input type="checkbox" role="switch" data-field="consentOn">
                 <span class="switch-track" aria-hidden="true"></span>
-                <span>{{cfg.say.consent}}</span>
+                <span>Add a consent checkbox</span>
               </label>
               <label class="field" data-consent-label>
-                <span class="field-name">{{cfg.say.consentLabel}}</span>
+                <span class="field-name">Checkbox text</span>
                 <input type="text" data-field="consent">
               </label>
               <label class="switch">
                 <input type="checkbox" role="switch" data-field="credit">
                 <span class="switch-track" aria-hidden="true"></span>
-                <span>{{cfg.say.credit}}</span>
+                <span>Show a Polite Pop link</span>
               </label>
-              <p class="help">{{cfg.say.creditHelp}}</p>
+              <p class="help">It helps other writers find Polite Pop, and turning it off is fine and free.</p>
             </div>
           </section>
 
           <section class="step" id="step-when" aria-labelledby="step-when-title">
-            <h2 id="step-when-title"><span class="step-number" aria-hidden="true">4</span>{{cfg.when.title}}</h2>
-            <p class="help">{{cfg.when.help}}</p>
+            <h2 id="step-when-title"><span class="step-number" aria-hidden="true">4</span>When it asks</h2>
+            <p class="help">Polite Pop waits until your reader has read this long and this much of the post, then waits for a quiet pause. Higher numbers ask later.</p>
             <label class="control">
-              <span>{{cfg.when.seconds}}</span>
+              <span>Reading time</span>
               <span class="tag" data-tag="seconds">Extra polite</span>
               <span class="control-value"><b data-out="seconds">20</b> s</span>
               <input type="range" data-field="seconds" min="5" max="120" step="1">
             </label>
             <label class="control">
-              <span>{{cfg.when.read}}</span>
+              <span>Article read</span>
               <span class="tag" data-tag="read">Extra polite</span>
               <span class="control-value"><b data-out="read">50</b>%</span>
               <input type="range" data-field="read" min="0" max="100" step="5">
@@ -155,120 +163,120 @@
             <label class="switch">
                 <input type="checkbox" role="switch" data-field="leaving">
                 <span class="switch-track" aria-hidden="true"></span>
-                <span>{{cfg.when.leaving}}</span>
+                <span>Also ask when they are about to leave (desktop)</span>
               </label>
             <details class="advanced">
-              <summary>{{cfg.when.advanced}}</summary>
+              <summary>More settings</summary>
               <label class="field">
-                <span class="field-name">{{cfg.when.content}}</span>
-                <input type="text" data-field="content" spellcheck="false" placeholder="{{cfg.when.contentPlaceholder}}">
+                <span class="field-name">Where the article is</span>
+                <input type="text" data-field="content" spellcheck="false" placeholder="For example article">
               </label>
-              <p class="help">{{cfg.when.contentHelp}}</p>
+              <p class="help">Enter a CSS selector for your post text, or leave it empty so Polite Pop finds it automatically.</p>
               <label class="field">
-                <span class="field-name">{{cfg.when.reached}} <span class="tag" data-tag="reached">Extra polite</span></span>
-                <input type="text" data-field="reached" spellcheck="false" placeholder="{{cfg.when.reachedPlaceholder}}">
+                <span class="field-name">Wait until this element comes into view <span class="tag" data-tag="reached">Extra polite</span></span>
+                <input type="text" data-field="reached" spellcheck="false" placeholder="For example #comments">
               </label>
-              <p class="help">{{cfg.when.reachedHelp}}</p>
+              <p class="help">Give a CSS selector near the end of the post so Polite Pop waits until your reader reaches it.</p>
               <div class="pair">
                 <label class="field">
-                  <span class="field-name">{{cfg.when.include}}</span>
+                  <span class="field-name">Ask on these pages</span>
                   <textarea data-field="include" rows="3" spellcheck="false"></textarea>
                 </label>
                 <label class="field">
-                  <span class="field-name">{{cfg.when.exclude}}</span>
+                  <span class="field-name">Never on these pages</span>
                   <textarea data-field="exclude" rows="3" spellcheck="false"></textarea>
                 </label>
               </div>
-              <p class="help">{{cfg.when.pagesHelp}}</p>
+              <p class="help">Write one page address per line. A single * matches one part and ** matches any number, so /blog/** covers every post under /blog/.</p>
               <div class="pair">
                 <label class="field">
-                  <span class="field-name">{{cfg.when.afterShown}} <span class="tag" data-tag="afterShown">Extra polite</span></span>
+                  <span class="field-name">Wait after showing the ask <span class="tag" data-tag="afterShown">Extra polite</span></span>
                   <select data-field="afterShown">
-                    <option value="0">{{cfg.when.days0}}</option>
-                    <option value="1">1 {{cfg.when.day}}</option>
-                    <option value="3">3 {{cfg.when.days}}</option>
-                    <option value="7">7 {{cfg.when.days}}</option>
-                    <option value="14">14 {{cfg.when.days}}</option>
-                    <option value="30">30 {{cfg.when.days}}</option>
-                    <option value="never">{{cfg.when.never}}</option>
+                    <option value="0">Do not wait</option>
+                    <option value="1">1 day</option>
+                    <option value="3">3 days</option>
+                    <option value="7">7 days</option>
+                    <option value="14">14 days</option>
+                    <option value="30">30 days</option>
+                    <option value="never">Never ask again</option>
                   </select>
                 </label>
                 <label class="field">
-                  <span class="field-name">{{cfg.when.afterDismissed}} <span class="tag" data-tag="afterDismissed">Extra polite</span></span>
+                  <span class="field-name">Wait after a no <span class="tag" data-tag="afterDismissed">Extra polite</span></span>
                   <select data-field="afterDismissed">
-                    <option value="7">7 {{cfg.when.days}}</option>
-                    <option value="14">14 {{cfg.when.days}}</option>
-                    <option value="30">30 {{cfg.when.days}}</option>
-                    <option value="60">60 {{cfg.when.days}}</option>
-                    <option value="90">90 {{cfg.when.days}}</option>
-                    <option value="never">{{cfg.when.never}}</option>
+                    <option value="7">7 days</option>
+                    <option value="14">14 days</option>
+                    <option value="30">30 days</option>
+                    <option value="60">60 days</option>
+                    <option value="90">90 days</option>
+                    <option value="never">Never ask again</option>
                   </select>
                 </label>
               </div>
               <label class="switch">
                 <input type="checkbox" role="switch" data-field="phones">
                 <span class="switch-track" aria-hidden="true"></span>
-                <span>{{cfg.when.phones}}</span>
+                <span>Ask on phones too</span>
               </label>
             </details>
           </section>
 
           <section class="step" id="step-opens" aria-labelledby="step-opens-title">
-            <h2 id="step-opens-title"><span class="step-number" aria-hidden="true">5</span>{{cfg.opens.title}}</h2>
+            <h2 id="step-opens-title"><span class="step-number" aria-hidden="true">5</span>What yes opens</h2>
             <fieldset class="choices">
-              <legend class="sr-only">{{cfg.opens.legend}}</legend>
-              <label><input type="radio" name="opens" value="signup" data-field="opens"><span>{{cfg.opens.signup}}</span></label>
-              <label><input type="radio" name="opens" value="link" data-field="opens"><span>{{cfg.opens.link}}</span></label>
-              <label><input type="radio" name="opens" value="element" data-field="opens"><span>{{cfg.opens.element}}</span></label>
+              <legend class="sr-only">What yes opens</legend>
+              <label><input type="radio" name="opens" value="signup" data-field="opens"><span>The signup form</span></label>
+              <label><input type="radio" name="opens" value="link" data-field="opens"><span>A link to another page</span></label>
+              <label><input type="radio" name="opens" value="element" data-field="opens"><span>Something already on the page</span></label>
             </fieldset>
             <fieldset class="segmented" data-when-opens="signup">
-              <legend class="field-name">{{cfg.opens.signupWhere}}</legend>
-              <label><input type="radio" name="signupIn" value="auto" data-field="signupIn"><span>{{cfg.opens.signupAuto}}</span></label>
-              <label><input type="radio" name="signupIn" value="dialog" data-field="signupIn"><span>{{cfg.opens.signupDialog}}</span></label>
+              <legend class="field-name">Where the form opens</legend>
+              <label><input type="radio" name="signupIn" value="auto" data-field="signupIn"><span>In card</span></label>
+              <label><input type="radio" name="signupIn" value="dialog" data-field="signupIn"><span>In dialog</span></label>
             </fieldset>
             <div data-when-opens="link">
               <label class="field">
-                <span class="field-name">{{cfg.opens.linkLabel}}</span>
+                <span class="field-name">Page address</span>
                 <input type="url" data-field="link" spellcheck="false" placeholder="https://">
               </label>
               <label class="switch">
                 <input type="checkbox" role="switch" data-field="newTab">
                 <span class="switch-track" aria-hidden="true"></span>
-                <span>{{cfg.opens.newTab}}</span>
+                <span>Open in a new tab</span>
               </label>
             </div>
             <div data-when-opens="element">
               <label class="field">
-                <span class="field-name">{{cfg.opens.selectorLabel}}</span>
-                <input type="text" data-field="selector" spellcheck="false" placeholder="{{cfg.opens.selectorPlaceholder}}">
+                <span class="field-name">Which element</span>
+                <input type="text" data-field="selector" spellcheck="false" placeholder="For example #signup-form">
               </label>
               <label class="switch">
                 <input type="checkbox" role="switch" data-field="move">
                 <span class="switch-track" aria-hidden="true"></span>
-                <span>{{cfg.opens.move}}</span>
+                <span>Move it into the card</span>
               </label>
-              <p class="help">{{cfg.opens.elementHelp}}</p>
+              <p class="help">Enter a CSS selector for a form or box on your page. Off scrolls to it, and on moves it into the card.</p>
             </div>
           </section>
 
           <section class="step" id="step-get" aria-labelledby="step-get-title">
-            <h2 id="step-get-title"><span class="step-number" aria-hidden="true">6</span>{{cfg.get.title}}</h2>
+            <h2 id="step-get-title"><span class="step-number" aria-hidden="true">6</span>Get it</h2>
             <p class="warning" data-get-warning role="status" hidden></p>
             <label class="field">
-              <span class="field-name">{{cfg.get.snippetLabel}}</span>
+              <span class="field-name">Paste this before &lt;/body&gt; on every page</span>
               <textarea data-snippet rows="6" readonly spellcheck="false"></textarea>
             </label>
             <div class="get-actions">
-              <button type="button" class="button button--small" data-action="copy" disabled>{{cfg.get.copy}}</button>
-              <button type="button" class="plain-button" data-action="copy-latest" disabled>{{cfg.get.copyLatest}}</button>
-              <button type="button" class="plain-button" data-action="download" disabled>{{cfg.get.download}}</button>
+              <button type="button" class="button button--small" data-action="copy" disabled>Copy the script tag</button>
+              <button type="button" class="plain-button" data-action="copy-latest" disabled>Copy the self-updating tag</button>
+              <button type="button" class="plain-button" data-action="download" disabled>Download the files</button>
             </div>
-            <p class="help">{{cfg.get.latestHelp}}</p>
-            <p class="help">{{cfg.get.downloadHelp}}</p>
+            <p class="help">The main tag pins one exact version with an integrity hash. The self-updating tag gets fixes by itself, with no integrity hash.</p>
+            <p class="help">The zip holds the script, your setup, an example page that opens from disk, and a README with a link to reopen this setup.</p>
             <p class="result" data-get-result role="status"></p>
             <div class="guide">
               <label class="field">
-                <span class="field-name">{{cfg.get.platform}}</span>
+                <span class="field-name">Where your site lives</span>
                 <select data-platform>
                   <option value="wordpress">WordPress</option>
                   <option value="ghost">Ghost</option>
@@ -276,56 +284,56 @@
                   <option value="webflow">Webflow</option>
                   <option value="blogger">Blogger</option>
                   <option value="substack">Substack</option>
-                  <option value="static-html">{{cfg.get.platformHtml}}</option>
-                  <option value="other">{{cfg.get.platformOther}}</option>
+                  <option value="static-html">Plain HTML files</option>
+                  <option value="other">Something else</option>
                 </select>
               </label>
-              <a class="guide-link" data-guide href="/docs/install/wordpress/">{{cfg.get.guideLink}}</a>
+              <a class="guide-link" data-guide href="/docs/install/wordpress/">Read the install guide</a>
             </div>
-            <button type="button" class="link-button" data-action="reset">{{cfg.get.reset}}</button>
+            <button type="button" class="link-button" data-action="reset">Start over</button>
           </section>
         </form>
 
         <aside class="cfg-preview" aria-labelledby="preview-title">
           <div class="preview-head">
-            <h2 id="preview-title">{{cfg.preview.title}}</h2>
-            <div class="views" role="group" aria-label="{{cfg.preview.viewsLabel}}">
-              <button type="button" data-view="computer" aria-pressed="true">{{cfg.preview.computer}}</button>
-              <button type="button" data-view="phone" aria-pressed="false">{{cfg.preview.phone}}</button>
+            <h2 id="preview-title">Preview</h2>
+            <div class="views" role="group" aria-label="Preview size">
+              <button type="button" data-view="computer" aria-pressed="true">Computer</button>
+              <button type="button" data-view="phone" aria-pressed="false">Phone</button>
             </div>
           </div>
           <div class="preview-box" data-view-box="computer">
-            <iframe data-preview sandbox="allow-scripts" title="{{cfg.preview.frameTitle}}"></iframe>
-            <p class="preview-note" data-preview-off hidden>{{cfg.preview.phonesOff}}</p>
-            <p class="preview-note" data-preview-failed hidden>{{cfg.preview.failed}}</p>
+            <iframe data-preview sandbox="allow-scripts" title="Live preview of your notice"></iframe>
+            <p class="preview-note" data-preview-off hidden>Phones are off in step 4, so phone readers never see it.</p>
+            <p class="preview-note" data-preview-failed hidden>The preview could not load. Reload to try again.</p>
           </div>
           <div class="meter" data-meter>
             <div class="meter-row">
               <svg class="dial" viewBox="0 0 40 40" aria-hidden="true"><circle class="track" cx="20" cy="20" r="16"/><circle class="fill" data-dial cx="20" cy="20" r="16" transform="rotate(-90 20 20)" stroke-dasharray="100.53" stroke-dashoffset="100.53"/></svg>
-              <span class="meter-name">{{cfg.preview.time}}</span>
+              <span class="meter-name">Reading time</span>
               <span class="num"><b data-meter-out="time">0</b> / <b data-meter-out="time-required">20</b> s</span>
             </div>
             <div class="meter-row">
               <span class="bar" aria-hidden="true"><i data-read-bar></i></span>
-              <span class="meter-name">{{cfg.preview.read}}</span>
+              <span class="meter-name">Article read</span>
               <span class="num"><b data-meter-out="read">0</b> / <b data-meter-out="read-required">50</b>%</span>
             </div>
             <div class="meter-row">
               <span class="lamp" data-pause-lamp></span>
-              <span class="meter-name">{{cfg.preview.pause}}</span>
+              <span class="meter-name">Pause</span>
               <span class="num"></span>
             </div>
             <p class="verdict states" data-verdict data-state="waiting">
-              <span data-state="waiting">{{cfg.preview.waiting}}</span>
-              <span data-state="earned">{{cfg.preview.earned}}</span>
-              <span data-state="polite">{{cfg.preview.polite}}</span>
-              <span data-state="asked">{{cfg.preview.asked}}</span>
+              <span data-state="waiting">Not polite yet.</span>
+              <span data-state="earned">Read enough. Waiting on a pause.</span>
+              <span data-state="polite">Polite to ask.</span>
+              <span data-state="asked">Asked, once.</span>
             </p>
             <div class="meter-actions">
-              <button type="button" class="plain-button" data-action="show">{{cfg.preview.showNow}}</button>
-              <button type="button" class="link-button" data-action="again">{{cfg.preview.again}}</button>
+              <button type="button" class="plain-button" data-action="show">Show it now</button>
+              <button type="button" class="link-button" data-action="again">Ask again</button>
             </div>
-            <p class="help">{{cfg.preview.note}}</p>
+            <p class="help">Read the sample post above to fill the meter. The preview sends nothing, and only the test button in step 1 sends a signup.</p>
           </div>
         </aside>
       </div>
@@ -340,64 +348,64 @@
     </footer>
   </div>
   <template id="cfg-copy">
-    <p data-copy="found.provider">{{cfg.found.provider}}</p>
-    <p data-copy="found.frame">{{cfg.found.frame}}</p>
-    <p data-copy="found.endpoint">{{cfg.found.endpoint}}</p>
-    <p data-copy="found.form">{{cfg.found.form}}</p>
-    <p data-copy="found.secret">{{cfg.found.secret}}</p>
-    <p data-copy="found.captcha">{{cfg.found.captcha}}</p>
-    <p data-copy="found.fields">{{cfg.found.fields}}</p>
-    <p data-copy="found.unknown">{{cfg.found.unknown}}</p>
-    <p data-copy="consent.default">{{cfg.say.consentDefault}}</p>
-    <p data-copy="who.wave">{{cfg.who.wave}}</p>
-    <p data-copy="who.nobody">{{cfg.who.nobody}}</p>
-    <p data-copy="who.failed">{{cfg.who.failed}}</p>
-    <p data-copy="test.needEmail">{{cfg.test.needEmail}}</p>
-    <p data-copy="test.sending">{{cfg.test.sending}}</p>
-    <p data-copy="test.pending">{{cfg.test.pending}}</p>
-    <p data-copy="test.done">{{cfg.test.done}}</p>
-    <p data-copy="test.sent">{{cfg.test.sent}}</p>
-    <p data-copy="test.failed">{{cfg.test.failed}}</p>
-    <p data-copy="test.cannot">{{cfg.test.cannot}}</p>
-    <p data-copy="import.empty">{{cfg.import.empty}}</p>
-    <p data-copy="import.reading">{{cfg.import.reading}}</p>
-    <p data-copy="import.none">{{cfg.import.none}}</p>
-    <p data-copy="import.failed">{{cfg.import.failed}}</p>
-    <p data-copy="import.done">{{cfg.import.done}}</p>
-    <p data-copy="import.saved">{{cfg.import.saved}}</p>
-    <p data-copy="import.dropped">{{cfg.import.dropped}}</p>
-    <p data-copy="import.group.exit">{{cfg.import.groupExit}}</p>
-    <p data-copy="import.group.box">{{cfg.import.groupBox}}</p>
-    <p data-copy="import.group.look">{{cfg.import.groupLook}}</p>
-    <p data-copy="import.group.phoneText">{{cfg.import.groupPhoneText}}</p>
-    <p data-copy="import.group.tools">{{cfg.import.groupTools}}</p>
-    <p data-copy="get.missing.signup">{{cfg.get.missingSignup}}</p>
-    <p data-copy="get.missing.link">{{cfg.get.missingLink}}</p>
-    <p data-copy="get.missing.selector">{{cfg.get.missingSelector}}</p>
-    <p data-copy="get.loading">{{cfg.get.loading}}</p>
-    <p data-copy="get.failed">{{cfg.get.failed}}</p>
-    <p data-copy="get.copied">{{cfg.get.copied}}</p>
-    <p data-copy="get.copiedLatest">{{cfg.get.copiedLatest}}</p>
-    <p data-copy="get.copyFailed">{{cfg.get.copyFailed}}</p>
-    <p data-copy="get.preparing">{{cfg.get.preparing}}</p>
-    <p data-copy="get.downloaded">{{cfg.get.downloaded}}</p>
-    <p data-copy="get.downloadFailed">{{cfg.get.downloadFailed}}</p>
-    <p data-copy="reset.confirm">{{cfg.get.resetConfirm}}</p>
-    <p data-copy="exampleTitle">{{cfg.zip.exampleTitle}}</p>
-    <p data-copy="exampleHeading">{{cfg.zip.exampleHeading}}</p>
-    <p data-copy="exampleBody">{{cfg.zip.exampleBody1}}
+    <p data-copy="found.provider">Found your {name} form, and signups go straight to it.</p>
+    <p data-copy="found.frame">Found {name}. Its form opens in its own small window, so a test signup is not offered here.</p>
+    <p data-copy="found.endpoint">Found a signup address, and Polite Pop will send each email straight to it.</p>
+    <p data-copy="found.form">Found a signup form, and Polite Pop will send to its address with the same fields.</p>
+    <p data-copy="found.secret">This looks like a secret API key, which must never sit on a public web page. Paste your public signup form or its address instead.</p>
+    <p data-copy="found.captcha">This form uses a captcha, which only works on your provider's page. Use a form without one, or link to your signup page in step 5.</p>
+    <p data-copy="found.fields">This form requires more than an email and a name. Make the extra fields optional at your provider, or link to the form in step 5.</p>
+    <p data-copy="found.unknown">Polite Pop could not find a signup form or address here. The provider guides show what to paste for each service.</p>
+    <p data-copy="consent.default">Yes, send me new posts by email.</p>
+    <p data-copy="who.wave">Wave</p>
+    <p data-copy="who.nobody">Nobody</p>
+    <p data-copy="who.failed">The characters could not load. Reload the page to try again.</p>
+    <p data-copy="test.needEmail">Type an email address for the test signup.</p>
+    <p data-copy="test.sending">Sending.</p>
+    <p data-copy="test.pending">It worked. Your provider sent a confirmation email, and the signup counts once you confirm it.</p>
+    <p data-copy="test.done">It worked, and that address is now on your list.</p>
+    <p data-copy="test.sent">Sent. Your provider does not report back to the browser, so check your subscriber list to confirm it arrived.</p>
+    <p data-copy="test.failed">The test signup did not go through.</p>
+    <p data-copy="test.cannot">This setup cannot send a test signup from this page.</p>
+    <p data-copy="import.empty">Paste your old snippet first.</p>
+    <p data-copy="import.reading">Reading the snippet.</p>
+    <p data-copy="import.none">No Polite Pop settings were found in this code. Paste the whole snippet, including its script tags.</p>
+    <p data-copy="import.failed">The old snippet could not be read. Check that you pasted the whole snippet and try again.</p>
+    <p data-copy="import.done">Your old settings are now loaded into the steps below.</p>
+    <p data-copy="import.saved">Found your saved v1 setup in this browser and loaded its settings into the steps.</p>
+    <p data-copy="import.dropped">Left out because v2 does not include them: {list}.</p>
+    <p data-copy="import.group.exit">the leaving popup</p>
+    <p data-copy="import.group.box">the signup box text</p>
+    <p data-copy="import.group.look">custom colors</p>
+    <p data-copy="import.group.phoneText">separate phone wording</p>
+    <p data-copy="import.group.tools">developer options</p>
+    <p data-copy="get.missing.signup">Yes opens the signup form, but step 1 has no newsletter yet. Your readers would have nowhere to sign up.</p>
+    <p data-copy="get.missing.link">Yes opens a link, but the address in step 5 is empty or not a valid web address.</p>
+    <p data-copy="get.missing.selector">Yes opens something on the page, but step 5 does not name an element yet.</p>
+    <p data-copy="get.loading">Preparing your snippet.</p>
+    <p data-copy="get.failed">The snippet could not be built because the release list did not load. Reload to try again.</p>
+    <p data-copy="get.copied">Copied. Paste it into your site.</p>
+    <p data-copy="get.copiedLatest">Copied the self-updating tag.</p>
+    <p data-copy="get.copyFailed">Copying was blocked, so copy the selected code by hand.</p>
+    <p data-copy="get.preparing">Building the zip.</p>
+    <p data-copy="get.downloaded">Your zip is in your downloads, so open example.html to try it.</p>
+    <p data-copy="get.downloadFailed">The download did not finish, so reload the page and try again.</p>
+    <p data-copy="reset.confirm">Clear this setup and start over from the defaults?</p>
+    <p data-copy="exampleTitle">Polite Pop example</p>
+    <p data-copy="exampleHeading">Try your own Polite Pop setup</p>
+    <p data-copy="exampleBody">Read down this page and pause for a moment, just as a reader on your website would. Polite Pop watches active tab time and how much of this article stays on screen. Your notice will appear in the corner after the reading time and article progress you chose.
 
-{{cfg.zip.exampleBody2}}
+This page loads your own polite-pop-config.js file rather than a demo form. Any signup you send from here is real and goes straight to your email provider.
 
-{{cfg.zip.exampleBody3}}</p>
-    <p data-copy="exampleAgain">{{cfg.zip.exampleAgain}}</p>
-    <p data-copy="readmeTitle">{{cfg.zip.readmeTitle}}</p>
-    <p data-copy="readmeIntro">{{cfg.zip.readmeIntro}}</p>
-    <p data-copy="readmeUpload">{{cfg.zip.readmeUpload}}</p>
-    <p data-copy="readmePaste">{{cfg.zip.readmePaste}}</p>
-    <p data-copy="readmeTry">{{cfg.zip.readmeTry}}</p>
-    <p data-copy="readmeChange">{{cfg.zip.readmeChange}}</p>
-    <p data-copy="readmeLicense">{{cfg.zip.readmeLicense}}</p>
+Once Polite Pop has asked, this browser remembers locally and waits before asking again. Press the button below to clear that memory and test the notice again right away.</p>
+    <p data-copy="exampleAgain">Start again</p>
+    <p data-copy="readmeTitle">Polite Pop, your files</p>
+    <p data-copy="readmeIntro">This folder holds the Polite Pop script, your setup in polite-pop-config.js, and an example page you can open from disk.</p>
+    <p data-copy="readmeUpload">Upload the polite-pop folder to the top of your website.</p>
+    <p data-copy="readmePaste">Paste these two lines before &lt;/body&gt; on every page.</p>
+    <p data-copy="readmeTry">Open example.html in your browser to try your setup from disk first.</p>
+    <p data-copy="readmeChange">To change your setup later, open this address in your browser:</p>
+    <p data-copy="readmeLicense">Free under the MIT license, and LICENSE.txt has the full text.</p>
   </template>
 </body>
 </html>

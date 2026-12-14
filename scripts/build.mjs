@@ -53,7 +53,7 @@ export async function buildCharacters(outdir = 'dist/v2', { dir = 'src/character
   return characters;
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1]).href) {
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const result = await buildLibrary(process.argv[2]);
   console.log(`built ${result.outdir}: polite-pop.min.js ${result.gzip} bytes gzipped (budget ${result.budget})`);
   let over = result.gzip > result.budget;

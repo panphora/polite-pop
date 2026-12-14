@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Embed newsletter popup settings for platforms | Polite Pop</title>
+  <meta name="description" content="Give every writer on your publishing platform their own polite signup notice with isolated storage keys, live previews, and an embedded configurator.">
+  <link rel="canonical" href="https://politepop.com/docs/platforms/">
+  <meta name="theme-color" content="#3755BD">
+  <link rel="icon" type="image/png" sizes="32x32" href="/website-assets/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/website-assets/favicon-16x16.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/website-assets/apple-touch-icon.png">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://politepop.com/docs/platforms/">
+  <meta property="og:title" content="Embed newsletter popup settings for platforms | Polite Pop">
+  <meta property="og:description" content="Give every writer on your publishing platform their own polite signup notice with isolated storage keys, live previews, and an embedded configurator.">
+  <meta property="og:image" content="https://politepop.com/website-assets/social/docs-platforms.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:creator" content="@panphora">
+  <link rel="preload" href="/website-assets/fonts/dm-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/site/shared/site.css">
+  <link rel="stylesheet" href="/site/docs/docs.css">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Polite Pop",
+          "item": "https://politepop.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Docs",
+          "item": "https://politepop.com/docs/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Polite Pop for writing platforms",
+          "item": "https://politepop.com/docs/platforms/"
+        }
+      ]
+    },
+    {
+      "@type": "TechArticle",
+      "headline": "Polite Pop for writing platforms",
+      "description": "Give every writer on your publishing platform their own polite signup notice with isolated storage keys, live previews, and an embedded configurator.",
+      "url": "https://politepop.com/docs/platforms/",
+      "image": "https://politepop.com/website-assets/social/docs-platforms.png",
+      "publisher": {
+        "@type": "Organization",
+        "name": "Polite Pop",
+        "url": "https://politepop.com/"
+      }
+    }
+  ]
+}
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#content">Skip to content</a>
+  <div class="page">
+    <header class="site-header">
+      <a class="brand" href="/"><img src="/website-assets/images/logo.png" alt="Polite Pop" width="1115" height="270"></a>
+      <nav class="site-nav">
+        <a href="/how-it-works/">How it works</a>
+        <a href="/docs/">Docs</a>
+        <a class="button button--small" href="/configurator/">Set it up</a>
+      </nav>
+    </header>
+    <main id="content">
+      <article class="doc">
+        <h1>Polite Pop for writing platforms</h1>
+        <p class="lede">If you host blogs or newsletters for many writers, you can give each writer their own Polite Pop setup, live preview, and embedded settings screen under the <a href="/license/">MIT license</a>.</p>
+<section id="writers">
+<h2>Separate storage keys when writers share a domain</h2>
+<p>Polite Pop stores waiting periods in <code>localStorage</code> on the reader's browser so a reader who already subscribed or dismissed an ask is left in peace. When every writer on your platform lives under one shared domain, sharing the default storage key would silence every writer's notice after a reader saw just one.</p>
+<p>Give each writer a distinct <code>frequency.key</code> built from their account or publication identifier. Then subscribing to one writer never hides another writer's ask on the same site.</p>
+<pre><code>PolitePop({
+  signup: writer.signupAddress,
+  frequency: { key: 'politepop-' + writer.id },
+});</code></pre>
+</section>
+<section id="preview">
+<h2>Live previews as a writer edits settings</h2>
+<p>You can call <code>PolitePop(config)</code> again at any time on the same page to restart the library with a fresh setup. In a dashboard preview pane, turn off waiting periods with <code>frequency: false</code> and call <code>PolitePop.show()</code> right after updating the configuration.</p>
+<p>The notice redraws immediately with the writer's latest copy, colors, corner placement, and character, without reloading the preview frame or writing test entries into <code>localStorage</code>.</p>
+<pre><code>PolitePop({ ...writer.config, frequency: false });
+PolitePop.show();</code></pre>
+</section>
+<section id="embed">
+<h2>Embed the configurator in your settings screen</h2>
+<p>Instead of building your own form for characters, timing sliders, and provider detection, load <code>/configurator/?embed=1</code> inside an iframe with your dashboard's origin in the <code>origin</code> query parameter.</p>
+<p>On every change, the embedded configurator sends a <code>postMessage</code> carrying <code>{ type: 'politepop:config', config }</code> restricted to that one origin, and it accepts no incoming instructions from the parent window. Verify <code>event.origin</code> in your listener and save the JSON object to the writer's profile.</p>
+<pre><code>&lt;iframe src=&quot;https://politepop.com/configurator/?embed=1&amp;origin=https://app.example.com&quot; title=&quot;Polite Pop settings&quot;&gt;&lt;/iframe&gt;
+&lt;script&gt;
+window.addEventListener('message', event =&gt; {
+  if (event.origin !== 'https://politepop.com' || event.data?.type !== 'politepop:config') return;
+  saveWriterConfig(event.data.config);
+});
+&lt;/script&gt;</code></pre>
+</section>
+<section id="self-host">
+<h2>Serve the bundles from your own infrastructure</h2>
+<p>Platforms often prefer to serve every script from their own domain or content delivery network rather than loading files from <code>cdn.politepop.com</code>. Polite Pop is free for commercial and platform use under the <a href="/license/">MIT license</a>, with no account, telemetry, or usage limits.</p>
+<p>Download the release zip from the <a href="/configurator/">configurator</a> or build from the source repository on GitHub, serve the <code>polite-pop.min.js</code> bundle and any character bundles from your own static asset path, and pass each writer's saved JSON object into <code>PolitePop(config)</code>.</p>
+</section>
+<nav class="doc-nav" aria-label="Documentation navigation"><a href="/docs/">All docs</a></nav>
+      </article>
+    </main>
+    <footer class="site-footer">
+      <p>Polite Pop by @panphora. Free under the MIT license.</p>
+      <nav>
+        <a href="/license/">License</a>
+        <a href="/changelog/">Changelog</a>
+        <a href="https://github.com/panphora/polite-pop">GitHub</a>
+      </nav>
+    </footer>
+  </div>
+
+</body>
+</html>

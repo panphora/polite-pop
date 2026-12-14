@@ -8,7 +8,7 @@ import { V1_SAVED_KEY } from '../site/configurator/import-v1.js';
 import { createPolitePop } from '../src/index.js';
 import { makeWindow, tick } from './helpers/dom.js';
 
-const COPY_PASTED = false;
+const COPY_PASTED = true;
 const read = path => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
 const PAGE = read('configurator/index.html');
 const KIT = 'https://app.kit.com/forms/1234567/subscriptions';
@@ -157,7 +157,7 @@ test('the page address wins over the saved setup, which wins over an old v1 setu
   assert.notEqual(fromV1.doc.querySelector('[data-import-result]').textContent, '');
   const look = await open({ storage: { [V1_SAVED_KEY]: JSON.stringify({ popTextColor: 'purple' }) } });
   const copyOf = (doc, key) => doc.getElementById('cfg-copy').content.querySelector(`[data-copy="${key}"]`).textContent.trim();
-  assert.equal(look.doc.querySelector('[data-import-result]').textContent, `${copyOf(look.doc, 'import.saved')} ${copyOf(look.doc, 'import.dropped')}`, 'a saved v1 setup says that some of its options were left out');
+  assert.equal(look.doc.querySelector('[data-import-result]').textContent, `${copyOf(look.doc, 'import.saved')} ${copyOf(look.doc, 'import.dropped').replace('{list}', copyOf(look.doc, 'import.group.look'))}`, 'a saved v1 setup says that some of its options were left out');
 });
 
 test('embedded in a platform, the page posts each change to that one origin and keeps nothing in storage', async () => {

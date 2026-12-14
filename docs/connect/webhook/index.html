@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Newsletter signup webhook and Zapier popup | Polite Pop</title>
+  <meta name="description" content="Send Polite Pop newsletter signups directly from the browser to a Zapier, Make, Pipedream, or Formspree webhook, or to your own HTTPS endpoint.">
+  <link rel="canonical" href="https://politepop.com/docs/connect/webhook/">
+  <meta name="theme-color" content="#3755BD">
+  <link rel="icon" type="image/png" sizes="32x32" href="/website-assets/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/website-assets/favicon-16x16.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/website-assets/apple-touch-icon.png">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://politepop.com/docs/connect/webhook/">
+  <meta property="og:title" content="Newsletter signup webhook and Zapier popup | Polite Pop">
+  <meta property="og:description" content="Send Polite Pop newsletter signups directly from the browser to a Zapier, Make, Pipedream, or Formspree webhook, or to your own HTTPS endpoint.">
+  <meta property="og:image" content="https://politepop.com/website-assets/social/docs-connect-webhook.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:creator" content="@panphora">
+  <link rel="preload" href="/website-assets/fonts/dm-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/site/shared/site.css">
+  <link rel="stylesheet" href="/site/docs/docs.css">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Polite Pop",
+          "item": "https://politepop.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Docs",
+          "item": "https://politepop.com/docs/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Connect",
+          "item": "https://politepop.com/docs/connect/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 4,
+          "name": "Connect a webhook or your own endpoint",
+          "item": "https://politepop.com/docs/connect/webhook/"
+        }
+      ]
+    },
+    {
+      "@type": "TechArticle",
+      "headline": "Connect a webhook or your own endpoint",
+      "description": "Send Polite Pop newsletter signups directly from the browser to a Zapier, Make, Pipedream, or Formspree webhook, or to your own HTTPS endpoint.",
+      "url": "https://politepop.com/docs/connect/webhook/",
+      "image": "https://politepop.com/website-assets/social/docs-connect-webhook.png",
+      "publisher": {
+        "@type": "Organization",
+        "name": "Polite Pop",
+        "url": "https://politepop.com/"
+      }
+    }
+  ]
+}
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#content">Skip to content</a>
+  <div class="page">
+    <header class="site-header">
+      <a class="brand" href="/"><img src="/website-assets/images/logo.png" alt="Polite Pop" width="1115" height="270"></a>
+      <nav class="site-nav">
+        <a href="/how-it-works/">How it works</a>
+        <a href="/docs/">Docs</a>
+        <a class="button button--small" href="/configurator/">Set it up</a>
+      </nav>
+    </header>
+    <main id="content">
+      <article class="doc">
+        <h1>Connect a webhook or your own endpoint</h1>
+        <p class="lede">Send signups straight from your reader's browser to Zapier, Make, Pipedream, Formspree, or an HTTPS route on your own server.</p>
+<section id="webhook">
+<h2>Send signups to a webhook URL</h2>
+<p>Paste a webhook catch URL from Zapier, Make, Pipedream, or a form address from Formspree into the <a href="/configurator/">configurator</a> or directly into <code>signup</code>. Polite Pop recognizes those addresses automatically and sends the signup straight from the browser with no secret API key in your page.</p>
+<p>Formspree returns readable JSON so your reader sees real confirmation or error feedback. Automation webhooks accept the submission opaquely across origins, so Polite Pop shows &quot;Sent. Check your inbox.&quot; as soon as the request is sent.</p>
+<pre><code>&lt;script&gt;
+window.politePopConfig = {
+  &quot;signup&quot;: &quot;https://hooks.zapier.com/hooks/catch/123456/abcdef/&quot;
+};
+&lt;/script&gt;
+&lt;script async src=&quot;https://cdn.politepop.com/v2/polite-pop.min.js&quot;&gt;&lt;/script&gt;</code></pre>
+</section>
+<section id="fields">
+<h2>Fields sent with each signup</h2>
+<div class="table-wrap"><table>
+<thead><tr><th scope="col">Field</th><th scope="col">Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>email</code></td><td>The email address your reader typed. Always included.</td></tr>
+<tr><td><code>name</code></td><td>Your reader's first name, included when the optional name field is enabled and filled.</td></tr>
+<tr><td><code>consent</code></td><td>The string <code>yes</code> when you set a <code>consent</code> checkbox label and the reader checks it.</td></tr>
+<tr><td><code>page</code></td><td>The full URL of the page where your reader signed up.</td></tr>
+</tbody>
+</table></div>
+</section>
+<section id="endpoint">
+<h2>Post to your own HTTPS endpoint</h2>
+<p>If you paste any other <code>https://</code> address (or configure <code>provider: 'endpoint'</code> as below), Polite Pop sends a JSON <code>POST</code> request containing the fields above with an <code>Accept: application/json</code> header.</p>
+<p>Return a normal HTTP <code>200</code> JSON object (and allow your site's origin with CORS headers if your API lives on another domain) so Polite Pop can confirm the signup and stop asking that browser again. Return an error status or <code>{ ok: false, message }</code> to show a retry message. Never place a secret API key in client configuration.</p>
+<pre><code>&lt;script&gt;
+window.politePopConfig = {
+  &quot;signup&quot;: {
+    &quot;provider&quot;: &quot;endpoint&quot;,
+    &quot;action&quot;: &quot;https://example.com/api/subscribe&quot;
+  }
+};
+&lt;/script&gt;
+&lt;script async src=&quot;https://cdn.politepop.com/v2/polite-pop.min.js&quot;&gt;&lt;/script&gt;</code></pre>
+</section>
+<nav class="doc-nav" aria-label="Documentation navigation"><a href="/docs/">All docs</a> <a href="/docs/connect/">Connect your newsletter provider</a></nav>
+      </article>
+    </main>
+    <footer class="site-footer">
+      <p>Polite Pop by @panphora. Free under the MIT license.</p>
+      <nav>
+        <a href="/license/">License</a>
+        <a href="/changelog/">Changelog</a>
+        <a href="https://github.com/panphora/polite-pop">GitHub</a>
+      </nav>
+    </footer>
+  </div>
+
+</body>
+</html>

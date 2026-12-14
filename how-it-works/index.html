@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Popup after reading: how Polite Pop decides | Polite Pop</title>
+  <meta name="description" content="See how Polite Pop measures active reading time, article depth, and a quiet pause before showing one corner newsletter notice, with a live meter.">
+  <link rel="canonical" href="https://politepop.com/how-it-works/">
+  <meta name="theme-color" content="#3755BD">
+  <link rel="icon" type="image/png" sizes="32x32" href="/website-assets/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/website-assets/favicon-16x16.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/website-assets/apple-touch-icon.png">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://politepop.com/how-it-works/">
+  <meta property="og:title" content="Popup after reading: how Polite Pop decides | Polite Pop">
+  <meta property="og:description" content="See how Polite Pop measures active reading time, article depth, and a quiet pause before showing one corner newsletter notice, with a live meter.">
+  <meta property="og:image" content="https://politepop.com/website-assets/social/how-it-works.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:creator" content="@panphora">
+  <link rel="preload" href="/website-assets/fonts/dm-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/site/shared/site.css">
+  <link rel="stylesheet" href="/website-assets/css/home.css">
+  <link rel="stylesheet" href="/site/docs/docs.css">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Polite Pop",
+          "item": "https://politepop.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "How Polite Pop knows it is polite to ask",
+          "item": "https://politepop.com/how-it-works/"
+        }
+      ]
+    },
+    {
+      "@type": "TechArticle",
+      "headline": "How Polite Pop knows it is polite to ask",
+      "description": "See how Polite Pop measures active reading time, article depth, and a quiet pause before showing one corner newsletter notice, with a live meter.",
+      "url": "https://politepop.com/how-it-works/",
+      "image": "https://politepop.com/website-assets/social/how-it-works.png",
+      "publisher": {
+        "@type": "Organization",
+        "name": "Polite Pop",
+        "url": "https://politepop.com/"
+      }
+    }
+  ]
+}
+  </script>
+  <script type="module" src="/site/home/main.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#rules">Skip to content</a>
+  <div class="page">
+    <header class="site-header">
+      <a class="brand" href="/"><img src="/website-assets/images/logo.png" alt="Polite Pop" width="1115" height="270"></a>
+      <nav class="site-nav">
+        <a href="/how-it-works/">How it works</a>
+        <a href="/docs/">Docs</a>
+        <a class="button button--small" href="/configurator/">Set it up</a>
+      </nav>
+    </header>
+    <main id="content">
+      <section class="hero">
+        <h1>How Polite Pop knows it is polite to ask</h1>
+        <p class="lede">Polite Pop waits until a reader spends real time with your writing and comes to a natural pause. Only then does one quiet card slide into the corner.</p>
+      </section>
+      <div class="stage">
+        <article class="ways" id="rules" data-polite-content>
+<div class="way intro"><p>Plain timers count minutes while a tab sits hidden in the background. Simple scroll triggers fire when someone flings the page to the bottom to check its length. Polite Pop replaces both with a small reading engine. Every rule below runs live on this page, and the meter beside this text shows each step as you read.</p></div>
+<section id="clock" class="way">
+<h2>A clock that counts only active reading</h2>
+<p>Counting seconds while a reader checks email in another window proves nothing about their interest in your writing. Polite Pop runs its clock only while your tab is visible on screen, and only while your reader has shown a sign of life within the last 30 seconds. Scrolling, wheel movement, pointer movement, touch, key presses, focus changes, and text selection all count.</p>
+<p>A fresh page earns up to 5 seconds before any input, so someone reading the opening paragraph hands free still gets credit. After 5 seconds with no input at all, the clock waits until they move again.</p>
+</section>
+<section id="tick" class="way">
+<h2>One tick never banks sleeping time</h2>
+<p>Browsers slow down background timers, and laptops go to sleep with tabs still open. A naive timer that subtracts the start timestamp from the current clock can credit ten minutes the instant a laptop wakes up.</p>
+<p>Polite Pop avoids that trap by capping every clock tick at one second at most. Even if a device sleeps for an hour or a browser pauses scripts, waking the tab adds no phantom reading time. Every second toward the default 20 second goal has to happen while the page is open and active.</p>
+</section>
+<section id="writing" class="way">
+<h2>Measured on your writing, not the chrome</h2>
+<p>Many blog pages carry tall footers, related post grids, or long comment threads beneath a short essay. Measuring depth against the whole document punishes readers who finished every word you wrote and stopped before the footer.</p>
+<p>Polite Pop measures reading on the writing itself. By default it finds an element marked <code>[data-polite-content]</code>, or falls back to <code>article</code>, <code>main</code>, <code>[role=main]</code>, and finally the page. You can also pass your own selector in <a href="/docs/options/">options</a>. The library defaults require 20 seconds of reading time and half of the writing read, and you can change both.</p>
+</section>
+<section id="slices" class="way">
+<h2>Ten slices stop fast skims from counting</h2>
+<p>Reaching the halfway mark of an article in half a second is a skim, not reading. To tell the difference, Polite Pop cuts your writing element into ten equal horizontal slices.</p>
+<p>A slice counts as read only after at least half of it stays in view while the reading clock runs, for its share of 4 seconds per screen. When a slice on a long essay is taller than the screen, half of the screen must hold that slice instead. A fast fling to the bottom and back reads zero slices.</p>
+</section>
+<section id="pause" class="way">
+<h2>Waiting for a quiet pause</h2>
+<p>Interrupting someone mid sentence breaks their train of thought even after they have read enough. Polite Pop waits until the last scroll ended at least 0.7 seconds ago and there was a real input within the last 8 seconds, so the reader is still present and settled.</p>
+<p>It also checks that nothing on the page is busy. An ask waits while a form field has focus, text is selected, a dialog is open, the browser is fullscreen, or a cookie banner you named in <code>quietWhile</code> is visible. Busy states only delay the ask and never cancel it.</p>
+</section>
+<section id="short" class="way">
+<h2>Short posts work without scrolling</h2>
+<p>Not every piece of writing needs a scrollbar. Short notes, poems, and brief updates often fit inside one screen with room to spare. Waiting for scroll events on a short page would mean never asking at all.</p>
+<p>When your writing element is shorter than the viewport, Polite Pop marks its slices as read right away. From there, only the active reading seconds and the pause rules decide when it is polite to show the notice. Readers on short posts get the same calm timing without artificial scrolling.</p>
+</section>
+<section id="once" class="way">
+<h2>Asking once and remembering the answer</h2>
+<p>Repeating an ask on every page view wears out a reader's patience. Polite Pop shows at most one ask per page view and remembers what happened in <code>localStorage</code> on the reader's own browser, with no cookies.</p>
+<p>By default it waits 3 days after a notice was shown or left on its own, 14 days after no, close, or Escape, and 60 days after yes opened an embedded provider form whose result cannot be read. After a confirmed signup, it never asks again. Readers arriving from your newsletter with <code>ck_subscriber_id</code> or <code>mc_eid</code> in the address count as subscribed too.</p>
+</section>
+<section id="cost" class="way">
+<h2>Almost zero cost when staying quiet</h2>
+<p>A script that stays quiet for days or forever after a signup should not slow down returning readers. When Polite Pop starts, it checks the page path and performs one <code>localStorage</code> read first.</p>
+<p>If it will not ask this reader today, it stops right there. Nothing is attached to the document, no scroll or pointer listeners run, and no shadow root is built. Even when active, the default script loads <code>async</code> after your content and weighs about 19 KB gzipped with every email provider built in.</p>
+</section>
+<section id="why" class="way">
+<h2>Why all of these rules exist</h2>
+<p>Your website is your home. When a guest walks in to read something you wrote, shoving a signup clipboard in front of their face at the door feels rude, even when the newsletter itself is worth reading.</p>
+<p>Every detail in Polite Pop exists so you can invite engaged readers to subscribe without bothering everyone else. The notice sits in a corner, never covers text, steals no focus, and leaves by itself after resting if ignored. Try your own settings in the <a href="/configurator/">configurator</a> or inspect every rule in <a href="/docs/options/">options</a>.</p>
+</section>
+        </article>
+        <aside class="instrument demo-only" id="instrument" aria-labelledby="meter-title">
+          <button class="bar" type="button" aria-expanded="false" aria-controls="meter-panel">
+            <svg class="dial" viewBox="0 0 40 40" aria-hidden="true"><circle class="track" cx="20" cy="20" r="16"/><circle class="fill" data-dial cx="20" cy="20" r="16" transform="rotate(-90 20 20)" stroke-dasharray="100.53" stroke-dashoffset="100.53"/></svg>
+            <span class="slices" data-slices aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+            <span class="states" data-verdict data-state="waiting">
+              <span data-state="waiting">Not polite yet.</span>
+              <span data-state="earned">Read enough. Waiting for a pause.</span>
+              <span data-state="polite">Polite to ask.</span>
+              <span data-state="asked">Asked, once.</span>
+            </span>
+            <span class="bar-open">Meter</span>
+          </button>
+          <div class="panel" id="meter-panel">
+            <h2 id="meter-title">Live politeness meter</h2>
+            <div class="row">
+              <svg class="dial" viewBox="0 0 40 40" aria-hidden="true"><circle class="track" cx="20" cy="20" r="16"/><circle class="fill" data-dial cx="20" cy="20" r="16" transform="rotate(-90 20 20)" stroke-dasharray="100.53" stroke-dashoffset="100.53"/></svg>
+              <div>
+                <div class="row-name">Reading time</div>
+                <div class="row-note states" data-time-note data-state="counting">
+                  <span data-state="counting">Only active, visible tab time counts.</span>
+                  <span data-state="away">You stepped away. The clock stopped.</span>
+                </div>
+              </div>
+              <div class="num"><b data-out="time">0</b> of <b data-out="time-required">12</b> s</div>
+            </div>
+            <div class="row">
+              <span class="slices" data-slices aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+              <div>
+                <div class="row-name">Article read</div>
+                <div class="row-note">Ten parts, counted after time on screen.</div>
+              </div>
+              <div class="num"><b data-out="read">0</b> of <b data-out="read-required">40</b>%</div>
+            </div>
+            <div class="row">
+              <span class="lamp" data-lamp="pause"></span>
+              <div>
+                <div class="row-name">Paused</div>
+                <div class="row-note">You stopped scrolling and moving.</div>
+              </div>
+              <div class="num states" data-pause data-state="no">
+                <span data-state="yes">Yes</span>
+                <span data-state="no">No</span>
+              </div>
+            </div>
+            <div class="row">
+              <span class="lamp" data-lamp="recent" data-on></span>
+              <div>
+                <div class="row-name">Not asked lately</div>
+                <div class="row-note">Real sites wait 3 days. This demo forgets.</div>
+              </div>
+              <div class="num states" data-recent data-state="yes">
+                <span data-state="yes">Yes</span>
+                <span data-state="no">No</span>
+              </div>
+            </div>
+            <p class="verdict" data-verdict data-state="waiting">
+              <span class="lamp"></span>
+              <span class="states" data-verdict data-state="waiting">
+                <span data-state="waiting">Not polite yet.</span>
+                <span data-state="earned">Read enough. Waiting for a pause.</span>
+                <span data-state="polite">Polite to ask.</span>
+                <span data-state="asked">Asked, once.</span>
+              </span>
+            </p>
+            <div class="controls">
+              <label class="control">
+                <span>Reading time</span>
+                <span class="tag" data-tag="seconds">Extra polite</span>
+                <span class="control-value"><b data-out="time-required">12</b> s</span>
+                <input type="range" data-control="seconds" min="5" max="60" step="1" value="12">
+              </label>
+              <label class="control">
+                <span>Article read</span>
+                <span class="tag" data-tag="read">Extra polite</span>
+                <span class="control-value"><b data-out="read-required">40</b>%</span>
+                <input type="range" data-control="read" min="10" max="100" step="10" value="40">
+              </label>
+              <label class="switch">
+                <input type="checkbox" role="switch" data-control="peek">
+                <span class="switch-track" aria-hidden="true"></span>
+                <span>Peek first</span>
+                <span class="tag" data-tag="peek">Extra polite</span>
+              </label>
+              <div class="control-buttons">
+                <button class="plain-button" type="button" data-action="again">Ask me again</button>
+                <button class="link-button" type="button" data-action="now">Show it now</button>
+              </div>
+              <p class="control-note">Show it now skips ahead. Your site waits for reading and a pause.</p>
+            </div>
+            <p class="failed-note">The live demo could not load. The article still reads. Reload to try again.</p>
+          </div>
+          <p class="sr-only" aria-live="polite" data-verdict-live></p>
+        </aside>
+      </div>
+    </main>
+    <footer class="site-footer">
+      <p>Polite Pop by @panphora. Free under the MIT license.</p>
+      <nav>
+        <a href="/license/">License</a>
+        <a href="/changelog/">Changelog</a>
+        <a href="https://github.com/panphora/polite-pop">GitHub</a>
+      </nav>
+    </footer>
+  </div>
+<template id="demo-copy">
+    <p data-copy="text">This is the real Polite Pop notice. Want to try the demo signup? It sends nothing.</p>
+    <p data-copy="yes">Yes, try it</p>
+    <p data-copy="no">No thanks</p>
+    <p data-copy="label">Polite Pop demo notice</p>
+  </template>
+<template id="stand-in">
+    <form class="stand-in" method="dialog">
+      <label for="stand-in-email">Your email</label>
+      <input id="stand-in-email" name="email" type="email" required autocomplete="email" inputmode="email" enterkeyhint="send">
+      <button class="stand-in-submit" type="submit">Subscribe</button>
+      <p class="stand-in-note">This is a demo form. It sends nothing and saves nothing.</p>
+    </form>
+    <div class="stand-in-sent" data-sent hidden>
+      <p tabindex="-1">This demo sent nothing. On your site, signups go straight to your email provider.</p>
+      <button class="stand-in-done" type="button" data-done>Done</button>
+    </div>
+  </template>
+</body>
+</html>

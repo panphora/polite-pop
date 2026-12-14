@@ -30,7 +30,7 @@ export function changedFrozenFiles(ref = 'main') {
   return { total: files.length, changed, missing };
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1]).href) {
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const ref = process.argv[2] || 'main';
   const { total, changed, missing } = changedFrozenFiles(ref);
   if (total === 0) {

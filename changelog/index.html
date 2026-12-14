@@ -1,144 +1,105 @@
+<!doctype html>
+<html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Changelog | Polite Pop</title>
-
-  <!-- favicon -->
-  <link rel="apple-touch-icon" sizes="180x180" href="/website-assets/apple-touch-icon.png?cache=24">
-  <link rel="icon" type="image/png" sizes="32x32" href="/website-assets/favicon-32x32.png?cache=24">
-  <link rel="icon" type="image/png" sizes="16x16" href="/website-assets/favicon-16x16.png?cache=24">
-  <link rel="manifest" href="/website-assets/site.webmanifest?cache=24">
-
-  <!-- seo -->
-  <meta name="description" content="Polite Pop's Changelog.">
-  <meta name="author" content="David Miranda">
-
-  <!-- social: other -->
-  <meta property="og:url" content="https://politepop.com/">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Changelog: version 2.0 and earlier releases | Polite Pop</title>
+  <meta name="description" content="See what changed in Polite Pop 2.0, including the MIT license, the reading and pause engine, animated characters, and the full version 1 history.">
+  <link rel="canonical" href="https://politepop.com/changelog/">
+  <meta name="theme-color" content="#3755BD">
+  <link rel="icon" type="image/png" sizes="32x32" href="/website-assets/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/website-assets/favicon-16x16.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/website-assets/apple-touch-icon.png">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="Changelog | Polite Pop">
-  <meta property="og:description" content="Polite Pop's Changelog.">
-  <meta property="og:image" content="https://politepop.com/website-assets/og.png?cache=24">
-
-  <!-- social: twitter -->
+  <meta property="og:url" content="https://politepop.com/changelog/">
+  <meta property="og:title" content="Changelog: version 2.0 and earlier releases | Polite Pop">
+  <meta property="og:description" content="See what changed in Polite Pop 2.0, including the MIT license, the reading and pause engine, animated characters, and the full version 1 history.">
+  <meta property="og:image" content="https://politepop.com/website-assets/social/changelog.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
-  <meta property="twitter:domain" content="politepop.com">
-  <meta property="twitter:url" content="https://politepop.com/">
-  <meta name="twitter:title" content="Changelog | Polite Pop">
-  <meta name="twitter:description" content="Polite Pop's Changelog.">
   <meta name="twitter:creator" content="@panphora">
-  <meta name="twitter:image" content="https://politepop.com/website-assets/og.png?cache=24">
-
-  <!-- fonts -->
-  <link rel="stylesheet" href="https://fonts.xz.style/serve/inter.css">
-
-  <!-- styles -->
-  <link rel="stylesheet" type="text/css" href="/website-assets/css/new.min.css?cache=24">
-  <link rel="stylesheet" type="text/css" href="/website-assets/css/changelog.css?cache=24">
+  <link rel="preload" href="/website-assets/fonts/dm-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/site/shared/site.css">
+  <link rel="stylesheet" href="/site/docs/docs.css">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Polite Pop",
+          "item": "https://politepop.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Changelog",
+          "item": "https://politepop.com/changelog/"
+        }
+      ]
+    },
+    {
+      "@type": "WebPage",
+      "name": "Changelog: version 2.0 and earlier releases | Polite Pop",
+      "description": "See what changed in Polite Pop 2.0, including the MIT license, the reading and pause engine, animated characters, and the full version 1 history.",
+      "url": "https://politepop.com/changelog/",
+      "publisher": {
+        "@type": "Organization",
+        "name": "Polite Pop",
+        "url": "https://politepop.com/"
+      }
+    }
+  ]
+}
+  </script>
 </head>
+<body>
+  <a class="skip-link" href="#content">Skip to content</a>
+  <div class="page">
+    <header class="site-header">
+      <a class="brand" href="/"><img src="/website-assets/images/logo.png" alt="Polite Pop" width="1115" height="270"></a>
+      <nav class="site-nav">
+        <a href="/how-it-works/">How it works</a>
+        <a href="/docs/">Docs</a>
+        <a class="button button--small" href="/configurator/">Set it up</a>
+      </nav>
+    </header>
+    <main id="content">
+      <article class="doc">
+        <h1>Changelog</h1>
+        <p class="lede">Every release of Polite Pop, starting with version 2.0 going free and open source under the <a href="/license/">MIT license</a>.</p>
+<section id="v2">
+<h2><code>2.0.0</code></h2>
+<ul><li>Free for personal and commercial sites under the <a href="/license/">MIT license</a>, with source on GitHub and version 1 installs kept working unchanged.</li><li>Rewritten <a href="/how-it-works/">reading engine</a> with an active visible clock, ten article slices, and pause detection while nothing is busy.</li><li>Shadow root corner notice that covers no text, steals no focus, rests after 9 seconds, and leaves 45 seconds later, plus Peek first mode.</li><li>Direct browser signups for 12 email providers, <a href="/docs/connect/any-form/">any HTML form</a>, and <a href="/docs/connect/webhook/">webhooks</a>, with no cookies or server.</li><li>Animated <a href="/docs/characters/">characters</a> and a published prompt for making your own single file SVG character.</li><li>Login free <a href="/configurator/">configurator</a> with version 1 import, test signups, integrity hashes, zip downloads, and <a href="/docs/platforms/">platform embedding</a>.</li><li>About 19 KB gzipped <code>async</code> default bundle.</li></ul>
+</section>
+<section id="v1">
+<h2>Version 1 release history</h2>
+<h3>v1.4.17</h3><ul><li>demo doesn't overlap content any more</li><li>paid subscribers<ul><li>adding getting started section</li><li>instructions for website platforms: webflow, wordpress, blogger, etc.</li></ul></li><li>configurator for paid subscribers<ul><li>saves previous values and reloads them</li><li>can edit styles in a sidebar and see them live update</li><li>ability to hide &quot;name&quot; field</li><li>ability to turn off hedgehog</li></ul></li><li>ability to self-host polite pop</li><li>ability to show the full demo on ANY site polite pop is embedded on</li><li>made it harder for host site to interfere with polite pop styles</li><li>license agreement</li></ul>
+<h4>Updated 6/21/22</h4><ul><li>support for MailerLite's email platform (with documentation)</li><li>support for ConvertKit's quarantined status</li><li>support for loading Polite Pop only on certain pages (URL matcher)</li><li>created this changelog</li></ul>
+<h4>Updated 6/25/22</h4><ul><li>ability to render Polite Pop's elements where you want (instead of just into <code>document.body</code>) using <code>renderMainPopInto</code>, <code>renderExitIntentPopInto</code>, and <code>renderModalInto</code></li><li>fixed bug: now you're able to change a pop's text color</li><li>new <code>staticRenderMode</code> option, which prevents Polite Pop's default behavior and just renders its elements as unchanging HTML — useful for customers who've purchased the Platform License</li><li>allow PolitePop to be called more than once (will simply re-render with new options) — useful for customers who've purchased the Platform License</li></ul>
+<h4>Updated 7/7/22</h4><ul><li>support for SendFox's email platform (with documentation)</li><li>support for EmailOctopus' email platform (with documentation)</li></ul>
+<h4>Updated 8/8/22</h4><ul><li>ability to make popover's YES button open a URL instead of triggering the signup modal: pass in URL(s) to <code>politePopYesLink</code> and/or <code>exitIntentPopYesLink</code></li></ul>
+<h4>Updated 10/9/22</h4><ul><li>ability to load Polite Pop only when on a certain page or group of pages<ul><li><code>loadWhenPageIs</code><ul><li>use when you want to use Polite Pop on a certain page and all of its descendent pages</li><li>e.g. <code>loadWhenPageIs: &quot;blog&quot;</code> will cause Polite Pop to load whenever <code>blog</code> is part of the url<ul><li>❌ <code>https://example.com/about</code></li><li>✅ <code>https://example.com/blog</code></li><li>✅ <code>https://example.com/blog/my-first-post</code></li><li>✅ <code>https://example.com/blog/my-second-post</code></li></ul></li></ul></li><li><code>loadWhenPageIsInside</code><ul><li>use when you want to use Polite Pop only on a page's descendent pages</li><li>e.g. <code>loadWhenPageIsInside: &quot;blog&quot;</code> will cause Polite Pop to load ONLY WHEN then current page is inside the <code>blog</code> part of the url<ul><li>❌ <code>https://example.com/about</code></li><li>❌ <code>https://example.com/blog</code></li><li>✅ <code>https://example.com/blog/my-first-post</code></li><li>✅ <code>https://example.com/blog/my-second-post</code></li></ul></li></ul></li></ul></li></ul>
+<h3>v1.2.4-beta</h3><ul><li>paid subscribers<ul><li>instructions for getting your form's action attribute</li></ul></li><li>configurator<ul><li>can edit basic styles</li><li>can edit content of pops</li><li>ability to copy code and paste it into your website</li></ul></li><li>support for email platforms<ul><li>convertkit (ajax)</li><li>mailchimp (jsonp)</li></ul></li></ul>
+<h3>v1.0.0-beta</h3><ul><li>support for pops</li><li>support for modal</li><li>keeps track of scroll percentage (relative to requirement)</li><li>keeps track of time percentage (relative to requirement)</li><li>toast notification when subscribed successfully</li><li>started creating the configurator<ul><li>editing basic options</li><li>copyable code</li><li>synax highlighting code</li></ul></li><li>CDN setup</li></ul>
+</section>
 
-<h1 id="polite-pops-changelog">Polite Pop&#39;s Changelog</h1>
-<h2 id="v1417">v1.4.17</h2>
-<ul>
-<li>demo doesn&#39;t overlap content any more</li>
-<li>paid subscribers<ul>
-<li>adding getting started section</li>
-<li>instructions for website platforms: webflow, wordpress, blogger, etc.</li>
-</ul>
-</li>
-<li>configurator for paid subscribers<ul>
-<li>saves previous values and reloads them</li>
-<li>can edit styles in a sidebar and see them live update</li>
-<li>ability to hide &quot;name&quot; field</li>
-<li>ability to turn off hedgehog</li>
-</ul>
-</li>
-<li>ability to self-host polite pop</li>
-<li>ability to show the full demo on ANY site polite pop is embedded on</li>
-<li>made it harder for host site to interfere with polite pop styles</li>
-<li>license agreement</li>
-</ul>
-<h4 id="updated-62122">Updated 6/21/22</h4>
-<ul>
-<li>support for MailerLite&#39;s email platform (with documentation)</li>
-<li>support for ConvertKit&#39;s quarantined status</li>
-<li>support for loading Polite Pop only on certain pages (URL matcher)</li>
-<li>created this changelog</li>
-</ul>
-<h4 id="updated-62522">Updated 6/25/22</h4>
-<ul>
-<li>ability to render Polite Pop&#39;s elements where you want (instead of just into <code>document.body</code>) using <code>renderMainPopInto</code>, <code>renderExitIntentPopInto</code>, and <code>renderModalInto</code></li>
-<li>fixed bug: now you&#39;re able to change a pop&#39;s text color</li>
-<li>new <code>staticRenderMode</code> option, which prevents Polite Pop&#39;s default behavior and just renders its elements as unchanging HTML &mdash; useful for customers who&#39;ve purchased the Platform License</li>
-<li>allow PolitePop to be called more than once (will simply re-render with new options) &mdash; useful for customers who&#39;ve purchased the Platform License</li>
-</ul>
-<h4 id="updated-7722">Updated 7/7/22</h4>
-<ul>
-<li>support for SendFox&#39;s email platform (with documentation)</li>
-<li>support for EmailOctopus&#39; email platform (with documentation)</li>
-</ul>
-<h4 id="updated-8822">Updated 8/8/22</h4>
-<ul>
-<li>ability to make popover&#39;s YES button open a URL instead of triggering the signup modal: pass in URL(s) to <code>politePopYesLink</code> and/or <code>exitIntentPopYesLink</code></li>
-</ul>
-<h4 id="updated-10922">Updated 10/9/22</h4>
-<ul>
-<li>ability to load Polite Pop only when on a certain page or group of pages<ul>
-<li><code>loadWhenPageIs</code><ul>
-<li>use when you want to use Polite Pop on a certain page and all of its descendent pages</li>
-<li>e.g. <code>loadWhenPageIs: &quot;blog&quot;</code> will cause Polite Pop to load whenever <code>blog</code> is part of the url<ul>
-<li>❌ <code>https://example.com/about</code></li>
-<li>✅ <code>https://example.com/blog</code></li>
-<li>✅ <code>https://example.com/blog/my-first-post</code></li>
-<li>✅ <code>https://example.com/blog/my-second-post</code></li>
-</ul>
-</li>
-</ul>
-</li>
-<li><code>loadWhenPageIsInside</code><ul>
-<li>use when you want to use Polite Pop only on a page&#39;s descendent pages</li>
-<li>e.g. <code>loadWhenPageIsInside: &quot;blog&quot;</code> will cause Polite Pop to load ONLY WHEN then current page is inside the <code>blog</code> part of the url<ul>
-<li>❌ <code>https://example.com/about</code></li>
-<li>❌ <code>https://example.com/blog</code></li>
-<li>✅ <code>https://example.com/blog/my-first-post</code></li>
-<li>✅ <code>https://example.com/blog/my-second-post</code></li>
-</ul>
-</li>
-</ul>
-</li>
-</ul>
-</li>
-</ul>
-<h2 id="v124-beta">v1.2.4-beta</h2>
-<ul>
-<li>paid subscribers<ul>
-<li>instructions for getting your form&#39;s action attribute</li>
-</ul>
-</li>
-<li>configurator<ul>
-<li>can edit basic styles</li>
-<li>can edit content of pops</li>
-<li>ability to copy code and paste it into your website</li>
-</ul>
-</li>
-<li>support for email platforms<ul>
-<li>convertkit (ajax)</li>
-<li>mailchimp (jsonp)</li>
-</ul>
-</li>
-</ul>
-<h2 id="v100-beta">v1.0.0-beta</h2>
-<ul>
-<li>support for pops</li>
-<li>support for modal</li>
-<li>keeps track of scroll percentage (relative to requirement)</li>
-<li>keeps track of time percentage (relative to requirement)</li>
-<li>toast notification when subscribed successfully</li>
-<li>started creating the configurator<ul>
-<li>editing basic options</li>
-<li>copyable code</li>
-<li>synax highlighting code</li>
-</ul>
-</li>
-<li>CDN setup</li>
-</ul>
+      </article>
+    </main>
+    <footer class="site-footer">
+      <p>Polite Pop by @panphora. Free under the MIT license.</p>
+      <nav>
+        <a href="/license/">License</a>
+        <a href="/changelog/">Changelog</a>
+        <a href="https://github.com/panphora/polite-pop">GitHub</a>
+      </nav>
+    </footer>
+  </div>
+
+</body>
+</html>
