@@ -5,6 +5,13 @@ export const POSTHOG = {
 
 export const SITE_HOST = 'politepop.com';
 
+export const withoutFragments = event => {
+  for (const [key, value] of Object.entries(event?.properties || {})) {
+    if (typeof value === 'string' && /url$/i.test(key)) event.properties[key] = value.split('#')[0];
+  }
+  return event;
+};
+
 export const SETTINGS = {
   api_host: POSTHOG.host,
   persistence: 'memory',
@@ -14,6 +21,7 @@ export const SETTINGS = {
   autocapture: { dom_event_allowlist: ['click'], element_allowlist: ['a', 'button'] },
   disable_session_recording: true,
   disable_surveys: true,
+  before_send: withoutFragments,
 };
 
 export function shouldMeasure(win, key = POSTHOG.key) {

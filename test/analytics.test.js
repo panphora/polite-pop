@@ -29,6 +29,13 @@ test('on politepop.com it loads PostHog once, from PostHog, keeping nothing in t
   assert.equal(win.localStorage.length, 0);
 });
 
+test('page addresses reach PostHog without the configurator setup after #', () => {
+  const event = SETTINGS.before_send({ event: '$pageview', properties: { $current_url: 'https://politepop.com/configurator/#c=eyJzaWdudXAiOiJ4In0', $session_entry_url: 'https://politepop.com/configurator/#c=x', $pathname: '/configurator/' } });
+  assert.equal(event.properties.$current_url, 'https://politepop.com/configurator/');
+  assert.equal(event.properties.$session_entry_url, 'https://politepop.com/configurator/');
+  assert.equal(event.properties.$pathname, '/configurator/');
+});
+
 test('without a real project key nothing loads', () => {
   for (const key of ['{{fact.posthogKey}}', '', 'phc_']) {
     const win = open('https://politepop.com/');
