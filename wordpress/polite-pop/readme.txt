@@ -12,9 +12,18 @@ Polite Pop asks your readers to subscribe only after real reading and a pause. I
 
 == Description ==
 
-Your website is your home. If you're inviting someone into your home, you should be polite, especially before making an ask.\n\nMost popups block the screen the moment a page opens. Polite Pop waits until your reader has really read and paused. Then it shows a small corner card and asks once. On yes, it can show a newsletter signup form, open a link, or show an element already on your page.
+Your website is your home. If you're inviting someone into your home, you should be polite, especially before making an ask.
 
-* It waits for real reading, 20 seconds and half the article by default, so skims never count.\n* It asks only after scrolling and movement stop, so it never breaks your reader's focus.\n* It waits 3 days, 14 after dismissal, and never asks after signup, to respect your reader's answer.\n* It remembers signups and recognizes clicks from your newsletter, so current subscribers read in peace.\n* It sits in a corner without covering text or stealing focus, so your readers can keep reading.\n* It closes on Escape and leaves by itself when ignored, because silence is already a clear answer.\n* It skips exit intent on phones, because scrolling up on a small screen is normal reading.\n* It uses no cookies and sends Polite Pop nothing, because signup scripts should not track your readers.
+Most popups block the screen the moment a page opens. Polite Pop waits until your reader has really read and paused. Then it shows a small corner card and asks once. On yes, it can show a newsletter signup form, open a link, or show an element already on your page.
+
+* It waits for real reading, 20 seconds and half the article by default, so skims never count.
+* It asks only after scrolling and movement stop, so it never breaks your reader's focus.
+* It waits 3 days, 14 after dismissal, and never asks after signup, to respect your reader's answer.
+* It remembers signups and recognizes clicks from your newsletter, so current subscribers read in peace.
+* It sits in a corner without covering text or stealing focus, so your readers can keep reading.
+* It closes on Escape and leaves by itself when ignored, because silence is already a clear answer.
+* It skips exit intent on phones, because scrolling up on a small screen is normal reading.
+* It uses no cookies and sends Polite Pop nothing, because signup scripts should not track your readers.
 
 In WordPress, Polite Pop adds one screen under Settings, then Polite Pop. Open the configurator with a live preview inside that screen, or paste a script tag from politepop.com. Nothing runs on your site until you click Save Changes. The plugin then adds its local script and your setup to the footer of every page.
 
@@ -26,14 +35,19 @@ This plugin ships a readable copy of the script, and the full source and build t
 
 == External services ==
 
-The configurator loads from politepop.com only when you click the button on the settings screen. Loading it sends your site's origin address, such as https://example.com, to politepop.com so the configurator can hand your setup back to that page. Your saved setup travels in the part of the address after "#", which browsers do not send to the server. Your readers never contact politepop.com.\n\nWhen one of your readers signs up, their browser sends their email address, and their name if the form asks for it, straight to the email provider you chose in your setup. That provider's own terms and privacy policy apply.
+The configurator loads from politepop.com only when you click the button on the settings screen. Loading it sends your site's origin address, such as https://example.com, to politepop.com so the configurator can hand your setup back to that page. Your saved setup travels in the part of the address after "#", which browsers do not send to the server. Your readers never contact politepop.com.
+
+When one of your readers signs up, their browser sends their email address, and their name if the form asks for it, straight to the email provider you chose in your setup. That provider's own terms and privacy policy apply.
 
 * Polite Pop terms and license: https://politepop.com/license/
 * Polite Pop privacy policy: {{fact.privacyUrl}}
 
 == Installation ==
 
-1. Install Polite Pop from your WordPress Plugins screen and activate it.\n2. Open Settings, then Polite Pop, in your WordPress admin menu.\n3. Click Open configurator to design your notice, or paste the script tag from politepop.com.\n4. Click Save Changes to add Polite Pop to your site.
+1. Install Polite Pop from your WordPress Plugins screen and activate it.
+2. Open Settings, then Polite Pop, in your WordPress admin menu.
+3. Click Open configurator to design your notice, or paste the script tag from politepop.com.
+4. Click Save Changes to add Polite Pop to your site.
 
 == Frequently Asked Questions ==
 
