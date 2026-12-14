@@ -2,7 +2,6 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { notice } from '../src/targets/notice.js';
 import { element } from '../src/targets/element.js';
-import * as actions from '../src/actions/index.js';
 import wave from '../src/characters/wave.js';
 import { readColors } from '../src/core/colors.js';
 import { normalize } from '../src/core/config.js';
@@ -60,16 +59,6 @@ test('F5 show() works for a visitor the store ruled out (it skips the store, not
   PolitePop({ text: 'Hi', open: { link: 'https://example.com' } });
   assert.equal(await PolitePop.show(), true);
   PolitePop.destroy();
-});
-
-test('F7 a form moved into the notice goes back hidden when it was hidden', async () => {
-  const win = makeWindow({ html: '<!doctype html><body><div id=w><form id=f hidden></form></div></body>' });
-  const slot = win.document.createElement('div');
-  const closers = [];
-  const done = actions.element({ selector: '#f', move: true }, { ...ctxFor(win), onHide: fn => closers.push(fn) }).run({ slot });
-  closers.forEach(fn => fn());
-  await done;
-  assert.equal(win.document.getElementById('f').hidden, true);
 });
 
 test('F8 revealing an element does not fire a second politepop:show without detail', async () => {

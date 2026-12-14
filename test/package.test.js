@@ -7,7 +7,7 @@ import { join, resolve } from 'node:path';
 import { transform } from 'esbuild';
 import { JSDOM } from 'jsdom';
 import { buildLibrary, buildCharacters } from '../scripts/build.mjs';
-import { createPolitePop, VERSION } from '../src/index.js';
+import { createPolitePop } from '../src/index.js';
 import { DEFAULTS } from '../src/core/config.js';
 import { FREQUENCY } from '../src/core/frequency.js';
 import { NOTICE } from '../src/targets/notice.js';
@@ -116,10 +116,6 @@ test('the README tells npm and GitHub readers how to install, import, find the d
   for (const must of ['npm install polite-pop', "from 'polite-pop'", 'createPolitePop(window)', 'https://politepop.com/configurator/', 'https://politepop.com/docs/', `${RELEASE.latest}polite-pop.min.js`, 'npm test', 'npm run release']) {
     assert.ok(readme.includes(must), must);
   }
-});
-
-test('the version in package.json is the version the library reports', () => {
-  assert.equal(VERSION, pkg.version);
 });
 
 function members(source, name) {

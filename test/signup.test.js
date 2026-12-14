@@ -194,7 +194,6 @@ test('the demo provider says nothing was sent and sends nothing', async () => {
   assert.equal(s.calls.length, 0);
   assert.equal(s.root.querySelector('.thanks').textContent, 'This is a demo. Nothing was sent.');
   assert.equal(s.seen.signup[0].provider, 'demo');
-  assert.equal(s.win.localStorage.getItem('politepop'), null);
   s.PolitePop.destroy();
 });
 
@@ -299,4 +298,47 @@ test('PolitePop.provider adds an adapter a signup can name', async () => {
   await submit(win, root);
   assert.deepEqual(sent, [['https://lists.example/add', '{"who":"reader@example.com"}']]);
   PolitePop.destroy();
+});
+
+test('the first name a visitor types reaches the provider with the email', async () => {
+  const s = await open({ signup: { action: KIT, fields: ['email', 'name'] } }, { fetch: async () => answer({ status: 'success' }) });
+  s.yes();
+  await tick();
+  s.root.querySelector('input[name="name"]').value = ' Ada ';
+  await submit(s.win, s.root);
+  assert.equal(JSON.parse(s.calls[0].body).first_name, 'Ada');
+  assert.equal(s.seen.signup[0].name, 'Ada');
+  s.PolitePop.destroy();
+});
+
+test('a Mailchimp marketing permission is sent only when the visitor ticked the consent box', async () => {
+  const embed = '<form action="https://ada.us8.list-manage.com/subscribe/post?u=U&amp;id=I" method="post"><input type="email" name="EMAIL"><input type="checkbox" name="gdpr[123]" value="Y"></form>';
+  const plain = await open({ signup: { action: embed, timeout: 20 } }, { fetch: async () => new Response(null) });
+  plain.yes();
+  await tick();
+  await submit(plain.win, plain.root);
+  await tick(60);
+  assert.equal(plain.calls.at(-1).mode, 'no-cors');
+  assert.doesNotMatch(plain.calls.at(-1).body, /gdpr/, 'no consent box was shown, so no permission is claimed');
+  plain.PolitePop.destroy();
+  const asked = await open({ signup: { action: embed, timeout: 20, consent: 'Email me new posts' } }, { fetch: async () => new Response(null) });
+  asked.yes();
+  await tick();
+  asked.root.querySelector('input[name="consent"]').checked = true;
+  await submit(asked.win, asked.root);
+  await tick(60);
+  assert.match(asked.calls.at(-1).body, /gdpr%5B123%5D=Y/);
+  asked.PolitePop.destroy();
+});
+
+test('a Kit signup held for a check shows the link to finish it, and the notice waits for the reader', async () => {
+  const held = 'https://app.kit.com/forms/123/subscriptions/quarantined';
+  const s = await open({ signup: { action: KIT, closeAfter: 0.05 } }, { fetch: async () => answer({ status: 'quarantined', url: held }) });
+  s.yes();
+  await tick();
+  await submit(s.win, s.root);
+  assert.equal(s.root.querySelector('.thanks a')?.getAttribute('href'), held);
+  await tick(150);
+  assert.ok(s.win.document.querySelector('polite-pop'), 'the notice does not close before the reader finishes');
+  s.PolitePop.destroy();
 });

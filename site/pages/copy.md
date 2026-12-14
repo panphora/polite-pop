@@ -169,9 +169,9 @@ The notice redraws immediately with the writer's latest copy, colors, corner pla
 Embed the configurator in your settings screen
 
 ## docs.platforms.embed.text
-Instead of building your own form for characters, timing sliders, and provider detection, load `/configurator/?embed=1` inside an iframe with your dashboard's origin in the `origin` query parameter.
+Instead of building your own form for characters, timing sliders, and provider detection, load `/configurator/?embed=1` inside an iframe with your dashboard's origin in the `origin` query parameter. Pass the writer's saved setup in the address after `#c=` as base64url of its JSON so the configurator opens with it.
 
-On every change, the embedded configurator sends a `postMessage` carrying `{ type: 'politepop:config', config }` restricted to that one origin, and it accepts no incoming instructions from the parent window. Verify `event.origin` in your listener and save the JSON object to the writer's profile.
+When it opens and after each change, the embedded configurator sends a `postMessage` carrying `{ type: 'politepop:config', config, changed }` to that one origin, and it accepts no instructions from the parent window. Because `changed` is `false` until the writer edits something, verify `event.origin` in your listener and save `config` to the writer's profile only when `changed` is `true`.
 
 ## docs.platforms.self-host.heading
 Serve the bundles from your own infrastructure

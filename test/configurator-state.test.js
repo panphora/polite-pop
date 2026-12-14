@@ -1,9 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { MODEL, freshModel, toConfig, fromConfig, encodeConfig, decodeConfig, hashFor, configFromHash, politeTags, previewConfig, readPaste, addressOf, missingFor } from '../site/configurator/state.js';
+import { MODEL, freshModel, toConfig, fromConfig, encodeConfig, decodeConfig, hashFor, configFromHash, politeTags, previewConfig, readPaste, addressOf, missingFor, cannotShow } from '../site/configurator/state.js';
 import { NOTICE } from '../src/targets/notice.js';
 import { createPolitePop } from '../src/index.js';
-import { makeWindow, ready } from './helpers/dom.js';
+import wave from '../src/characters/wave.js';
+import { makeWindow, ready, tick } from './helpers/dom.js';
 
 const KIT = { provider: 'kit', formId: '1234567' };
 const model = patch => ({ ...freshModel(), ...patch });
@@ -114,19 +115,31 @@ test('a saved provider shows a readable address in the paste box', () => {
   assert.equal(addressOf(null), '');
 });
 
-test('the library starts with every config the page writes, with no error', async () => {
+test('every setup the page writes shows on a real page and its yes runs, with no error', async () => {
   for (const patch of VARIANTS) {
     const win = makeWindow({ html: '<!doctype html><html><body><article><p>Post</p></article><form id="signup-form"></form><dialog id="join"></dialog><p id="comments"></p><p class="end"></p></body></html>', url: 'https://example.com/blog/post/' });
     await ready(win);
     const PolitePop = createPolitePop(win);
     const errors = [];
     PolitePop.on('error', detail => errors.push(detail));
-    PolitePop.character('cat', { id: 'cat', name: 'Cat', api: 1, box: { width: 1, height: 1, ground: 1 }, seat: 'on-top', still: () => '', mount: () => ({}) });
+    PolitePop.character('cat', { ...wave, id: 'cat', name: 'Cat' });
     PolitePop(toConfig(model(patch)));
+    assert.equal(await PolitePop.show(), true, JSON.stringify(patch));
+    win.document.querySelector('polite-pop').shadowRoot.querySelector('.yes')?.click();
+    await tick(20);
     assert.deepEqual(errors, [], JSON.stringify(patch));
-    assert.ok(PolitePop.state().asks.reading, JSON.stringify(patch));
     PolitePop.destroy();
   }
+});
+
+test('a saved setup names the settings the configurator has no controls for, and a written one names none', () => {
+  const lost = cannotShow({ signup: 'https://app.kit.com/forms/1/subscriptions', quietWhile: '#cookie', colors: { accent: '#3755BD' } });
+  assert.ok(lost.includes('quietWhile'), JSON.stringify(lost));
+  assert.ok(lost.includes('colors'), JSON.stringify(lost));
+  assert.deepEqual(cannotShow(toConfig(freshModel())), []);
+  assert.deepEqual(cannotShow({ pages: { include: ['/blog/**'] }, frequency: { afterShown: 7 } }), [], 'a setting the page does write is not reported');
+  assert.deepEqual(cannotShow({ signup: 'https://app.kit.com/forms/1/subscriptions', credit: false }), [], 'the credit switch is shown, so it is not reported');
+  assert.deepEqual(cannotShow({ asks: 'not a list' }), [], 'a broken shared link opens the page instead of throwing');
 });
 
 test('a setup that cannot open anything is caught before the writer copies it', () => {

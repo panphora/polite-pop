@@ -1,9 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync, mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { FROZEN, LIVE, frozenFiles, liveFrozenFiles } from '../scripts/check-frozen.mjs';
+import { FROZEN, LIVE, frozenFiles, liveFrozenFiles, changedFrozenFiles } from '../scripts/check-frozen.mjs';
 import { readRedirects } from '../scripts/check-site.mjs';
 
 const root = new URL('..', import.meta.url).pathname;
@@ -91,5 +92,30 @@ test('every address a frozen v1 file loads from politepop.com is still a file, a
   for (const ref of refs) {
     assert.ok(existsSync(join(root, ref)), `${ref} is loaded by live v1 sites`);
     assert.ok(!sources.has(`/${ref}`), `${ref} is redirected`);
+  }
+});
+
+test('the local check names a frozen file that differs from main and one that is gone, and ignores other files', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'pp-frozen-'));
+  const git = (...args) => execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@example.com', ...args], { cwd: dir, stdio: 'ignore' });
+  const here = process.cwd();
+  try {
+    git('init', '-q', '-b', 'main');
+    mkdirSync(join(dir, 'polite-pop-v1.4.17'));
+    mkdirSync(join(dir, 'demo'));
+    writeFileSync(join(dir, 'polite-pop-v1.4.17/polite-pop.min.js'), 'v1');
+    writeFileSync(join(dir, 'demo/demo.js'), 'demo');
+    writeFileSync(join(dir, 'index.html'), 'home');
+    git('add', '-A');
+    git('commit', '-q', '-m', 'v1');
+    process.chdir(dir);
+    assert.deepEqual(changedFrozenFiles('main'), { total: 2, changed: [], missing: [] });
+    writeFileSync('polite-pop-v1.4.17/polite-pop.min.js', 'v1 edited');
+    rmSync('demo/demo.js');
+    writeFileSync('index.html', 'new home');
+    assert.deepEqual(changedFrozenFiles('main'), { total: 2, changed: ['polite-pop-v1.4.17/polite-pop.min.js'], missing: ['demo/demo.js'] });
+  } finally {
+    process.chdir(here);
+    rmSync(dir, { recursive: true, force: true });
   }
 });

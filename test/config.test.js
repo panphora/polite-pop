@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { normalize } from '../src/core/config.js';
 import { parsePlug } from '../src/core/registry.js';
 import { pageAllowed } from '../src/core/page.js';
-import { sanitize } from '../src/core/sanitize.js';
+import { sanitize, safeUrl } from '../src/core/sanitize.js';
 import { makeWindow } from './helpers/dom.js';
 
 test('the two-line config becomes one reading ask that opens the signup', () => {
@@ -38,6 +38,13 @@ test('page rules match paths with and without a trailing slash', () => {
   assert.equal(pageAllowed('/', { include: ['/**'], exclude: [] }), true);
 });
 
+test('a page rule written as a full address or without a leading slash still matches', () => {
+  assert.equal(pageAllowed('/blog/post/', { include: ['https://example.com/blog/**'], exclude: [] }), true);
+  assert.equal(pageAllowed('/blog/post/', { include: ['blog/**'], exclude: [] }), true);
+  assert.equal(pageAllowed('/checkout/pay', { include: ['/**'], exclude: ['https://example.com/checkout/**'] }), false);
+  assert.equal(pageAllowed('/blogs/x/', { include: ['blog/**'], exclude: [] }), false, 'a missing slash does not turn /blog into a prefix');
+});
+
 test('a trailing slash never matters, so /checkout/** excludes the page itself', () => {
   const rules = { include: ['/**'], exclude: ['/checkout/**'] };
   assert.equal(pageAllowed('/checkout/', rules), false);
@@ -51,4 +58,9 @@ test('notice html keeps simple formatting and drops script, handlers and javascr
   const box = win.document.createElement('div');
   box.append(sanitize(win.document, '<p onclick="x()">Hi <b>there</b> <a href="javascript:alert(1)">bad</a> <a href="https://a.b/">ok</a></p><script>alert(1)</script><img src=x onerror="alert(1)"><div>kept <i>text</i></div><iframe src="https://e.vil"></iframe>'));
   assert.equal(box.innerHTML, '<p>Hi <b>there</b> <a rel="noopener">bad</a> <a href="https://a.b/" rel="noopener">ok</a></p><img src="x">kept <i>text</i>');
+});
+
+test('a javascript: address hidden behind a space, tab, newline or control character is still refused', () => {
+  for (const url of [' javascript:alert(1)', 'java\tscript:alert(1)', 'java\nscript:alert(1)', '\u0001javascript:alert(1)']) assert.equal(safeUrl(url), false, JSON.stringify(url));
+  assert.equal(safeUrl('/guide/'), true);
 });

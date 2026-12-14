@@ -80,3 +80,13 @@ test('writers with their own key on one site do not share the v1 key', () => {
   createFrequency({ storage, rules: { key: 'writer-a' } }).record('shown');
   assert.equal(createFrequency({ storage, rules: { key: 'writer-b' } }).check().ok, true);
 });
+
+test('a reader who opened the link is not asked again for 60 days', () => {
+  const c = clock();
+  const storage = memoryStorage();
+  createFrequency({ storage, now: c.now }).record('opened');
+  c.days(59);
+  assert.equal(createFrequency({ storage, now: c.now }).check().reason, 'opened');
+  c.days(1.1);
+  assert.equal(createFrequency({ storage, now: c.now }).check().ok, true);
+});

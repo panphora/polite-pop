@@ -2,8 +2,13 @@ const escape = text => text.replace(/[.+?^${}()|[\]\\]/g, '\\$&');
 
 const trim = path => (path.length > 1 ? path.replace(/\/+$/, '') : path);
 
+const asPath = glob => {
+  const path = glob.trim().replace(/^[a-z][a-z0-9+.-]*:\/\/[^/]*/i, '');
+  return path.startsWith('/') ? path : '/' + path;
+};
+
 export function globToRegExp(glob) {
-  const body = trim(glob)
+  const body = trim(asPath(glob))
     .split('**')
     .map(part => part.split('*').map(escape).join('[^/]*'))
     .join('.*');

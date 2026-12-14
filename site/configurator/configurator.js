@@ -1,4 +1,4 @@
-import { freshModel, toConfig, fromConfig, configFromHash, hashFor, politeTags, previewConfig, readPaste, addressOf, missingFor } from './state.js';
+import { freshModel, toConfig, fromConfig, configFromHash, hashFor, politeTags, previewConfig, readPaste, addressOf, missingFor, cannotShow } from './state.js';
 import { scriptTags, selfHostFiles } from './snippet.js';
 import { zip } from './zip.js';
 import { loadCatalog, pickCharacter } from './catalog.js';
@@ -105,12 +105,17 @@ export function startConfigurator(win, deps = {}) {
   const configOf = next => toConfig(next, { embed: embed !== null });
   let startNote = '';
   let model = initialModel();
+  let touched = false;
 
   if (embed !== null) doc.documentElement.setAttribute('data-embed', '');
 
   function initialModel() {
     const fromHash = configFromHash(win.location.hash);
-    if (fromHash) return safeModel(fromHash);
+    if (fromHash) {
+      const lost = cannotShow(fromHash);
+      if (lost.length) startNote = say('import.cannotShow', { list: lost.join(', ') });
+      return safeModel(fromHash);
+    }
     const saved = savedConfig(storage);
     if (saved) return safeModel(saved);
     const v1 = readSavedV1(storage);
@@ -215,11 +220,21 @@ export function startConfigurator(win, deps = {}) {
     state.timer = win.setTimeout(() => postPreview(), 200);
   }
 
+  const badSelector = value => {
+    if (!value) return false;
+    try {
+      doc.querySelector(value);
+      return false;
+    } catch {
+      return true;
+    }
+  };
+
   function renderSnippet(config) {
     const box = find('[data-snippet]');
     const ready = Boolean(state.catalog);
     all('[data-action="copy"], [data-action="copy-latest"], [data-action="download"]').forEach(button => { button.disabled = !ready; });
-    const missing = missingFor(model);
+    const missing = missingFor(model) || (badSelector(model.reached) ? 'reached' : model.opens === 'element' && badSelector(model.selector) ? 'selector' : null);
     find('[data-get-warning]').hidden = !missing;
     find('[data-get-warning]').textContent = missing ? copy[`get.missing.${missing}`] : '';
     if (!ready) {
@@ -249,7 +264,7 @@ export function startConfigurator(win, deps = {}) {
     try {
       win.history.replaceState(null, '', hashFor(config));
     } catch {}
-    if (embed) win.parent.postMessage({ type: 'politepop:config', config }, embed);
+    if (embed) win.parent.postMessage({ type: 'politepop:config', config, changed: touched }, embed);
     renderSnippet(config);
     syncPreview();
   }
@@ -356,6 +371,7 @@ export function startConfigurator(win, deps = {}) {
       return;
     }
     const { config, dropped } = fromV1(calls[calls.length - 1]);
+    touched = true;
     settle(safeModel(config));
     fill();
     update();
@@ -366,14 +382,16 @@ export function startConfigurator(win, deps = {}) {
   form.addEventListener('submit', event => event.preventDefault());
   form.addEventListener('input', event => {
     const field = event.target.dataset?.field;
-    if (field === 'paste') return onPaste();
     if (!field || field === 'v1' || field === 'testEmail') return;
+    touched = true;
+    if (field === 'paste') return onPaste();
     model = readForm();
     update();
   });
   form.addEventListener('change', event => {
     const field = event.target.dataset?.field;
     if (!field || ['paste', 'v1', 'testEmail'].includes(field)) return;
+    touched = true;
     model = readForm();
     update();
   });
@@ -388,6 +406,7 @@ export function startConfigurator(win, deps = {}) {
     else if (action === 'show') postPreview({ action: 'show' });
     else if (action === 'again') postPreview({ action: 'again' });
     else if (action === 'reset' && confirm(copy['reset.confirm'])) {
+      touched = true;
       settle(blankModel());
       fill();
       update();

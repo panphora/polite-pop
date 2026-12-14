@@ -39,6 +39,9 @@ function validSelector(doc, value) {
 function start(win, config, { registry, events }) {
   const doc = win.document;
   const debug = config.debug || new URLSearchParams(win.location.search).get('politepop') === 'debug';
+  const offError = events.on('error', d => {
+    if (debug) win.console?.warn(`Polite Pop: ${d.where}: ${d.message}`);
+  });
   const frequency = createFrequency({
     storage: config.frequency === false ? null : safeStorage(win),
     rules: config.frequency === false ? NO_WAITING : config.frequency,
@@ -54,6 +57,7 @@ function start(win, config, { registry, events }) {
       },
       state: () => ({ asks: {}, attention: null }),
       destroy() {
+        offError();
         runner?.destroy();
       },
     };
@@ -100,6 +104,7 @@ function start(win, config, { registry, events }) {
     runner,
     state: () => ({ asks: runner.state(), attention: engine.state() }),
     destroy() {
+      offError();
       stopSensors();
       runner.destroy();
     },

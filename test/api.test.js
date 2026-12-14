@@ -38,6 +38,32 @@ test('show() skips the trigger, events reach PolitePop.on and document listeners
   await tick(10);
 });
 
+test('a reached selector the page cannot use is reported, printed in debug mode only, and not listened for twice', async () => {
+  const plain = makeWindow({ url: 'https://example.com/post/' });
+  await ready(plain);
+  const quiet = [];
+  plain.console.warn = text => quiet.push(text);
+  const Quiet = createPolitePop(plain);
+  const quietErrors = [];
+  Quiet.on('error', d => quietErrors.push(d));
+  Quiet({ text: 'More?', when: { reached: '#comments,' } });
+  assert.deepEqual(quietErrors.map(d => d.where), ['ask reading'], 'the writer can hear about the setup that cannot run');
+  assert.deepEqual(quiet, [], 'nothing is printed unless the writer asked for debug');
+  Quiet.destroy();
+
+  const win = makeWindow({ url: 'https://example.com/post/?politepop=debug' });
+  await ready(win);
+  const warned = [];
+  win.console.warn = text => warned.push(text);
+  const PolitePop = createPolitePop(win);
+  PolitePop({ text: 'More?', when: { reached: '#comments,' } });
+  assert.equal(warned.length, 1, 'the debug console says what went wrong');
+  assert.match(warned[0], /^Polite Pop: ask reading: /);
+  PolitePop({ text: 'More?', when: { reached: '#comments,' } });
+  assert.equal(warned.length, 2, 'the setup that was replaced stopped listening');
+  PolitePop.destroy();
+});
+
 test('page rules and the phone switch keep it off where the writer said so', async () => {
   const win = makeWindow({ url: 'https://example.com/checkout/', width: 390 });
   await ready(win);

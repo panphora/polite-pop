@@ -175,6 +175,17 @@ test('embedded in a platform, the page posts each change to that one origin and 
   assert.equal(win.localStorage.getItem(STORAGE_KEY), saved, 'nothing was written');
 });
 
+test('embedded, the page marks a post as changed only after the writer edits something', async () => {
+  const { posts, type } = await open({ url: 'https://politepop.com/configurator/?embed=1&origin=https://app.example.com' });
+  assert.ok(posts.length > 0, 'the embedded page posts its setup when it opens');
+  assert.ok(posts.every(post => post.message.changed === false), 'nothing was edited yet, so no post claims a change');
+  type('text', 'Hello from the platform');
+  assert.equal(posts.at(-1).message.changed, true, 'the edit is a change the platform should save');
+  const pasted = await open({ url: 'https://politepop.com/configurator/?embed=1&origin=https://app.example.com' });
+  pasted.type('paste', 'https://app.kit.com/forms/1234567/subscriptions');
+  assert.equal(pasted.posts.at(-1).message.changed, true, 'pasting a newsletter address is an edit too');
+});
+
 test('embedded, the credit link switch starts off and only the owner can turn it on', async () => {
   const url = 'https://politepop.com/configurator/?embed=1&origin=https://app.example.com';
   const embedded = await open({ url });
@@ -256,6 +267,18 @@ test('the page warns before handing over a setup that cannot open anything', asy
   type('selector', '#offer');
   assert.equal(warning().hidden, true);
   assert.equal(field('selector').value, '#offer');
+});
+
+test('the page warns when the element that should come into view cannot be found by any selector', async () => {
+  const { doc, type } = await open();
+  const warning = () => doc.querySelector('[data-get-warning]');
+  type('paste', KIT);
+  type('reached', '#comments');
+  assert.equal(warning().hidden, true, 'a real selector is fine');
+  type('reached', '#comments,');
+  assert.equal(warning().hidden, false, 'a selector the browser refuses would never fire');
+  const text = key => doc.getElementById('cfg-copy').content.querySelector(`[data-copy="${key}"]`).textContent.trim();
+  assert.equal(warning().textContent, text('get.missing.reached'));
 });
 
 test('a secret key is refused and never reaches the snippet', async () => {

@@ -209,6 +209,18 @@ export function politeTags(m) {
   };
 }
 
+export function cannotShow(input) {
+  let given;
+  try {
+    given = normalize(input);
+  } catch {
+    return [];
+  }
+  const kept = normalize(toConfig(fromConfig(input)));
+  return ['signup', 'content', 'quietWhile', 'colors', 'pages', 'phone', 'frequency', 'attention', 'debug', 'asks']
+    .filter(key => JSON.stringify(given[key]) !== JSON.stringify(kept[key]));
+}
+
 export function missingFor(m) {
   if (m.opens === 'signup' && !m.signup) return 'signup';
   if (m.opens === 'link' && !(m.link && safeUrl(m.link))) return 'link';

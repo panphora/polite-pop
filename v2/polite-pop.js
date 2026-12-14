@@ -332,8 +332,12 @@
   // src/core/page.js
   var escape = (text) => text.replace(/[.+?^${}()|[\]\\]/g, "\\$&");
   var trim = (path) => path.length > 1 ? path.replace(/\/+$/, "") : path;
+  var asPath = (glob) => {
+    const path = glob.trim().replace(/^[a-z][a-z0-9+.-]*:\/\/[^/]*/i, "");
+    return path.startsWith("/") ? path : "/" + path;
+  };
   function globToRegExp(glob) {
-    const body = trim(glob).split("**").map((part2) => part2.split("*").map(escape).join("[^/]*")).join(".*");
+    const body = trim(asPath(glob)).split("**").map((part2) => part2.split("*").map(escape).join("[^/]*")).join(".*");
     return new RegExp(`^${body.replace(/\/\.\*$/, "(?:/.*)?")}$`);
   }
   function pageAllowed(path, { include, exclude }) {
@@ -2001,6 +2005,9 @@ dialog::backdrop { background: rgb(11 12 19 / 0.4); }
   function start(win, config, { registry, events }) {
     const doc = win.document;
     const debug = config.debug || new URLSearchParams(win.location.search).get("politepop") === "debug";
+    const offError = events.on("error", (d) => {
+      if (debug) win.console?.warn(`Polite Pop: ${d.where}: ${d.message}`);
+    });
     const frequency = createFrequency({
       storage: config.frequency === false ? null : safeStorage(win),
       rules: config.frequency === false ? NO_WAITING : config.frequency,
@@ -2016,6 +2023,7 @@ dialog::backdrop { background: rgb(11 12 19 / 0.4); }
         },
         state: () => ({ asks: {}, attention: null }),
         destroy() {
+          offError();
           runner2?.destroy();
         }
       };
@@ -2059,6 +2067,7 @@ dialog::backdrop { background: rgb(11 12 19 / 0.4); }
       runner,
       state: () => ({ asks: runner.state(), attention: engine.state() }),
       destroy() {
+        offError();
         stopSensors();
         runner.destroy();
       }

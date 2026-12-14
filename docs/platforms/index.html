@@ -99,12 +99,17 @@ PolitePop.show();</code></pre>
 </section>
 <section id="embed">
 <h2>Embed the configurator in your settings screen</h2>
-<p>Instead of building your own form for characters, timing sliders, and provider detection, load <code>/configurator/?embed=1</code> inside an iframe with your dashboard's origin in the <code>origin</code> query parameter.</p>
-<p>On every change, the embedded configurator sends a <code>postMessage</code> carrying <code>{ type: 'politepop:config', config }</code> restricted to that one origin, and it accepts no incoming instructions from the parent window. Verify <code>event.origin</code> in your listener and save the JSON object to the writer's profile.</p>
-<pre><code>&lt;iframe src=&quot;https://politepop.com/configurator/?embed=1&amp;origin=https://app.example.com&quot; title=&quot;Polite Pop settings&quot;&gt;&lt;/iframe&gt;
+<p>Instead of building your own form for characters, timing sliders, and provider detection, load <code>/configurator/?embed=1</code> inside an iframe with your dashboard's origin in the <code>origin</code> query parameter. Pass the writer's saved setup in the address after <code>#c=</code> as base64url of its JSON so the configurator opens with it.</p>
+<p>When it opens and after each change, the embedded configurator sends a <code>postMessage</code> carrying <code>{ type: 'politepop:config', config, changed }</code> to that one origin, and it accepts no instructions from the parent window. Because <code>changed</code> is <code>false</code> until the writer edits something, verify <code>event.origin</code> in your listener and save <code>config</code> to the writer's profile only when <code>changed</code> is <code>true</code>.</p>
+<pre><code>&lt;iframe id='polite-pop-settings' title='Polite Pop settings'&gt;&lt;/iframe&gt;
 &lt;script&gt;
+const frame = document.getElementById('polite-pop-settings');
+const bytes = new TextEncoder().encode(JSON.stringify(writer.politePopConfig || {}));
+const hash = btoa(String.fromCharCode(...bytes)).replace(/+/g, '-').replace(///g, '_').replace(/=+$/, '');
+frame.src = 'https://politepop.com/configurator/?embed=1&amp;origin=' + encodeURIComponent(location.origin) + '#c=' + hash;
 window.addEventListener('message', event =&gt; {
-  if (event.origin !== 'https://politepop.com' || event.data?.type !== 'politepop:config') return;
+  if (event.origin !== 'https://politepop.com' || event.source !== frame.contentWindow) return;
+  if (event.data?.type !== 'politepop:config' || !event.data.changed) return;
   saveWriterConfig(event.data.config);
 });
 &lt;/script&gt;</code></pre>

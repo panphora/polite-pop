@@ -138,7 +138,7 @@ export function buildPages({ copy, facts = {}, providers, release, prompt, chara
   const platformCode = {
     writers: `PolitePop({\n  signup: writer.signupAddress,\n  frequency: { key: 'politepop-' + writer.id },\n});`,
     preview: `PolitePop({ ...writer.config, frequency: false });\nPolitePop.show();`,
-    embed: `<iframe src="https://politepop.com/configurator/?embed=1&origin=https://app.example.com" title="Polite Pop settings"></iframe>\n<script>\nwindow.addEventListener('message', event => {\n  if (event.origin !== 'https://politepop.com' || event.data?.type !== 'politepop:config') return;\n  saveWriterConfig(event.data.config);\n});\n</script>`,
+    embed: `<iframe id='polite-pop-settings' title='Polite Pop settings'></iframe>\n<script>\nconst frame = document.getElementById('polite-pop-settings');\nconst bytes = new TextEncoder().encode(JSON.stringify(writer.politePopConfig || {}));\nconst hash = btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');\nframe.src = 'https://politepop.com/configurator/?embed=1&origin=' + encodeURIComponent(location.origin) + '#c=' + hash;\nwindow.addEventListener('message', event => {\n  if (event.origin !== 'https://politepop.com' || event.source !== frame.contentWindow) return;\n  if (event.data?.type !== 'politepop:config' || !event.data.changed) return;\n  saveWriterConfig(event.data.config);\n});\n</script>`,
   };
   pages.push({
     ...base('/docs/platforms/', 'docs.platforms'),

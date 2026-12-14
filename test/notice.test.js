@@ -4,7 +4,7 @@ import { notice } from '../src/targets/notice.js';
 import { element } from '../src/targets/element.js';
 import * as actions from '../src/actions/index.js';
 import wave from '../src/characters/wave.js';
-import { readColors } from '../src/core/colors.js';
+import { readColors, contrast } from '../src/core/colors.js';
 import { makeWindow, addPopover, tick } from './helpers/dom.js';
 
 function ctxFor(win, extra = {}) {
@@ -120,4 +120,14 @@ test('element action with move puts a form into the notice slot, and back when t
   closers.forEach(fn => fn());
   assert.equal(await done, 'opened');
   assert.equal(win.document.getElementById('f').parentNode.id, 'w');
+  assert.equal(win.document.getElementById('f').hidden, true);
+});
+
+test('auto colours follow the page: a dark page gets a dark card with readable light text, and readable body text is kept', () => {
+  const rgb = hex => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16));
+  const dark = readColors(makeWindow({ html: '<!doctype html><html><body style="background-color: rgb(17, 18, 22); color: rgb(60, 60, 60)"><article><p>Post</p></article></body></html>' }));
+  assert.deepEqual([dark.scheme, dark.paper, dark.ink], ['dark', '#111216', '#F6F7F9'], 'body text too dark to read on this page is replaced');
+  assert.ok(contrast(rgb(dark.ink), rgb(dark.card)) >= 4.5);
+  const light = readColors(makeWindow({ html: '<!doctype html><html><body style="background-color: rgb(250, 248, 240); color: rgb(30, 40, 90)"><p>Post</p></body></html>' }));
+  assert.deepEqual([light.scheme, light.ink], ['light', '#1E285A']);
 });
