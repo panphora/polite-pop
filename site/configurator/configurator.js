@@ -114,8 +114,9 @@ export function startConfigurator(win, deps = {}) {
     if (saved) return safeModel(saved);
     const v1 = readSavedV1(storage);
     if (v1) {
-      startNote = copy['import.saved'];
-      return safeModel(fromV1(v1).config);
+      const { config, dropped } = fromV1(v1);
+      startNote = [copy['import.saved'], dropped.length && say('import.dropped', { list: dropped.map(group => copy[`import.group.${group}`]).join(', ') })].filter(Boolean).join(' ');
+      return safeModel(config);
     }
     return freshModel();
   }
@@ -132,7 +133,14 @@ export function startConfigurator(win, deps = {}) {
   function fill() {
     TEXTS.forEach(name => { control(name).value = model[name]; });
     CHECKS.forEach(name => { control(name).checked = model[name]; });
-    NUMBERS.forEach(name => { control(name).value = String(model[name]); });
+    NUMBERS.forEach(name => {
+      const input = control(name);
+      const value = model[name];
+      if (value < Number(input.min)) input.min = String(value);
+      if (value > Number(input.max)) input.max = String(value);
+      if ((value - Number(input.min)) % Number(input.step)) input.step = 'any';
+      input.value = String(value);
+    });
     LINES.forEach(name => { control(name).value = model[name].join('\n'); });
     DAYS.forEach(name => {
       ensureOption(control(name), model[name]);
@@ -310,9 +318,10 @@ export function startConfigurator(win, deps = {}) {
     out.textContent = copy['get.preparing'];
     try {
       const config = toConfig(model);
-      const [bundle, license] = await Promise.all([getBytes(`${RELEASE.folder}${bundleFor(model.character)}`), getText('/LICENSE')]);
+      const ex = toConfig({ ...model, reached: '' });
+      const [bundle, license] = await Promise.all([getBytes(`${RELEASE.folder}${bundleFor(model.character)}`), getText('/LICENSE.md')]);
       const reopen = `${win.location.origin}${win.location.pathname}${hashFor(config)}`;
-      const files = selfHostFiles({ config, character: model.character, bundle, license, reopen, copy: Object.fromEntries(ZIP_COPY.map(key => [key, copy[key]])) });
+      const files = selfHostFiles({ config, character: model.character, bundle, license, reopen, example: { asks: ex.asks ?? [{}] }, copy: Object.fromEntries(ZIP_COPY.map(key => [key, copy[key]])) });
       const url = win.URL.createObjectURL(new win.Blob([zip(files)], { type: 'application/zip' }));
       const link = doc.createElement('a');
       Object.assign(link, { href: url, download: 'polite-pop.zip' });

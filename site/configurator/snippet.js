@@ -15,7 +15,7 @@ export function scriptTags(config, { character, integrity = {}, latest = false, 
 
 const paragraphs = text => String(text).split(/\n\s*\n/).map(part => part.trim()).filter(Boolean).map(part => `    <p>${escapeHtml(part)}</p>`).join('\n');
 
-export function exampleHtml(file, copy) {
+export function exampleHtml(file, copy, example = {}) {
   return `<!doctype html>
 <html lang="en">
 <head>
@@ -34,7 +34,7 @@ ${paragraphs(copy.exampleBody)}
     <p><button type="button" id="start-again">${escapeHtml(copy.exampleAgain)}</button></p>
   </article>
   <script src="polite-pop-config.js"></script>
-  <script>window.politePopConfig = Object.assign({}, window.politePopConfig, { pages: { include: ['/**'], exclude: [] } });</script>
+  <script>window.politePopConfig = Object.assign({}, window.politePopConfig, ${safeJson({ ...example, pages: { include: ['/**'], exclude: [] } })});</script>
   <script async src="${file}"></script>
   <script>document.getElementById('start-again').addEventListener('click', function () { if (window.PolitePop) window.PolitePop.reset(); });</script>
 </body>
@@ -64,12 +64,12 @@ export function readme(file, reopen, copy) {
   ].join('\n');
 }
 
-export function selfHostFiles({ config, character, bundle, license, reopen, copy }) {
+export function selfHostFiles({ config, character, bundle, license, reopen, copy, example }) {
   const file = bundleFor(character);
   return [
     { name: `polite-pop/${file}`, bytes: bundle },
     { name: 'polite-pop/polite-pop-config.js', text: `${configScript(config)}\n` },
-    { name: 'polite-pop/example.html', text: exampleHtml(file, copy) },
+    { name: 'polite-pop/example.html', text: exampleHtml(file, copy, example) },
     { name: 'polite-pop/README.txt', text: readme(file, reopen, copy) },
     { name: 'polite-pop/LICENSE.txt', text: license },
   ];

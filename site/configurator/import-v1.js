@@ -81,6 +81,7 @@ export function fromV1(options) {
 
   const dropped = Object.keys(DROPPED).filter(group => DROPPED[group].some(has));
   if (!config.signup && ['modalShowNameField', 'modalSubscribeButtonText', 'newEmailSignupSuccessMessage', 'newEmailSignupErrorMessage'].some(has) && !dropped.includes('box')) dropped.push('box');
+  if (Object.keys(o).some(k => /^(pop[A-Z]|modal(?!Html$|ShowNameField$|SubscribeButtonText$)[A-Z])/.test(k)) && !dropped.includes('look')) dropped.push('look');
   return { config, dropped };
 }
 

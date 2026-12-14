@@ -11,6 +11,7 @@ import { zip, crc32 } from '../site/configurator/zip.js';
 import { loadCatalog, pickCharacter } from '../site/configurator/catalog.js';
 import { RELEASE } from '../site/shared/release.js';
 import { buildLibrary } from '../scripts/build.mjs';
+import { toConfig, freshModel } from '../site/configurator/state.js';
 import { tick } from './helpers/dom.js';
 
 const INTEGRITY = { 'polite-pop.min.js': 'sha384-core', 'polite-pop.cat.min.js': 'sha384-cat' };
@@ -66,6 +67,23 @@ test('notice text can never close the script tag early', () => {
   assert.equal(scripts.length, 2, 'still exactly two script tags');
   assert.deepEqual(read, config, 'the text arrives as written');
   assert.doesNotMatch(configScript(config), /<\//);
+});
+
+test('the example page drops a rule its sample post can never meet, so the notice still shows', () => {
+  const model = { ...freshModel(), reached: '#comments', read: 33, text: 'Hi' };
+  const config = toConfig(model);
+  assert.equal(JSON.stringify(config).includes('#comments'), true, 'the setup itself waits for the element');
+  const ex = toConfig({ ...model, reached: '' });
+  const files = selfHostFiles({ config, character: 'wave', bundle: new Uint8Array([1]), license: 'MIT', reopen: 'x', copy: COPY, example: { asks: ex.asks ?? [{}] } });
+  const out = unzip(zip(files));
+  const text = name => new TextDecoder().decode(out[name]);
+  const base = JSON.parse(text('polite-pop/polite-pop-config.js').match(/window\.politePopConfig = (.+?);/)[1]);
+  const override = JSON.parse(text('polite-pop/example.html').match(/Object\.assign\(\{\}, window\.politePopConfig, (.+?)\);<\/script>/)[1]);
+  const shown = { ...base, ...override };
+  assert.deepEqual(shown.asks[0].when, { reading: { read: 33 } });
+  assert.equal(JSON.stringify(shown).includes('#comments'), false);
+  assert.equal(shown.asks[0].show.notice.text, 'Hi');
+  assert.deepEqual(shown.pages, { include: ['/**'], exclude: [] });
 });
 
 test('the example page escapes the copy it is given', () => {

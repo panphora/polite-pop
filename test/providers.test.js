@@ -1,9 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { JSDOM } from 'jsdom';
 import { PROVIDERS } from '../src/providers/index.js';
 import { detect, readForm, resolveSignup, looksSecret } from '../src/signup/detect.js';
-import { isSimple, request } from '../src/signup/send.js';
+import { isSimple, request, send } from '../src/signup/send.js';
 
 const person = { email: 'reader@example.com', name: 'Ada', consent: true, pageUrl: 'https://blog.example/post', pageTitle: 'Post' };
 const adapter = id => PROVIDERS.find(p => p.id === id);
@@ -172,4 +173,30 @@ test('Mailchimp keeps the embed\'s own hidden fields, such as tags for a welcome
   const form = shapeFor(pasted).form;
   assert.ok(form.some(([k, v]) => k === 'tags' && v === '2944'));
   assert.equal(form.filter(([k]) => k === 'u').length, 1);
+});
+
+test('an adapter refuses a host its own pattern would never produce, so a shared setup link cannot reach out', () => {
+  const bad = 'attacker.example/payload.js#';
+  assert.throws(() => adapter('mailchimp').build({ host: bad, u: '1', id: '1' }, person), /not a Mailchimp address/);
+  assert.throws(() => adapter('substack').build({ host: bad }, person), /not a Substack address/);
+  assert.throws(() => adapter('beehiiv').build({ host: bad, embedId: '2f1c3a9e-1111-4222-8333-abcdefabcdef' }, person), /not a beehiiv address/);
+  for (const index of [3, 8, 10]) assert.doesNotThrow(() => shapeFor(cases[index][1]), cases[index][0]);
+});
+
+test('a Mailchimp setup from a shared link with a host that is not Mailchimp sends nothing and loads no script', async () => {
+  const dom = new JSDOM('<!doctype html><html><head></head><body></body></html>', { url: 'https://politepop.com/configurator/' });
+  const win = dom.window;
+  win.fetch = async () => ({ ok: true, status: 200, text: async () => '' });
+  const created = [];
+  const make = win.document.createElement.bind(win.document);
+  win.document.createElement = name => {
+    created.push(String(name));
+    return make(name);
+  };
+  const config = { provider: 'mailchimp', host: 'attacker.example/payload.js#', u: '1', id: '1' };
+  const result = await send({ win, adapter: adapter('mailchimp'), config, person, timeout: 500 });
+  assert.equal(result.ok, false);
+  assert.equal(created.filter(name => name === 'script').length, 0, 'no script tag was even made');
+  assert.equal(win.document.querySelectorAll('script').length, 0);
+  win.close();
 });

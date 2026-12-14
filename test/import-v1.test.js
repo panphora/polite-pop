@@ -22,6 +22,7 @@ async function runInFrame(code) {
     url: 'https://politepop.com/configurator/import-v1.html',
     runScripts: 'dangerously',
     beforeParse(frameWindow) {
+      Object.defineProperty(frameWindow, 'localStorage', { configurable: true, get() { throw new frameWindow.DOMException('The frame has no origin.', 'SecurityError'); } });
       frameWindow.postMessage = message => {
         posted.push(JSON.parse(JSON.stringify(message)));
         if (message.type === 'politepop:v1-ready') queueMicrotask(run);
@@ -117,6 +118,12 @@ test('the wait after a no never drops below 14 days, and a yes link must be a sa
   assert.deepEqual(fromV1({ daysToWaitBeforeDisplayingAgain: '2' }).config.frequency, { afterShown: 2, afterDismissed: 14 });
   assert.deepEqual(fromV1({ politePopYesLink: 'https://example.com/guide' }).config.asks[0].open, { link: { url: 'https://example.com/guide' } });
   assert.equal(fromV1({ politePopYesLink: 'javascript:alert(1)' }).config.asks, undefined);
+});
+
+test('v1 colours and other old look options are listed as left out, not lost silently', () => {
+  assert.deepEqual(fromV1({ popTextColor: 'purple' }).dropped, ['look']);
+  assert.deepEqual(fromV1({ modalBorder: '5px solid purple' }).dropped, ['look']);
+  assert.ok(!fromV1({ modalHtml: '<p>Hi</p>' }).dropped.includes('look'), 'the notice box words are not a look option');
 });
 
 test('signup words with no signup address are listed as left out, not lost silently', () => {

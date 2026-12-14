@@ -12,6 +12,8 @@
 
 .cfg-noscript { margin: 0; padding: 16px 32px; border-top: 1px solid var(--line); }
 
+.cfg [hidden] { display: none !important; }
+
 .cfg-layout { display: grid; grid-template-columns: minmax(0, 1fr); border-top: 1px solid var(--line); }
 
 .step { padding: 28px 32px; border-top: 1px solid var(--line); }

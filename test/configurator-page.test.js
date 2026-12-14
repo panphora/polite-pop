@@ -31,7 +31,7 @@ async function open({ url = 'https://politepop.com/configurator/', storage = {},
     load: async id => modules[id],
     getJson: async () => INTEGRITY,
     getBytes: async () => new Uint8Array([7, 7, 7]),
-    getText: async () => 'MIT License',
+    getText: async url => read(url.slice(1)),
     sendSignup: sendSignup || (async input => {
       sent.push(input);
       return { ok: true, confirmed: 'pending' };
@@ -155,6 +155,9 @@ test('the page address wins over the saved setup, which wins over an old v1 setu
   assert.equal(fromV1.app.model().seconds, 9);
   assert.equal(fromV1.app.model().credit, false, 'a paying v1 writer gets no credit link');
   assert.notEqual(fromV1.doc.querySelector('[data-import-result]').textContent, '');
+  const look = await open({ storage: { [V1_SAVED_KEY]: JSON.stringify({ popTextColor: 'purple' }) } });
+  const copyOf = (doc, key) => doc.getElementById('cfg-copy').content.querySelector(`[data-copy="${key}"]`).textContent.trim();
+  assert.equal(look.doc.querySelector('[data-import-result]').textContent, `${copyOf(look.doc, 'import.saved')} ${copyOf(look.doc, 'import.dropped')}`, 'a saved v1 setup says that some of its options were left out');
 });
 
 test('embedded in a platform, the page posts each change to that one origin and keeps nothing in storage', async () => {
@@ -298,6 +301,41 @@ test('the download is a zip of the five files with the address that reopens this
   const bytes = Buffer.from(await blob.arrayBuffer()).toString('latin1');
   for (const name of ['polite-pop/polite-pop.cat.min.js', 'polite-pop/polite-pop-config.js', 'polite-pop/example.html', 'polite-pop/README.txt', 'polite-pop/LICENSE.txt']) assert.ok(bytes.includes(name), name);
   assert.ok(bytes.includes(`https://politepop.com/configurator/${hashFor({ character: 'cat' })}`));
+});
+
+test('a saved wait and read short of the slider steps keep their own numbers through an unrelated edit', async () => {
+  const saved = JSON.stringify(toConfig({ ...freshModel(), seconds: 3, read: 33 }));
+  const { doc, field, type } = await open({ storage: { [STORAGE_KEY]: saved } });
+  const snippetConfig = () => JSON.parse(doc.querySelector('[data-snippet]').value.match(/politePopConfig = (.*);<\/script>/)[1]);
+  assert.deepEqual(snippetConfig().asks[0].when, { reading: { seconds: 3, read: 33 } });
+  assert.equal(field('seconds').value, '3');
+  assert.equal(field('read').value, '33');
+  type('text', 'New words');
+  assert.deepEqual(snippetConfig().asks[0].when, { reading: { seconds: 3, read: 33 } }, 'an edit to the notice kept the numbers');
+});
+
+test('the downloaded example page never waits for an element the sample page does not have', async () => {
+  const saved = JSON.stringify(toConfig({ ...freshModel(), reached: '#comments' }));
+  const { win, click } = await open({ storage: { [STORAGE_KEY]: saved } });
+  let blob = null;
+  win.URL.createObjectURL = value => {
+    blob = value;
+    return 'blob:zip';
+  };
+  win.URL.revokeObjectURL = () => {};
+  win.HTMLAnchorElement.prototype.click = function click() {
+    this.dataset.clicked = this.getAttribute('download');
+  };
+  click('[data-action="download"]');
+  for (let i = 0; i < 20 && !blob; i++) await tick(5);
+  assert.ok(blob, 'a zip was offered');
+  const bytes = Buffer.from(await blob.arrayBuffer()).toString('latin1');
+  const example = bytes.match(/Object\.assign\(\{\}, window\.politePopConfig, (.+?)\);<\/script>/);
+  assert.ok(example, 'the example page carries its own config');
+  const base = JSON.parse(bytes.match(/window\.politePopConfig = (.+?);/)[1]);
+  const shown = { ...base, ...JSON.parse(example[1]) };
+  assert.equal(JSON.stringify(shown).includes('#comments'), false, 'the sample page would never reach that element');
+  assert.deepEqual(shown.pages, { include: ['/**'], exclude: [] });
 });
 
 test('importing an old snippet replaces the setup, with no credit, and says what was left out', async () => {

@@ -44,7 +44,10 @@ export const PROVIDERS = [
     transport: 'frame',
     match: u => /^https:\/\/([a-z0-9-]+\.substack\.com)(?:\/|$)/i.exec(u),
     config: m => ({ host: m[1].toLowerCase() }),
-    build: c => ({ frame: `https://${c.host}/embed`, height: 320 }),
+    build: c => {
+      if (!/^[a-z0-9-]+\.substack\.com$/i.test(String(c.host))) throw new Error('not a Substack address');
+      return { frame: `https://${c.host}/embed`, height: 320 };
+    },
     hosted: c => `https://${c.host}/subscribe`,
   },
   {
@@ -53,9 +56,12 @@ export const PROVIDERS = [
     transport: 'frame',
     match: u => /^https:\/\/((?:embeds|subscribe-forms)\.beehiiv\.com)\/([0-9a-f-]{36})/i.exec(u),
     config: m => ({ host: m[1].toLowerCase(), embedId: m[2] }),
-    build: c => (c.host === 'embeds.beehiiv.com'
-      ? { frame: `https://embeds.beehiiv.com/${c.embedId}?slim=true`, height: 52 }
-      : { frame: `https://${c.host}/${c.embedId}`, height: 240 }),
+    build: c => {
+      if (!/^(?:embeds|subscribe-forms)\.beehiiv\.com$/i.test(String(c.host)) || !/^[0-9a-f-]{36}$/i.test(String(c.embedId))) throw new Error('not a beehiiv address');
+      return c.host === 'embeds.beehiiv.com'
+        ? { frame: `https://embeds.beehiiv.com/${c.embedId}?slim=true`, height: 52 }
+        : { frame: `https://${c.host}/${c.embedId}`, height: 240 };
+    },
     hosted: c => `https://${c.host}/${c.embedId}`,
   },
   {
@@ -71,6 +77,7 @@ export const PROVIDERS = [
       return { host: m[1], u: q.get('u'), id: q.get('id'), f_id: q.get('f_id') || undefined, gdpr: gdpr?.[1], hidden };
     },
     build(c, p) {
+      if (!/^[a-z0-9-]+(?:\.[a-z0-9-]+)*\.list-manage\.com$/i.test(String(c.host)) || !/^[\w-]+$/.test(String(c.u)) || !/^[\w-]+$/.test(String(c.id))) throw new Error('not a Mailchimp address');
       const form = [
         ['u', c.u],
         ['id', c.id],
@@ -141,6 +148,7 @@ export const PROVIDERS = [
     match: u => /^https:\/\/(?:static|app)\.mailerlite\.com\/webforms\/submit\/([a-z0-9]+)/i.exec(u),
     config: m => ({ code: m[1] }),
     build(c, p) {
+      if (!/^[a-z0-9]+$/i.test(String(c.code))) throw new Error('not a MailerLite address');
       const url = `https://static.mailerlite.com/webforms/submit/${c.code}`;
       const form = [['fields[email]', p.email], ['fields[name]', p.name], ['ml-submit', '1'], ['anticsrf', 'true'], ['ajax', '1']];
       return { url, form, callbackParam: 'callback', fallback: { url, form } };
@@ -154,10 +162,13 @@ export const PROVIDERS = [
     confirms: true,
     match: u => /^https:\/\/([a-z0-9-]+\.sibforms\.com)\/serve\/([A-Za-z0-9_+=-]+)/.exec(u),
     config: m => ({ host: m[1], token: m[2] }),
-    build: (c, p) => ({
-      url: `https://${c.host}/serve/${c.token}?isAjax=1`,
-      form: [['EMAIL', p.email], ['FIRSTNAME', p.name], ['email_address_check', ''], ['locale', 'en']],
-    }),
+    build: (c, p) => {
+      if (!/^[a-z0-9-]+\.sibforms\.com$/i.test(String(c.host)) || !/^[A-Za-z0-9_+=-]+$/.test(String(c.token))) throw new Error('not a Brevo address');
+      return {
+        url: `https://${c.host}/serve/${c.token}?isAjax=1`,
+        form: [['EMAIL', p.email], ['FIRSTNAME', p.name], ['email_address_check', ''], ['locale', 'en']],
+      };
+    },
     read: readOk,
     hosted: c => `https://${c.host}/serve/${c.token}`,
   },
@@ -168,7 +179,10 @@ export const PROVIDERS = [
     confirms: true,
     match: u => /^https:\/\/(eo(?:campaign|mail)\d*\.com)\/form\/([0-9a-f-]{36})/i.exec(u),
     config: m => ({ host: m[1].toLowerCase(), formId: m[2] }),
-    build: (c, p) => ({ url: `https://${c.host}/form/${c.formId}`, form: [['field_0', p.email], ['field_1', p.name]] }),
+    build: (c, p) => {
+      if (!/^eo(?:campaign|mail)\d*\.com$/i.test(String(c.host)) || !/^[0-9a-f-]{36}$/i.test(String(c.formId))) throw new Error('not an EmailOctopus address');
+      return { url: `https://${c.host}/form/${c.formId}`, form: [['field_0', p.email], ['field_1', p.name]] };
+    },
     read: readOk,
   },
   {
