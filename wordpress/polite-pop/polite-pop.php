@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       Polite Pop
  * Plugin URI:        https://politepop.com/
- * Description:       {{wp.header.description}}
+ * Description:       Treat your website like your home and ask your readers to subscribe only after real reading and a pause.
  * Version:           2.0.0
  * Requires at least: 6.0
  * Requires PHP:      7.4
