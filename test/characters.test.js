@@ -31,9 +31,11 @@ const METHODS = ['enter', 'idle', 'wave', 'attention', 'rest', 'react', 'exit', 
 const shapes = markup => [...markup.matchAll(/\s(d|cx|cy|r|rx|ry|points|x|y|href)="([^"]*)"/g)].map(([, name, value]) => `${name}=${value}`).join(' ');
 
 function asBrowser(win) {
-  const saved = { requestAnimationFrame: globalThis.requestAnimationFrame, cancelAnimationFrame: globalThis.cancelAnimationFrame };
+  const saved = { requestAnimationFrame: globalThis.requestAnimationFrame, cancelAnimationFrame: globalThis.cancelAnimationFrame, document: globalThis.document, window: globalThis.window };
   globalThis.requestAnimationFrame = (...args) => win.requestAnimationFrame(...args);
   globalThis.cancelAnimationFrame = (...args) => win.cancelAnimationFrame(...args);
+  globalThis.document = win.document;
+  globalThis.window = win;
   return () => Object.assign(globalThis, saved);
 }
 
