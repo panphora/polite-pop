@@ -1,6 +1,6 @@
 {
   "name": "polite-pop",
-  "version": "2.0.0-dev",
+  "version": "2.0.0",
   "description": "Ask readers once, only after they have really read. A small, free newsletter notice.",
   "keywords": [
     "newsletter",
@@ -44,6 +44,8 @@
     "build:wordpress": "node scripts/build-wordpress.mjs",
     "check:frozen": "node scripts/check-frozen.mjs main",
     "prepack": "node scripts/build.mjs dist/v2",
+    "prepublishOnly": "node scripts/release.mjs --check",
+    "release": "node scripts/release.mjs",
     "test": "node --test --test-concurrency=1 test/*.test.js"
   },
   "devDependencies": {

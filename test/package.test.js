@@ -15,6 +15,7 @@ import { READING, LEAVING, REACHED } from '../src/triggers/index.js';
 import { ATTENTION } from '../src/core/attention.js';
 import { PROVIDERS } from '../src/providers/index.js';
 import wave from '../src/characters/wave.js';
+import { RELEASE } from '../site/shared/release.js';
 
 const pkg = JSON.parse(readFileSync('package.json', 'utf8'));
 const ALLOWED = [/^package\.json$/, /^README\.md$/, /^LICENSE(\.md)?$/, /^index\.d\.ts$/, /^characters\.d\.ts$/, /^src\//, /^dist\/v2\/polite-pop(\.[a-z0-9-]+)?(\.min|\.esm)?\.js$/, /^dist\/v2\/integrity\.json$/];
@@ -107,6 +108,13 @@ process.exit(0);
     assert.equal(result.classicVersion, pkg.version);
   } finally {
     rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('the README tells npm and GitHub readers how to install, import, find the docs and work on the code', () => {
+  const readme = readFileSync('README.md', 'utf8');
+  for (const must of ['npm install polite-pop', "from 'polite-pop'", 'createPolitePop(window)', 'https://politepop.com/configurator/', 'https://politepop.com/docs/', `${RELEASE.latest}polite-pop.min.js`, 'npm test', 'npm run release']) {
+    assert.ok(readme.includes(must), must);
   }
 });
 

@@ -22,6 +22,10 @@ ${image ? `<meta property="og:image" content="https://politepop.com${image}">` :
 </head><body>${h1}<a href="/">Home</a> <a href="/docs/">Docs</a> <a href="https://example.com/">Out</a> <a href="/#top">Top</a>${body}</body></html>`;
 }
 
+function notFound({ robots = '<meta name="robots" content="noindex">', body = '<a href="/">Home</a>' } = {}) {
+  return `<!doctype html><html><head><title>Not found</title>${robots}<link rel="stylesheet" href="/site.css"></head><body><h1>Not found</h1>${body}</body></html>`;
+}
+
 function site(files = {}) {
   const root = mkdtempSync(join(tmpdir(), 'politepop-site-'));
   roots.push(root);
@@ -30,6 +34,7 @@ function site(files = {}) {
     'docs/index.html': page('/docs/'),
     'docs/hidden/index.html': page('/docs/hidden/', { robots: '<meta name="robots" content="noindex">' }),
     'old/index.html': '<html>an old page, now redirected</html>',
+    '404.html': notFound(),
     'social.png': 'png',
     'site.css': 'body{}',
     _redirects: '/old/ /docs/ 301\n',
@@ -78,6 +83,12 @@ const PLANTED = [
   ['a copy placeholder left in a page', { 'docs/index.html': page('/docs/', { body: '<p>{{docs.x.text}}</p>' }) }, '/docs/: copy placeholders left in the page'],
   ['stand-in copy left in a page', { 'docs/index.html': page('/docs/', { body: '<p>[stand-in] docs.x.text</p>' }) }, '/docs/: stand-in copy left in the page'],
   ['stand-in copy inside an attribute', { 'docs/index.html': page('/docs/', { body: '<nav aria-label="[stand-in] docs.nav.label"></nav>' }) }, '/docs/: stand-in copy left in the page'],
+  ['no 404 page', { '404.html': null }, 'no 404.html'],
+  ['a 404 page search engines may index', { '404.html': notFound({ robots: '' }) }, '/404.html: no noindex'],
+  ['a 404 page with a relative link', { '404.html': notFound({ body: '<a href="docs/">Docs</a>' }) }, '/404.html: relative link docs/'],
+  ['a 404 page with a broken link', { '404.html': notFound({ body: '<a href="/gone/">Gone</a>' }) }, '/404.html: broken link to /gone/'],
+  ['a 404 page with a canonical link', { '404.html': notFound({ robots: '<meta name="robots" content="noindex"><link rel="canonical" href="https://politepop.com/">' }) }, '/404.html: a canonical link'],
+  ['a 404 page with copy placeholders', { '404.html': notFound({ body: '<p>{{m8.404.lede}}</p>' }) }, '/404.html: copy placeholders left in the page'],
 ];
 
 for (const [name, files, expected] of PLANTED) {
@@ -113,6 +124,13 @@ test('a release check fails while a pending address owes work', () => {
   const result = run(root, { release: true, pending: { '/characters/': 'M3' } });
   assert.deepEqual(result.problems, ['pending /characters/: M3 (release needs it done)']);
   assert.equal(result.sitemap, null);
+});
+
+test('a pending 404 page holds its own problems instead of failing the check', () => {
+  const root = site({ '404.html': notFound({ body: '<p>{{m8.404.lede}}</p>' }) });
+  const result = run(root, { pending: { '/404.html': 'M8' } });
+  assert.deepEqual(result.problems, []);
+  assert.ok(result.held.includes('/404.html: copy placeholders left in the page'));
 });
 
 test('legacy pages kept as they are and redirected pages are not checked', () => {

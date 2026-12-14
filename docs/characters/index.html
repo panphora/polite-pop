@@ -64,6 +64,7 @@
   ]
 }
   </script>
+  <script type="module" src="/site/shared/analytics.js"></script>
 </head>
 <body>
   <a class="skip-link" href="#content">Skip to content</a>
@@ -83,6 +84,7 @@
 <section id="use">
 <h2>Choose a character or turn characters off</h2>
 <p>By default, Polite Pop shows a small waving hand on the corner notice. To switch to another character, pick one in the <a href="/configurator/">configurator</a> or set <code>character</code> to the name shown in the <a href="/characters/">gallery</a> and load its bundle.</p>
+<p>If your site prefers a quiet text card with no illustration at all, set <code>character: false</code>. When you use a character, you can also turn on the <strong>Peek first</strong> switch in the <a href="/configurator/">configurator</a> or set <code>asks: [{ show: { notice: { peek: true } } }]</code> so only the character appears at first and the notice opens when your reader clicks it.</p>
 <p>If your site prefers a quiet text card with no illustration at all, set <code>character: false</code>. When you use a character, you can also turn on <code>peek: true</code> so only the character appears at first and the notice opens when your reader clicks it.</p>
 <pre><code>&lt;script&gt;
 window.politePopConfig = {
@@ -220,6 +222,7 @@ type Colors = { ink, paper, card, line, accent, onAccent, scheme: 'light' | 'dar
       <nav>
         <a href="/license/">License</a>
         <a href="/changelog/">Changelog</a>
+        <a href="/privacy/">Privacy</a>
         <a href="https://github.com/panphora/polite-pop">GitHub</a>
       </nav>
     </footer>

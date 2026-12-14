@@ -1,0 +1,2148 @@
+/*! Polite Pop v2.0.0 | MIT | https://politepop.com */
+(() => {
+  var __defProp = Object.defineProperty;
+  var __export = (target, all2) => {
+    for (var name in all2)
+      __defProp(target, name, { get: all2[name], enumerable: true });
+  };
+
+  // src/core/attention.js
+  var ATTENTION = {
+    idleAfter: 30,
+    initialGrace: 5,
+    slices: 10,
+    secondsPerScreen: 4,
+    settle: 0.7,
+    presentWithin: 8,
+    maxStep: 1
+  };
+  function createAttention(env, options = {}) {
+    const o = { ...ATTENTION, ...options };
+    const dwell = new Array(o.slices).fill(0);
+    const t0 = env.now();
+    let last = t0;
+    let lastInput = null;
+    let lastScroll = null;
+    let wasVisible = env.visible();
+    let engaged = 0;
+    let depth = 0;
+    const present = (now) => {
+      if (!env.visible()) return false;
+      if (lastInput === null) return (now - t0) / 1e3 <= o.initialGrace;
+      return (now - lastInput) / 1e3 <= o.idleAfter;
+    };
+    const geometry = () => {
+      const v = env.viewport();
+      const c = env.content();
+      const height = Math.max(1, c.height);
+      return { v, c: { top: c.top, height }, sliceH: height / o.slices };
+    };
+    const needed = () => {
+      const { v, sliceH } = geometry();
+      return Math.max(0.3, sliceH / Math.max(1, v.height) * o.secondsPerScreen);
+    };
+    function tick() {
+      const now = env.now();
+      const visible = env.visible();
+      let dt = (now - last) / 1e3;
+      last = now;
+      if (!visible || !wasVisible) dt = 0;
+      wasVisible = visible;
+      dt = Math.min(Math.max(dt, 0), o.maxStep);
+      const { v, c, sliceH } = geometry();
+      const reached2 = (v.top + v.height - c.top) / c.height;
+      depth = Math.max(depth, Math.min(1, Math.max(0, reached2)));
+      if (dt > 0 && present(now)) {
+        engaged += dt;
+        for (let i = 0; i < o.slices; i++) {
+          const top = c.top + i * sliceH;
+          const overlap = Math.min(top + sliceH, v.top + v.height) - Math.max(top, v.top);
+          if (overlap / Math.min(sliceH, v.height) >= 0.5) dwell[i] += dt;
+        }
+      }
+      return state();
+    }
+    function state() {
+      const now = env.now();
+      const need = needed();
+      const slices = dwell.map((d) => d >= need);
+      const sinceInput = lastInput === null ? Infinity : (now - lastInput) / 1e3;
+      const sinceScroll = lastScroll === null ? Infinity : (now - lastScroll) / 1e3;
+      return {
+        engagedSeconds: engaged,
+        depthPct: Math.round(depth * 100),
+        readPct: Math.round(slices.filter(Boolean).length / o.slices * 100),
+        slices,
+        present: present(now),
+        paused: env.visible() && sinceInput <= o.presentWithin && sinceScroll >= o.settle && !env.busy()
+      };
+    }
+    function input(kind) {
+      lastInput = env.now();
+      if (kind === "scroll") lastScroll = lastInput;
+    }
+    return { tick, state, input, options: o };
+  }
+
+  // src/core/sensors.js
+  var FIELD = 'textarea, select, [contenteditable=""], [contenteditable="true"], input:not([type=range], [type=checkbox], [type=radio], [type=button], [type=submit], [type=reset], [type=color], [type=file], [type=image])';
+  var CONTENT = ["[data-polite-content]", "article", "main", '[role="main"]'];
+  var SIGNS_OF_LIFE = [
+    ["wheel", "move"],
+    ["pointermove", "move"],
+    ["pointerdown", "touch"],
+    ["touchmove", "touch"],
+    ["keydown", "key"],
+    ["focusin", "key"],
+    ["selectionchange", "key"]
+  ];
+  function findContent(doc, content = "auto") {
+    if (content && typeof content === "object") return content;
+    if (content === "page") return doc.documentElement;
+    if (content !== "auto") return doc.querySelector(content) || doc.body;
+    for (const selector of CONTENT) {
+      const el2 = doc.querySelector(selector);
+      if (el2) return el2;
+    }
+    return doc.body;
+  }
+  var onScreen = (el2) => el2.getClientRects().length > 0;
+  function browserEnv(win, { content = "auto", quietWhile = "" } = {}) {
+    const doc = win.document;
+    let el2 = null;
+    const target = () => {
+      if (!el2 || !el2.isConnected) el2 = findContent(doc, content);
+      return el2;
+    };
+    const quiet = () => Boolean(quietWhile) && [...doc.querySelectorAll(quietWhile)].some(onScreen);
+    return {
+      now: () => win.performance.now(),
+      visible: () => doc.visibilityState === "visible",
+      viewport: () => ({ top: 0, height: win.innerHeight }),
+      content: () => {
+        const r = target().getBoundingClientRect();
+        return { top: r.top, height: r.height };
+      },
+      busy: () => Boolean(
+        doc.querySelector("dialog[open]") || [...doc.querySelectorAll('[aria-modal="true"]')].some(onScreen) || doc.fullscreenElement || doc.activeElement?.matches?.(FIELD) || String(win.getSelection?.() || "").length > 0 || quiet()
+      )
+    };
+  }
+  function listen(win, engine, onTick, interval = 250) {
+    const doc = win.document;
+    const offs = [];
+    const on = (name, kind, capture) => {
+      const fn = () => engine.input(kind);
+      doc.addEventListener(name, fn, { passive: true, capture });
+      offs.push(() => doc.removeEventListener(name, fn, { capture }));
+    };
+    on("scroll", "scroll", true);
+    for (const [name, kind] of SIGNS_OF_LIFE) on(name, kind, false);
+    const run2 = () => onTick(engine.tick());
+    doc.addEventListener("visibilitychange", run2);
+    const timer = win.setInterval(run2, interval);
+    return () => {
+      win.clearInterval(timer);
+      doc.removeEventListener("visibilitychange", run2);
+      offs.forEach((off) => off());
+    };
+  }
+
+  // src/core/frequency.js
+  var DAY = 864e5;
+  var V1_KEY = "POLITE_POP_LAST_SEEN_DATE";
+  var FREQUENCY = {
+    afterShown: 3,
+    afterDismissed: 14,
+    afterOpened: 60,
+    afterSignup: "never",
+    perPage: 1,
+    key: "politepop",
+    subscriberParams: ["ck_subscriber_id", "mc_eid", "utm_medium=email", "utm_medium=newsletter"]
+  };
+  var EVENTS = ["shown", "dismissed", "opened", "signedUp"];
+  var RULE = { shown: "afterShown", dismissed: "afterDismissed", opened: "afterOpened", signedUp: "afterSignup" };
+  function fromNewsletter(search, params) {
+    const query = new URLSearchParams(search);
+    return params.some((param) => {
+      const [name, value] = param.split("=");
+      return query.has(name) && (value === void 0 || query.get(name) === value);
+    });
+  }
+  function createFrequency({ storage = null, now = Date.now, rules = {}, search = "" } = {}) {
+    const r = { ...FREQUENCY, ...rules };
+    const legacy = r.key === FREQUENCY.key;
+    let memory = {};
+    let shownThisPage = 0;
+    const read = () => {
+      let saved = {};
+      try {
+        saved = JSON.parse(storage?.getItem(r.key) || "null") || {};
+        const v1 = legacy ? Number(storage?.getItem(V1_KEY)) || 0 : 0;
+        if (v1 > (saved.shown || 0)) saved.shown = v1;
+        const t = now();
+        const future = EVENTS.filter((event4) => saved[event4] > t);
+        if (future.length) {
+          future.forEach((event4) => {
+            saved[event4] = t;
+          });
+          storage?.setItem(r.key, JSON.stringify(saved));
+        }
+      } catch {
+      }
+      return { ...saved, ...memory };
+    };
+    const write = (patch) => {
+      memory = { ...memory, ...patch };
+      try {
+        storage?.setItem(r.key, JSON.stringify({ ...read(), ...patch }));
+        if (patch.shown && legacy) storage?.setItem(V1_KEY, String(patch.shown));
+      } catch {
+      }
+    };
+    const waitMs = (at, days) => {
+      if (!at) return 0;
+      if (days === "never") return Infinity;
+      const t = now();
+      return Math.max(0, at + days * DAY - t);
+    };
+    if (fromNewsletter(search, r.subscriberParams)) write({ signedUp: now() });
+    return {
+      check() {
+        if (shownThisPage >= r.perPage) return { ok: false, reason: "shown on this page", waitMs: Infinity };
+        const saved = read();
+        const waits = EVENTS.map((event4) => [event4, waitMs(saved[event4], r[RULE[event4]])]);
+        const [reason, wait2] = waits.sort((a, b) => b[1] - a[1])[0];
+        return wait2 > 0 ? { ok: false, reason, waitMs: wait2 } : { ok: true };
+      },
+      record(event4) {
+        if (!EVENTS.includes(event4)) throw new TypeError(`Polite Pop: unknown frequency event "${event4}"`);
+        if (event4 === "shown") shownThisPage++;
+        write({ [event4]: now() });
+      },
+      newPage() {
+        shownThisPage = 0;
+      },
+      reset() {
+        memory = {};
+        shownThisPage = 0;
+        try {
+          storage?.removeItem(r.key);
+          if (legacy) storage?.removeItem(V1_KEY);
+        } catch {
+        }
+      }
+    };
+  }
+
+  // src/core/events.js
+  function createEvents(doc) {
+    const handlers = /* @__PURE__ */ new Map();
+    function emit(name, detail = {}) {
+      for (const fn of [...handlers.get(name) || []]) {
+        try {
+          fn(detail);
+        } catch (error) {
+          if (name !== "error") emit("error", { where: `on('${name}')`, message: error.message });
+        }
+      }
+      const CustomEvent = doc?.defaultView?.CustomEvent;
+      if (CustomEvent) doc.dispatchEvent(new CustomEvent(`politepop:${name}`, { detail }));
+    }
+    function on(name, fn) {
+      if (!handlers.has(name)) handlers.set(name, /* @__PURE__ */ new Set());
+      handlers.get(name).add(fn);
+      return () => handlers.get(name).delete(fn);
+    }
+    return { on, emit };
+  }
+
+  // src/core/registry.js
+  var KINDS = ["trigger", "target", "action", "character", "provider"];
+  function createRegistry() {
+    const maps = Object.fromEntries(KINDS.map((kind) => [kind, /* @__PURE__ */ new Map()]));
+    return {
+      add(kind, name, value) {
+        if (!maps[kind]) throw new TypeError(`Polite Pop: unknown plug kind "${kind}"`);
+        maps[kind].set(name, value);
+      },
+      get(kind, name) {
+        return maps[kind].get(name);
+      },
+      list: (kind) => [...maps[kind].values()]
+    };
+  }
+  function parsePlug(spec) {
+    if (typeof spec === "string") return { name: spec, options: {} };
+    if (typeof spec === "function") return { name: "callback", options: { run: spec } };
+    if (Array.isArray(spec)) return { name: "any", options: spec };
+    if (spec && typeof spec === "object") {
+      const keys = Object.keys(spec);
+      if (keys.length === 1) return { name: keys[0], options: spec[keys[0]] ?? {} };
+    }
+    throw new TypeError(`Polite Pop: expected a name or an object with one key, got ${JSON.stringify(spec)}`);
+  }
+
+  // src/core/config.js
+  var DEFAULTS = {
+    content: "auto",
+    character: "wave",
+    colors: "auto",
+    quietWhile: "",
+    pages: { include: ["/**"], exclude: [] },
+    phone: { below: 640, enabled: true },
+    signup: null,
+    credit: true,
+    debug: false
+  };
+  var SINGLE_ASK_KEYS = ["text", "html", "yes", "no", "when", "open"];
+  var DEFAULT_WHEN = { reading: {} };
+  function shortcutAsk(input) {
+    const notice2 = {};
+    for (const key of ["text", "html", "yes", "no"]) if (key in input) notice2[key] = input[key];
+    return { id: "reading", when: input.when, show: { notice: notice2 }, open: input.open };
+  }
+  function normalize(input = {}) {
+    if (input === null || typeof input !== "object" || Array.isArray(input)) {
+      throw new TypeError("Polite Pop: PolitePop() takes one config object");
+    }
+    const config = { ...DEFAULTS, ...input };
+    config.pages = { ...DEFAULTS.pages, ...input.pages };
+    config.phone = { ...DEFAULTS.phone, ...input.phone };
+    config.frequency = input.frequency === false ? false : { ...FREQUENCY, ...input.frequency };
+    if (typeof config.signup === "string") config.signup = { action: config.signup };
+    const single = SINGLE_ASK_KEYS.some((key) => key in input);
+    const asks = input.asks || [single ? shortcutAsk(input) : {}];
+    const ids = /* @__PURE__ */ new Set();
+    config.asks = asks.map((ask, i) => {
+      let id = ask.id || (i === 0 ? "reading" : `ask-${i + 1}`);
+      while (ids.has(id)) id = `${id}-${i + 1}`;
+      ids.add(id);
+      return {
+        id,
+        when: ask.when ?? DEFAULT_WHEN,
+        show: ask.show ?? { notice: {} },
+        open: ask.open === void 0 ? config.signup ? "signup" : null : ask.open
+      };
+    });
+    for (const key of SINGLE_ASK_KEYS) delete config[key];
+    return config;
+  }
+
+  // src/core/page.js
+  var escape = (text) => text.replace(/[.+?^${}()|[\]\\]/g, "\\$&");
+  var trim = (path) => path.length > 1 ? path.replace(/\/+$/, "") : path;
+  function globToRegExp(glob) {
+    const body = trim(glob).split("**").map((part2) => part2.split("*").map(escape).join("[^/]*")).join(".*");
+    return new RegExp(`^${body.replace(/\/\.\*$/, "(?:/.*)?")}$`);
+  }
+  function pageAllowed(path, { include, exclude }) {
+    const hit = (globs) => globs.some((glob) => globToRegExp(glob).test(trim(path)));
+    return hit(include) && !hit(exclude);
+  }
+  var isPhone = (win, phone) => win.innerWidth < phone.below;
+
+  // src/core/colors.js
+  var OFF_WHITE = [246, 247, 249];
+  var OFF_BLACK = [11, 12, 19];
+  function parseColor(value) {
+    const match = String(value).match(/rgba?\(([^)]+)\)/);
+    if (!match) return null;
+    const [r, g, b, a = 1] = match[1].split(/[\s,/]+/).filter(Boolean).map(Number);
+    return a === 0 ? null : [r, g, b];
+  }
+  var channel = (v) => {
+    const c = v / 255;
+    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  };
+  var luminance = ([r, g, b]) => 0.2126 * channel(r) + 0.7152 * channel(g) + 0.0722 * channel(b);
+  var contrast = (a, b) => {
+    const [hi, lo] = [luminance(a) + 0.05, luminance(b) + 0.05].sort((x, y) => y - x);
+    return hi / lo;
+  };
+  var hex = (rgb) => `#${rgb.map((v) => Math.round(v).toString(16).padStart(2, "0")).join("").toUpperCase()}`;
+  var mix = (a, b, amount) => a.map((v, i) => v + (b[i] - v) * amount);
+  function toRgb(win, value) {
+    const direct = parseColor(value);
+    if (direct || !/^(oklch|oklab|lab|lch|color|hwb)\(/.test(String(value))) return direct;
+    try {
+      const canvas = win.document.createElement("canvas");
+      canvas.width = canvas.height = 1;
+      const c = canvas.getContext("2d");
+      c.fillStyle = value;
+      c.fillRect(0, 0, 1, 1);
+      const [r, g, b, a] = c.getImageData(0, 0, 1, 1).data;
+      return a === 0 ? null : [r, g, b];
+    } catch {
+      return null;
+    }
+  }
+  function readColors(win, given = "auto") {
+    const doc = win.document;
+    const style = (el2) => el2 ? win.getComputedStyle(el2) : null;
+    const paper = toRgb(win, style(doc.body)?.backgroundColor) || toRgb(win, style(doc.documentElement)?.backgroundColor) || OFF_WHITE;
+    const scheme = luminance(paper) < 0.18 ? "dark" : "light";
+    const text = toRgb(win, style(doc.body)?.color);
+    const ink = text && contrast(text, paper) >= 4.5 ? text : scheme === "dark" ? OFF_WHITE : OFF_BLACK;
+    const auto = {
+      ink: hex(ink),
+      paper: hex(paper),
+      card: hex(mix(paper, ink, scheme === "dark" ? 0.08 : 0.035)),
+      line: hex(mix(paper, ink, 0.22)),
+      accent: hex(ink),
+      onAccent: hex(paper),
+      scheme
+    };
+    if (given === "auto" || !given) return auto;
+    const colors = { ...auto, ...given };
+    const accent = parseHex(colors.accent);
+    if (accent && !given.onAccent) colors.onAccent = hex(contrast(accent, OFF_WHITE) >= contrast(accent, OFF_BLACK) ? OFF_WHITE : OFF_BLACK);
+    return colors;
+  }
+  function parseHex(value) {
+    const match = /^#([0-9a-f]{6})$/i.exec(String(value));
+    return match ? [0, 2, 4].map((i) => parseInt(match[1].slice(i, i + 2), 16)) : null;
+  }
+
+  // src/core/runner.js
+  var RECORD = { signedUp: "signedUp", opened: "opened", cancelled: "dismissed" };
+  function createRunner({ config, registry, frequency, events, ctx, onShown = () => {
+  } }) {
+    let current = null;
+    const fail = (where, error) => events.emit("error", { where, message: error.message });
+    const build = (kind, spec, extra) => {
+      const { name, options } = parsePlug(spec);
+      const factory = registry.get(kind, name);
+      if (!factory) throw new Error(`no ${kind} named "${name}"`);
+      return factory(options, { ...ctx, ...extra });
+    };
+    const makeTrigger = (spec) => build("trigger", spec, { makeTrigger });
+    const asks = [];
+    for (const ask of config.asks) {
+      try {
+        asks.push({ ...ask, trigger: makeTrigger(ask.when), state: "waiting", politeSent: false, result: null });
+      } catch (error) {
+        fail(`ask ${ask.id}`, error);
+      }
+    }
+    function tick(attention) {
+      for (const ask of asks) {
+        if (ask.state !== "waiting") continue;
+        let result;
+        try {
+          result = ask.trigger.evaluate(attention);
+        } catch (error) {
+          ask.state = "failed";
+          fail(`trigger ${ask.id}`, error);
+          continue;
+        }
+        ask.result = result;
+        events.emit("progress", { askId: ask.id, parts: result.parts, earned: result.earned, polite: result.polite, attention });
+        if (result.polite && !ask.politeSent) {
+          ask.politeSent = true;
+          events.emit("polite", { askId: ask.id });
+        }
+        if (result.polite && !current && !ctx.busy() && frequency.check().ok) show(ask.id).catch((error) => fail(`ask ${ask.id}`, error));
+      }
+    }
+    async function show(askId, { force = false } = {}) {
+      const ask = askId ? asks.find((a) => a.id === askId) : asks[0];
+      if (!ask || current) return false;
+      if (!force && !frequency.check().ok) return false;
+      const run2 = { ask, target: null, action: null, ended: false, opening: false, hideFns: [] };
+      try {
+        run2.action = ask.open ? build("action", ask.open, { askId: ask.id, onHide: (fn) => run2.hideFns.push(fn), react: (kind) => run2.target?.react?.(kind), record: (what) => frequency.record(what) }) : null;
+        run2.target = build("target", ask.show, {
+          askId: ask.id,
+          hasAction: Boolean(run2.action),
+          yesHref: run2.action?.href,
+          newTab: run2.action?.newTab
+        });
+      } catch (error) {
+        ask.state = "failed";
+        fail(`ask ${ask.id}`, error);
+        return false;
+      }
+      current = run2;
+      ask.state = "shown";
+      frequency.record("shown");
+      run2.target.onYes(() => yes(run2));
+      run2.target.onNo((how) => finish(run2, "dismissed", how));
+      run2.target.onRest?.(() => finish(run2, null, "rest"));
+      onShown();
+      await run2.target.show();
+      events.emit("show", { askId: ask.id, target: parsePlug(ask.show).name });
+      return true;
+    }
+    async function yes(run2) {
+      if (run2.ended || run2.opening || !run2.action) return;
+      run2.opening = true;
+      const name = parsePlug(run2.ask.open).name;
+      events.emit("open", { askId: run2.ask.id, action: name });
+      let outcome;
+      try {
+        outcome = await run2.action.run({ slot: run2.target.slot?.(), askId: run2.ask.id });
+      } catch (error) {
+        fail(`action ${name}`, error);
+        outcome = "cancelled";
+      }
+      if (outcome === "signedUp") {
+        frequency.record("signedUp");
+        await run2.target.react?.("success");
+      }
+      await finish(run2, RECORD[outcome] || null, outcome === "cancelled" ? "cancelled" : "done");
+    }
+    async function finish(run2, record, how) {
+      if (run2.ended) return;
+      run2.ended = true;
+      if (record) frequency.record(record);
+      if (record === "dismissed" || how === "rest") events.emit("dismiss", { askId: run2.ask.id, how });
+      run2.hideFns.forEach((fn) => fn());
+      await run2.target.hide(how);
+      if (current === run2) current = null;
+      events.emit("hide", { askId: run2.ask.id, how });
+    }
+    return {
+      tick,
+      show,
+      hide: () => current ? finish(current, null, "api") : Promise.resolve(),
+      state: () => Object.fromEntries(asks.map((ask) => [ask.id, { state: ask.state, ...ask.result || { parts: [], earned: false, polite: false } }])),
+      destroy() {
+        asks.forEach((ask) => ask.trigger.stop?.());
+        if (current) finish(current, null, "destroy");
+      }
+    };
+  }
+
+  // src/triggers/index.js
+  var triggers_exports = {};
+  __export(triggers_exports, {
+    LEAVING: () => LEAVING,
+    REACHED: () => REACHED,
+    READING: () => READING,
+    all: () => all,
+    any: () => any,
+    event: () => event,
+    leaving: () => leaving,
+    part: () => part,
+    reached: () => reached,
+    reading: () => reading
+  });
+  var READING = { seconds: 20, read: 50, depth: 0 };
+  var LEAVING = { seconds: 10 };
+  var REACHED = { selector: "", visible: 0.5, seconds: 0 };
+  var part = (id, value, required) => ({ id, value: Math.min(value, required), required, met: value >= required });
+  function reading(options = {}) {
+    const want = { ...READING, ...options };
+    return {
+      evaluate(s) {
+        const parts = [
+          part("time", s.engagedSeconds, want.seconds),
+          part("read", s.readPct, want.read),
+          part("depth", s.depthPct, want.depth)
+        ].filter((p) => p.required > 0);
+        const earned = parts.every((p) => p.met);
+        return { parts, earned, polite: earned && s.paused };
+      }
+    };
+  }
+  function leaving(options = {}, ctx) {
+    const want = { ...LEAVING, ...options };
+    let leftAt = null;
+    const onOut = (event4) => {
+      if (event4.relatedTarget || event4.clientY > 20) return;
+      if (event4.target?.closest?.("input, select, textarea")) return;
+      leftAt = ctx.now();
+    };
+    ctx.doc.addEventListener("mouseout", onOut);
+    return {
+      evaluate(s) {
+        const recent = leftAt !== null && ctx.now() - leftAt <= 1500;
+        const parts = [part("time", s.engagedSeconds, want.seconds), part("leaving", recent ? 1 : 0, 1)];
+        const earned = !ctx.isPhone() && parts.every((p) => p.met);
+        return { parts, earned, polite: earned };
+      },
+      stop() {
+        ctx.doc.removeEventListener("mouseout", onOut);
+      }
+    };
+  }
+  function reached(options = {}, ctx) {
+    const want = { ...REACHED, ...typeof options === "string" ? { selector: options } : options };
+    let inView = false;
+    let seen = false;
+    let inViewSeconds = 0;
+    let lastEngaged = null;
+    const el2 = want.selector ? ctx.doc.querySelector(want.selector) : null;
+    const IO = ctx.win.IntersectionObserver;
+    const observer = el2 && IO ? new IO((entries) => {
+      inView = entries.some((entry) => {
+        if (!entry.isIntersecting) return false;
+        const fit = Math.min(entry.boundingClientRect.height, entry.rootBounds?.height ?? Infinity);
+        return fit === 0 || entry.intersectionRect.height / fit >= want.visible;
+      });
+      seen || (seen = inView);
+    }, { threshold: [0, 0.05, 0.1, 0.15, 0.2, 0.25, 0.3, 0.4, 0.5, 0.75, 1] }) : null;
+    observer?.observe(el2);
+    return {
+      evaluate(s) {
+        if (inView && lastEngaged !== null) inViewSeconds += s.engagedSeconds - lastEngaged;
+        lastEngaged = s.engagedSeconds;
+        const parts = [part("reached", seen ? 1 : 0, 1)];
+        if (want.seconds > 0) parts.push(part("time", inViewSeconds, want.seconds));
+        const earned = parts.every((p) => p.met);
+        return { parts, earned, polite: earned && s.paused };
+      },
+      stop() {
+        observer?.disconnect();
+      }
+    };
+  }
+  function event(options = {}, ctx) {
+    const name = typeof options === "string" ? options : options.name;
+    let fired = false;
+    const onFire = () => {
+      fired = true;
+    };
+    ctx.doc.addEventListener(name, onFire);
+    return {
+      evaluate: () => ({ parts: [part("event", fired ? 1 : 0, 1)], earned: fired, polite: fired }),
+      stop() {
+        ctx.doc.removeEventListener(name, onFire);
+      }
+    };
+  }
+  var combine = (mode) => (options, ctx) => {
+    const children = options.map((spec) => ctx.makeTrigger(spec));
+    const pick = mode === "all" ? "every" : "some";
+    return {
+      evaluate(s) {
+        const results = children.map((child) => child.evaluate(s));
+        return {
+          parts: results.flatMap((r) => r.parts),
+          earned: results[pick]((r) => r.earned),
+          polite: results[pick]((r) => r.polite)
+        };
+      },
+      stop() {
+        children.forEach((child) => child.stop?.());
+      }
+    };
+  };
+  var all = combine("all");
+  var any = combine("any");
+
+  // src/targets/notice-css.js
+  var NOTICE_CSS = `
+:host {
+  all: initial !important;
+  display: block !important;
+  position: fixed !important;
+  inset: auto auto 16px 16px !important;
+  width: auto !important;
+  height: auto !important;
+  max-width: calc(100vw - 32px) !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+  overflow: visible !important;
+  float: none !important;
+  z-index: 2147483647 !important;
+  font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif !important;
+  color: var(--pp-ink) !important;
+  direction: ltr !important;
+  text-align: left !important;
+}
+:host([data-side="right"]) { inset: auto 16px 16px auto !important; }
+:host([data-phone]) { inset: auto 8px 8px 8px !important; max-width: none !important; }
+@media print { :host { display: none !important; } }
+* { box-sizing: border-box; }
+.notice {
+  position: relative;
+  width: 300px;
+  max-width: 100%;
+  padding: 14px 40px 14px 16px;
+  background: var(--pp-card);
+  color: var(--pp-ink);
+  border: 1px solid var(--pp-line);
+  border-radius: 4px;
+  box-shadow: 0 6px 24px rgb(11 12 19 / 0.12);
+  transform: translateY(calc(100% + 160px));
+  transition: transform 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+:host([data-in]) .notice { transform: none; }
+:host([data-phone]) .notice { width: auto; padding-left: 76px; min-height: 76px; }
+@media (prefers-reduced-motion: reduce) { .notice { transition: none; } }
+.text { font-size: 15px; }
+.text p { margin: 0 0 10px; }
+.text a { color: inherit; }
+.text img { max-width: 100%; height: auto; }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.yes, .no {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  padding: 0 12px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  border-radius: 3px;
+  cursor: pointer;
+  text-decoration: none;
+}
+.yes { background: var(--pp-accent); color: var(--pp-on-accent); border: 1px solid var(--pp-accent); }
+.no { background: transparent; color: var(--pp-ink); border: 1px solid var(--pp-line); }
+.close {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  border-radius: 3px;
+  color: inherit;
+  font: 18px/1 system-ui, sans-serif;
+  cursor: pointer;
+}
+:host([data-phone]) .close { top: 0; right: 0; width: 44px; height: 44px; }
+:host([data-phone]) .yes, :host([data-phone]) .no { min-height: 44px; }
+.yes:focus-visible, .no:focus-visible, .close:focus-visible, .peek:focus-visible { outline: 2px solid var(--pp-ink); outline-offset: 2px; }
+.figure { position: absolute; left: 12px; bottom: 100%; line-height: 0; pointer-events: none; }
+:host([data-side="right"]) .figure { left: auto; right: 12px; }
+:host([data-seat="beside"]:not([data-phone])) .figure { left: calc(100% + 8px); right: auto; bottom: 0; }
+:host([data-seat="beside"][data-side="right"]:not([data-phone])) .figure { left: auto; right: calc(100% + 8px); }
+:host([data-seat="corner"]:not([data-phone])) .figure { left: auto; right: 44px; bottom: calc(100% - 4px); }
+:host([data-seat="corner"][data-side="right"]:not([data-phone])) .figure { left: 16px; right: auto; }
+:host([data-phone]) .figure { left: 10px; right: auto; bottom: 10px; max-width: 60px; }
+:host([data-phone]) .figure > * { max-width: 100%; height: auto; }
+.slot { margin-top: 10px; }
+.slot:empty { display: none; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.peek { display: none; }
+:host([data-peek]) .notice { width: auto; min-height: 0; padding: 0; background: transparent; border: 0; box-shadow: none; }
+:host([data-peek]) .body { display: none; }
+:host([data-peek]) .figure { position: static; }
+:host([data-peek]) .peek {
+  display: block;
+  position: absolute;
+  inset: 0;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+}
+:host([data-peek]) .close { top: auto; bottom: 100%; right: -14px; width: 24px; height: 24px; font-size: 14px; }
+`;
+
+  // src/core/sanitize.js
+  var KEEP = /* @__PURE__ */ new Set(["P", "BR", "B", "STRONG", "I", "EM", "A", "UL", "OL", "LI", "SPAN", "SMALL", "IMG", "H2", "H3"]);
+  var ATTRS = { A: ["href", "title"], IMG: ["src", "alt", "width", "height"] };
+  var URL_ATTRS = /* @__PURE__ */ new Set(["href", "src"]);
+  var SCHEME = /^([a-z][a-z0-9+.-]*):/i;
+  var SAFE_SCHEMES = /* @__PURE__ */ new Set(["http", "https", "mailto"]);
+  var safeUrl = (value) => {
+    const scheme = SCHEME.exec(value.replace(/[\u0000-\u0020]/g, ""));
+    return !scheme || SAFE_SCHEMES.has(scheme[1].toLowerCase());
+  };
+  function clean(node) {
+    for (const child of [...node.childNodes]) {
+      if (child.nodeType === 3) continue;
+      if (child.nodeType !== 1) {
+        child.remove();
+        continue;
+      }
+      if (!KEEP.has(child.tagName)) {
+        const unwrap = child.namespaceURI === "http://www.w3.org/1999/xhtml" && /^(DIV|SECTION|ARTICLE|LABEL|U|S|SUB|SUP|CODE|MARK|ABBR|TIME|CITE|Q)$/.test(child.tagName);
+        if (unwrap) {
+          clean(child);
+          child.replaceWith(...child.childNodes);
+        } else {
+          child.remove();
+        }
+        continue;
+      }
+      for (const attr2 of [...child.attributes]) {
+        const allowed = (ATTRS[child.tagName] || []).includes(attr2.name);
+        const safe = !URL_ATTRS.has(attr2.name) || safeUrl(attr2.value);
+        if (!allowed || !safe) child.removeAttribute(attr2.name);
+      }
+      if (child.tagName === "A") child.setAttribute("rel", "noopener");
+      clean(child);
+    }
+  }
+  function sanitize(doc, html) {
+    const template = doc.createElement("template");
+    template.innerHTML = String(html ?? "");
+    clean(template.content);
+    return template.content;
+  }
+
+  // src/targets/notice.js
+  var NOTICE = {
+    text: "Enjoying this? Want the next piece by email?",
+    yes: "Yes, please",
+    no: "No thanks",
+    label: "A note from this site",
+    side: "left",
+    peek: false,
+    restAfter: 9,
+    leaveAfter: 45,
+    figureHeight: 72
+  };
+  var sheets = /* @__PURE__ */ new WeakMap();
+  function sheetFor(win) {
+    if (!sheets.has(win)) {
+      const sheet = new win.CSSStyleSheet();
+      sheet.replaceSync(NOTICE_CSS);
+      sheets.set(win, sheet);
+    }
+    return sheets.get(win);
+  }
+  function make(doc, tag, attrs = {}, ...children) {
+    const node = doc.createElement(tag);
+    for (const [name, value] of Object.entries(attrs)) {
+      if (value === false || value == null) continue;
+      node.setAttribute(name, value === true ? "" : value);
+    }
+    node.append(...children);
+    return node;
+  }
+  var COLOR_PROPS = { ink: "--pp-ink", paper: "--pp-paper", card: "--pp-card", line: "--pp-line", accent: "--pp-accent", onAccent: "--pp-on-accent" };
+  function applyColors(host, colors) {
+    for (const [key, prop] of Object.entries(COLOR_PROPS)) if (colors[key]) host.style.setProperty(prop, colors[key]);
+  }
+  var wait = (win, ms) => new Promise((resolve) => win.setTimeout(resolve, ms));
+  var settle = (win, promise, ms) => Promise.race([Promise.resolve(promise).catch(() => {
+  }), wait(win, ms)]);
+  function notice(options = {}, ctx) {
+    const o = { ...NOTICE, ...options };
+    const { doc, win } = ctx;
+    const phone = ctx.isPhone();
+    const reduced = ctx.reducedMotion;
+    const handlers = { yes: [], no: [], rest: [] };
+    const timers = /* @__PURE__ */ new Set();
+    let character = null;
+    let attended = false;
+    let resting = false;
+    let shown = false;
+    let held = false;
+    const host = make(doc, "polite-pop", { "data-side": o.side === "right" ? "right" : "left", "data-phone": phone, "data-peek": o.peek && Boolean(ctx.character), "data-seat": ctx.character?.seat });
+    const root = host.attachShadow({ mode: "open" });
+    root.adoptedStyleSheets = [sheetFor(win)];
+    applyColors(host, ctx.colors);
+    const text = make(doc, "div", { class: "text", dir: "auto" });
+    if (o.html) text.append(sanitize(doc, o.html));
+    else text.append(make(doc, "p", {}, String(o.text)));
+    const actions = make(doc, "div", { class: "actions" });
+    if (ctx.hasAction) {
+      actions.append(ctx.yesHref ? make(doc, "a", { class: "yes", href: ctx.yesHref, target: ctx.newTab ? "_blank" : false, rel: "noopener" }, String(o.yes)) : make(doc, "button", { class: "yes", type: "button" }, String(o.yes)));
+    }
+    if (o.no) actions.append(make(doc, "button", { class: "no", type: "button" }, String(o.no)));
+    const slot = make(doc, "div", { class: "slot" });
+    const live = make(doc, "p", { class: "sr", "aria-live": "polite" });
+    const figure = make(doc, "div", { class: "figure", "aria-hidden": "true" });
+    const close = make(doc, "button", { class: "close", type: "button", "aria-label": "Close" }, "\xD7");
+    const peek = make(doc, "button", { class: "peek", type: "button", "aria-label": `Open: ${o.label}` });
+    const card = make(
+      doc,
+      "div",
+      { class: "notice", role: "dialog", "aria-modal": "false", "aria-label": o.label },
+      figure,
+      peek,
+      make(doc, "div", { class: "body" }, text, actions, slot),
+      close,
+      live
+    );
+    root.append(card);
+    const later = (seconds, fn) => {
+      const id = win.setTimeout(() => {
+        timers.delete(id);
+        fn();
+      }, seconds * 1e3);
+      timers.add(id);
+    };
+    const clearTimers = () => {
+      timers.forEach((id) => win.clearTimeout(id));
+      timers.clear();
+    };
+    const armRest = () => {
+      clearTimers();
+      if (!o.restAfter || held) return;
+      later(o.restAfter, () => {
+        resting = true;
+        character?.rest?.();
+        if (o.leaveAfter) later(o.leaveAfter, () => handlers.rest.forEach((fn) => fn()));
+      });
+    };
+    const attend = (on) => {
+      if (on === attended) return;
+      attended = on;
+      character?.attention?.(on);
+      if (on) {
+        clearTimers();
+        resting = false;
+      } else if (shown) {
+        armRest();
+      }
+    };
+    card.addEventListener("click", (event4) => {
+      const button = event4.target.closest("button, a");
+      if (!button) return;
+      if (button.classList.contains("yes")) {
+        held = true;
+        clearTimers();
+        character?.react?.("yes");
+        handlers.yes.forEach((fn) => fn(event4));
+      } else if (button.classList.contains("no")) {
+        handlers.no.forEach((fn) => fn("no"));
+      } else if (button === close) {
+        handlers.no.forEach((fn) => fn("close"));
+      } else if (button === peek) {
+        host.removeAttribute("data-peek");
+        live.textContent = text.textContent;
+        character?.wave?.();
+      }
+    });
+    card.addEventListener("keydown", (event4) => {
+      if (event4.key === "Escape") handlers.no.forEach((fn) => fn("escape"));
+    });
+    card.addEventListener("pointerenter", () => attend(true));
+    card.addEventListener("pointerleave", () => attend(false));
+    card.addEventListener("focusin", () => attend(true));
+    card.addEventListener("focusout", (event4) => {
+      if (!card.contains(event4.relatedTarget)) attend(false);
+    });
+    function mountCharacter() {
+      const module = ctx.character;
+      if (!module) return;
+      const height = phone ? 56 : o.figureHeight;
+      try {
+        character = module.mount(figure, { height, side: host.dataset.side, reducedMotion: reduced, colors: ctx.colors });
+      } catch (error) {
+        ctx.emit("error", { where: `character ${module.id}`, message: error.message });
+      }
+    }
+    return {
+      host,
+      root,
+      async show() {
+        doc.documentElement.append(host);
+        if (typeof host.showPopover === "function") {
+          host.setAttribute("popover", "manual");
+          host.showPopover();
+        }
+        mountCharacter();
+        await new Promise((resolve) => win.requestAnimationFrame(resolve));
+        host.setAttribute("data-in", "");
+        shown = true;
+        if (!o.peek) live.textContent = text.textContent;
+        await wait(win, reduced ? 0 : 240);
+        await settle(win, character?.enter?.(), 800);
+        character?.idle?.();
+        armRest();
+        if (!reduced) later(0.6, () => character?.wave?.());
+      },
+      async hide() {
+        clearTimers();
+        await settle(win, character?.exit?.(), 600);
+        host.removeAttribute("data-in");
+        await wait(win, reduced ? 0 : 240);
+        character?.destroy?.();
+        host.remove();
+      },
+      react(kind) {
+        return settle(win, character?.react?.(kind), 1500);
+      },
+      slot: () => slot,
+      isResting: () => resting,
+      onYes: (fn) => handlers.yes.push(fn),
+      onNo: (fn) => handlers.no.push(fn),
+      onRest: (fn) => handlers.rest.push(fn)
+    };
+  }
+
+  // src/core/reveal.js
+  var REVEAL = { how: "auto", modal: true };
+  function reveal(el2, { how = REVEAL.how, modal = REVEAL.modal } = {}) {
+    const kind = how !== "auto" ? how : el2.tagName === "DIALOG" ? "dialog" : el2.hasAttribute("popover") && typeof el2.showPopover === "function" ? "popover" : "hidden";
+    if (kind === "dialog") {
+      if (!el2.open) modal && typeof el2.showModal === "function" ? el2.showModal() : el2.show();
+    } else if (kind === "popover") {
+      el2.showPopover();
+    } else {
+      el2.hidden = false;
+      el2.classList.add("polite-pop-shown");
+    }
+    el2.dispatchEvent(new el2.ownerDocument.defaultView.CustomEvent("politepop:reveal", { bubbles: true }));
+    return () => {
+      if (kind === "dialog") el2.open && el2.close();
+      else if (kind === "popover") el2.hidePopover();
+      else {
+        el2.hidden = true;
+        el2.classList.remove("polite-pop-shown");
+      }
+    };
+  }
+
+  // src/targets/element.js
+  function element(options = {}, ctx) {
+    const o = typeof options === "string" ? { selector: options } : options;
+    const el2 = o.selector ? ctx.doc.querySelector(o.selector) : null;
+    if (!el2) throw new Error(`no element matches "${o.selector}"`);
+    const handlers = { yes: [], no: [] };
+    let conceal = null;
+    let closing = false;
+    const onClick = (event4) => {
+      if (event4.target.closest("[data-polite-yes]")) handlers.yes.forEach((fn) => fn(event4));
+      else if (event4.target.closest("[data-polite-no]")) handlers.no.forEach((fn) => fn("no"));
+    };
+    const onClose = () => {
+      if (!closing) handlers.no.forEach((fn) => fn("close"));
+    };
+    return {
+      async show() {
+        el2.addEventListener("click", onClick);
+        if (el2.tagName === "DIALOG") el2.addEventListener("close", onClose);
+        conceal = reveal(el2, o);
+      },
+      async hide() {
+        closing = true;
+        el2.removeEventListener("click", onClick);
+        el2.removeEventListener("close", onClose);
+        conceal?.();
+      },
+      onYes: (fn) => handlers.yes.push(fn),
+      onNo: (fn) => handlers.no.push(fn)
+    };
+  }
+  function event2() {
+    return {
+      async show() {
+      },
+      async hide() {
+      },
+      onYes() {
+      },
+      onNo() {
+      }
+    };
+  }
+
+  // src/actions/index.js
+  var actions_exports = {};
+  __export(actions_exports, {
+    LINK: () => LINK,
+    callback: () => callback,
+    element: () => element2,
+    event: () => event3,
+    link: () => link
+  });
+  var LINK = { newTab: true };
+  function link(options = {}) {
+    const o = typeof options === "string" ? { url: options } : options;
+    if (typeof o.url !== "string" || !o.url || !safeUrl(o.url)) throw new Error(`link needs an http, https, mailto or relative address, got ${JSON.stringify(o.url)}`);
+    return {
+      href: o.url,
+      newTab: o.newTab ?? LINK.newTab,
+      run: async () => "opened"
+    };
+  }
+  function element2(options = {}, ctx) {
+    const o = typeof options === "string" ? { selector: options } : options;
+    return {
+      async run({ slot }) {
+        const el2 = ctx.doc.querySelector(o.selector);
+        if (!el2) throw new Error(`no element matches "${o.selector}"`);
+        if (o.click) {
+          el2.click();
+          return "opened";
+        }
+        if (o.move && slot) {
+          const marker = ctx.doc.createComment("polite-pop");
+          const wasHidden = el2.hidden;
+          el2.replaceWith(marker);
+          slot.append(el2);
+          el2.hidden = false;
+          return new Promise((resolve) => {
+            el2.addEventListener("submit", () => resolve("signedUp"), { once: true });
+            ctx.onHide(() => {
+              el2.hidden = wasHidden;
+              marker.replaceWith(el2);
+              resolve("opened");
+            });
+          });
+        }
+        reveal(el2, o);
+        return "opened";
+      }
+    };
+  }
+  function callback(options = {}, ctx) {
+    const run2 = typeof options === "function" ? options : options.run;
+    return {
+      async run(input) {
+        const result = await run2({ ...input, askId: ctx.askId, onHide: ctx.onHide });
+        return typeof result === "string" ? result : "done";
+      }
+    };
+  }
+  function event3(options = {}, ctx) {
+    const name = typeof options === "string" ? options : options.name;
+    return {
+      async run({ askId }) {
+        ctx.doc.dispatchEvent(new ctx.win.CustomEvent(name, { detail: { askId } }));
+        return "done";
+      }
+    };
+  }
+
+  // src/signup/detect.js
+  var CAPTCHA = /g-recaptcha|h-captcha|cf-turnstile|data-sitekey/i;
+  var SECRET = /xkeysib-|^[a-f0-9]{32}-us\d{1,2}$/i;
+  var looksSecret = (text) => SECRET.test(text) || !/[/.<\s@:]/.test(text) && /^[\w-]{24,}$/.test(text);
+  function urlsIn(text) {
+    const out = [];
+    const decoded = String(text).replace(/&amp;/g, "&");
+    for (const m of decoded.matchAll(/(?:action|src|href|data-ghost|data-form)\s*=\s*["']([^"']+)["']/gi)) out.push(m[1]);
+    for (const m of decoded.matchAll(/https?:\/\/[^\s"'<>]+/gi)) out.push(m[0]);
+    return [...new Set(out.map((u) => u.startsWith("//") ? `https:${u}` : u))];
+  }
+  var attr = (tag, name) => (new RegExp(`\\b${name}\\s*=\\s*["']([^"']*)["']`, "i").exec(tag) || [])[1];
+  var hiddenByStyle = (tag) => /tabindex\s*=\s*["']-1["']|left:\s*-\d{3,}px|display:\s*none/i.test(tag);
+  function readForm(html) {
+    const tag = /<form\b[^>]*>/i.exec(html);
+    if (!tag) return null;
+    const fields = [...html.matchAll(/<(input|select|textarea)\b[^>]*>/gi)].map(([source, kind]) => ({
+      name: attr(source, "name"),
+      type: kind.toLowerCase() === "input" ? (attr(source, "type") || "text").toLowerCase() : kind.toLowerCase(),
+      value: attr(source, "value") || "",
+      required: /\srequired(?:\s|=|\/?>)/i.test(source),
+      trap: hiddenByStyle(source)
+    })).filter((f) => f.name);
+    const email = fields.find((f) => f.type === "email") || fields.find((f) => /e-?mail/i.test(f.name) && f.type !== "hidden");
+    const name = fields.find((f) => f !== email && f.type === "text" && /name|fname|first/i.test(f.name) && !/last|lname|surname/i.test(f.name) && !f.trap);
+    const consent = fields.find((f) => f.type === "checkbox");
+    const known = [email, name, consent];
+    return {
+      action: (attr(tag[0], "action") || "").replace(/&amp;/g, "&"),
+      method: (attr(tag[0], "method") || "post").toLowerCase(),
+      emailField: email?.name,
+      nameField: name?.name,
+      consentField: consent?.name,
+      consentValue: consent?.value || void 0,
+      hidden: fields.filter((f) => f.type === "hidden").map((f) => [f.name, f.value]),
+      honeypots: fields.filter((f) => f.trap && f.type !== "hidden" && !known.includes(f)).map((f) => f.name),
+      required: fields.filter((f) => f.required && f.type !== "hidden" && !known.includes(f)).map((f) => f.name),
+      needs: [name, consent].filter((f) => f?.required).map((f) => f.name)
+    };
+  }
+  function detect(providers, pasted) {
+    const text = String(pasted ?? "").trim();
+    if (!text) return null;
+    if (looksSecret(text)) return { id: null, refused: "secret" };
+    const urls = urlsIn(text);
+    if (!urls.length && /^[\w-]+(?:\.[\w-]+)+(?:\/\S*)?$/i.test(text)) urls.push(`https://${text}`);
+    const captcha = CAPTCHA.test(text);
+    for (const provider of providers) {
+      if (!provider.match) continue;
+      for (const u of [...urls, text]) {
+        const m = provider.match(u, text);
+        if (!m) continue;
+        const found = { id: provider.id, name: provider.name, transport: provider.transport, config: provider.config(m, text) };
+        return captcha && provider.transport !== "frame" ? { ...found, refused: "captcha" } : found;
+      }
+    }
+    const form = readForm(text);
+    if (form?.action && form.emailField) {
+      const found = { id: "form", name: "Your form", transport: "opaque", config: form };
+      if (captcha) return { ...found, refused: "captcha" };
+      if (form.required.length) return { ...found, refused: "fields" };
+      return found;
+    }
+    if (urls.length === 1 && urls[0].startsWith("https://") && !/<\w/.test(text)) return { id: "endpoint", name: "Your own endpoint", transport: "json", config: { action: urls[0] } };
+    return null;
+  }
+  var ON_PAGE = "use the form on your page: open: { element: { selector, move: true } }";
+  var REFUSED = {
+    secret: "that looks like a secret API key: never put one in a page, use your form address",
+    captcha: `this form has a captcha, so ${ON_PAGE}`,
+    fields: `this form has required fields Polite Pop cannot fill, so ${ON_PAGE}`
+  };
+  function resolveSignup(signup, providers) {
+    let id = signup.provider;
+    let config = signup;
+    if (id && signup.action) {
+      const named = providers.find((p) => p.id === id);
+      const text = String(signup.action);
+      const m = named?.match && [...urlsIn(text), text].map((u) => named.match(u, text)).find(Boolean);
+      if (m) config = { ...signup, ...named.config(m, text) };
+    }
+    if (!id) {
+      const found = detect(providers, signup.action);
+      if (!found) throw new Error(`could not tell which newsletter provider ${JSON.stringify(String(signup.action ?? "").slice(0, 80))} belongs to: paste your signup form's address or embed code`);
+      if (found.refused) throw new Error(REFUSED[found.refused]);
+      const shown = [[].concat(signup.fields || "email").includes("name") && found.config.nameField, signup.consent && found.config.consentField];
+      if (found.config.needs?.some((field) => !shown.includes(field))) throw new Error(REFUSED.fields);
+      id = found.id;
+      config = { ...signup, ...found.config };
+    }
+    const adapter = providers.find((p) => p.id === id);
+    if (!adapter) throw new Error(`no newsletter provider named "${id}"`);
+    return { adapter, config };
+  }
+
+  // src/providers/index.js
+  var plain = (text) => String(text ?? "").replace(/<[^>]*>/g, "").replace(/^\d+ - /, "").trim();
+  function readOk({ ok, data, text = "" }) {
+    if (data === null && /^\s*</.test(text)) return { ok: false };
+    if (ok && data?.success !== false && data?.ok !== false && data?.status !== "error" && !data?.errors) return { ok: true };
+    const listed = Array.isArray(data?.errors) ? data.errors[0]?.message : void 0;
+    return { ok: false, message: plain(data?.message || listed) || void 0 };
+  }
+  var sameOrigin = (address, win) => {
+    try {
+      return new URL(address).origin === win.location.origin;
+    } catch {
+      return false;
+    }
+  };
+  var personFields = (p) => [["email", p.email], ["name", p.name], ["consent", p.consent ? "yes" : void 0], ["page", p.pageUrl]];
+  var PROVIDERS = [
+    {
+      id: "kit",
+      name: "Kit",
+      transport: "json",
+      confirms: true,
+      match: (u) => /^https:\/\/app\.(?:kit|convertkit)\.com\/forms\/(\d+)/.exec(u),
+      config: (m) => ({ formId: m[1] }),
+      build: (c, p) => ({
+        url: `https://app.kit.com/forms/${c.formId}/subscriptions`,
+        headers: { Accept: "application/json" },
+        json: { email_address: p.email, first_name: p.name || void 0 }
+      }),
+      read({ data }) {
+        if (data?.status === "success") return { ok: true };
+        if (data?.status === "quarantined") return { ok: true, next: data.url };
+        return { ok: false, message: plain(data?.errors?.messages?.[0]) || void 0 };
+      }
+    },
+    {
+      id: "substack",
+      name: "Substack",
+      transport: "frame",
+      match: (u) => /^https:\/\/([a-z0-9-]+\.substack\.com)(?:\/|$)/i.exec(u),
+      config: (m) => ({ host: m[1].toLowerCase() }),
+      build: (c) => {
+        if (!/^[a-z0-9-]+\.substack\.com$/i.test(String(c.host))) throw new Error("not a Substack address");
+        return { frame: `https://${c.host}/embed`, height: 320 };
+      },
+      hosted: (c) => `https://${c.host}/subscribe`
+    },
+    {
+      id: "beehiiv",
+      name: "beehiiv",
+      transport: "frame",
+      match: (u) => /^https:\/\/((?:embeds|subscribe-forms)\.beehiiv\.com)\/([0-9a-f-]{36})/i.exec(u),
+      config: (m) => ({ host: m[1].toLowerCase(), embedId: m[2] }),
+      build: (c) => {
+        if (!/^(?:embeds|subscribe-forms)\.beehiiv\.com$/i.test(String(c.host)) || !/^[0-9a-f-]{36}$/i.test(String(c.embedId))) throw new Error("not a beehiiv address");
+        return c.host === "embeds.beehiiv.com" ? { frame: `https://embeds.beehiiv.com/${c.embedId}?slim=true`, height: 52 } : { frame: `https://${c.host}/${c.embedId}`, height: 240 };
+      },
+      hosted: (c) => `https://${c.host}/${c.embedId}`
+    },
+    {
+      id: "mailchimp",
+      name: "Mailchimp",
+      transport: "jsonp",
+      confirms: true,
+      match: (u) => /^https:\/\/([\w.-]+\.list-manage\.com)\/subscribe\/post(?:-json)?\?(.*)$/.exec(u),
+      config(m, text = "") {
+        const q = new URLSearchParams(m[2]);
+        const gdpr = /name\s*=\s*["']gdpr\[(\d+)\]/.exec(text);
+        const hidden = (readForm(text)?.hidden || []).filter(([key]) => !["u", "id", "f_id"].includes(key));
+        return { host: m[1], u: q.get("u"), id: q.get("id"), f_id: q.get("f_id") || void 0, gdpr: gdpr?.[1], hidden };
+      },
+      build(c, p) {
+        if (!/^[a-z0-9-]+(?:\.[a-z0-9-]+)*\.list-manage\.com$/i.test(String(c.host)) || !/^[\w-]+$/.test(String(c.u)) || !/^[\w-]+$/.test(String(c.id))) throw new Error("not a Mailchimp address");
+        const form = [
+          ["u", c.u],
+          ["id", c.id],
+          ["f_id", c.f_id],
+          ...c.hidden || [],
+          ["EMAIL", p.email],
+          ["FNAME", p.name],
+          [`b_${c.u}_${c.id}`, ""],
+          c.gdpr && p.consent ? [`gdpr[${c.gdpr}]`, "Y"] : null
+        ].filter(Boolean);
+        return { url: `https://${c.host}/subscribe/post-json`, form, callbackParam: "c", fallback: { url: `https://${c.host}/subscribe/post`, form } };
+      },
+      read({ data }) {
+        if (data?.result === "success") return { ok: true };
+        if (/already subscribed/i.test(data?.msg)) return { ok: true, already: true };
+        return { ok: false, message: plain(data?.msg) || void 0 };
+      },
+      hosted: (c) => `https://${c.host}/subscribe?u=${encodeURIComponent(c.u)}&id=${encodeURIComponent(c.id)}`
+    },
+    {
+      id: "ghost",
+      name: "Ghost",
+      transport: "json",
+      confirms: true,
+      match: (u, text = "") => /portal(?:@[^/]*)?\/umd\/portal\.min\.js/.test(text) && /data-ghost\s*=\s*["'](https:\/\/[^"']+)["']/.exec(text) || /^(https:\/\/[^/]+)\/members\/api\//.exec(u),
+      config: (m) => ({ site: m[1].replace(/\/+$/, "") }),
+      handOff(c, win) {
+        if (!sameOrigin(c.site, win)) return false;
+        win.location.hash = "#/portal/signup";
+        return true;
+      },
+      build: (c, p) => ({
+        before: { url: `${c.site}/members/api/integrity-token/`, as: "integrityToken" },
+        url: `${c.site}/members/api/send-magic-link/`,
+        json: { email: p.email, emailType: "signup", name: p.name || void 0 }
+      }),
+      read: ({ ok }) => ({ ok }),
+      hosted: (c) => `${c.site}/#/portal/signup`
+    },
+    {
+      id: "buttondown",
+      name: "Buttondown",
+      transport: "opaque",
+      confirms: true,
+      match: (u) => /^https:\/\/buttondown\.(?:com|email)\/(?:api\/emails\/embed-subscribe\/)?([a-z0-9_.-]+)\/?$/i.exec(u),
+      config: (m) => ({ username: m[1] }),
+      build: (c, p) => ({ url: `https://buttondown.com/api/emails/embed-subscribe/${c.username}`, form: [["email", p.email], ["embed", "1"]] }),
+      hosted: (c) => `https://buttondown.com/${c.username}`
+    },
+    {
+      id: "mailerlite",
+      name: "MailerLite",
+      transport: "json",
+      confirms: true,
+      match: (u) => /^https:\/\/assets\.mailerlite\.com\/jsonp\/(\d+)\/forms\/(\d+)\/subscribe/.exec(u),
+      config: (m) => ({ account: m[1], formId: m[2] }),
+      build: (c, p) => ({
+        url: `https://assets.mailerlite.com/jsonp/${c.account}/forms/${c.formId}/subscribe`,
+        form: [["fields[email]", p.email], ["fields[name]", p.name], ["ml-submit", "1"], ["anticsrf", "true"]]
+      }),
+      read: readOk
+    },
+    {
+      id: "mailerlite-classic",
+      name: "MailerLite",
+      transport: "jsonp",
+      confirms: true,
+      match: (u) => /^https:\/\/(?:static|app)\.mailerlite\.com\/webforms\/submit\/([a-z0-9]+)/i.exec(u),
+      config: (m) => ({ code: m[1] }),
+      build(c, p) {
+        if (!/^[a-z0-9]+$/i.test(String(c.code))) throw new Error("not a MailerLite address");
+        const url = `https://static.mailerlite.com/webforms/submit/${c.code}`;
+        const form = [["fields[email]", p.email], ["fields[name]", p.name], ["ml-submit", "1"], ["anticsrf", "true"], ["ajax", "1"]];
+        return { url, form, callbackParam: "callback", fallback: { url, form } };
+      },
+      read: ({ data }) => ({ ok: data?.success === true })
+    },
+    {
+      id: "brevo",
+      name: "Brevo",
+      transport: "json",
+      confirms: true,
+      match: (u) => /^https:\/\/([a-z0-9-]+\.sibforms\.com)\/serve\/([A-Za-z0-9_+=-]+)/.exec(u),
+      config: (m) => ({ host: m[1], token: m[2] }),
+      build: (c, p) => {
+        if (!/^[a-z0-9-]+\.sibforms\.com$/i.test(String(c.host)) || !/^[A-Za-z0-9_+=-]+$/.test(String(c.token))) throw new Error("not a Brevo address");
+        return {
+          url: `https://${c.host}/serve/${c.token}?isAjax=1`,
+          form: [["EMAIL", p.email], ["FIRSTNAME", p.name], ["email_address_check", ""], ["locale", "en"]]
+        };
+      },
+      read: readOk,
+      hosted: (c) => `https://${c.host}/serve/${c.token}`
+    },
+    {
+      id: "emailoctopus",
+      name: "EmailOctopus",
+      transport: "json",
+      confirms: true,
+      match: (u) => /^https:\/\/(eo(?:campaign|mail)\d*\.com)\/form\/([0-9a-f-]{36})/i.exec(u),
+      config: (m) => ({ host: m[1].toLowerCase(), formId: m[2] }),
+      build: (c, p) => {
+        if (!/^eo(?:campaign|mail)\d*\.com$/i.test(String(c.host)) || !/^[0-9a-f-]{36}$/i.test(String(c.formId))) throw new Error("not an EmailOctopus address");
+        return { url: `https://${c.host}/form/${c.formId}`, form: [["field_0", p.email], ["field_1", p.name]] };
+      },
+      read: readOk
+    },
+    {
+      id: "sendfox",
+      name: "SendFox",
+      transport: "json",
+      confirms: true,
+      match: (u) => /^https:\/\/sendfox\.com\/form\/([a-z0-9]+)\/([a-z0-9]+)/i.exec(u),
+      config: (m) => ({ a: m[1], b: m[2] }),
+      build: (c, p) => ({
+        url: `https://sendfox.com/form/${c.a}/${c.b}`,
+        headers: { "X-Requested-With": "XMLHttpRequest" },
+        form: [["email", p.email], ["first_name", p.name], ["a_password", ""]]
+      }),
+      read: readOk,
+      hosted: (c) => `https://sendfox.com/form/${c.a}/${c.b}`
+    },
+    {
+      id: "loops",
+      name: "Loops",
+      transport: "json",
+      match: (u) => /^https:\/\/app\.loops\.so\/api\/newsletter-form\/([a-z0-9]+)/i.exec(u),
+      config: (m) => ({ formId: m[1] }),
+      build: (c, p) => ({ url: `https://app.loops.so/api/newsletter-form/${c.formId}`, form: [["email", p.email], ["firstName", p.name]] }),
+      read: readOk
+    },
+    {
+      id: "hubspot",
+      name: "HubSpot",
+      transport: "json",
+      match: (u, text = "") => /portalId:\s*["']?(\d+)["']?[\s\S]*?formId:\s*["']([0-9a-f-]{36})["']/i.exec(text) || /^https:\/\/api\.hsforms\.com\/submissions\/v3\/integration\/submit\/(\d+)\/([0-9a-f-]{36})/i.exec(u),
+      config: (m) => ({ portalId: m[1], formId: m[2] }),
+      build: (c, p) => ({
+        url: `https://api.hsforms.com/submissions/v3/integration/submit/${c.portalId}/${c.formId}`,
+        json: {
+          fields: [{ name: "email", value: p.email }, ...p.name ? [{ name: "firstname", value: p.name }] : []],
+          context: { pageUri: p.pageUrl, pageName: p.pageTitle }
+        }
+      }),
+      read: readOk
+    },
+    {
+      id: "formspree",
+      name: "Formspree",
+      transport: "json",
+      match: (u) => /^https:\/\/formspree\.io\/f\/([a-z0-9]+)/i.exec(u),
+      config: (m) => ({ formId: m[1] }),
+      build: (c, p) => ({ url: `https://formspree.io/f/${c.formId}`, headers: { Accept: "application/json" }, form: personFields(p) }),
+      read: readOk
+    },
+    {
+      id: "webhook",
+      name: "Webhook",
+      transport: "opaque",
+      match: (u) => /^https:\/\/(?:hooks\.zapier\.com\/hooks\/catch\/|hook\.[a-z0-9]+\.make\.com\/|[^/]+\/webhook(?:-test)?\/|eo[a-z0-9]+\.m\.pipedream\.net)/i.exec(u) && [u, u],
+      config: (m) => ({ action: m[1] }),
+      build: (c, p) => ({ url: c.action, form: personFields(p) })
+    },
+    {
+      id: "endpoint",
+      name: "Your own endpoint",
+      transport: "json",
+      build: (c, p) => c.format === "form" ? { url: c.action, form: personFields(p) } : { url: c.action, headers: { Accept: "application/json" }, json: Object.fromEntries(personFields(p).filter(([, v]) => v != null)) },
+      read: readOk
+    },
+    {
+      id: "form",
+      name: "Your form",
+      transport: "opaque",
+      build: (c, p) => ({
+        url: c.action,
+        method: c.method,
+        form: [
+          ...c.hidden || [],
+          [c.emailField, p.email],
+          c.nameField ? [c.nameField, p.name] : null,
+          c.consentField && p.consent ? [c.consentField, c.consentValue || "on"] : null,
+          ...(c.honeypots || []).map((name) => [name, ""])
+        ].filter(Boolean)
+      })
+    },
+    {
+      id: "demo",
+      name: "Demo",
+      transport: "demo",
+      build: () => ({})
+    }
+  ];
+
+  // src/signup/send.js
+  var TIMEOUT = 8e3;
+  var encode = (pairs) => new URLSearchParams(pairs.filter(([, v]) => v !== void 0 && v !== null)).toString();
+  var withQuery = (url, query) => query ? `${url}${url.includes("?") ? "&" : "?"}${query}` : url;
+  var SAFE_HEADER = /^(accept|accept-language|content-language)$/i;
+  var isSimple = (shape) => !shape.json && !shape.before && Object.keys(shape.headers || {}).every((name) => SAFE_HEADER.test(name));
+  function request(shape) {
+    const method = (shape.method || "POST").toUpperCase();
+    const query = shape.form ? encode(shape.form) : "";
+    if (method === "GET") return { url: withQuery(shape.url, query), init: { method, headers: { ...shape.headers } } };
+    const json = Boolean(shape.json);
+    const headers = { ...shape.headers, "Content-Type": json ? "application/json" : "application/x-www-form-urlencoded" };
+    return { url: shape.url, init: { method, headers, body: json ? JSON.stringify(shape.json) : query } };
+  }
+  async function timed(win, url, init, timeout) {
+    const controller = new win.AbortController();
+    const timer = win.setTimeout(() => controller.abort(), timeout);
+    try {
+      return await win.fetch(url, { ...init, signal: controller.signal });
+    } finally {
+      win.clearTimeout(timer);
+    }
+  }
+  async function opaque(win, shape, timeout) {
+    const { url, init } = request(shape);
+    await timed(win, url, { ...init, mode: "no-cors" }, timeout);
+    return { ok: true };
+  }
+  async function token(win, before, timeout) {
+    const answer = await timed(win, before.url, { method: "GET", mode: "cors" }, timeout);
+    return answer.ok ? (await answer.text()).trim() : void 0;
+  }
+  async function readable(win, shape, timeout) {
+    const json = shape.before ? { ...shape.json, [shape.before.as]: await token(win, shape.before, timeout) } : shape.json;
+    const { url, init } = request({ ...shape, json });
+    const answer = await timed(win, url, { ...init, mode: "cors" }, timeout);
+    const text = await answer.text().catch(() => "");
+    let data = null;
+    try {
+      data = JSON.parse(text);
+    } catch {
+    }
+    return { ok: answer.ok, status: answer.status, data, text };
+  }
+  var calls = 0;
+  function jsonp(win, shape, timeout) {
+    const doc = win.document;
+    const name = `__politepop_cb_${Math.random().toString(36).slice(2, 8)}${++calls}`;
+    return new Promise((resolve, reject) => {
+      const script = doc.createElement("script");
+      const end = () => {
+        win.clearTimeout(timer);
+        win[name] = () => {
+        };
+        script.remove();
+      };
+      const timer = win.setTimeout(() => {
+        end();
+        reject(new Error("no answer"));
+      }, timeout);
+      win[name] = (data) => {
+        end();
+        delete win[name];
+        resolve(data);
+      };
+      script.onerror = () => {
+        end();
+        reject(new Error("blocked"));
+      };
+      script.src = withQuery(shape.url, encode([...shape.form || [], [shape.callbackParam, name]]));
+      (doc.head || doc.documentElement).append(script);
+    });
+  }
+  function judge(adapter, answer) {
+    try {
+      return adapter.read ? adapter.read(answer) : { ok: answer.ok };
+    } catch {
+      return { ok: false };
+    }
+  }
+  async function send({ win, adapter, config, person, timeout = TIMEOUT }) {
+    let hosted = config.link || null;
+    try {
+      hosted = adapter.hosted?.(config, person) || hosted;
+    } catch {
+    }
+    const result = (read, transport) => read.ok ? {
+      ok: true,
+      transport,
+      hosted,
+      already: Boolean(read.already),
+      next: read.next || null,
+      confirmed: transport === "opaque" ? "unknown" : read.already ? "done" : adapter.confirms || read.next ? "pending" : "done"
+    } : { ok: false, transport, hosted, message: read.message };
+    if (adapter.transport === "demo") return { ok: true, transport: "demo", demo: true, hosted: null, already: false, next: null, confirmed: "unknown" };
+    let shape;
+    try {
+      shape = adapter.build(config, person);
+    } catch (error) {
+      return { ok: false, transport: adapter.transport, hosted, message: void 0 };
+    }
+    try {
+      if (adapter.transport === "opaque") return result(await opaque(win, shape, timeout), "opaque");
+      if (adapter.transport === "jsonp") {
+        let data;
+        try {
+          data = await jsonp(win, shape, timeout);
+        } catch (error) {
+          if (!shape.fallback) throw error;
+          return result(await opaque(win, shape.fallback, timeout), "opaque");
+        }
+        return result(judge(adapter, { ok: true, status: 200, data }), "jsonp");
+      }
+      let answer;
+      try {
+        answer = await readable(win, shape, timeout);
+      } catch (error) {
+        if (!isSimple(shape)) throw error;
+        return result(await opaque(win, shape, timeout), "opaque");
+      }
+      return result(judge(adapter, answer), "json");
+    } catch {
+      return { ok: false, transport: adapter.transport, hosted, message: void 0 };
+    }
+  }
+
+  // src/signup/form.js
+  var STRINGS = {
+    email: "Email address",
+    placeholder: "you@example.com",
+    name: "First name",
+    button: "Subscribe",
+    sending: "Sending\u2026",
+    pending: "Almost there. Check your inbox to confirm.",
+    done: "Thanks. You are on the list.",
+    sent: "Sent. Check your inbox.",
+    already: "You are already on the list.",
+    error: "That did not go through. Please try again.",
+    hosted: "Subscribe on {name} instead",
+    next: "Finish signing up",
+    demo: "This is a demo. Nothing was sent.",
+    frame: "Form not showing? Subscribe on {name}.",
+    close: "Close",
+    credit: "Polite Pop"
+  };
+  function el(doc, tag, attrs = {}, ...children) {
+    const node = doc.createElement(tag);
+    for (const [name, value] of Object.entries(attrs)) {
+      if (value === false || value == null) continue;
+      node.setAttribute(name, value === true ? "" : value);
+    }
+    node.append(...children.filter((child) => child != null && child !== false));
+    return node;
+  }
+  var link2 = (doc, href, text, cls) => href && safeUrl(href) ? el(doc, "a", { class: cls, href, target: "_blank", rel: "noopener" }, text) : null;
+  var credit = (doc) => el(doc, "a", { class: "credit", href: "https://politepop.com/", target: "_blank", rel: "nofollow noopener" }, STRINGS.credit);
+  function frameView(doc, adapter, config) {
+    const shape = adapter.build(config, {});
+    const hosted = adapter.hosted?.(config) || config.link;
+    return el(
+      doc,
+      "div",
+      { class: "pp-signup" },
+      el(doc, "iframe", { class: "frame", src: shape.frame, title: `${adapter.name} signup form`, height: String(shape.height || 320) }),
+      hosted && el(doc, "p", { class: "frame-link" }, link2(doc, hosted, STRINGS.frame.replace("{name}", adapter.name)))
+    );
+  }
+  function signupForm(doc, o) {
+    const fields = [].concat(o.fields || "email");
+    const email = el(doc, "input", { type: "email", name: "email", required: true, autocomplete: "email", inputmode: "email", enterkeyhint: "send", placeholder: STRINGS.placeholder, "aria-label": STRINGS.email });
+    const name = fields.includes("name") ? el(doc, "input", { type: "text", name: "name", autocomplete: "given-name", placeholder: STRINGS.name, "aria-label": STRINGS.name }) : null;
+    const consent = o.consent ? el(doc, "input", { type: "checkbox", name: "consent", required: true }) : null;
+    const trap = el(doc, "input", { type: "text", name: "website", class: "trap", tabindex: "-1", autocomplete: "off", "aria-hidden": "true" });
+    const button = el(doc, "button", { type: "submit", class: "send" }, String(o.button || STRINGS.button));
+    const status = el(doc, "p", { class: "status", role: "status", "aria-live": "polite" });
+    const form = el(
+      doc,
+      "form",
+      { class: "signup", "data-state": "ready" },
+      name,
+      el(doc, "div", { class: "row" }, email, button),
+      consent && el(doc, "label", { class: "consent" }, consent, el(doc, "span", {}, String(o.consent))),
+      o.note && el(doc, "p", { class: "note" }, String(o.note)),
+      trap
+    );
+    const root = el(doc, "div", { class: "pp-signup" }, form, status, o.credit && credit(doc));
+    const state = (value) => form.setAttribute("data-state", value);
+    return {
+      root,
+      form,
+      email,
+      name,
+      consent,
+      trap,
+      sending() {
+        state("sending");
+        button.disabled = true;
+        button.textContent = STRINGS.sending;
+        status.textContent = "";
+      },
+      error(message, hosted, providerName) {
+        state("error");
+        button.disabled = false;
+        button.textContent = String(o.button || STRINGS.button);
+        status.replaceChildren(message);
+        const fallback = link2(doc, hosted, STRINGS.hosted.replace("{name}", providerName));
+        if (fallback) status.append(" ", fallback);
+      },
+      done(message, next) {
+        state("done");
+        const focused = root.contains(doc.activeElement) || root.contains(root.getRootNode().activeElement);
+        form.remove();
+        status.classList.add("thanks");
+        status.tabIndex = -1;
+        status.replaceChildren(message);
+        const finish = link2(doc, next, STRINGS.next);
+        if (finish) status.append(" ", finish);
+        if (focused) status.focus({ preventScroll: true });
+        return finish;
+      }
+    };
+  }
+
+  // src/signup/css.js
+  var SIGNUP_CSS = `
+:host([data-signup]) .actions { display: none; }
+.pp-signup { display: grid; gap: 8px; }
+.signup { display: grid; gap: 8px; margin: 0; }
+.row { display: flex; gap: 6px; }
+.signup input[type="email"], .signup input[type="text"] {
+  flex: 1;
+  min-width: 0;
+  height: 40px;
+  margin: 0;
+  padding: 0 10px;
+  font: inherit;
+  font-size: 16px;
+  color: var(--pp-ink);
+  background: var(--pp-paper);
+  border: 1px solid var(--pp-line);
+  border-radius: 3px;
+}
+.send {
+  height: 40px;
+  margin: 0;
+  padding: 0 12px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--pp-on-accent);
+  background: var(--pp-accent);
+  border: 1px solid var(--pp-accent);
+  border-radius: 3px;
+  cursor: pointer;
+}
+.send:disabled { cursor: default; opacity: 0.6; }
+.signup input:focus-visible, .send:focus-visible, .pp-signup a:focus-visible { outline: 2px solid var(--pp-ink); outline-offset: 2px; }
+.consent { display: flex; gap: 8px; align-items: flex-start; font-size: 13px; }
+.consent input { margin: 2px 0 0; }
+.note, .status, .thanks, .frame-link { margin: 0; font-size: 13px; }
+.status:empty { display: none; }
+.signup[data-state="error"] + .status { font-weight: 600; }
+.pp-signup a { color: inherit; }
+.pp-signup a.credit { justify-self: start; font-size: 11px; color: color-mix(in srgb, var(--pp-ink) 60%, transparent); text-decoration: none; }
+.pp-signup a.credit:hover { text-decoration: underline; }
+.trap { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
+.frame { display: block; width: 100%; border: 0; background: transparent; }
+`;
+  var SHEET_CSS = `
+:host { all: initial !important; display: contents !important; }
+@media print { :host { display: none !important; } }
+* { box-sizing: border-box; }
+dialog {
+  position: fixed;
+  width: min(420px, calc(100vw - 16px));
+  max-height: calc(100vh - 16px);
+  margin: 10vh auto auto;
+  padding: 20px 48px 16px 16px;
+  overflow: auto;
+  color: var(--pp-ink);
+  background: var(--pp-card);
+  border: 1px solid var(--pp-line);
+  border-radius: 4px;
+  box-shadow: 0 10px 40px rgb(11 12 19 / 0.25);
+  font: 16px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+dialog::backdrop { background: rgb(11 12 19 / 0.4); }
+.close {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  color: inherit;
+  background: transparent;
+  border: 0;
+  font: 20px/1 system-ui, sans-serif;
+  cursor: pointer;
+}
+.close:focus-visible { outline: 2px solid var(--pp-ink); outline-offset: -4px; }
+`;
+
+  // src/signup/action.js
+  var CLOSE_AFTER = 5;
+  var sheets2 = /* @__PURE__ */ new WeakMap();
+  function adopt(root, win) {
+    if (!sheets2.has(win)) {
+      sheets2.set(win, [SIGNUP_CSS, SHEET_CSS].map((css) => {
+        const sheet = new win.CSSStyleSheet();
+        sheet.replaceSync(css);
+        return sheet;
+      }));
+    }
+    const [signup, dialog] = sheets2.get(win);
+    const add = root.host?.localName === "polite-pop-signup" ? [dialog, signup] : [signup];
+    const current = root.adoptedStyleSheets || [];
+    root.adoptedStyleSheets = [...current, ...add.filter((sheet) => !current.includes(sheet))];
+  }
+  function inNotice(slot, win) {
+    const root = slot.getRootNode();
+    if (root instanceof win.ShadowRoot) {
+      adopt(root, win);
+      root.host.setAttribute("data-signup", "");
+    }
+    return { body: slot, remove() {
+    } };
+  }
+  function inDialog(ctx, onClose) {
+    const { doc, win } = ctx;
+    const host = doc.createElement("polite-pop-signup");
+    const root = host.attachShadow({ mode: "open" });
+    adopt(root, win);
+    applyColors(host, ctx.colors);
+    const body = el(doc, "div", { class: "body" });
+    const close = el(doc, "button", { type: "button", class: "close", "aria-label": STRINGS.close }, "\xD7");
+    const dialog = el(doc, "dialog", { "aria-label": STRINGS.button }, close, body);
+    root.append(dialog);
+    doc.documentElement.append(host);
+    close.addEventListener("click", () => dialog.close());
+    dialog.addEventListener("close", onClose);
+    dialog.showModal();
+    return {
+      body,
+      remove() {
+        dialog.removeEventListener("close", onClose);
+        if (dialog.open) dialog.close();
+        host.remove();
+      }
+    };
+  }
+  function successText(o, result) {
+    if (result.demo) return STRINGS.demo;
+    if (result.already) return STRINGS.already;
+    if (o.success) return String(o.success);
+    return STRINGS[result.confirmed === "unknown" ? "sent" : result.confirmed];
+  }
+  function run({ ctx, o, adapter, config, slot }) {
+    const { doc, win } = ctx;
+    if (adapter.handOff?.(config, win)) {
+      ctx.record?.("opened");
+      return Promise.resolve("done");
+    }
+    const asDialog = o.in === "dialog" || !slot || o.in !== "notice" && ctx.isPhone();
+    return new Promise((resolve) => {
+      let outcome = "cancelled";
+      let ended = false;
+      let timer = 0;
+      const end = () => {
+        if (ended) return;
+        ended = true;
+        win.clearTimeout(timer);
+        view.remove();
+        resolve(outcome);
+      };
+      const view = asDialog ? inDialog(ctx, end) : inNotice(slot, win);
+      ctx.onHide(end);
+      if (adapter.transport === "frame") {
+        view.body.append(frameView(doc, adapter, config));
+        ctx.record?.("opened");
+        outcome = "done";
+        return;
+      }
+      const ui = signupForm(doc, { ...o, credit: ctx.config.credit !== false });
+      view.body.append(ui.root);
+      ui.email.focus({ preventScroll: true });
+      const thanks = (message, next) => {
+        outcome = "done";
+        ui.done(message, next);
+        const seconds = o.closeAfter ?? CLOSE_AFTER;
+        if (!next && seconds > 0) timer = win.setTimeout(end, seconds * 1e3);
+      };
+      let busy = false;
+      ui.form.addEventListener("submit", async (event4) => {
+        event4.preventDefault();
+        if (busy || ended) return;
+        if (!ui.form.checkValidity()) {
+          ui.form.reportValidity?.();
+          return;
+        }
+        if (ui.trap.value) {
+          thanks(o.success ? String(o.success) : STRINGS.pending);
+          return;
+        }
+        busy = true;
+        const person = {
+          email: ui.email.value.trim(),
+          name: ui.name?.value.trim() || void 0,
+          consent: Boolean(ui.consent?.checked),
+          pageUrl: win.location.href,
+          pageTitle: doc.title
+        };
+        ui.sending();
+        const result = await send({ win, adapter, config, person, timeout: o.timeout });
+        busy = false;
+        const message = result.ok ? successText(o, result) : o.error ? String(o.error) : result.message || STRINGS.error;
+        ctx.emit("signup", { ok: result.ok, email: person.email, name: person.name, provider: adapter.id, confirmed: result.ok ? result.confirmed : "unknown", message });
+        if (result.ok && !result.demo) ctx.record?.("signedUp");
+        if (ended) return;
+        if (result.ok) {
+          thanks(message, result.next);
+          ctx.react?.("success");
+        } else {
+          ui.error(message, result.hosted, adapter.name);
+          ctx.react?.("error");
+        }
+      });
+    });
+  }
+  function createSignupAction(providers) {
+    return function signup(options = {}, ctx) {
+      if (!ctx.config.signup) throw new Error('the signup action needs a signup setting, for example signup: "https://app.kit.com/forms/1234567/subscriptions"');
+      const o = { ...ctx.config.signup, ...options && typeof options === "object" ? options : {} };
+      const { adapter, config } = resolveSignup(o, providers());
+      return { run: ({ slot }) => run({ ctx, o, adapter, config, slot }) };
+    };
+  }
+
+  // src/characters/wave.js
+  var DURATION = 2;
+  function waveTilt(seconds) {
+    const envelope = seconds > 0 && seconds < DURATION ? Math.sin(Math.PI * seconds / DURATION) ** 2 : 0;
+    return 16 * envelope * Math.sin(Math.max(0, seconds) * Math.PI * 3.5);
+  }
+  function handSVG(size, tilt) {
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-20 -30 40 40" width="${size}" height="${size}" overflow="visible" role="img" aria-label="A waving hand">
+  <g transform="rotate(${tilt.toFixed(2)} 0 8)" fill="none" stroke="var(--pp-ink)" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M-8 -4V-15M-2.8 -5V-20M2.6 -5V-19M7.8 -4V-14" stroke-width="3.9"/>
+    <path d="M-9.5 2.5L-14.6 -3.8" stroke-width="4.7"/>
+    <path d="M-7 -5.5H7.2V2.2C7.2 5.6 4.3 7.8 0.4 7.8C-3.8 7.8 -7 5.4 -7 1.6Z" fill="var(--pp-ink)" stroke-width="5"/>
+  </g>
+</svg>`;
+  }
+  var wave_default = {
+    id: "wave",
+    name: "Wave",
+    api: 1,
+    box: { width: 34, height: 34, ground: 34 },
+    seat: "corner",
+    still: (state) => handSVG(34, state === "rest" ? 0 : 10),
+    mount(host, ctx) {
+      const size = Math.round(Math.min(40, Math.max(28, ctx.height * 0.45)));
+      host.innerHTML = handSVG(size, ctx.reducedMotion ? 10 : 0);
+      const g = host.querySelector("g");
+      const win = host.ownerDocument.defaultView;
+      let frame = 0;
+      const draw = (tilt) => g.setAttribute("transform", `rotate(${tilt.toFixed(2)} 0 8)`);
+      const stop = () => {
+        win.cancelAnimationFrame(frame);
+        frame = 0;
+      };
+      return {
+        enter: async () => {
+        },
+        idle() {
+        },
+        wave() {
+          if (ctx.reducedMotion || frame) return Promise.resolve();
+          return new Promise((resolve) => {
+            const start2 = win.performance.now();
+            const step = (now) => {
+              const t = (now - start2) / 1e3;
+              draw(waveTilt(t));
+              if (t < DURATION) frame = win.requestAnimationFrame(step);
+              else {
+                frame = 0;
+                resolve();
+              }
+            };
+            frame = win.requestAnimationFrame(step);
+          });
+        },
+        attention() {
+        },
+        lookAt() {
+        },
+        rest: async () => {
+          stop();
+          draw(0);
+        },
+        react: async () => {
+        },
+        exit: async () => stop(),
+        setColors() {
+        },
+        destroy() {
+          stop();
+          host.textContent = "";
+        }
+      };
+    }
+  };
+
+  // src/index.js
+  var VERSION = "2.0.0";
+  var NO_WAITING = { afterShown: 0, afterDismissed: 0, afterOpened: 0, afterSignup: 0, subscriberParams: [] };
+  function safeStorage(win) {
+    try {
+      return win.localStorage;
+    } catch {
+      return null;
+    }
+  }
+  function validSelector(doc, value) {
+    if (typeof value !== "string" || ["", "auto", "page"].includes(value)) return true;
+    try {
+      doc.querySelector(value);
+      return true;
+    } catch {
+      return false;
+    }
+  }
+  function start(win, config, { registry, events }) {
+    const doc = win.document;
+    const debug = config.debug || new URLSearchParams(win.location.search).get("politepop") === "debug";
+    const frequency = createFrequency({
+      storage: config.frequency === false ? null : safeStorage(win),
+      rules: config.frequency === false ? NO_WAITING : config.frequency,
+      search: win.location.search
+    });
+    const quiet = (reason, makeRunner2 = () => null) => {
+      if (debug) win.console?.info(`Polite Pop: not asking (${reason})`);
+      let runner2 = null;
+      return {
+        frequency,
+        get runner() {
+          return runner2 || (runner2 = makeRunner2());
+        },
+        state: () => ({ asks: {}, attention: null }),
+        destroy() {
+          runner2?.destroy();
+        }
+      };
+    };
+    if (!config.phone.enabled && isPhone(win, config.phone)) return quiet("phones are turned off");
+    if (!pageAllowed(win.location.pathname, config.pages)) return quiet("this page is not included");
+    for (const key of ["content", "quietWhile"]) {
+      if (validSelector(doc, config[key])) continue;
+      events.emit("error", { where: key, message: `"${config[key]}" is not a valid CSS selector` });
+      config = { ...config, [key]: DEFAULTS[key] };
+    }
+    const env = browserEnv(win, config);
+    const character = config.character === false ? null : registry.get("character", config.character) || null;
+    let stopSensors = () => {
+    };
+    const ctx = {
+      win,
+      doc,
+      config,
+      character,
+      now: env.now,
+      busy: env.busy,
+      isPhone: () => isPhone(win, config.phone),
+      reducedMotion: Boolean(win.matchMedia?.("(prefers-reduced-motion: reduce)").matches),
+      emit: events.emit,
+      get colors() {
+        return readColors(win, config.colors);
+      }
+    };
+    const makeRunner = () => {
+      if (config.character && !character) events.emit("error", { where: "character", message: `no character named "${config.character}"` });
+      return createRunner({ config, registry, frequency, events, ctx, onShown: () => stopSensors() });
+    };
+    const allowed = frequency.check();
+    if (!allowed.ok) return quiet(allowed.reason, makeRunner);
+    const engine = createAttention(env, config.attention);
+    const runner = makeRunner();
+    stopSensors = listen(win, engine, (attention) => runner.tick(attention));
+    return {
+      frequency,
+      runner,
+      state: () => ({ asks: runner.state(), attention: engine.state() }),
+      destroy() {
+        stopSensors();
+        runner.destroy();
+      }
+    };
+  }
+  function createPolitePop(win, { character: ownCharacter } = {}) {
+    const registry = createRegistry();
+    const events = createEvents(win.document);
+    let session = null;
+    let input = null;
+    let pending = null;
+    for (const name of ["reading", "leaving", "reached", "event", "all", "any"]) registry.add("trigger", name, triggers_exports[name]);
+    registry.add("target", "notice", notice);
+    registry.add("target", "element", element);
+    registry.add("target", "event", event2);
+    for (const name of ["link", "element", "callback", "event"]) registry.add("action", name, actions_exports[name]);
+    registry.add("character", "wave", wave_default);
+    for (const provider of PROVIDERS) registry.add("provider", provider.id, provider);
+    registry.add("action", "signup", createSignupAction(() => registry.list("provider")));
+    function PolitePop(config = {}) {
+      input = config;
+      const normalized = normalize(ownCharacter && config && config.character === void 0 ? { ...config, character: ownCharacter } : config);
+      session?.destroy();
+      session = null;
+      const begin = () => {
+        session = start(win, normalized, { registry, events });
+      };
+      if (win.document.readyState !== "loading") {
+        begin();
+        return PolitePop;
+      }
+      if (!pending) {
+        win.document.addEventListener("DOMContentLoaded", () => {
+          const run2 = pending;
+          pending = null;
+          run2?.();
+        }, { once: true });
+      }
+      pending = begin;
+      return PolitePop;
+    }
+    Object.assign(PolitePop, {
+      version: VERSION,
+      on: events.on,
+      show: (askId) => session?.runner?.show(askId, { force: true }) ?? Promise.resolve(false),
+      hide: () => session?.runner?.hide() ?? Promise.resolve(),
+      state: () => session?.state() ?? null,
+      record: (what) => session?.frequency.record(what),
+      reset() {
+        session?.frequency.reset();
+        if (input) PolitePop(input);
+      },
+      destroy() {
+        session?.destroy();
+        session = null;
+        pending = null;
+      },
+      trigger: (name, factory) => registry.add("trigger", name, factory),
+      target: (name, factory) => registry.add("target", name, factory),
+      action: (name, factory) => registry.add("action", name, factory),
+      character: (name, module) => registry.add("character", name, module),
+      provider: (adapter) => registry.add("provider", adapter.id, adapter)
+    });
+    return PolitePop;
+  }
+
+  // src/boot.js
+  function configFromTag(tag) {
+    if (!tag) return null;
+    const config = {};
+    if (tag.dataset.signup) config.signup = tag.dataset.signup;
+    if (tag.dataset.character) config.character = tag.dataset.character === "none" ? false : tag.dataset.character;
+    return Object.keys(config).length ? config : null;
+  }
+  function boot(characters = []) {
+    const script = document.currentScript;
+    const PolitePop = createPolitePop(window, { character: characters[0]?.id });
+    for (const module of characters) PolitePop.character(module.id, module);
+    window.PolitePop = PolitePop;
+    const config = window.politePopConfig || configFromTag(script);
+    if (!config) return;
+    PolitePop(config);
+  }
+
+  // src/auto.js
+  boot();
+})();

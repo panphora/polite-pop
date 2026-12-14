@@ -81,7 +81,7 @@ test('a build stops when a competitor page or a copy key is missing, and names w
 test('every page has one h1, its own canonical address, a social image path and structured data that parses', () => {
   const site = build({ facts: { kit: passed('kit') } });
   const titles = new Set();
-  for (const page of site.pages) {
+  for (const page of site.pages.filter(page => !page.file)) {
     const read = readPage(page.html);
     assert.equal(read.h1, 1, page.path);
     assert.equal(read.canonical, `https://politepop.com${page.path}`);
@@ -93,6 +93,37 @@ test('every page has one h1, its own canonical address, a social image path and 
   }
   assert.ok(site.pages.length >= 26, String(site.pages.length));
   assert.equal(readPage(pageAt(site, '/docs/platforms/demo/').html).noindex, true);
+});
+
+test('the not-found page is built into 404.html with the site header, noindex, absolute links, and no canonical address or social card', async () => {
+  const site = build();
+  const page = site.pages.find(found => found.file === '404.html');
+  assert.ok(page, 'no 404 page');
+  const read = readPage(page.html);
+  assert.equal(read.noindex, true);
+  assert.equal(read.canonical, null);
+  assert.equal(read.image, null);
+  assert.equal(read.h1, 1);
+  assert.equal(read.jsonld.length, 0);
+  assert.match(page.html, /<header class="site-header">/);
+  assert.ok(read.links.every(link => /^(\/|#|https:)/.test(link)), read.links.join(' '));
+  const out = mkdtempSync(join(tmpdir(), 'politepop-404-'));
+  try {
+    assert.equal(await writeCards(out, [page], { render: () => Buffer.from('png') }), 0);
+  } finally {
+    rmSync(out, { recursive: true, force: true });
+  }
+});
+
+test('the privacy page is built like the other pages, and the footer links it everywhere', () => {
+  const site = build();
+  const html = pageAt(site, '/privacy/').html;
+  for (const id of ['library', 'site', 'configurator', 'wordpress', 'contact']) assert.match(html, new RegExp(`<section id="${id}">`));
+  for (const page of site.pages) assert.match(page.html, /<a href="\/privacy\/">/, page.path);
+});
+
+test('every built page loads the cookie-free analytics script once', () => {
+  for (const page of build().pages) assert.equal((page.html.match(/<script type="module" src="\/site\/shared\/analytics\.js"><\/script>/g) || []).length, 1, page.path);
 });
 
 test('how it works runs the homepage meter on its own text', () => {

@@ -3,6 +3,7 @@ import { escape } from './copy.js';
 export const ORIGIN = 'https://politepop.com';
 export const NAME = 'Polite Pop';
 export const SUFFIX = ` | ${NAME}`;
+export const ANALYTICS = '/site/shared/analytics.js';
 
 function grab(html, pattern, what) {
   const match = pattern.exec(html);
@@ -61,32 +62,36 @@ ${page.nav || ''}
 
 export function layout(page, parts) {
   const url = `${ORIGIN}${page.path}`;
+  const listed = !page.file;
   const title = escape(fullTitle(page.title));
-  const description = escape(page.description);
+  const description = escape(page.description ?? '');
   const head = [
     `<title>${title}</title>`,
-    `<meta name="description" content="${description}">`,
-    `<link rel="canonical" href="${url}">`,
+    listed ? `<meta name="description" content="${description}">` : '',
+    listed ? `<link rel="canonical" href="${url}">` : '',
     page.noindex ? '<meta name="robots" content="noindex">' : '',
     '<meta name="theme-color" content="#3755BD">',
     '<link rel="icon" type="image/png" sizes="32x32" href="/website-assets/favicon-32x32.png">',
     '<link rel="icon" type="image/png" sizes="16x16" href="/website-assets/favicon-16x16.png">',
     '<link rel="apple-touch-icon" sizes="180x180" href="/website-assets/apple-touch-icon.png">',
-    `<meta property="og:type" content="${page.kind === 'guide' ? 'article' : 'website'}">`,
-    `<meta property="og:url" content="${url}">`,
-    `<meta property="og:title" content="${title}">`,
-    `<meta property="og:description" content="${description}">`,
-    `<meta property="og:image" content="${ORIGIN}${imageFor(page.path)}">`,
-    '<meta property="og:image:width" content="1200">',
-    '<meta property="og:image:height" content="630">',
-    '<meta name="twitter:card" content="summary_large_image">',
-    '<meta name="twitter:creator" content="@panphora">',
+    ...(listed ? [
+      `<meta property="og:type" content="${page.kind === 'guide' ? 'article' : 'website'}">`,
+      `<meta property="og:url" content="${url}">`,
+      `<meta property="og:title" content="${title}">`,
+      `<meta property="og:description" content="${description}">`,
+      `<meta property="og:image" content="${ORIGIN}${imageFor(page.path)}">`,
+      '<meta property="og:image:width" content="1200">',
+      '<meta property="og:image:height" content="630">',
+      '<meta name="twitter:card" content="summary_large_image">',
+      '<meta name="twitter:creator" content="@panphora">',
+    ] : []),
     '<link rel="preload" href="/website-assets/fonts/dm-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>',
     '<link rel="stylesheet" href="/site/shared/site.css">',
     ...(page.stage ? ['<link rel="stylesheet" href="/website-assets/css/home.css">'] : []),
     '<link rel="stylesheet" href="/site/docs/docs.css">',
-    `<script type="application/ld+json">\n${structuredData(page)}\n  </script>`,
+    listed ? `<script type="application/ld+json">\n${structuredData(page)}\n  </script>` : '',
     ...(page.scripts || []).map(src => `<script type="module" src="${src}"></script>`),
+    `<script type="module" src="${ANALYTICS}"></script>`,
   ].filter(Boolean);
   const skip = page.stage ? parts.skip.replace(/href="[^"]*"/, 'href="#rules"') : parts.skip.replace(/href="[^"]*"/, 'href="#content"');
   return `<!doctype html>

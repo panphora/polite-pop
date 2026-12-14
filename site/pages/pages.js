@@ -91,6 +91,7 @@ const EXIT_INTENT = ['what', 'phones', 'instead', 'use'];
 const POPUPS_SEO = ['rule', 'notice', 'speed', 'checklist'];
 const PLATFORMS = ['writers', 'preview', 'embed', 'self-host'];
 const CHARACTER_DOCS = ['use', 'make', 'rules', 'contract'];
+const PRIVACY = ['library', 'site', 'configurator', 'wordpress', 'contact'];
 
 export function buildPages({ copy, facts = {}, providers, release, prompt, characters = [], changelog, license, compare = {}, today, parts }) {
   const t = key => copy.text(key);
@@ -285,6 +286,23 @@ export function buildPages({ copy, facts = {}, providers, release, prompt, chara
       section('mit', p('docs.license.mit.heading'), code(license.trim())),
       section('bought', p('docs.license.bought.heading'), b('docs.license.bought.text')),
     ].join('\n'),
+  });
+  pages.push({
+    ...base('/privacy/', 'docs.privacy', { kind: 'page', crumbs: [] }),
+    body: sections('docs.privacy', PRIVACY),
+  });
+  pages.push({
+    path: '/404.html',
+    file: '404.html',
+    title: t('docs.not-found.title'),
+    h1: p('docs.not-found.h1'),
+    h1Text: t('docs.not-found.h1'),
+    lede: p('docs.not-found.lede'),
+    kind: 'page',
+    crumbs: [],
+    noindex: true,
+    character: 'wave',
+    body: b('docs.not-found.links'),
   });
 
   const list = items => `<ul class="doc-list">\n${items.map(page => `<li><a href="${page.path}">${page.h1}</a> <span>${escape(page.description)}</span></li>`).join('\n')}\n</ul>`;

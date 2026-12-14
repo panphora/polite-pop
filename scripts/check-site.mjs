@@ -6,7 +6,10 @@ import { pathToFileURL } from 'node:url';
 export const ORIGIN = 'https://politepop.com';
 export const PENDING = {
   '/characters/': 'the gallery copy waits for the character art pick (M3)',
+  '/privacy/': 'the privacy page copy waits for Carbon (M8)',
+  '/404.html': 'the not-found page copy waits for Carbon (M8)',
 };
+export const NOT_FOUND = '404.html';
 export const LEGACY = ['/screencast/'];
 const SKIP_DIRS = new Set(['.git', 'node_modules', 'dist', 'site', 'test', 'examples', 'scripts', 'src', 'polite-pop-v1.4.17', 'polite-pop-v1.5.0', 'v1.0.0-beta', 'v1.2.4-beta', 'secret']);
 const ENTITIES = { '&amp;': '&', '&lt;': '<', '&gt;': '>', '&quot;': '"', '&#39;': "'" };
@@ -85,6 +88,24 @@ export function checkSite({ root = '.', pending = PENDING, legacy = LEGACY, allo
   const held = [];
   const seen = { title: new Map(), description: new Map() };
   const passed = [];
+  const copyProblems = page => {
+    const own = [];
+    if (/\{\{[\w.-]+\}\}|\[COPY:/.test(page.markup)) own.push('copy placeholders left in the page');
+    if (!allowStandIn && /\[stand-in\]/.test(page.markup)) own.push('stand-in copy left in the page');
+    return own;
+  };
+  const linkProblems = page => {
+    const own = [];
+    for (const link of page.links) {
+      const local = link.startsWith(`${ORIGIN}/`) ? link.slice(ORIGIN.length) : link;
+      if (!local.startsWith('/') || local.startsWith('//')) continue;
+      if (link === page.canonical || link === page.image) continue;
+      const target = decodeURI(local.split('#')[0].split('?')[0]) || '/';
+      if (redirectFrom.has(target)) own.push(`links to ${target}, which redirects to ${redirectFrom.get(target)}: link there directly`);
+      else if (!resolves(target)) own.push(`broken link to ${target}`);
+    }
+    return own;
+  };
 
   for (const { to } of rules) {
     const target = to.startsWith(ORIGIN) ? to.slice(ORIGIN.length) : to;
@@ -110,16 +131,7 @@ export function checkSite({ root = '.', pending = PENDING, legacy = LEGACY, allo
         own.push('structured data that does not parse');
       }
     }
-    if (/\{\{[\w.-]+\}\}|\[COPY:/.test(page.markup)) own.push('copy placeholders left in the page');
-    if (!allowStandIn && /\[stand-in\]/.test(page.markup)) own.push('stand-in copy left in the page');
-    for (const link of page.links) {
-      const local = link.startsWith(`${ORIGIN}/`) ? link.slice(ORIGIN.length) : link;
-      if (!local.startsWith('/') || local.startsWith('//')) continue;
-      if (link === page.canonical || link === page.image) continue;
-      const target = decodeURI(local.split('#')[0].split('?')[0]) || '/';
-      if (redirectFrom.has(target)) own.push(`links to ${target}, which redirects to ${redirectFrom.get(target)}: link there directly`);
-      else if (!resolves(target)) own.push(`broken link to ${target}`);
-    }
+    own.push(...copyProblems(page), ...linkProblems(page));
     for (const field of ['title', 'description']) {
       if (!page[field]) continue;
       const other = seen[field].get(page[field]);
@@ -133,6 +145,18 @@ export function checkSite({ root = '.', pending = PENDING, legacy = LEGACY, allo
       problems.push(...own.map(problem => `${path}: ${problem}`));
       if (!own.length && !page.noindex) passed.push(path);
     }
+  }
+
+  const notFound = `/${NOT_FOUND}`;
+  if (!exists(notFound)) {
+    problems.push(`no ${NOT_FOUND}: without it Cloudflare Pages answers every unknown address with the homepage and status 200`);
+  } else {
+    const page = readPage(readFileSync(join(root, NOT_FOUND), 'utf8'));
+    const own = [...copyProblems(page), ...linkProblems(page)];
+    if (!page.noindex) own.push('no noindex');
+    if (page.canonical) own.push(`a canonical link to ${page.canonical}, on a page served at every unknown address`);
+    for (const link of page.links) if (!/^(\/|#|https?:|mailto:)/.test(link)) own.push(`relative link ${link}, which breaks below the top folder`);
+    (pending[notFound] !== undefined ? held : problems).push(...own.map(problem => `${notFound}: ${problem}`));
   }
 
   let sitemap = null;

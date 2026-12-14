@@ -15,7 +15,7 @@ import { PROVIDERS } from './providers/index.js';
 import { createSignupAction } from './signup/action.js';
 import wave from './characters/wave.js';
 
-export const VERSION = '2.0.0-dev';
+export const VERSION = '2.0.0';
 const NO_WAITING = { afterShown: 0, afterDismissed: 0, afterOpened: 0, afterSignup: 0, subscriberParams: [] };
 
 function safeStorage(win) {

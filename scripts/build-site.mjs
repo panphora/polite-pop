@@ -69,7 +69,7 @@ export async function writeCards(root, pages, { render = renderPng } = {}) {
   const ledgerFile = join(dir, 'cards.json');
   const ledger = existsSync(ledgerFile) ? JSON.parse(readFileSync(ledgerFile, 'utf8')) : {};
   let made = 0;
-  for (const page of pages) {
+  for (const page of pages.filter(page => !page.file)) {
     const slug = slugFor(page.path);
     const svg = socialCard({ title: page.title, still: await stillFor(page.character) });
     const hash = createHash('sha256').update(svg).digest('hex').slice(0, 16);
@@ -86,7 +86,7 @@ export async function writeCards(root, pages, { render = renderPng } = {}) {
 
 export async function writeSite(root, rendered, { images = true, render } = {}) {
   for (const page of rendered.pages) {
-    const file = join(root, page.path, 'index.html');
+    const file = join(root, page.file || join(page.path, 'index.html'));
     mkdirSync(dirname(file), { recursive: true });
     writeFileSync(file, page.html);
   }

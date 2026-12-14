@@ -1,55 +1,79 @@
+# Polite Pop
 
-# main project
-npm run watch
-open http://127.0.0.1:8000/demo
+{{m8.readme.lede}}
 
+- Website: https://politepop.com
+- Set it up, no account: https://politepop.com/configurator/
+- Docs: https://politepop.com/docs/
+- How it decides when to ask: https://politepop.com/how-it-works/
 
-# generate changelog HTML
-npm run changelog
+## Install
 
+{{m8.readme.install}}
 
-# make a new verison of Polite Pop
+```html
+<script>window.politePopConfig = {"signup":"https://app.kit.com/forms/1234567/subscriptions"};</script>
+<script async src="https://cdn.politepop.com/v2/polite-pop.min.js"></script>
+```
 
-make a new directory (e.g. "polite-pop-v2.0.0")
+{{m8.readme.pinned}}
 
-change the directories in `package.json`
-  e.g. from `polite-pop-v1.7.0` to `polite-pop-v2.0.0`
+## Use it from npm
 
-run the watch script and save a file in "src/" so it rebuilds
+{{m8.readme.npm}}
 
-copy images from previous version (e.g. `polite-pop-v1.7.0`) into new directory
+```sh
+npm install polite-pop
+```
 
-do a find and replace for previous version for new version
-  e.g.
-    find: `polite-pop-v1.7.0`
-    replace: `polite-pop-v2.0.0`
-  ignore previous version directories, e.g.:
-    `, -*/node_modules/*, -*/v1.0.0-beta/*, -*/v1.2.4-beta/*, -*/polite-pop-v1.4.17/*, -*/docs/NEW VERSION CREATION.txt`
+```js
+import { createPolitePop } from 'polite-pop';
+import cat from 'polite-pop/characters/cat';
 
-**MAKE CHANGES THAT YOU WANT**
+const PolitePop = createPolitePop(window);
+PolitePop.character('cat', cat);
+PolitePop({ signup: 'https://app.kit.com/forms/1234567/subscriptions', character: 'cat' });
+```
 
-generate a new downloadable package
-  `npm run downloadable-package`
+## Newsletter providers
 
-update download link, e.g.:
-  `/member/downloads/polite-pop-self-host-v2.0.0.zip`
+{{m8.readme.providers}}
 
-update changelog with new version and new changes
+## Coming from v1
 
+{{m8.readme.v1}}
 
+## Develop
 
+{{m8.readme.develop}}
 
+```sh
+npm install
+npm test
+npm run build
+node scripts/build-site.mjs
+node scripts/check-site.mjs
+node scripts/check-frozen.mjs main
+```
 
+### Add a provider
 
+{{m8.readme.add-provider}}
 
+### Add a character
 
+{{m8.readme.add-character}}
 
+### Release
 
+{{m8.readme.release}}
 
+```sh
+npm run release
+npm run release -- --alias
+node scripts/check-frozen.mjs --live
+```
 
+## License
 
-
-
-
-
-
+{{m8.readme.license}}

@@ -7,6 +7,7 @@ import { hashFor, toConfig, freshModel } from '../site/configurator/state.js';
 import { V1_SAVED_KEY } from '../site/configurator/import-v1.js';
 import { createPolitePop } from '../src/index.js';
 import { makeWindow, tick } from './helpers/dom.js';
+import { RELEASE } from '../site/shared/release.js';
 
 const COPY_PASTED = true;
 const read = path => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
@@ -280,7 +281,7 @@ test('Extra polite tags appear the moment a value crosses its line', async () =>
 test('the preview follows the character and draws the meter from the frame\'s progress', async () => {
   const { doc, frame, previews, fromFrame, fire } = await open();
   assert.equal(frame.getAttribute('sandbox'), 'allow-scripts', 'the preview never shares this page\'s origin');
-  assert.match(frame.src, /preview\.html\?folder=%2Fdist%2Fv2%2F&bundle=polite-pop\.cat\.min\.js$/);
+  assert.ok(frame.src.endsWith(`preview.html?folder=${encodeURIComponent(RELEASE.folder)}&bundle=polite-pop.cat.min.js`), frame.src);
   const before = frame.src;
   fromFrame({ type: 'politepop:preview-ready' });
   assert.equal(previews.at(-1).config.frequency, false);

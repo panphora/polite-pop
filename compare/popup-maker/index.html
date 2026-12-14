@@ -63,6 +63,7 @@
   ]
 }
   </script>
+  <script type="module" src="/site/shared/analytics.js"></script>
 </head>
 <body>
   <a class="skip-link" href="#content">Skip to content</a>
@@ -90,7 +91,7 @@
 <tr><td>How you install</td><td>Paste one async script tag, no plugin required</td><td>Install and update through the WordPress plugin directory</td></tr>
 <tr><td>Included triggers</td><td>Visible reading time, ten slice article depth, pause, optional exit</td><td>Free auto delay, click, and form submit; Pro adds scroll and exit</td></tr>
 <tr><td>Popup shapes</td><td>Small bottom corner card on desktop, bottom card on phones</td><td>Centered overlays, slide ins, banners, and custom positioned modals</td></tr>
-<tr><td>Form handling</td><td>Built in email field posts straight to your newsletter provider</td><td>Wraps WordPress form plugins or pasted HTML embed forms</td></tr>
+<tr><td>Form handling</td><td>Shows Substack or beehiiv's own signup form in a frame inside the notice; Polite Pop's email field posts directly for other providers</td><td>Wraps WordPress form plugins or pasted HTML embed forms</td></tr>
 <tr><td>Repeat display</td><td>Browser localStorage dates: 3 days ignored, 14 dismissed, never subscribed</td><td>Browser cookies control repeat display after closures or submissions</td></tr>
 <tr><td>Analytics and tests</td><td>No admin charts; <a href="/docs/options/">it can send events to your own analytics</a></td><td>Pro adds WordPress analytics widgets and split testing</td></tr>
 </tbody>
@@ -99,7 +100,7 @@
 <h2>A general WordPress modal builder versus one polite ask</h2>
 <p>Popup Maker is built to handle almost any overlay job inside WordPress. Its free plugin on WordPress.org pairs a theme editor with over 60 styling controls and integrations for WPForms, Gravity Forms, Ninja Forms, and Contact Form 7. Its paid Pro and Pro+ plans add scroll triggers, exit detection, split testing, and revenue tracking for WooCommerce, Easy Digital Downloads, and LifterLMS on your own server.</p>
 <p>Polite Pop does one job and works on WordPress or off it. It starts from the belief that your website is your home: you would not ask a guest for an email address at the front door. Instead of an auto open timer that counts hidden tabs, Polite Pop counts visible active reading time, checks that half the article was read across ten slices, and waits for a scroll pause.</p>
-<p>Because Polite Pop sits in a corner outside the page layout and moves by CSS transform only, it causes no layout shift and never dims your writing.</p>
+<p>Because Polite Pop lives outside the page layout and moves by CSS transform only, it causes no layout shift, never takes focus, and never blocks scrolling. On desktop it is a small card in a corner; on phones it sits across the bottom of the screen (covering the bottom lines until answered or it leaves) and opens the signup form as a dialog over a light dimmed backdrop after yes.</p>
 
 <h2>When Popup Maker is the better pick</h2>
 <ul>
@@ -113,7 +114,7 @@
 <ul>
 <li>You want to add newsletter signups on WordPress with a single script tag instead of another database backed plugin to update, or you also publish on Ghost, Webflow, or plain HTML.</li>
 <li>You want reading depth and scroll pause detection included for free, whereas scroll and exit triggers in Popup Maker require a paid annual license.</li>
-<li>You want a ready email field that posts straight to Kit, Substack, beehiiv, Mailchimp, Buttondown, MailerLite, or <a href="/docs/connect/any-form/">any HTML form</a> without installing a second form plugin.</li>
+<li>You want Polite Pop to connect to the provider you already use, such as Kit, Mailchimp, beehiiv, Substack, and others, or <a href="/docs/connect/any-form/">any HTML form</a> without installing a second form plugin: Substack and beehiiv show their own signup form in a frame inside the notice, Polite Pop's own email field posts directly for the other providers, and each <a href="/docs/connect/">provider guide</a> is published once a real test signup has passed.</li>
 <li>You want a corner notice that uses no cookies, takes no keyboard focus, and recognizes existing subscribers arriving from your newsletter links.</li>
 </ul>
 
@@ -140,6 +141,7 @@
       <nav>
         <a href="/license/">License</a>
         <a href="/changelog/">Changelog</a>
+        <a href="/privacy/">Privacy</a>
         <a href="https://github.com/panphora/polite-pop">GitHub</a>
       </nav>
     </footer>

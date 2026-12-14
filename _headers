@@ -1,0 +1,15 @@
+/polite-pop-v2*
+  Cache-Control: public, max-age=31536000, immutable
+  Access-Control-Allow-Origin: *
+
+/v2/*
+  Access-Control-Allow-Origin: *
+
+https://cdn.politepop.com/*
+  X-Robots-Tag: noindex
+
+https://:project.pages.dev/*
+  X-Robots-Tag: noindex
+
+https://:version.:project.pages.dev/*
+  X-Robots-Tag: noindex
