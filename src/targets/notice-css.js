@@ -79,7 +79,11 @@ export const NOTICE_CSS = `
 .yes:focus-visible, .no:focus-visible, .close:focus-visible, .peek:focus-visible { outline: 2px solid var(--pp-ink); outline-offset: 2px; }
 .figure { position: absolute; left: 12px; bottom: 100%; line-height: 0; pointer-events: none; }
 :host([data-side="right"]) .figure { left: auto; right: 12px; }
-:host([data-phone]) .figure { left: 10px; bottom: 10px; }
+:host([data-seat="beside"]:not([data-phone])) .figure { left: calc(100% + 8px); right: auto; bottom: 0; }
+:host([data-seat="beside"][data-side="right"]:not([data-phone])) .figure { left: auto; right: calc(100% + 8px); }
+:host([data-seat="corner"]:not([data-phone])) .figure { left: auto; right: 44px; bottom: calc(100% - 4px); }
+:host([data-seat="corner"][data-side="right"]:not([data-phone])) .figure { left: 16px; right: auto; }
+:host([data-phone]) .figure { left: 10px; right: auto; bottom: 10px; }
 .slot { margin-top: 10px; }
 .slot:empty { display: none; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
