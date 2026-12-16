@@ -1,7 +1,7 @@
 /*! Polite Pop v2.0.0 | MIT | https://politepop.com */
 (() => {
   // <define:__POLITE_POP_CHARACTERS__>
-  var define_POLITE_POP_CHARACTERS_default = { cat: "sha384-XPosGQ7jwv4Gaa+kocW2hQ2STPqDB8anZsTTIouYHgne5vivWVb9+Bk/hraERfJC", dog: "sha384-Rm8Mj+c82Haoc2joEY2Mp8uW4dqLkFBDIWjLolT7Qcwp6c1R0OL5N917hlT0hsjv", hedgehog: "sha384-wYcya2WYbmMc4O9BTNYlAStlkWs/gmjgz+S4c+SaeMqyXyyIA9DB8I48UXGLnCmV", robin: "sha384-ueK52jC7Lfdb3CfX8M3ZTXcQ2ABcN9/5BwzAcN8fr4KumPxQT4vXNIQozIQG6DY/", slug: "sha384-ED8C27MFx02lVEsL3ZhQPu3sNJvPUvc2FtPAIiCLV0CCbn1Ut/+r9lOFIDERnQ2d" };
+  var define_POLITE_POP_CHARACTERS_default = { cat: "sha384-Ny5/wFlbdXNROUAFub9v9WxfaOUuI5dyrusd9xq/0eSadqutImq1V9udtgwcoKHX", dog: "sha384-SbBAjA2icz52WAClubkuaWs2p0AqI5v3a2DaN+ggZS9lflUTFzNG7CLqPnUAsjC9", hedgehog: "sha384-UjkbVDNu5Wwj+Epsatwr6teGksMxVQJLHfQyzKG4xCCIigwYPvU2A0ZIm0fO7N+X", robin: "sha384-6OstGB6iBzZxl5cf92AfMYguarR1poGJ3LluDVi5fUoF8vOnRHXwc/suRd8fOAZq", slug: "sha384-rteAnLbNZTeUephM24/+XOvgoggWUV6/WyWkdHHo9S1UpO6HAfVJ19JrGhIrOnMV" };
 
   // src/core/attention.js
   var ATTENTION = {
