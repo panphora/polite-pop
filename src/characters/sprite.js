@@ -37,16 +37,21 @@ export function buildPlan(sheet, motion, stage, height) {
       }
       v = fit.v;
     } else fit = null;
-    const mult = ramp(s, list.length);
+    const per = s.travel ? s.travel.map(t => t * k) : ramp(s, list.length).map(m => v * m);
     const pass = () => list.forEach((i, j) => {
-      const d = dir * (s.travel ? s.travel[j] * k : v * mult[j]);
+      const d = dir * per[j];
       if (s.before) x += d;
       plan.push({ i, x: x + (dxOf(i) - refX) * k, y: (F[i][5] + nudge[i][1] + motion.ground) * k, step: n });
       if (!s.before) x += d;
     });
     if (!s.until) return pass();
-    const next = motion.steps[n + 1] ? ids(motion.steps[n + 1]).length : 0;
-    while (v > 0 && dir * (stop(s.until) - x) > (list.length + next) * v) pass();
+    const after = motion.steps[n + 1];
+    const next = after ? ids(after).length : 0;
+    if (s.travel) {
+      const sum = t => t.reduce((a, b) => a + b, 0) * k;
+      const room = sum(s.travel) + (after?.travel ? sum(after.travel) : next * v);
+      while (room > 0 && dir * (stop(s.until) - x) > room) pass();
+    } else while (v > 0 && dir * (stop(s.until) - x) > (list.length + next) * v) pass();
   });
   return plan;
 }

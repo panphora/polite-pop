@@ -39,6 +39,22 @@ test('plan: a reach group lands exactly on its stop on any card width', () => {
   }
 });
 
+test('plan: a looping step with a travel table repeats only while a whole pass and the next step still fit before its stop', () => {
+  const roller = {
+    id: 'roller', name: 'Roller', ref: 0, ground: 0, speed: 1, enter: 'edge', stops: { turn: { at: 1, side: 0 } },
+    steps: [
+      { part: 'roll', frames: [0, 4], go: 1, until: 'turn', travel: [10, 10, 10, 10, 10] },
+      { part: 'slow', frames: [5, 6], go: 1, travel: [5, 5] },
+    ],
+  };
+  for (const width of [200, 500]) {
+    const plan = buildPlan(unit, roller, { ...card, width }, 40);
+    const end = plan.at(-1).x + 5;
+    assert.ok(end <= width + 1e-9, `passes the stop on a ${width} px card: ends at ${end}`);
+    assert.ok(end > width - 60, `stops a whole pass early on a ${width} px card: ends at ${end}`);
+  }
+});
+
 test('plan: a before step moves first, then shows the frame', () => {
   const roll = { id: 'roll', name: 'Roll', ref: 0, ground: 0, speed: 5, enter: 'edge', stops: {}, steps: [{ part: 'roll', frames: [0, 2], go: 1, before: true, travel: [3, 4, 5] }, { part: 'stop', frames: [3, 3] }] };
   assert.deepEqual(buildPlan(unit, roll, card, 40).map(p => p.x), [21.5, 25.5, 30.5, 30.5]);
