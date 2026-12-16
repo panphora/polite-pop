@@ -1,106 +1,192 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import sheet from './fixtures/sprite/walker.json' with { type: 'json' };
-import { parts } from './fixtures/sprite/walker.js';
-import { spriteCharacter, walkPlan, EDGE } from '../src/characters/sprite.js';
-import { layout, shelfPack } from '../scripts/pack-frames.mjs';
+import sheet from './fixtures/sprite/walker.sheet.json' with { type: 'json' };
+import motion from './fixtures/sprite/walker.motion.json' with { type: 'json' };
+import { spriteCharacter, buildPlan } from '../src/characters/sprite.js';
+import { makeStage, drawStage } from '../src/targets/shelf.js';
+import { layout, shelfPack, densitySheet } from '../scripts/pack-frames.mjs';
 import { makeWindow, tick } from './helpers/dom.js';
 
-function stage({ fails = false, fps = 240 } = {}) {
-  const win = makeWindow({ reducedMotion: false });
-  const ops = [];
-  let loaded = false;
-  win.HTMLCanvasElement.prototype.getContext = () => ({
-    globalCompositeOperation: 'source-over',
-    clearRect: () => ops.push({ op: 'clear' }),
-    drawImage: (img, sx, sy) => ops.push({ op: 'draw', loaded, i: sheet.frames.findIndex(f => f[0] === sx && f[1] === sy) }),
-    createLinearGradient: () => ({ addColorStop() {} }),
-    fillRect: () => ops.push({ op: 'fade' }),
-  });
+const strip = n => Array.from({ length: n }, (_, i) => [i * 30, 0, 20, 40, 0, -40]);
+const unit = { id: 'unit', fps: 12, height: 40, atlas: [900, 40], frames: strip(30) };
+const card = { width: 300, enter: 38.5, screen: 16 };
+const part = (plan, m, name) => plan.filter(p => m.steps[p.step].part === name);
+
+test('plan: a wider card adds walk cycles and never lengthens the turn', () => {
+  const narrow = buildPlan(sheet, motion, { ...card, width: 300 }, 80);
+  const wide = buildPlan(sheet, motion, { ...card, width: 600 }, 80);
+  assert.ok(part(wide, motion, 'right').length > part(narrow, motion, 'right').length, 'more steps to the right on the wider card');
+  assert.equal(part(narrow, motion, 'turn').length, 3);
+  assert.equal(part(wide, motion, 'turn').length, 3);
+  assert.ok(part(narrow, motion, 'turn').every(p => p.x + 40 <= 300 - 24 + 1e-9), 'turns before the right end');
+  assert.equal(narrow.at(-1).i, 15, 'ends on the last sleep frame');
+});
+
+test('plan: a reach group lands exactly on its stop on any card width', () => {
+  const fly = {
+    id: 'fly', name: 'Fly', ref: 0, ground: 0, speed: 5, enter: 'screen', stops: { land: { at: 0.62 } },
+    steps: [
+      { part: 'fly', frames: [0, 9], go: 1, reach: 'land' },
+      { part: 'land', frames: [10, 14], go: 1, reach: 'land', easeOut: [0.8, 0.6, 0.4, 0.25, 0.1] },
+      { part: 'stand', frames: [15, 17] },
+    ],
+  };
+  for (const width of [300, 500]) {
+    const plan = buildPlan(unit, fly, { ...card, width }, 40);
+    assert.ok(plan[0].x + 20 <= -16 + 1e-9, `starts off screen on a ${width} px card`);
+    const landed = part(plan, fly, 'stand')[0].x;
+    assert.ok(Math.abs(landed - (0.62 * width - 10)) < 1e-9, `lands at ${landed} on a ${width} px card`);
+  }
+});
+
+test('plan: a before step moves first, then shows the frame', () => {
+  const roll = { id: 'roll', name: 'Roll', ref: 0, ground: 0, speed: 5, enter: 'edge', stops: {}, steps: [{ part: 'roll', frames: [0, 2], go: 1, before: true, travel: [3, 4, 5] }, { part: 'stop', frames: [3, 3] }] };
+  assert.deepEqual(buildPlan(unit, roll, card, 40).map(p => p.x), [21.5, 25.5, 30.5, 30.5]);
+});
+
+test('plan: a nudge moves only its own frames', () => {
+  const stand = { id: 'stand', name: 'Stand', ref: 0, ground: 0, speed: 5, enter: 'edge', stops: {}, steps: [{ part: 'stand', frames: [0, 3] }] };
+  const plain = buildPlan(unit, stand, card, 80);
+  const nudged = buildPlan(unit, { ...stand, nudge: [[2, 2, 3, -4]] }, card, 80);
+  assert.deepEqual(nudged.map((p, n) => [p.x - plain[n].x, p.y - plain[n].y]), [[0, 0], [0, 0], [6, -8], [0, 0]]);
+});
+
+function world({ reducedMotion = false, phone = false, picture = 'ok', fps = 240 } = {}) {
+  const win = makeWindow({ reducedMotion });
+  const live = { frames: new Set(), asked: 0 };
+  const raf = win.requestAnimationFrame.bind(win);
+  const caf = win.cancelAnimationFrame.bind(win);
+  win.requestAnimationFrame = fn => {
+    live.asked += 1;
+    const id = raf(now => {
+      live.frames.delete(id);
+      fn(now);
+    });
+    live.frames.add(id);
+    return id;
+  };
+  win.cancelAnimationFrame = id => {
+    live.frames.delete(id);
+    caf(id);
+  };
+  let decoded = () => {};
+  const decoding = picture === 'slow' ? new Promise(resolve => { decoded = resolve; }) : Promise.resolve();
   win.Image = class {
     set src(url) {
-      setTimeout(() => {
-        loaded = !fails;
-        (fails ? this.onerror : this.onload)?.();
-      }, 30);
+      setTimeout(() => (picture === 'broken' ? this.onerror : this.onload)?.(), 5);
+    }
+    decode() {
+      return decoding;
     }
   };
-  const module = spriteCharacter({ id: 'walker', name: 'Walker', sheet: { ...sheet, fps, parts }, atlas: 'walker.webp' });
+  const svg = makeStage(win.document);
+  win.document.body.append(svg);
+  const stage = drawStage(svg, { width: 300, shelf: true, walk: true, right: false, screen: 16, dpr: 1 });
   const host = win.document.createElement('div');
   win.document.body.append(host);
-  const c = module.mount(host, { height: 80, side: 'left', reducedMotion: false, colors: {} });
-  const drawn = () => ops.filter(o => o.op === 'draw').map(o => o.i);
-  return { win, host, c, ops, drawn };
+  const c = spriteCharacter({ sheet: { ...sheet, fps }, motion, atlas: 'walker.avif' }).mount(host, { height: 80, width: 300, side: 'left', phone, reducedMotion, colors: {}, stage });
+  const frame = () => stage.layer.querySelector('svg');
+  const draws = (attributes = ['viewBox', 'x', 'y', 'width', 'height']) => {
+    const seen = [];
+    new win.MutationObserver(() => seen.push(attributes.map(name => frame().getAttribute(name)).join(' '))).observe(frame(), { attributes: true });
+    return seen;
+  };
+  return { win, live, stage, host, c, frame, draws, decoded };
 }
 
-const until = async (check, ms = 3000) => {
-  const end = Date.now() + ms;
-  while (!check()) {
-    if (Date.now() > end) throw new Error('timed out');
-    await tick(10);
-  }
-};
+const crop = i => `${sheet.frames[i][0]} ${sheet.frames[i][1]} ${Math.round(sheet.frames[i][2] * sheet.density)} ${Math.round(sheet.frames[i][3] * sheet.density)}`;
+const frameOf = v => sheet.frames.findIndex((f, i) => f && crop(i) === v);
+const settles = (promise, ms) => Promise.race([Promise.resolve(promise).then(() => true), tick(ms).then(() => false)]);
 
-test('sprite: nothing is drawn before the atlas has loaded, and every clear is followed by a draw (no blank frame between poses)', async () => {
-  const { c, ops } = stage();
-  c.play('enter');
-  await tick(10);
-  assert.equal(ops.length, 0, 'drew before the atlas loaded');
-  await until(() => ops.some(o => o.op === 'draw'));
+test('player: the walk is one group in the stage layer, clipped at the entrance, and every frame it draws sits where the plan puts it, cropped at the picture density', async () => {
+  const { c, stage, draws } = world();
+  const group = stage.layer.firstElementChild;
+  assert.equal(group.getAttribute('clip-path'), stage.edge);
+  const drawn = draws();
+  await c.play('enter');
+  const plan = buildPlan(sheet, motion, stage, 80);
+  const want = plan.map(p => [crop(p.i), p.x, stage.floor + p.y, sheet.frames[p.i][2] * 2, sheet.frames[p.i][3] * 2].join(' '));
+  assert.ok(drawn.length > 5, `drew ${drawn.length} frames`);
+  for (const d of drawn) assert.ok(want.includes(d), `a frame off the plan: ${d}`);
+  assert.equal(drawn.at(-1), want.at(-1), 'ends on the last plan step, asleep');
+  c.destroy();
+});
+
+test('player: nothing shows until the picture has decoded', async () => {
+  const { c, frame, decoded } = world({ picture: 'slow' });
+  const entering = c.play('enter');
+  await tick(30);
+  assert.equal(frame().getAttribute('visibility'), 'hidden');
+  assert.equal(frame().querySelector('image').hasAttribute('href'), false, 'the picture was linked before it decoded');
+  decoded();
+  await entering;
+  assert.equal(frame().querySelector('image').getAttribute('href'), 'walker.avif');
+  assert.equal(frame().getAttribute('visibility'), 'visible');
+  c.destroy();
+});
+
+test('player: a picture that fails to load draws nothing and every moment settles at once', async () => {
+  const { c, frame } = world({ picture: 'broken', fps: 8 });
+  assert.equal(await settles(Promise.all(['enter', 'rest', 'wake', 'yes', 'success', 'greet', 'error'].map(m => c.play(m))), 300), true);
+  assert.equal(frame().getAttribute('visibility'), 'hidden');
+  assert.equal(frame().querySelector('image').hasAttribute('href'), false);
+  c.destroy();
+});
+
+test('player: reduced motion stands the idle pose at the walk\'s final spot at once, and rest and wake swap poses without animating', async () => {
+  const { c, frame, live, stage } = world({ reducedMotion: true });
+  await c.play('enter');
+  const plan = buildPlan(sheet, motion, stage, 80);
+  assert.equal(frame().getAttribute('viewBox'), crop(motion.ref));
+  assert.equal(Number(frame().getAttribute('x')), plan.at(-1).x);
+  assert.notEqual(plan.at(-1).x, plan[0].x);
+  const asked = live.asked;
+  await c.play('rest');
+  assert.equal(frame().getAttribute('viewBox'), crop(15));
+  await c.play('wake');
+  assert.equal(frame().getAttribute('viewBox'), crop(motion.ref));
+  assert.equal(live.asked, asked, 'no animation frame was asked for');
+  c.destroy();
+});
+
+test('player: after the walk it lies asleep; wake plays the sleep frames backwards and rest plays them forwards again', async () => {
+  const { c, frame, draws } = world({ fps: 30 });
+  await c.play('enter');
+  assert.equal(frame().getAttribute('viewBox'), crop(15));
+  const drawn = draws(['viewBox']);
+  await c.play('wake');
+  const back = drawn.splice(0).map(frameOf);
+  assert.ok(back.length >= 2, `wake drew ${back}`);
+  assert.deepEqual(back, [...back].sort((a, b) => b - a), `wake plays backwards: ${back}`);
+  assert.equal(back.at(-1), 12);
+  await c.play('rest');
+  const again = drawn.map(frameOf);
+  assert.deepEqual(again, [...again].sort((a, b) => a - b), `rest plays forwards: ${again}`);
+  assert.equal(again.at(-1), 15);
+  c.destroy();
+});
+
+test('player: on a phone it draws a still in the card, and nothing on the stage', async () => {
+  const { c, host, stage } = world({ phone: true });
+  assert.equal(stage.layer.childElementCount, 0);
+  assert.match(host.innerHTML, new RegExp(`^<svg[^>]*viewBox="${crop(motion.ref)}"`));
+  await c.play('rest');
+  assert.match(host.innerHTML, new RegExp(`viewBox="${crop(15)}"`));
+  c.destroy();
+  assert.equal(host.innerHTML, '');
+});
+
+test('player: destroy() mid-walk removes the animal, settles the walk and leaves no animation frame', async () => {
+  const { c, stage, live } = world({ fps: 8 });
+  const walking = c.play('enter');
   await tick(100);
-  ops.forEach((o, i) => {
-    if (o.op === 'clear') assert.equal(ops[i + 1]?.op, 'draw', `clear at ${i} not followed by a draw`);
-    if (o.op === 'draw') assert.equal(o.loaded, true);
-  });
   c.destroy();
-});
-
-test('sprite: enter walks forward through the entrance frames, then idle loops only idle frames', async () => {
-  const { c, drawn } = stage({ fps: 50 });
-  await c.play('enter');
-  const walk = drawn();
-  assert.ok(walk.length > 3, 'the entrance drew several frames');
-  assert.deepEqual(walk, [...walk].sort((a, b) => a - b), 'entrance frames play in order');
-  assert.equal(walk.at(-1), parts.enter[1]);
-  const before = walk.length;
-  await until(() => drawn().length > before + 2);
-  const idle = drawn().slice(before);
-  assert.ok(idle.length > 0, 'idle kept drawing');
-  assert.ok(idle.every(i => i >= parts.idle[0] && i <= parts.idle[1]), `idle drew ${idle}`);
-  c.destroy();
-});
-
-test('sprite: rest ends curled up, and attention wakes it back through the same frames in reverse', async () => {
-  const { c, drawn } = stage();
-  await c.play('enter');
-  await c.play('rest');
-  assert.equal(drawn().at(-1), parts.rest[1]);
-  const before = drawn().length;
-  c.play('wake');
-  await until(() => drawn().slice(before).includes(parts.rest[0]));
-  const after = drawn().slice(before);
-  const back = after.slice(0, after.indexOf(parts.rest[0]) + 1);
-  assert.ok(back.length > 2, `waking played ${back}`);
-  assert.deepEqual(back, [...back].sort((a, b) => b - a), 'waking plays the rest frames backwards');
-  c.destroy();
-});
-
-test('sprite: an atlas that fails to load settles every call and draws nothing', async () => {
-  const { c, drawn } = stage({ fails: true });
-  await c.play('enter');
-  await c.play('rest');
-  await c.play('yes');
-  assert.deepEqual(drawn(), []);
-  c.destroy();
-});
-
-test('sprite: still() crops one frame out of the atlas at the asked height', () => {
-  const module = spriteCharacter({ id: 'walker', name: 'Walker', sheet: { ...sheet, parts }, atlas: 'walker.webp' });
-  const idle = module.still('idle', { height: 80 });
-  const [sx, sy, w, h] = sheet.frames[parts.idle[0]];
-  assert.match(idle, new RegExp(`viewBox="${sx} ${sy} ${w} ${h}"`));
-  assert.ok(Number(/height="(\d+)"/.exec(idle)[1]) <= 80);
-  assert.notEqual(idle, module.still('rest'));
+  const asked = live.asked;
+  await tick(100);
+  assert.equal(stage.layer.childElementCount, 0, 'the animal is gone from the stage');
+  assert.equal(live.frames.size, 0, 'an animation frame is still pending');
+  assert.equal(live.asked, asked, 'a new frame was asked for after destroy');
+  assert.equal(await settles(walking, 50), true, 'the walk promise settles');
 });
 
 test('pack-frames: every frame stands on one floor line and the tallest frame gets the asked height', () => {
@@ -121,58 +207,16 @@ test('pack-frames: shelf packing never overlaps two frames', () => {
   rects.forEach((a, i) => rects.slice(i + 1).forEach(b => assert.ok(a[2] <= b[0] || b[2] <= a[0] || a[3] <= b[1] || b[3] <= a[1], 'overlap')));
 });
 
-const frames = Array.from({ length: 60 }, (_, i) => [i * 10, 0, 100, 150, i % 3, -150]);
-const walk = { right: [0, 7], rightOut: [8, 12], turn: [13, 18], leftIn: [19, 23], left: [24, 31], leftOut: [32, 35], curl: [36, 41], sleep: [42, 49], refFrame: 0, speed: 8 };
-const walkSheet = { frames, height: 150, top: 160, walk };
-
-test('walkPlan: enters at the slanted edge, turns near the right end, lies down near the middle, ends on the last sleep frame', () => {
-  const width = 300;
-  const plan = walkPlan(walkSheet, { width, height: 80 });
-  const k = 80 / 150;
-  const w0 = 100 * k;
-  assert.ok(plan[0].x < EDGE.x && plan[0].x + w0 > EDGE.x, 'the first frame straddles the entry edge');
-  const turn = plan.filter(p => p.i >= walk.turn[0] && p.i <= walk.turn[1]);
-  assert.ok(turn.every(p => p.x + w0 <= width - 24 + 3), 'turns before the right end');
-  assert.ok(turn[0].x + w0 > width * 0.6, 'turns near the right end');
-  const curl = plan.filter(p => p.i >= walk.curl[0]);
-  assert.ok(Math.abs(curl[0].x + w0 / 2 - width / 2) < 40, 'lies down near the middle');
-  assert.equal(plan.at(-1).i, walk.sleep[1]);
-  assert.equal(plan.filter(p => p.i === walk.sleep[0]).length, 1, 'the sleep part plays once');
-});
-
-test('walkPlan: a wider card means more walk cycles, never a longer turn', () => {
-  const narrow = walkPlan(walkSheet, { width: 300, height: 80 });
-  const wide = walkPlan(walkSheet, { width: 600, height: 80 });
-  const count = (plan, [a, b]) => plan.filter(p => p.i >= a && p.i <= b).length;
-  assert.ok(count(wide, walk.right) > count(narrow, walk.right));
-  assert.equal(count(wide, walk.turn), count(narrow, walk.turn));
-});
-
-test('walk seat: the canvas spans the card, frames land on the walk plan, and the entry edge is cut on every frame', async () => {
-  const win = makeWindow({ reducedMotion: false });
-  const draws = [];
-  let cuts = 0;
-  win.HTMLCanvasElement.prototype.getContext = () => ({
-    globalCompositeOperation: 'source-over',
-    clearRect() {},
-    drawImage: (img, sx, sy, w, h, x) => draws.push({ i: frames.findIndex(f => f[0] === sx), x }),
-    createLinearGradient: () => ({ addColorStop() {} }),
-    fillRect() { if (this.globalCompositeOperation === 'destination-out') cuts++; },
-    save() {}, restore() {}, transform() {},
-  });
-  win.Image = class { set src(u) { setTimeout(() => this.onload?.(), 5); } };
-  const module = spriteCharacter({ id: 'w', name: 'W', sheet: { ...walkSheet, fps: 60, parts: { enter: [0, 7], rest: [42, 49] } }, atlas: 'w.webp' });
-  const host = win.document.createElement('div');
-  win.document.body.append(host);
-  const c = module.mount(host, { height: 80, width: 300, floor: 20, side: 'left', phone: false, reducedMotion: false, colors: { page: '#14161B' } });
-  assert.equal(host.querySelector('canvas').style.width, '300px');
-  await c.play('enter');
-  const plan = walkPlan(walkSheet, { width: 300, height: 80 });
-  assert.ok(draws.length > 10, 'the walk drew frames');
-  assert.equal(draws.at(-1).i, walk.sleep[1], 'ends on the last sleep frame');
-  assert.ok(draws.every(d => plan.some(p => p.i === d.i && Math.abs(p.x - d.x) < 1e-6)), 'every frame is drawn where the plan puts it');
-  assert.equal(cuts, draws.length, 'the slanted entry edge is cut on every frame');
-  await c.play('rest');
-  assert.equal(draws.at(-1).i, walk.sleep[1], 'rest keeps lying still');
-  c.destroy();
+test('pack-frames: a density sheet keeps sheet units, packs the picture smaller, and keeps frame numbers with 0 for frames the motion does not use', () => {
+  const master = { id: 'm', fps: 12, height: 160, atlas: [400, 160], frames: [[0, 0, 100, 160, 0, -160], [100, 0, 80, 120, 4, -120], [180, 0, 60, 40, 8, -40], [240, 0, 101, 99, 0, -99]] };
+  const { sheet, crops } = densitySheet(master, { steps: [{ part: 'a', frames: [1, 1] }, { part: 'b', list: [3, 1] }] }, 0.5);
+  assert.equal(sheet.density, 0.5);
+  assert.equal(sheet.frames.length, 4, 'frame numbers stay as on the contact sheet');
+  assert.equal(sheet.frames[0], 0);
+  assert.equal(sheet.frames[2], 0);
+  assert.deepEqual(sheet.frames[1].slice(2), [80, 120, 4, -120], 'size and offsets stay in sheet units');
+  assert.deepEqual(sheet.frames[3].slice(2), [101, 99, 0, -99]);
+  assert.deepEqual(crops.map(c => [c.i, c.from, c.size]), [[1, [100, 0, 80, 120], [40, 60]], [3, [240, 0, 101, 99], [51, 50]]], 'each crop is resized the way the player crops it: round(units x density)');
+  for (const c of crops) assert.deepEqual(sheet.frames[c.i].slice(0, 2), c.at, 'the sheet points at where the crop was packed');
+  assert.throws(() => densitySheet(master, { steps: [{ part: 'x', frames: [4, 4] }] }, 0.5), /frame 4/);
 });

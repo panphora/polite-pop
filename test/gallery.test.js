@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, writeFileSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { cardsHTML, startGallery, DARK } from '../site/characters/gallery.js';
+import { cardsHTML, sortCharacters, startGallery, DARK } from '../site/characters/gallery.js';
 import { buildGallery } from '../scripts/build-gallery.mjs';
 import { character, STILL_COLORS } from '../src/characters/rig.js';
 import dot from './fixtures/characters/dot.js';
@@ -24,6 +24,8 @@ test('cards list the cat first, show idle and rest stills, and escape names', ()
   assert.equal((html.match(/<figure data-state="(idle|rest)">/g) || []).length, 4);
   assert.match(html, /Cat &lt;b&gt;/);
   assert.doesNotMatch(html, /\sstyle\s*=/);
+  const shipped = sortCharacters(['aardvark', 'slug', 'hedgehog', 'robin', 'dog', 'cat'].map(id => ({ id })));
+  assert.deepEqual(shipped.map(c => c.id), ['cat', 'dog', 'robin', 'hedgehog', 'slug', 'aardvark'], 'the five shipped animals lead, in their set order');
 });
 
 test('buildGallery writes stills between the markers, the same way every time, and refuses a page without markers', async () => {

@@ -1,7 +1,7 @@
 /*! Polite Pop v2.0.0 | MIT | https://politepop.com */
 (() => {
   // <define:__POLITE_POP_CHARACTERS__>
-  var define_POLITE_POP_CHARACTERS_default = {};
+  var define_POLITE_POP_CHARACTERS_default = { cat: "sha384-wuBdt+ZK8A2UN7toC7VgZhTINsNzBdaDfSdJlVd1MCGP61xJlKuf0ie4J4nyfKkS", dog: "sha384-02YN7pjZZSPFnGt4uPNMKzvzoaHVP0tGmtzNaKTK/3T66hQNFqOdHlaKhszkMGuM", hedgehog: "sha384-YI3nMgnZy3I4eZgp5LtDP/RRdWVdsfBft3vlRS6J38RI5/0Pbzb5aRmMa68yKEKN", robin: "sha384-Djr0s0V8JVW5x+FszygRIyTWvtsZhDJGKzWqjOH3fMnCfKw1xOeQJPIHDnVqTjI3", slug: "sha384-IgSZS4fcxJfmaV5hyNXq1XBkGwPB5+chc7nP+UXTxh2EpMgdT+pepw1E1dEkZJOZ" };
 
   // src/core/attention.js
   var ATTENTION = {
@@ -740,26 +740,18 @@
   cursor: pointer;
 }
 :host([data-peek]) .close { top: auto; bottom: 100%; right: -14px; width: 24px; height: 24px; font-size: 14px; }
-.shelf{position:absolute;left:0;right:0;bottom:100%;pointer-events:none}
-.shelf .top,.shelf .front{position:absolute;left:0;right:0}
-:host([data-style="storybook"]) .shelf{left:-12px;right:-12px;height:32px}
-:host([data-style="storybook"]) .shelf .top{bottom:11px;height:21px;background:repeating-linear-gradient(90deg,transparent 0 30px,rgba(59,47,42,.35) 30px 31px,transparent 31px 74px),linear-gradient(#E7CCA2,#D8B585);clip-path:polygon(4% 0,96% 0,100% 100%,0 100%)}
-:host([data-style="storybook"]) .shelf .top::after{content:"";position:absolute;inset:0;clip-path:polygon(4% 0,96% 0,100% 100%,0 100%,0 calc(100% - 1.5px),calc(100% - 1.5px) calc(100% - 1.5px),calc(96% - 1px) 1.5px,calc(4% + 1px) 1.5px,1.5px calc(100% - 1.5px),0 calc(100% - 1.5px));background:#3B2F2A}
-:host([data-style="storybook"]) .shelf .front{bottom:0;height:12px;background:linear-gradient(#C29360,#B2834F);border:1.5px solid #3B2F2A;border-radius:3px}
-:host([data-style="storybook"]) .notice{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .3 0 0 0 0 .25 0 0 0 0.12 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E"),#FBF5E9;border:1.5px solid #3B2F2A;border-radius:6px;color:#3B2F2A;box-shadow:3px 4px 0 rgba(59,47,42,.18)}
+svg.shelf{position:absolute;left:-1px;bottom:100%;display:block;overflow:visible;pointer-events:none}
+.w0{stop-color:#E7CCA2}.w1{stop-color:#D8B585}.f0{stop-color:#C29360}.f1{stop-color:#B2834F}
+.seam{fill:none;stroke:rgba(59,47,42,.35);stroke-width:1}.rim{fill:#3B2F2A}
+:host([data-scheme="dark"]) .w0{stop-color:#6B5139}:host([data-scheme="dark"]) .w1{stop-color:#4A3828}:host([data-scheme="dark"]) .f0{stop-color:#33271D}:host([data-scheme="dark"]) .f1{stop-color:#2A2018}
+:host([data-scheme="dark"]) .seam{stroke:rgba(20,12,6,.35)}:host([data-scheme="dark"]) .rim{fill:rgba(255,226,190,.16)}:host([data-scheme="dark"]) .front-rim{fill:none}
+:host([data-style="storybook"]) svg.shelf{left:-1.5px}
+:host([data-style="storybook"][data-scheme="dark"]) svg.shelf{box-shadow:0 7px 10px -6px rgba(5,4,3,.7)}
+:host([data-style="storybook"]) .notice{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .3 0 0 0 0 .25 0 0 0 0.12 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E"),#FBF5E9;border:1.5px solid #3B2F2A;border-top-width:0;border-radius:0 0 3px 3px;color:#3B2F2A;box-shadow:none}
 :host([data-style="storybook"]) .yes, :host([data-style="storybook"]) .no{border:1.5px solid #3B2F2A;border-radius:6px}
-:host([data-style="storybook"][data-scheme="dark"]) .notice{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .3 0 0 0 0 .25 0 0 0 0.2 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E"),#211D1A;color:#ECE3D6;border-color:#8A7860}
-:host([data-style="storybook"]) .shelf{left:-1.5px;right:-1.5px}
-:host([data-style="storybook"]) .shelf .front{border-radius:3px 3px 0 0}
-:host([data-style="storybook"]) .notice{border-radius:0 0 3px 3px;border-top-width:0;box-shadow:none}
-:host([data-style="storybook"]) .shelf .top{background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20100%20100%27%20preserveAspectRatio%3D%27none%27%3E%3Cline%20x1%3D%2712.5%27%20y1%3D%27100%27%20x2%3D%2715.50%27%20y2%3D%270%27%20stroke%3D%27rgba(59%2C47%2C42%2C.38)%27%20stroke-width%3D%271%27%20vector-effect%3D%27non-scaling-stroke%27%2F%3E%3Cline%20x1%3D%2727.5%27%20y1%3D%27100%27%20x2%3D%2729.30%27%20y2%3D%270%27%20stroke%3D%27rgba(59%2C47%2C42%2C.38)%27%20stroke-width%3D%271%27%20vector-effect%3D%27non-scaling-stroke%27%2F%3E%3Cline%20x1%3D%2742.5%27%20y1%3D%27100%27%20x2%3D%2743.10%27%20y2%3D%270%27%20stroke%3D%27rgba(59%2C47%2C42%2C.38)%27%20stroke-width%3D%271%27%20vector-effect%3D%27non-scaling-stroke%27%2F%3E%3Cline%20x1%3D%2757.5%27%20y1%3D%27100%27%20x2%3D%2756.90%27%20y2%3D%270%27%20stroke%3D%27rgba(59%2C47%2C42%2C.38)%27%20stroke-width%3D%271%27%20vector-effect%3D%27non-scaling-stroke%27%2F%3E%3Cline%20x1%3D%2772.5%27%20y1%3D%27100%27%20x2%3D%2770.70%27%20y2%3D%270%27%20stroke%3D%27rgba(59%2C47%2C42%2C.38)%27%20stroke-width%3D%271%27%20vector-effect%3D%27non-scaling-stroke%27%2F%3E%3Cline%20x1%3D%2787.5%27%20y1%3D%27100%27%20x2%3D%2784.50%27%20y2%3D%270%27%20stroke%3D%27rgba(59%2C47%2C42%2C.38)%27%20stroke-width%3D%271%27%20vector-effect%3D%27non-scaling-stroke%27%2F%3E%3C%2Fsvg%3E"),linear-gradient(#E7CCA2,#D8B585)}
-:host([data-style="storybook"][data-scheme="dark"]) .shelf .top{background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20100%20100%27%20preserveAspectRatio%3D%27none%27%3E%3Cline%20x1%3D%2712.5%27%20y1%3D%27100%27%20x2%3D%2715.50%27%20y2%3D%270%27%20stroke%3D%27rgba(236%2C222%2C198%2C.16)%27%20stroke-width%3D%271%27%20vector-effect%3D%27non-scaling-stroke%27%2F%3E%3Cline%20x1%3D%2727.5%27%20y1%3D%27100%27%20x2%3D%2729.30%27%20y2%3D%270%27%20stroke%3D%27rgba(236%2C222%2C198%2C.16)%27%20stroke-width%3D%271%27%20vector-effect%3D%27non-scaling-stroke%27%2F%3E%3Cline%20x1%3D%2742.5%27%20y1%3D%27100%27%20x2%3D%2743.10%27%20y2%3D%270%27%20stroke%3D%27rgba(236%2C222%2C198%2C.16)%27%20stroke-width%3D%271%27%20vector-effect%3D%27non-scaling-stroke%27%2F%3E%3Cline%20x1%3D%2757.5%27%20y1%3D%27100%27%20x2%3D%2756.90%27%20y2%3D%270%27%20stroke%3D%27rgba(236%2C222%2C198%2C.16)%27%20stroke-width%3D%271%27%20vector-effect%3D%27non-scaling-stroke%27%2F%3E%3Cline%20x1%3D%2772.5%27%20y1%3D%27100%27%20x2%3D%2770.70%27%20y2%3D%270%27%20stroke%3D%27rgba(236%2C222%2C198%2C.16)%27%20stroke-width%3D%271%27%20vector-effect%3D%27non-scaling-stroke%27%2F%3E%3Cline%20x1%3D%2787.5%27%20y1%3D%27100%27%20x2%3D%2784.50%27%20y2%3D%270%27%20stroke%3D%27rgba(236%2C222%2C198%2C.16)%27%20stroke-width%3D%271%27%20vector-effect%3D%27non-scaling-stroke%27%2F%3E%3C%2Fsvg%3E"),linear-gradient(#45352A,#3A2D22)}
-:host([data-style="storybook"][data-scheme="dark"]) .shelf .top::after{background:#8A7860}
-:host([data-style="storybook"][data-scheme="dark"]) .shelf .front{background:linear-gradient(#33271D,#2B2119);border-color:#8A7860}
-:host([data-style="storybook"][data-scheme="dark"]) .notice{background-color:#211D1A;border-color:#8A7860;color:#ECE3D6}
-:host([data-style="storybook"][data-scheme="dark"]) .yes, :host([data-style="storybook"][data-scheme="dark"]) .no{border-color:#8A7860}
+:host([data-style="storybook"][data-scheme="dark"]) .notice{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .3 0 0 0 0 .25 0 0 0 0.2 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E"),#36261B;color:#EAE2D6;border-color:#4A3426}
+:host([data-style="storybook"][data-scheme="dark"]) .yes, :host([data-style="storybook"][data-scheme="dark"]) .no{border-color:#7D6550}
 :host([data-style="storybook"]) .figure{bottom:calc(100% + 20px)}
-:host([data-seat="walk"]:not([data-phone])) .figure{left:0;right:auto}
 `;
 
   // src/core/sanitize.js
@@ -805,6 +797,68 @@
     return template.content;
   }
 
+  // src/targets/shelf.js
+  var SHELF = { h: 32, top: 21, front: 20, inset: 0.04, line: 1.5, grow: 1, round: 3, floor: 20, lead: 14, seams: [0.125, 0.275, 0.425, 0.575, 0.725, 0.875] };
+  var EDGE = { x: 13.5, slant: 0.1, lead: 25 };
+  var NS = "http://www.w3.org/2000/svg";
+  var n3 = (v) => +v.toFixed(3);
+  function shelfGeometry(W) {
+    const { top: H, front: F, h: D, inset, line: t, grow: o, round, seams } = SHELF;
+    const Wt = W + 2 * o;
+    const a = Wt * inset;
+    const s = t * Math.hypot(a, H) / H;
+    const ai = a * (1 - t / H) + s;
+    const poly = (p) => "M" + p.map((q) => n3(q[0] - o) + " " + n3(q[1])).join("L") + "Z";
+    const box = (x0, y0, x1, y1) => "M" + n3(x0) + " " + y1 + "V" + y0 + "H" + n3(x1) + "V" + y1 + "Z";
+    const curved = (p) => "M" + p.map((q, i) => {
+      const to = (b) => {
+        const L = Math.hypot(b[0] - q[0], b[1] - q[1]);
+        return n3(q[0] + (b[0] - q[0]) * round / L - o) + " " + n3(q[1] + (b[1] - q[1]) * round / L);
+      };
+      return to(p[(i + p.length - 1) % p.length]) + "Q" + n3(q[0] - o) + " " + n3(q[1]) + " " + to(p[(i + 1) % p.length]);
+    }).join("L") + "Z";
+    const top = curved([[a, 0], [Wt - a, 0], [Wt, H], [0, H]]);
+    return {
+      W,
+      a,
+      l: -o,
+      H,
+      top,
+      rim: top + poly([[ai, t], [Wt - ai, t], [Wt - a * t / H - s, H - t], [a * t / H + s, H - t]]),
+      seams: seams.map((u) => "M" + n3(u * Wt - o) + " " + H + "L" + n3(a + u * (Wt - 2 * a) - o) + " 0").join(""),
+      front: box(0, F, W, D),
+      frontRim: box(0, F, W, D) + box(t, F + t, W - t, D - t)
+    };
+  }
+  function revealPath(g, px) {
+    const e = Math.hypot(g.a, g.H) / g.H * px;
+    const B = 1e4;
+    const A = g.a + g.l;
+    return "M" + n3(A - e) + " " + -B + "H" + B + "V" + B + "H" + n3(g.l - e) + "V" + g.H + "L" + n3(A - e) + " 0H" + n3(A) + "Z";
+  }
+  var shelfMarkup = (g) => '<defs><linearGradient id="w" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="' + g.H + '"><stop class="w0"/><stop class="w1" offset="1"/></linearGradient><linearGradient id="f" gradientUnits="userSpaceOnUse" x1="0" y1="' + (SHELF.front + SHELF.line) + '" x2="0" y2="' + (SHELF.h - SHELF.line) + '"><stop class="f0"/><stop class="f1" offset="1"/></linearGradient></defs><path fill="url(#w)" d="' + g.top + '"/><path class="seam" d="' + g.seams + '"/><path class="rim" fill-rule="evenodd" d="' + g.rim + '"/><path fill="url(#f)" d="' + g.front + '"/><path class="rim front-rim" fill-rule="evenodd" d="' + g.frontRim + '"/>';
+  function drawStage(svg, { width, shelf, walk, right, screen, dpr }) {
+    const tall = shelf ? SHELF.h : 1;
+    const floor = shelf ? SHELF.h - SHELF.floor : 1;
+    const g = shelf ? shelfGeometry(width) : null;
+    const B = 1e4;
+    const cut = g ? revealPath(g, 1 / dpr) : "M" + n3(EDGE.x + EDGE.slant * (floor + B)) + " " + -B + "H" + B + "V" + B + "H" + n3(EDGE.x + EDGE.slant * (floor - B)) + "Z";
+    for (const [name, value] of Object.entries({ width: n3(width), height: tall, viewBox: "0 0 " + n3(width) + " " + tall })) svg.setAttribute(name, value);
+    const layer = walk ? svg.querySelector(".layer") || svg.ownerDocument.createElementNS(NS, "g") : null;
+    svg.innerHTML = (g ? shelfMarkup(g) : "") + (walk ? '<clipPath id="e"><path d="' + cut + '"/></clipPath>' : "");
+    if (!layer) return null;
+    layer.setAttribute("class", "layer");
+    if (right) layer.setAttribute("transform", "translate(" + n3(width) + " 0) scale(-1 1)");
+    svg.append(layer);
+    return { layer, edge: "url(#e)", floor, width, enter: g ? g.a + g.l + SHELF.lead : EDGE.x + EDGE.lead, screen };
+  }
+  var makeStage = (doc) => {
+    const svg = doc.createElementNS(NS, "svg");
+    svg.setAttribute("class", "shelf");
+    svg.setAttribute("aria-hidden", "true");
+    return svg;
+  };
+
   // src/targets/notice.js
   var NOTICE = {
     text: "Enjoying this? Want the next piece by email?",
@@ -818,7 +872,6 @@
     characterHeight: 80,
     style: "card"
   };
-  var FLOOR = { card: 0, storybook: 20 };
   var sheets = /* @__PURE__ */ new WeakMap();
   function sheetFor(win) {
     if (!sheets.has(win)) {
@@ -895,7 +948,8 @@
     const figure = make(doc, "div", { class: "figure", "aria-hidden": "true" });
     const close = make(doc, "button", { class: "close", type: "button", "aria-label": "Close" }, "\xD7");
     const peek = make(doc, "button", { class: "peek", type: "button", "aria-label": `Open: ${o.label}` });
-    const shelf = style === "storybook" ? make(doc, "div", { class: "shelf", "aria-hidden": "true" }, make(doc, "div", { class: "top" }), make(doc, "div", { class: "front" })) : "";
+    const walks = ctx.character?.seat === "walk" && !phone && !o.peek;
+    const shelf = style === "storybook" || walks ? makeStage(doc) : null;
     const card = make(
       doc,
       "div",
@@ -967,13 +1021,34 @@
       if (event4.key !== "Escape" || event4.defaultPrevented || modalOpen(doc)) return;
       handlers.no.forEach((fn) => fn("escape"));
     };
+    let stage = null;
+    let resize = null;
+    const drawShelf = (box) => {
+      const right = host.dataset.side === "right";
+      stage = drawStage(shelf, { width: box.width || 300, shelf: style === "storybook", walk: walks, right, screen: right ? doc.documentElement.clientWidth - box.right : box.left, dpr: win.devicePixelRatio || 1 });
+    };
+    const followWidth = (from) => {
+      if (typeof win.ResizeObserver !== "function") return;
+      let width = from;
+      resize = new win.ResizeObserver(() => {
+        const box = card.getBoundingClientRect();
+        if (!box.width || Math.abs(box.width - width) < 0.5) return;
+        width = box.width;
+        drawShelf(box);
+      });
+      resize.observe(card);
+    };
     function mountCharacter() {
+      const box = card.getBoundingClientRect();
+      if (shelf) {
+        drawShelf(box);
+        followWidth(box.width || 300);
+      }
       const module = ctx.character;
       if (!module || typeof module.mount !== "function") return;
       const height = phone ? 56 : o.characterHeight;
-      const width = Math.round(card.getBoundingClientRect().width) || 300;
       try {
-        character = module.mount(figure, { height, width, floor: FLOOR[style], side: host.dataset.side, phone, reducedMotion: reduced, colors });
+        character = module.mount(figure, { height, width: Math.round(box.width) || 300, side: host.dataset.side, phone, reducedMotion: reduced, colors, ...stage && { stage } });
       } catch (error) {
         characterError(error);
       }
@@ -1000,6 +1075,7 @@
       },
       async hide() {
         doc.removeEventListener("keydown", onPageKey);
+        resize?.disconnect();
         clearTimers();
         await settle(win, play("exit"), 600);
         host.removeAttribute("data-in");

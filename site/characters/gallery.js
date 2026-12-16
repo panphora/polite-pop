@@ -1,7 +1,7 @@
 import { createPolitePop } from '../../src/index.js';
 import { STILL_COLORS } from '../../src/characters/rig.js';
 
-export const ORDER = ['cat', 'dog', 'robin', 'hedgehog', 'monster'];
+export const ORDER = ['cat', 'dog', 'robin', 'hedgehog', 'slug'];
 export const DARK = { text: '#ECE9E2', page: '#15171C', card: '#1E2128', border: '#343842', button: '#ECE9E2', buttonText: '#15171C', scheme: 'dark' };
 const COLORS = { light: STILL_COLORS, dark: DARK };
 const rank = id => (ORDER.includes(id) ? ORDER.indexOf(id) : ORDER.length);

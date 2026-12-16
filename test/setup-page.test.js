@@ -405,7 +405,7 @@ test('the download is a zip of the core, the character and the helper files with
   for (let i = 0; i < 20 && !blob; i++) await tick(5);
   assert.ok(blob, 'a zip was offered');
   const bytes = Buffer.from(await blob.arrayBuffer()).toString('latin1');
-  for (const name of ['polite-pop/polite-pop.min.js', 'polite-pop/characters/cat.min.js', 'polite-pop/polite-pop-config.js', 'polite-pop/example.html', 'polite-pop/README.txt', 'polite-pop/LICENSE.txt']) assert.ok(bytes.includes(name), name);
+  for (const name of ['polite-pop/polite-pop.min.js', 'polite-pop/characters/cat.min.js', 'polite-pop/characters/cat.avif', 'polite-pop/polite-pop-config.js', 'polite-pop/example.html', 'polite-pop/README.txt', 'polite-pop/LICENSE.txt']) assert.ok(bytes.includes(name), name);
   assert.ok(bytes.includes(`https://politepop.com/setup/${hashFor({ character: 'cat' })}`));
 });
 

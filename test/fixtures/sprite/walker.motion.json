@@ -1,0 +1,16 @@
+{
+  "id": "walker",
+  "name": "Walker",
+  "ref": 0,
+  "ground": 0,
+  "speed": 4,
+  "enter": "edge",
+  "stops": {"turn":{"at":1,"inset":24,"side":1},"rest":{"at":0.5}},
+  "steps": [
+    {"part":"right","frames":[0,2],"go":1,"until":"turn"},
+    {"part":"turn","frames":[4,6]},
+    {"part":"left","frames":[7,9],"go":-1,"until":"rest"},
+    {"part":"curl","frames":[10,11]},
+    {"part":"sleep","frames":[12,15]}
+  ]
+}

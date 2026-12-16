@@ -74,13 +74,14 @@ const SLOT_CONTRACT = `interface CharacterModule {
   id: string, name: string, api: 1,
   seat: 'on-top' | 'beside' | 'corner' | 'walk',
   still(pose: 'idle' | 'rest', { colors, height }: { colors?: Colors, height?: number }): string,
-  mount(host: HTMLElement, ctx: { height: number, width: number, floor: number, side: 'left' | 'right', phone: boolean, reducedMotion: boolean, colors: Colors }): Character,
+  mount(host: HTMLElement, ctx: { height: number, width: number, side: 'left' | 'right', phone: boolean, reducedMotion: boolean, colors: Colors, stage?: Stage }): Character,
 }
 interface Character {
   play(moment: 'enter' | 'greet' | 'rest' | 'wake' | 'yes' | 'success' | 'error' | 'exit'): Promise<void>,
   destroy(): void,
 }
-type Colors = { text, page, card, border, button, buttonText, scheme: 'light' | 'dark' };`;
+type Colors = { text, page, card, border, button, buttonText, scheme: 'light' | 'dark' };
+type Stage = { layer: SVGGElement, edge: string, floor: number, width: number, enter: number, screen: number };`;
 
 const HOW_IT_WORKS = ['clock', 'tick', 'writing', 'slices', 'pause', 'short', 'once', 'cost', 'why'];
 const EXIT_INTENT = ['what', 'phones', 'instead', 'use'];

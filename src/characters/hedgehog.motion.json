@@ -1,0 +1,23 @@
+{
+  "id": "hedgehog",
+  "name": "Hedgehog",
+  "ref": 46,
+  "ground": 5,
+  "speed": 9,
+  "enter": "edge",
+  "start": -90,
+  "stops": {"turn":{"at":1,"inset":24,"side":1},"rest":{"at":0.5}},
+  "steps": [
+    {"part":"roll","frames":[8,36],"go":1,"before":true,"travel":[13.6,13.6,15,15,20.4,15,17.7,15,16.3,16.3,15,15,16.3,15,16.3,17.7,13.6,19.1,21.8,15,15,13.6,13.6,10.9,9.5,9.5,9.5,6.8,4.1]},
+    {"part":"uncurl","frames":[37,45]},
+    {"part":"right","frames":[46,57],"go":1,"easeIn":[0.15,0.35,0.55,0.75,0.9]},
+    {"part":"right","frames":[46,57],"go":1,"until":"turn"},
+    {"part":"rightOut","frames":[70,75],"go":1,"easeOut":[1,1,0.75,0.5,0.25]},
+    {"part":"turn","frames":[76,79]},
+    {"part":"leftIn","frames":[80,85],"go":-1,"easeIn":[0.15,0.35,0.55,0.75,0.9]},
+    {"part":"left","frames":[86,97],"go":-1,"until":"rest"},
+    {"part":"leftOut","frames":[134,139],"go":-1,"easeOut":[1,0.75,0.5,0.25]},
+    {"part":"curl","frames":[140,149]},
+    {"part":"sleep","frames":[150,179]}
+  ]
+}

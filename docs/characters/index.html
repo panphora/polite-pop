@@ -87,7 +87,7 @@
 <p>If your site prefers a quiet text card with no illustration at all, set <code>character: false</code>. When you use a character, you can also turn on the <strong>Peek first</strong> switch in <a href="/setup/">Setup</a> or set <code>notice: { peek: true }</code> so only the character appears at first and the notice opens when your reader clicks it.</p>
 <pre><code>&lt;script&gt;
 window.politePopConfig = {
-  &quot;character&quot;: &quot;wave&quot;
+  &quot;character&quot;: &quot;cat&quot;
 };
 &lt;/script&gt;
 &lt;script async src=&quot;https://cdn.politepop.com/v2/polite-pop.min.js&quot;&gt;&lt;/script&gt;</code></pre>
@@ -114,7 +114,8 @@ export default {
   id: 'my-character',       // lowercase letters and dashes
   name: 'My character',
   api: 1,
-  seat: 'on-top',           // 'on-top' of the card, 'beside' it, 'corner' (its top right), or 'walk'
+  seat: 'on-top',           // 'on-top' of the card, 'beside' it, or 'corner' (its top right)
+                            // COPY-TODO(characters-1): one sentence: walking characters (seat 'walk') are made from a video with the sprite tools, not with this prompt, with a link to where that is explained
   still(pose, { colors, height }) {},  // pose is 'idle' or 'rest'. Return one complete &lt;svg&gt; string.
                                        // COPY-TODO(characters-contract-1): { colors, height } are optional; without colors use a light page, and height is the height in CSS pixels to draw at
   mount(host, ctx) {        // host is an empty element. Draw only inside it.
@@ -125,12 +126,11 @@ export default {
   },
 };
 
-ctx is { height, width, floor, side, phone, reducedMotion, colors }:
+ctx is { height, width, side, phone, reducedMotion, colors }:
 - height: the height in CSS pixels to draw at, from 56 to 120. Look right at 56 and at 120.
   COPY-TODO(characters-contract-2): set the width and height attributes of your &lt;svg&gt; yourself from ctx.height and ctx.width; the notice does not size it for you
   COPY-TODO(characters-contract-3): on phones the character is drawn 56 px tall and at most 60 px wide
 - width: COPY-TODO(characters-contract-4): the card width in pixels
-- floor: COPY-TODO(characters-contract-5): the shelf floor offset: 0 for card, 20 for storybook
 - side: 'left' or 'right', the side of the screen the notice is on.
 - phone: COPY-TODO(characters-contract-6): true when the notice is on a phone
 - reducedMotion: true means draw still('idle') at once and never animate. Every moment must
@@ -187,17 +187,20 @@ On a real site, drop waitDays: false and PolitePop.show(), so Polite Pop waits f
 <h2>The character module contract</h2>
 <p>If you prefer to write a character by hand, export a default ES module with no imports that matches the contract below. The <code>still</code> method returns a complete <code>&lt;svg&gt;</code> string for the <code>idle</code> and <code>rest</code> poses, used for static previews and reduced motion.</p>
 <p>When the notice opens, <code>mount(host, ctx)</code> builds your SVG inside <code>host</code> within Polite Pop's shadow root and returns lifecycle methods for arriving, greeting, resting, reacting to clicks, updating colors, and stopping every timer and animation frame on <code>destroy()</code>.</p>
+<p>COPY-TODO(characters-2): what <code>ctx.stage</code> is: only a character with seat 'walk' gets it, on desktop and not while the notice peeks; it draws inside <code>stage.layer</code>, clips to <code>stage.edge</code>, stands on <code>stage.floor</code>, and enters at <code>stage.enter</code>; without a stage it draws a still in <code>host</code></p>
+<p>COPY-TODO(characters-3): a short part on sprite characters: one is <code>&lt;id&gt;.js</code> plus <code>&lt;id&gt;.sheet.json</code> (written by <code>scripts/pack-frames.mjs</code>, never edited by hand), <code>&lt;id&gt;.motion.json</code> (the walk, edited by hand) and the picture <code>&lt;id&gt;.avif</code></p>
 <pre><code>interface CharacterModule {
   id: string, name: string, api: 1,
   seat: 'on-top' | 'beside' | 'corner' | 'walk',
   still(pose: 'idle' | 'rest', { colors, height }: { colors?: Colors, height?: number }): string,
-  mount(host: HTMLElement, ctx: { height: number, width: number, floor: number, side: 'left' | 'right', phone: boolean, reducedMotion: boolean, colors: Colors }): Character,
+  mount(host: HTMLElement, ctx: { height: number, width: number, side: 'left' | 'right', phone: boolean, reducedMotion: boolean, colors: Colors, stage?: Stage }): Character,
 }
 interface Character {
   play(moment: 'enter' | 'greet' | 'rest' | 'wake' | 'yes' | 'success' | 'error' | 'exit'): Promise&lt;void&gt;,
   destroy(): void,
 }
-type Colors = { text, page, card, border, button, buttonText, scheme: 'light' | 'dark' };</code></pre>
+type Colors = { text, page, card, border, button, buttonText, scheme: 'light' | 'dark' };
+type Stage = { layer: SVGGElement, edge: string, floor: number, width: number, enter: number, screen: number };</code></pre>
 </section>
 <nav class="doc-nav" aria-label="Documentation navigation"><a href="/docs/">All docs</a></nav>
       </article>

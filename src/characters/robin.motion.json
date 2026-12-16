@@ -1,0 +1,18 @@
+{
+  "id": "robin",
+  "name": "Robin",
+  "ref": 36,
+  "ground": 0,
+  "speed": 11,
+  "enter": "screen",
+  "stops": {"land":{"at":0.62}},
+  "steps": [
+    {"part":"fly","frames":[0,30],"go":1,"reach":"land"},
+    {"part":"land","frames":[31,35],"go":1,"reach":"land","easeOut":[0.8,0.6,0.4,0.25,0.1]},
+    {"part":"stand","frames":[36,64]},
+    {"part":"walk","frames":[65,76],"go":-1,"before":true,"easeIn":[0.25,0.5,0.75],"easeOut":[0.75,0.5,0.25]},
+    {"part":"stand2","frames":[77,94]},
+    {"part":"sleep","frames":[95,119]}
+  ],
+  "nudge": [[66,66,7,0],[67,67,16,0],[68,68,18,0],[69,69,19,0],[70,70,21,0],[71,71,24,0],[72,72,27,0],[73,73,26,0],[74,74,22,0],[75,75,11,0],[76,76,2,0],[77,119,-1,0]]
+}

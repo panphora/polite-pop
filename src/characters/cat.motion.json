@@ -1,0 +1,19 @@
+{
+  "id": "cat",
+  "name": "Cat",
+  "ref": 13,
+  "ground": 32,
+  "speed": 8,
+  "enter": "edge",
+  "stops": {"turn":{"at":1,"inset":24,"side":1},"rest":{"at":0.5}},
+  "steps": [
+    {"part":"right","frames":[13,28],"go":1,"until":"turn"},
+    {"part":"rightOut","frames":[29,42],"go":1,"easeOut":[1,1,0.75,0.5,0.25]},
+    {"part":"turn","frames":[43,52]},
+    {"part":"leftIn","frames":[53,75],"go":-1,"easeIn":[0.15,0.35,0.55,0.75,0.9]},
+    {"part":"left","frames":[76,88],"go":-1,"until":"rest"},
+    {"part":"leftOut","frames":[89,92],"go":-1,"easeOut":[1,0.75,0.5,0.25]},
+    {"part":"curl","frames":[93,99]},
+    {"part":"sleep","frames":[100,119]}
+  ]
+}

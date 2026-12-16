@@ -1,217 +1,201 @@
+const NS = 'http://www.w3.org/2000/svg';
 const esc = s => String(s).replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`);
 const span = (a, b) => (a <= b ? Array.from({ length: b - a + 1 }, (_, i) => a + i) : Array.from({ length: a - b + 1 }, (_, i) => a - i));
-const pingpong = ([a, b]) => [...span(a, b), ...span(b, a).slice(1, -1)];
-const count = ([a, b]) => Math.abs(b - a) + 1;
-const rgb = hex => (/^#([0-9a-f]{6})$/i.exec(String(hex)) ? [0, 2, 4].map(i => parseInt(hex.slice(1 + i, 3 + i), 16)).join(',') : '246,247,249');
+const tail = (n, ease = []) => [...Array(Math.max(0, n - ease.length)).fill(1), ...ease.slice(-n)];
 
-export const EDGE = { x: 13.5, slant: 0.1, blur: 3, shade: 0.1, shadeWidth: 6 };
-
-export function walkPlan(sheet, { width, height }) {
-  const { frames, walk } = sheet;
+export function buildPlan(sheet, motion, stage, height) {
+  const F = sheet.frames;
   const k = height / sheet.height;
-  const v = (walk.speed ?? 8) * k;
-  const [, , refWidth, , refX] = frames[walk.refFrame ?? walk.right[0]];
-  const w0 = refWidth * k;
-  const down = [1, 1, 0.75, 0.5, 0.25];
-  const up = [0.15, 0.35, 0.55, 0.75, 0.9];
-  const ramp = (part, tail) => [...Array(Math.max(0, count(part) - tail.length)).fill(1), ...tail.slice(-count(part))];
-  const turnX = width - 24 - w0;
-  const curlX = width / 2 - w0 / 2;
+  const nudge = F.map(() => [0, 0]);
+  for (const [a, b, dx = 0, dy = 0] of motion.nudge || []) for (let i = a; i <= b; i++) nudge[i] = [nudge[i][0] + dx, nudge[i][1] + dy];
+  const dxOf = i => F[i][4] + nudge[i][0];
+  const w0 = F[motion.ref][2] * k;
+  const refX = dxOf(motion.ref);
+  const stop = name => {
+    const s = motion.stops[name];
+    return s.at * stage.width - (s.inset || 0) - (s.side ?? 0.5) * w0;
+  };
+  const ids = s => s.list || span(...s.frames);
+  const ramp = (s, n) => {
+    const out = tail(n, s.easeOut);
+    return out.map((m, j) => m * (s.easeIn?.[j] ?? 1));
+  };
   const plan = [];
-  let x = EDGE.x + 25 - w0;
-  const go = (part, dir, speeds = []) => span(...part).forEach((i, n) => {
-    plan.push({ i, x });
-    x += dir * v * (speeds[n] ?? 1);
+  let x = (motion.enter === 'screen' ? -stage.screen : stage.enter) - w0 + (motion.start || 0) * k;
+  let fit = null;
+  motion.steps.forEach((s, n) => {
+    const list = ids(s);
+    const dir = s.go || 0;
+    let v = (s.speed ?? motion.speed) * k;
+    if (s.reach) {
+      if (fit?.name !== s.reach) {
+        let units = 0;
+        for (let m = n; motion.steps[m]?.reach === s.reach; m++) units += ramp(motion.steps[m], ids(motion.steps[m]).length).reduce((a, b) => a + b, 0);
+        fit = { name: s.reach, v: (dir * (stop(s.reach) - x)) / units };
+      }
+      v = fit.v;
+    } else fit = null;
+    const mult = ramp(s, list.length);
+    const pass = () => list.forEach((i, j) => {
+      const d = dir * (s.travel ? s.travel[j] * k : v * mult[j]);
+      if (s.before) x += d;
+      plan.push({ i, x: x + (dxOf(i) - refX) * k, y: (F[i][5] + nudge[i][1] + motion.ground) * k, step: n });
+      if (!s.before) x += d;
+    });
+    if (!s.until) return pass();
+    const next = motion.steps[n + 1] ? ids(motion.steps[n + 1]).length : 0;
+    while (dir * (stop(s.until) - x) > (list.length + next) * v) pass();
   });
-  const stay = part => span(...part).forEach(i => plan.push({ i, x }));
-  while (x + (count(walk.rightOut) + count(walk.right)) * v < turnX) go(walk.right, 1);
-  go(walk.rightOut, 1, ramp(walk.rightOut, down));
-  stay(walk.turn);
-  go(walk.leftIn, -1, up);
-  while (x - (count(walk.left) + count(walk.leftOut)) * v > curlX) go(walk.left, -1);
-  go(walk.leftOut, -1, ramp(walk.leftOut, down.slice(1)));
-  stay(walk.curl);
-  stay(walk.sleep);
-  return plan.map(({ i, x: at }) => ({ i, x: at + (frames[i][4] - refX) * k }));
+  return plan;
 }
 
-export function spriteCharacter({ id, name, sheet, atlas, seat = 'walk' }) {
-  const { frames, parts, fps, height, top } = sheet;
-  const awake = parts.idle ? parts.idle[0] : parts.enter[1];
-  const asleep = parts.rest[1];
+export function spriteCharacter({ sheet, motion, atlas }) {
+  const { id, name } = motion;
+  const F = sheet.frames;
+  const density = sheet.density || 1;
+  const rest = motion.steps.length - 1;
+  const lastStep = motion.steps[rest];
+  const poses = { idle: motion.idle ?? motion.ref, rest: motion.rest ?? (lastStep.list || span(...lastStep.frames)).at(-1) };
+  const crop = i => `${F[i][0]} ${F[i][1]} ${Math.round(F[i][2] * density)} ${Math.round(F[i][3] * density)}`;
+  const pose = p => poses[p === 'rest' ? 'rest' : 'idle'];
 
-  function frameSVG(i, tall) {
-    const [sx, sy, w, h] = frames[i];
-    const H = Math.max(1, Math.round((tall * h) / height));
-    const W = Math.max(1, Math.round((H * w) / h));
-    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${sx} ${sy} ${w} ${h}" width="${W}" height="${H}" role="img" aria-label="${esc(name)}"><image href="${esc(atlas)}" width="${sheet.atlas[0]}" height="${sheet.atlas[1]}"/></svg>`;
-  }
-
-  const still = (pose = 'idle', { height: tall = 80 } = {}) => frameSVG(pose === 'rest' ? asleep : awake, tall);
-
-  function mountStill(host, ctx) {
-    host.innerHTML = frameSVG(awake, ctx.height);
-    return {
-      async play(moment) {
-        if (moment === 'rest' || moment === 'wake') host.innerHTML = frameSVG(moment === 'rest' ? asleep : awake, ctx.height);
-      },
-      destroy() {
-        host.textContent = '';
-      },
-    };
+  function still(p = 'idle', { height: tall = 80 } = {}) {
+    const i = pose(p);
+    const H = Math.max(1, Math.round((tall * F[i][3]) / sheet.height));
+    const W = Math.max(1, Math.round((H * F[i][2]) / F[i][3]));
+    return `<svg xmlns="${NS}" viewBox="${crop(i)}" width="${W}" height="${H}" preserveAspectRatio="none" role="img" aria-label="${esc(name)}"><image href="${esc(atlas)}" width="${sheet.atlas[0]}" height="${sheet.atlas[1]}"/></svg>`;
   }
 
   function mount(host, ctx) {
-    if (ctx.reducedMotion) return mountStill(host, ctx);
     const doc = host.ownerDocument;
     const win = doc.defaultView;
-    const k = ctx.height / height;
-    const dpr = Math.min(2, win.devicePixelRatio || 1);
-    const walking = seat === 'walk' && sheet.walk && !ctx.phone && ctx.width > 0;
-    const plan = walking ? walkPlan(sheet, ctx) : null;
-    const used = ctx.phone ? [...pingpong(parts.idle || [awake, awake]), ...span(...parts.rest)] : frames.map((_, i) => i);
-    const left = walking ? 0 : Math.min(...used.map(i => frames[i][4]));
-    const cssW = walking ? Math.ceil(ctx.width) : Math.ceil((Math.max(...used.map(i => frames[i][4] + frames[i][2])) - left) * k);
-    const cssH = Math.ceil(top * k);
-    const canvas = doc.createElement('canvas');
-    canvas.width = Math.round(cssW * dpr);
-    canvas.height = Math.round(cssH * dpr);
-    canvas.style.width = `${cssW}px`;
-    canvas.style.height = `${cssH}px`;
-    canvas.style.display = 'block';
-    host.append(canvas);
-    const g = canvas.getContext?.('2d') || null;
-    const img = new win.Image();
-    let broken = false;
-    const ready = new Promise(resolve => {
-      img.onload = () => resolve();
-      img.onerror = () => {
-        broken = true;
-        resolve();
+    const stage = ctx.phone ? null : ctx.stage;
+    if (!stage) {
+      host.innerHTML = still('idle', ctx);
+      return {
+        async play(moment) {
+          if (moment === 'rest' || moment === 'wake') host.innerHTML = still(moment === 'rest' ? 'rest' : 'idle', ctx);
+        },
+        destroy() {
+          host.textContent = '';
+        },
       };
-    }).then(() => (broken || !img.decode ? undefined : img.decode().catch(() => {})));
-    img.src = atlas;
+    }
+    const k = ctx.height / sheet.height;
+    const plan = buildPlan(sheet, motion, stage, ctx.height);
+    const end = plan[plan.length - 1];
+    const sleep = plan.filter(p => p.step === rest);
+    const group = doc.createElementNS(NS, 'g');
+    const frame = doc.createElementNS(NS, 'svg');
+    const image = doc.createElementNS(NS, 'image');
+    if (motion.enter !== 'screen') group.setAttribute('clip-path', stage.edge);
+    frame.setAttribute('preserveAspectRatio', 'none');
+    frame.setAttribute('visibility', 'hidden');
+    image.setAttribute('width', sheet.atlas[0]);
+    image.setAttribute('height', sheet.atlas[1]);
+    frame.append(image);
+    group.append(frame);
+    stage.layer.append(group);
 
     let alive = true;
     let raf = 0;
     let fade = 0;
     let task = null;
-    let shown = '';
+    let shown = null;
     let state = 'out';
-    let at = plan ? plan[plan.length - 1].x : 0;
+    let broken = false;
     const waiting = new Set();
-    const s = k * dpr;
-    const shade = rgb(ctx.colors?.page);
-
-    const edge = () => {
-      const fl = canvas.height;
-      const base = EDGE.x * dpr;
-      const blur = EDGE.blur * dpr;
-      g.save();
-      g.transform(1, 0, -EDGE.slant, 1, EDGE.slant * fl, 0);
-      const cut = g.createLinearGradient(base, 0, base + blur, 0);
-      cut.addColorStop(0, 'rgba(0,0,0,1)');
-      cut.addColorStop(1, 'rgba(0,0,0,0)');
-      g.globalCompositeOperation = 'destination-out';
-      g.fillStyle = cut;
-      g.fillRect(-canvas.width, 0, base + blur + canvas.width, fl);
-      const dim = g.createLinearGradient(base, 0, base + blur + EDGE.shadeWidth * dpr, 0);
-      dim.addColorStop(0, `rgba(${shade},${EDGE.shade})`);
-      dim.addColorStop(1, `rgba(${shade},0)`);
-      g.globalCompositeOperation = 'source-atop';
-      g.fillStyle = dim;
-      g.fillRect(base, 0, blur + EDGE.shadeWidth * dpr, fl);
-      g.restore();
-      g.globalCompositeOperation = 'source-over';
-    };
+    const img = new win.Image();
+    const loaded = new Promise(resolve => {
+      waiting.add(resolve);
+      const done = () => {
+        waiting.delete(resolve);
+        if (alive && !broken) image.setAttribute('href', atlas);
+        resolve();
+      };
+      img.onload = () => (img.decode ? img.decode().catch(() => {}).then(done) : done());
+      img.onerror = () => {
+        broken = true;
+        done();
+      };
+    });
+    img.src = atlas;
 
     const draw = step => {
-      const { i, x } = typeof step === 'number' ? { i: step, x: walking ? at : (frames[step][4] - left) * k } : step;
-      const key = `${i}@${x}`;
-      if (key === shown || !g || broken) return;
-      shown = key;
-      const [sx, sy, w, h, , dy] = frames[i];
-      g.globalCompositeOperation = 'source-over';
-      g.clearRect(0, 0, canvas.width, canvas.height);
-      g.drawImage(img, sx, sy, w, h, x * dpr, (top + dy) * s, w * s, h * s);
-      if (walking) edge();
+      if (step === shown || broken) return;
+      shown = step;
+      const { i, x, y } = step;
+      const attrs = { viewBox: crop(i), x, y: stage.floor + y, width: F[i][2] * k, height: F[i][3] * k, visibility: 'visible' };
+      for (const key in attrs) frame.setAttribute(key, attrs[key]);
     };
-    const step = ms => {
+    const posed = p => {
+      const i = pose(p);
+      return { i, x: end.x + (F[i][4] - F[end.i][4]) * k, y: (F[i][5] + motion.ground) * k };
+    };
+    const tick = ms => {
       raf = 0;
       if (!alive || !task) return;
       if (task.start < 0) task.start = ms;
-      const n = Math.floor(((ms - task.start) / 1000) * fps);
+      const n = Math.floor(((ms - task.start) / 1000) * sheet.fps);
       const { list } = task;
-      if (task.loop) draw(list[n % list.length]);
-      else if (n >= list.length) {
-        draw(list[list.length - 1]);
+      draw(list[Math.min(n, list.length - 1)]);
+      if (n >= list.length - 1) {
         const done = task;
         task = null;
         waiting.delete(done.resolve);
         done.resolve();
         return;
-      } else draw(list[n]);
-      raf = win.requestAnimationFrame(step);
+      }
+      raf = win.requestAnimationFrame(tick);
     };
-    const run = (list, loop = false) =>
-      new Promise(resolve => {
-        if (task) {
-          waiting.delete(task.resolve);
-          task.resolve();
-        }
-        if (!alive || broken) {
-          task = null;
-          resolve();
-          return;
-        }
-        task = { list, loop, start: -1, resolve };
-        waiting.add(resolve);
-        if (!raf) raf = win.requestAnimationFrame(step);
-      });
-    const loaded = new Promise(resolve => {
-      waiting.add(resolve);
-      ready.then(() => {
-        waiting.delete(resolve);
+    const run = list => new Promise(resolve => {
+      if (task) {
+        waiting.delete(task.resolve);
+        task.resolve();
+      }
+      if (!alive || broken) {
+        task = null;
         resolve();
-      });
+        return;
+      }
+      task = { list, start: -1, resolve };
+      waiting.add(resolve);
+      if (!raf) raf = win.requestAnimationFrame(tick);
     });
-    const idle = () => {
-      if (state === 'awake' && parts.idle && !walking) run(pingpong(parts.idle), true);
+    const jump = async p => {
+      await loaded;
+      if (alive) draw(posed(p));
     };
     let entering = null;
-    const enter = () =>
-      (entering ||= loaded.then(async () => {
-        if (!alive) return;
-        state = 'entering';
-        await run(plan || (ctx.phone ? [awake] : span(...parts.enter)));
-        if (state !== 'entering') return;
-        state = walking ? 'resting' : 'awake';
-        idle();
-      }));
+    const enter = () => (entering ||= loaded.then(async () => {
+      if (!alive) return;
+      state = 'entering';
+      if (ctx.reducedMotion) draw(posed('idle'));
+      else await run(plan);
+      if (state === 'entering') state = ctx.reducedMotion ? 'awake' : 'resting';
+    }));
     const settle = async (list, after) => {
       state = 'busy';
       await run(list);
       if (state === 'busy') state = after;
-      idle();
     };
-    const happy = async () => {
-      if (state === 'resting') await moments.wake();
-      if (parts.happy && alive) await settle(span(...parts.happy), 'awake');
-    };
+    const wake = () => (state !== 'resting' ? Promise.resolve() : ctx.reducedMotion ? jump('idle').then(() => { state = 'awake'; }) : settle([...sleep].reverse(), 'awake'));
     const moments = {
       enter,
       async rest() {
         await enter();
-        if (alive && state === 'awake') {
+        if (!alive || state !== 'awake') return;
+        if (ctx.reducedMotion) {
           state = 'resting';
-          await run(span(...parts.rest));
-        }
+          await jump('rest');
+        } else await settle(sleep, 'resting');
       },
-      wake: () => (state === 'resting' ? settle(walking ? span(sheet.walk.sleep[1], sheet.walk.sleep[0]) : span(parts.rest[1], parts.rest[0]), 'awake') : Promise.resolve()),
-      yes: happy,
-      success: happy,
+      wake,
+      yes: wake,
+      success: wake,
       exit() {
         state = 'out';
+        if (ctx.reducedMotion) return Promise.resolve();
         return new Promise(resolve => {
           waiting.add(resolve);
           let start = -1;
@@ -220,7 +204,7 @@ export function spriteCharacter({ id, name, sheet, atlas, seat = 'walk' }) {
             if (!alive) return;
             if (start < 0) start = ms;
             const p = Math.min(1, (ms - start) / 400);
-            canvas.style.opacity = String(1 - p);
+            group.style.opacity = String(1 - p);
             if (p < 1) fade = win.requestAnimationFrame(out);
             else {
               waiting.delete(resolve);
@@ -243,10 +227,11 @@ export function spriteCharacter({ id, name, sheet, atlas, seat = 'walk' }) {
         waiting.forEach(resolve => resolve());
         waiting.clear();
         img.onload = img.onerror = null;
+        group.remove();
         host.textContent = '';
       },
     };
   }
 
-  return { id, name, api: 1, seat, still, mount };
+  return { id, name, api: 1, seat: 'walk', still, mount };
 }

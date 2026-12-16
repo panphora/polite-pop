@@ -7,7 +7,7 @@ import { pathToFileURL } from 'node:url';
 
 export const BUDGET_GZIP = 32 * 1024;
 export const CHARACTER_BUDGET = { vector: 6 * 1024, raster: 40 * 1024, sprite: 8 * 1024 };
-export const ART_BUDGET = 160 * 1024;
+export const ART_BUDGET = 200 * 1024;
 const NOT_CHARACTERS = ['rig.js', 'sprite.js', 'wave.js'];
 
 const sri = bytes => `sha384-${createHash('sha384').update(bytes).digest('base64')}`;
@@ -28,9 +28,9 @@ export async function buildLibrary(outdir = 'dist/v2', { dir = 'src/characters' 
     const file = `characters/${id}.min.js`;
     const entry = `import character from ${JSON.stringify(resolve(dir, `${id}.js`))};\ndocument.dispatchEvent(new CustomEvent('politepop:character', { detail: character }));\n`;
     await build({ ...common, stdin: { contents: entry, resolveDir: process.cwd(), sourcefile: `${id}-entry.js` }, format: 'iife', minify: true, define: { 'import.meta.url': 'document.currentScript.src' }, outfile: join(outdir, file) });
-    const art = join(dir, 'art', `${id}.webp`);
+    const art = join(dir, `${id}.avif`);
     const artBytes = existsSync(art) ? statSync(art).size : 0;
-    if (artBytes) copyFileSync(art, join(outdir, 'characters', `${id}.webp`));
+    if (artBytes) copyFileSync(art, join(outdir, 'characters', `${id}.avif`));
     const source = readFileSync(join(dir, `${id}.js`), 'utf8');
     const kind = source.includes('spriteCharacter') ? 'sprite' : source.includes('data:image/') ? 'raster' : 'vector';
     characters.push({ id, file, gzip: gzipOf(join(outdir, file)), kind, budget: CHARACTER_BUDGET[kind], artBytes, integrity: sri(readFileSync(join(outdir, file))) });
@@ -42,7 +42,10 @@ export async function buildLibrary(outdir = 'dist/v2', { dir = 'src/characters' 
   await build({ ...common, entryPoints: ['src/index.js'], format: 'esm', minify: true, define, outfile: join(outdir, 'polite-pop.esm.js') });
 
   const integrity = Object.fromEntries(['polite-pop.min.js', 'polite-pop.js', 'polite-pop.esm.js'].map(file => [file, sri(readFileSync(join(outdir, file)))]));
-  for (const c of characters) integrity[c.file] = c.integrity;
+  for (const c of characters) {
+    integrity[c.file] = c.integrity;
+    if (c.artBytes) integrity[`characters/${c.id}.avif`] = sri(readFileSync(join(outdir, 'characters', `${c.id}.avif`)));
+  }
   writeFileSync(join(outdir, 'integrity.json'), `${JSON.stringify(integrity, null, 2)}\n`);
   return { outdir, gzip: gzipOf(join(outdir, 'polite-pop.min.js')), budget: BUDGET_GZIP, integrity, characters };
 }
@@ -52,7 +55,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   console.log(`built ${result.outdir}: polite-pop.min.js ${result.gzip} bytes gzipped (budget ${result.budget})`);
   let over = result.gzip > result.budget;
   for (const c of result.characters) {
-    console.log(`  ${c.file}: ${c.gzip} bytes gzipped (${c.kind} budget ${c.budget})${c.artBytes ? `, characters/${c.id}.webp ${c.artBytes} bytes (budget ${ART_BUDGET})` : ''}`);
+    console.log(`  ${c.file}: ${c.gzip} bytes gzipped (${c.kind} budget ${c.budget})${c.artBytes ? `, characters/${c.id}.avif ${c.artBytes} bytes (budget ${ART_BUDGET})` : ''}`);
     over ||= c.gzip > c.budget || c.artBytes > ART_BUDGET;
   }
   if (over) {

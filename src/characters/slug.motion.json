@@ -1,0 +1,19 @@
+{
+  "id": "slug",
+  "name": "Slug",
+  "ref": 0,
+  "ground": 2,
+  "speed": 5,
+  "enter": "edge",
+  "stops": {"turn":{"at":1,"inset":24,"side":1},"rest":{"at":0.5}},
+  "steps": [
+    {"part":"right","frames":[0,35],"go":1,"until":"turn"},
+    {"part":"rightOut","frames":[36,39],"go":1,"easeOut":[1,1,0.75,0.5,0.25]},
+    {"part":"turn","frames":[40,59]},
+    {"part":"leftIn","frames":[60,65],"go":-1,"easeIn":[0.15,0.35,0.55,0.75,0.9]},
+    {"part":"left","frames":[66,146],"go":-1,"until":"rest"},
+    {"part":"leftOut","frames":[147,152],"go":-1,"easeOut":[1,0.75,0.5,0.25]},
+    {"part":"curl","frames":[153,159]},
+    {"part":"sleep","frames":[160,179]}
+  ]
+}

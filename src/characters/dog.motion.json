@@ -1,0 +1,19 @@
+{
+  "id": "dog",
+  "name": "Dog",
+  "ref": 24,
+  "ground": 5,
+  "speed": 15,
+  "enter": "edge",
+  "stops": {"turn":{"at":1,"inset":24,"side":1},"rest":{"at":0.5}},
+  "steps": [
+    {"part":"right","frames":[24,31],"go":1,"until":"turn"},
+    {"part":"rightOut","frames":[32,40],"go":1,"easeOut":[1,1,0.75,0.5,0.25]},
+    {"part":"turn","frames":[41,49]},
+    {"part":"leftIn","frames":[50,58],"go":-1,"easeIn":[0.15,0.35,0.55,0.75,0.9]},
+    {"part":"left","frames":[59,66],"go":-1,"until":"rest"},
+    {"part":"leftOut","frames":[67,73],"go":-1,"easeOut":[1,0.75,0.5,0.25]},
+    {"part":"curl","frames":[74,95]},
+    {"part":"sleep","frames":[96,119]}
+  ]
+}

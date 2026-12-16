@@ -1,6 +1,7 @@
 import { NOTICE_CSS } from './notice-css.js';
 import { sanitize } from '../core/sanitize.js';
 import { modalOpen } from '../core/sensors.js';
+import { drawStage, makeStage } from './shelf.js';
 
 export const NOTICE = {
   text: 'Enjoying this? Want the next piece by email?',
@@ -14,8 +15,6 @@ export const NOTICE = {
   characterHeight: 80,
   style: 'card',
 };
-
-export const FLOOR = { card: 0, storybook: 20 };
 
 const sheets = new WeakMap();
 function sheetFor(win) {
@@ -102,7 +101,8 @@ export function notice(options = {}, ctx) {
   const figure = make(doc, 'div', { class: 'figure', 'aria-hidden': 'true' });
   const close = make(doc, 'button', { class: 'close', type: 'button', 'aria-label': 'Close' }, '×');
   const peek = make(doc, 'button', { class: 'peek', type: 'button', 'aria-label': `Open: ${o.label}` });
-  const shelf = style === 'storybook' ? make(doc, 'div', { class: 'shelf', 'aria-hidden': 'true' }, make(doc, 'div', { class: 'top' }), make(doc, 'div', { class: 'front' })) : '';
+  const walks = ctx.character?.seat === 'walk' && !phone && !o.peek;
+  const shelf = style === 'storybook' || walks ? makeStage(doc) : null;
   const card = make(doc, 'div', { class: 'notice', role: 'dialog', 'aria-modal': 'false', 'aria-label': o.label },
     shelf, figure, peek, make(doc, 'div', { class: 'body' }, text, actions, slot), close, live);
   root.append(card);
@@ -169,13 +169,35 @@ export function notice(options = {}, ctx) {
     handlers.no.forEach(fn => fn('escape'));
   };
 
+  let stage = null;
+  let resize = null;
+  const drawShelf = box => {
+    const right = host.dataset.side === 'right';
+    stage = drawStage(shelf, { width: box.width || 300, shelf: style === 'storybook', walk: walks, right, screen: right ? doc.documentElement.clientWidth - box.right : box.left, dpr: win.devicePixelRatio || 1 });
+  };
+  const followWidth = from => {
+    if (typeof win.ResizeObserver !== 'function') return;
+    let width = from;
+    resize = new win.ResizeObserver(() => {
+      const box = card.getBoundingClientRect();
+      if (!box.width || Math.abs(box.width - width) < 0.5) return;
+      width = box.width;
+      drawShelf(box);
+    });
+    resize.observe(card);
+  };
+
   function mountCharacter() {
+    const box = card.getBoundingClientRect();
+    if (shelf) {
+      drawShelf(box);
+      followWidth(box.width || 300);
+    }
     const module = ctx.character;
     if (!module || typeof module.mount !== 'function') return;
     const height = phone ? 56 : o.characterHeight;
-    const width = Math.round(card.getBoundingClientRect().width) || 300;
     try {
-      character = module.mount(figure, { height, width, floor: FLOOR[style], side: host.dataset.side, phone, reducedMotion: reduced, colors });
+      character = module.mount(figure, { height, width: Math.round(box.width) || 300, side: host.dataset.side, phone, reducedMotion: reduced, colors, ...(stage && { stage }) });
     } catch (error) {
       characterError(error);
     }
@@ -203,6 +225,7 @@ export function notice(options = {}, ctx) {
     },
     async hide() {
       doc.removeEventListener('keydown', onPageKey);
+      resize?.disconnect();
       clearTimers();
       await settle(win, play('exit'), 600);
       host.removeAttribute('data-in');

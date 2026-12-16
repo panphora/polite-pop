@@ -69,7 +69,7 @@ export function selfHostFiles({ config, character = null, bundle, license, reope
   return [
     { name: `polite-pop/${CORE}`, bytes: bundle },
     ...(character ? [{ name: `polite-pop/characters/${character.id}.min.js`, bytes: character.script }] : []),
-    ...(character?.art ? [{ name: `polite-pop/characters/${character.id}.webp`, bytes: character.art }] : []),
+    ...(character?.art ? [{ name: `polite-pop/characters/${character.id}.avif`, bytes: character.art }] : []),
     { name: 'polite-pop/polite-pop-config.js', text: `${configScript(config)}\n` },
     { name: 'polite-pop/example.html', text: exampleHtml(copy, example) },
     { name: 'polite-pop/README.txt', text: readme(reopen, copy) },

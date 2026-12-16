@@ -243,6 +243,10 @@ If you prefer to write a character by hand, export a default ES module with no i
 
 When the notice opens, `mount(host, ctx)` builds your SVG inside `host` within Polite Pop's shadow root and returns lifecycle methods for arriving, greeting, resting, reacting to clicks, updating colors, and stopping every timer and animation frame on `destroy()`.
 
+COPY-TODO(characters-2): what `ctx.stage` is: only a character with seat 'walk' gets it, on desktop and not while the notice peeks; it draws inside `stage.layer`, clips to `stage.edge`, stands on `stage.floor`, and enters at `stage.enter`; without a stage it draws a still in `host`
+
+COPY-TODO(characters-3): a short part on sprite characters: one is `<id>.js` plus `<id>.sheet.json` (written by `scripts/pack-frames.mjs`, never edited by hand), `<id>.motion.json` (the walk, edited by hand) and the picture `<id>.avif`
+
 ## docs.connect.h1
 Connect your newsletter provider
 

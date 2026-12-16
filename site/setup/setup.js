@@ -361,7 +361,7 @@ export function startSetup(win, deps = {}) {
     try {
       const id = read().character;
       const own = state.catalog.characters.some(c => c.id === id);
-      const art = own && state.catalog.integrity[`characters/${id}.min.js`] ? getBytes(`${RELEASE.folder}characters/${id}.webp`).catch(() => null) : null;
+      const art = own && state.catalog.integrity[`characters/${id}.min.js`] ? getBytes(`${RELEASE.folder}characters/${id}.avif`).catch(() => null) : null;
       const [bundle, license, script, picture] = await Promise.all([
         getBytes(`${RELEASE.folder}polite-pop.min.js`),
         getText('/LICENSE.md'),

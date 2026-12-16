@@ -165,12 +165,14 @@ test('auto colours follow the page: a dark page gets a dark card with readable l
   assert.deepEqual([light.scheme, light.text], ['light', '#1E285A']);
 });
 
-function recorder() {
+function recorder(seat = 'walk') {
   const played = [];
   const mounts = [];
-  const module = { id: 'rec', name: 'Rec', api: 1, seat: 'walk', still: () => '', mount: (host, ctx) => { mounts.push(ctx); return { play: async m => { played.push(m); }, destroy() { played.push('destroyed'); } }; } };
+  const module = { id: 'rec', name: 'Rec', api: 1, seat, still: () => '', mount: (host, ctx) => { mounts.push(ctx); return { play: async m => { played.push(m); }, destroy() { played.push('destroyed'); } }; } };
   return { module, played, mounts };
 }
+
+const shelfOf = n => n.root.querySelector('.notice > svg.shelf');
 
 test('the character hears one play() per moment: enter, greet, rest, wake, yes, exit', async () => {
   const win = makeWindow({ reducedMotion: false });
@@ -179,8 +181,7 @@ test('the character hears one play() per moment: enter, greet, rest, wake, yes, 
   const PolitePop = createPolitePop(win);
   PolitePop({ character: module, notice: { restAfter: 0.8, leaveAfter: 0 }, open: () => new Promise(() => {}) });
   await PolitePop.show();
-  assert.deepEqual(Object.keys(mounts[0]).sort(), ['colors', 'floor', 'height', 'phone', 'reducedMotion', 'side', 'width']);
-  assert.equal(mounts[0].floor, 0);
+  assert.deepEqual(Object.keys(mounts[0]).sort(), ['colors', 'height', 'phone', 'reducedMotion', 'side', 'stage', 'width']);
   await tick(1100);
   const card = win.document.querySelector('polite-pop').shadowRoot.querySelector('.notice');
   card.dispatchEvent(new win.Event('pointerenter'));
@@ -190,18 +191,90 @@ test('the character hears one play() per moment: enter, greet, rest, wake, yes, 
   PolitePop.destroy();
 });
 
-test('style: storybook puts a shelf on the card and tells the character the floor is 20 px up', async () => {
+test('style: storybook draws the shelf as one SVG on the card, with or without a character, painted with its own gradients', async () => {
+  for (const character of [null, wave]) {
+    const win = makeWindow();
+    const n = notice({ style: 'storybook' }, ctxFor(win, { character }));
+    await n.show();
+    const svg = shelfOf(n);
+    assert.ok(svg, `a shelf with character ${character?.id ?? 'none'}`);
+    assert.equal(n.host.dataset.style, 'storybook');
+    for (const id of ['w', 'f']) {
+      assert.equal(svg.querySelector(`[id="${id}"]`)?.localName, 'linearGradient', `gradient ${id} is defined`);
+      assert.ok(svg.querySelector(`path[fill="url(#${id})"]`), `a path is painted with gradient ${id}`);
+    }
+    assert.equal(svg.querySelector('.layer'), null, 'no walking layer without a walking character');
+    await n.hide();
+  }
+});
+
+test('a walking character on the storybook card gets a stage inside the shelf SVG: clipped at the entrance, entering 14 px past the countertop end, standing 12 px down', async () => {
   const win = makeWindow();
-  await ready(win);
   const { module, mounts } = recorder();
-  const PolitePop = createPolitePop(win);
-  PolitePop({ character: module, notice: { style: 'storybook' } });
-  await PolitePop.show();
-  const host = win.document.querySelector('polite-pop');
-  assert.equal(host.dataset.style, 'storybook');
-  assert.ok(host.shadowRoot.querySelector('.notice > .shelf'));
-  assert.equal(mounts[0].floor, 20);
-  PolitePop.destroy();
+  const n = notice({ style: 'storybook' }, ctxFor(win, { character: module }));
+  await n.show();
+  const svg = shelfOf(n);
+  const { stage } = mounts[0];
+  assert.equal(stage.layer.parentNode, svg, 'the animal is drawn inside the shelf SVG');
+  assert.equal(stage.edge, 'url(#e)');
+  assert.equal(svg.querySelector('[id="e"]')?.localName, 'clipPath', 'the entrance edge the character clips to exists');
+  assert.equal(stage.floor, 12);
+  assert.equal(stage.width, 300);
+  assert.ok(Math.abs(stage.enter - 25.08) < 1e-9, `enter ${stage.enter}`);
+  assert.equal(stage.layer.hasAttribute('transform'), false, 'a left-side walk is not mirrored');
+  assert.equal('floor' in mounts[0], false, 'ctx.floor is gone: the stage carries the floor');
+  await n.hide();
+});
+
+test('today\'s card on the right: a walking character gets a 1 px stage with no shelf drawn, and the whole walk is mirrored', async () => {
+  const win = makeWindow();
+  const { module, mounts } = recorder();
+  const n = notice({ side: 'right' }, ctxFor(win, { character: module }));
+  await n.show();
+  const svg = shelfOf(n);
+  const { stage } = mounts[0];
+  assert.equal(svg.querySelector('path[fill]'), null, 'no shelf on the plain card');
+  assert.equal(svg.getAttribute('height'), '1');
+  assert.equal(stage.floor, 1);
+  assert.equal(stage.enter, 38.5);
+  assert.equal(stage.layer.getAttribute('transform'), 'translate(300 0) scale(-1 1)');
+  await n.hide();
+});
+
+test('no stage for a character that does not walk, on a phone, or while the notice peeks', async () => {
+  for (const [label, seat, options, extra] of [['corner seat', 'corner', {}, {}], ['phone', 'walk', {}, { isPhone: () => true }], ['peek', 'walk', { peek: true }, {}]]) {
+    const win = makeWindow();
+    const { module, mounts } = recorder(seat);
+    const n = notice(options, ctxFor(win, { character: module, ...extra }));
+    await n.show();
+    assert.equal('stage' in mounts[0], false, label);
+    assert.equal(shelfOf(n), null, `${label}: no stage SVG on the plain card`);
+    await n.hide();
+  }
+});
+
+test('the shelf is drawn again when the card changes width, a walking character keeps its layer, and hide stops watching', async () => {
+  const win = makeWindow();
+  let observed = null;
+  win.ResizeObserver = class {
+    constructor(fn) { observed = fn; }
+    observe() {}
+    disconnect() { observed = null; }
+  };
+  const { module, mounts } = recorder();
+  const n = notice({ style: 'storybook' }, ctxFor(win, { character: module }));
+  await n.show();
+  const svg = shelfOf(n);
+  const { layer } = mounts[0].stage;
+  const animal = win.document.createElementNS('http://www.w3.org/2000/svg', 'g');
+  layer.append(animal);
+  n.root.querySelector('.notice').getBoundingClientRect = () => ({ left: 16, right: 276, width: 260, top: 0, bottom: 0, height: 0 });
+  observed();
+  assert.equal(svg.getAttribute('width'), '260');
+  assert.equal(animal.parentNode, layer, 'the walking animal is still in its layer');
+  assert.equal(layer.parentNode, svg, 'the layer is still in the shelf');
+  await n.hide();
+  assert.equal(observed, null, 'hide stops watching the card');
 });
 
 test('an unknown style falls back to the plain card', async () => {

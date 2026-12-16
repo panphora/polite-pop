@@ -201,11 +201,66 @@ export type Moment = 'enter' | 'greet' | 'rest' | 'wake' | 'yes' | 'success' | '
 export interface MountContext {
   height: number;
   width: number;
-  floor: number;
   side: 'left' | 'right';
   phone: boolean;
   reducedMotion: boolean;
   colors: CharacterColors;
+  stage?: Stage;
+}
+
+export interface Stage {
+  layer: SVGGElement;
+  edge: string;
+  floor: number;
+  width: number;
+  enter: number;
+  screen: number;
+}
+
+export type SpriteFrame = [sx: number, sy: number, w: number, h: number, dx: number, dy: number] | 0;
+
+export interface SpriteSheet {
+  id: string;
+  fps: number;
+  height: number;
+  density?: number;
+  atlas: [number, number];
+  frames: SpriteFrame[];
+}
+
+export interface SpriteStop {
+  at: number;
+  inset?: number;
+  side?: number;
+}
+
+export interface SpriteStep {
+  part: string;
+  frames?: [number, number];
+  list?: number[];
+  go?: 1 | -1;
+  speed?: number;
+  easeIn?: number[];
+  easeOut?: number[];
+  travel?: number[];
+  before?: boolean;
+  until?: string;
+  reach?: string;
+}
+
+export interface SpriteMotion {
+  id: string;
+  name: string;
+  ref: number;
+  ground: number;
+  speed: number;
+  enter: 'edge' | 'screen';
+  start?: number;
+  stops: Record<string, SpriteStop>;
+  steps: SpriteStep[];
+  nudge?: [first: number, last: number, dx: number, dy?: number][];
+  idle?: number;
+  rest?: number;
 }
 
 export interface MountedCharacter {

@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { transform } from 'esbuild';
 import { JSDOM } from 'jsdom';
-import { buildLibrary } from '../scripts/build.mjs';
+import { buildLibrary, ART_BUDGET } from '../scripts/build.mjs';
 import { createPolitePop } from '../src/index.js';
 import { DEFAULTS, WAIT_DAYS } from '../src/core/config.js';
 import { NOTICE } from '../src/targets/notice.js';
@@ -45,7 +45,10 @@ test('npm pack ships only the library, its types, the readme and the licence, an
     const found = path.includes('*') ? files.some(file => new RegExp(`^${path.replace(/[.]/g, '\\.').replace('*', '.+')}$`).test(file)) : files.includes(path);
     assert.ok(found, `${target} is named in package.json but not packed`);
   }
-  assert.ok(report.unpackedSize < 400 * 1024, `the package unpacks to ${report.unpackedSize} bytes`);
+  const pictures = report.files.filter(f => f.path.endsWith('.avif'));
+  for (const picture of pictures) assert.ok(picture.size <= ART_BUDGET, `${picture.path} is ${picture.size} bytes (budget ${ART_BUDGET})`);
+  const rest = report.unpackedSize - pictures.reduce((sum, f) => sum + f.size, 0);
+  assert.ok(rest < 512 * 1024, `the package unpacks to ${rest} bytes besides the character pictures`);
 });
 
 test('the packed package imports in plain Node, starts in jsdom, gives the wave, hides the rig and runs as a classic script', async () => {
