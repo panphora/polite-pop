@@ -1,7 +1,7 @@
 /*! Polite Pop v2.0.0 | MIT | https://politepop.com */
 (() => {
   // <define:__POLITE_POP_CHARACTERS__>
-  var define_POLITE_POP_CHARACTERS_default = { cat: "sha384-wuBdt+ZK8A2UN7toC7VgZhTINsNzBdaDfSdJlVd1MCGP61xJlKuf0ie4J4nyfKkS", dog: "sha384-02YN7pjZZSPFnGt4uPNMKzvzoaHVP0tGmtzNaKTK/3T66hQNFqOdHlaKhszkMGuM", hedgehog: "sha384-YI3nMgnZy3I4eZgp5LtDP/RRdWVdsfBft3vlRS6J38RI5/0Pbzb5aRmMa68yKEKN", robin: "sha384-Djr0s0V8JVW5x+FszygRIyTWvtsZhDJGKzWqjOH3fMnCfKw1xOeQJPIHDnVqTjI3", slug: "sha384-IgSZS4fcxJfmaV5hyNXq1XBkGwPB5+chc7nP+UXTxh2EpMgdT+pepw1E1dEkZJOZ" };
+  var define_POLITE_POP_CHARACTERS_default = { cat: "sha384-XPosGQ7jwv4Gaa+kocW2hQ2STPqDB8anZsTTIouYHgne5vivWVb9+Bk/hraERfJC", dog: "sha384-Rm8Mj+c82Haoc2joEY2Mp8uW4dqLkFBDIWjLolT7Qcwp6c1R0OL5N917hlT0hsjv", hedgehog: "sha384-wYcya2WYbmMc4O9BTNYlAStlkWs/gmjgz+S4c+SaeMqyXyyIA9DB8I48UXGLnCmV", robin: "sha384-ueK52jC7Lfdb3CfX8M3ZTXcQ2ABcN9/5BwzAcN8fr4KumPxQT4vXNIQozIQG6DY/", slug: "sha384-ED8C27MFx02lVEsL3ZhQPu3sNJvPUvc2FtPAIiCLV0CCbn1Ut/+r9lOFIDERnQ2d" };
 
   // src/core/attention.js
   var ATTENTION = {
@@ -1041,8 +1041,12 @@ svg.shelf{position:absolute;left:-1px;bottom:100%;display:block;overflow:visible
     function mountCharacter() {
       const box = card.getBoundingClientRect();
       if (shelf) {
-        drawShelf(box);
-        followWidth(box.width || 300);
+        try {
+          drawShelf(box);
+          followWidth(box.width || 300);
+        } catch (error) {
+          characterError(error);
+        }
       }
       const module = ctx.character;
       if (!module || typeof module.mount !== "function") return;

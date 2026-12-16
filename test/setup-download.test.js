@@ -179,3 +179,16 @@ test('the character list comes from the release: every built character file, the
   assert.equal(pickCharacter('cat', { characters: [] }), 'wave');
   assert.equal(pickCharacter('none', { characters: [] }), 'none');
 });
+
+test('the catalog hands each character its hash from integrity.json, so Setup can load the built file the release ships', async () => {
+  const seen = [];
+  await loadCatalog({
+    folder: '/release/',
+    getJson: async () => ({ 'polite-pop.min.js': 'a', 'characters/cat.min.js': 'sha384-cat' }),
+    load: async (id, integrity) => {
+      seen.push([id, integrity?.[`characters/${id}.min.js`] ?? null]);
+      return null;
+    },
+  });
+  assert.deepEqual(seen, [['wave', null], ['cat', 'sha384-cat']]);
+});

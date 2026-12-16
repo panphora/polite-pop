@@ -32,7 +32,6 @@ async function open({ url = 'https://politepop.com/setup/', storage = {}, charac
     load: async id => modules[id],
     getJson: async () => integrity,
     getBytes: async url => {
-      if (url.endsWith('.webp')) throw new Error('no art');
       return new Uint8Array([7, 7, 7]);
     },
     getText: async url => read(url.slice(1)),

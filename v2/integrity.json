@@ -1,15 +1,15 @@
 {
-  "polite-pop.min.js": "sha384-9U4HltCDj2iGGv4ylf1tjO4rHHnVhgWqGpbyFSpyuwwljrhPVFJfyP7rU20laRkm",
-  "polite-pop.js": "sha384-WOoUrgkuNfLEhYJMvAB7887u/oqvLFb0P9La76WvaBrpHv4dLSFwZyHOnyj15GA7",
-  "polite-pop.esm.js": "sha384-O/HCCW1HjS/cPA07StSul+vD5U2rhOMhDPrunCvNKGk9oWcYt+kCYVePCDEXTNtZ",
-  "characters/cat.min.js": "sha384-wuBdt+ZK8A2UN7toC7VgZhTINsNzBdaDfSdJlVd1MCGP61xJlKuf0ie4J4nyfKkS",
+  "polite-pop.min.js": "sha384-REKQVgGleWQEehila4dXwBfWslCs005JpXMtHyZmsHTSU30S7Ox9oMY0PEn4wOFJ",
+  "polite-pop.js": "sha384-f7qZKHy64+L1mLc0v+/RH4G32OqMbkdTkW6evnVXxBRriXIivxCl10Cbi90qzc1R",
+  "polite-pop.esm.js": "sha384-EZPMkgoMnovzi0h0XbfOYc/i+G4VPuX6p4r/v5PPX7JQDBRwx9daj3GhZqdt1Ay8",
+  "characters/cat.min.js": "sha384-XPosGQ7jwv4Gaa+kocW2hQ2STPqDB8anZsTTIouYHgne5vivWVb9+Bk/hraERfJC",
   "characters/cat.avif": "sha384-xvO3ojWEMSbdsEG+WsXaNkktB8Dyjrcd6DkVXSy5a3sIwEz8+yBH4fjRAgb1+PCA",
-  "characters/dog.min.js": "sha384-02YN7pjZZSPFnGt4uPNMKzvzoaHVP0tGmtzNaKTK/3T66hQNFqOdHlaKhszkMGuM",
+  "characters/dog.min.js": "sha384-Rm8Mj+c82Haoc2joEY2Mp8uW4dqLkFBDIWjLolT7Qcwp6c1R0OL5N917hlT0hsjv",
   "characters/dog.avif": "sha384-bMMjUMTNSdK9dX5dNaORDk1D8THDFs17DJiHI6Ue/Z5oMuVL3g3FhNluwchmLMIt",
-  "characters/hedgehog.min.js": "sha384-YI3nMgnZy3I4eZgp5LtDP/RRdWVdsfBft3vlRS6J38RI5/0Pbzb5aRmMa68yKEKN",
+  "characters/hedgehog.min.js": "sha384-wYcya2WYbmMc4O9BTNYlAStlkWs/gmjgz+S4c+SaeMqyXyyIA9DB8I48UXGLnCmV",
   "characters/hedgehog.avif": "sha384-RDznrsk1q3kcXPsl294S4N94gxh513XH/4hVIkqAT9mb9ShWMoQ0/q3GnvqQaPeI",
-  "characters/robin.min.js": "sha384-Djr0s0V8JVW5x+FszygRIyTWvtsZhDJGKzWqjOH3fMnCfKw1xOeQJPIHDnVqTjI3",
+  "characters/robin.min.js": "sha384-ueK52jC7Lfdb3CfX8M3ZTXcQ2ABcN9/5BwzAcN8fr4KumPxQT4vXNIQozIQG6DY/",
   "characters/robin.avif": "sha384-WpV5MWOieGaaMo+GNt2cET7Av3Ma+DyM4qOx9KNnU5EuuYrsBowu9fMwePEY+s6l",
-  "characters/slug.min.js": "sha384-IgSZS4fcxJfmaV5hyNXq1XBkGwPB5+chc7nP+UXTxh2EpMgdT+pepw1E1dEkZJOZ",
+  "characters/slug.min.js": "sha384-ED8C27MFx02lVEsL3ZhQPu3sNJvPUvc2FtPAIiCLV0CCbn1Ut/+r9lOFIDERnQ2d",
   "characters/slug.avif": "sha384-rx22EpkxIykLz4t6OT79ZWljbHrN6vdw6z4EOE6yoqQn/IDEeB21kop4SmcmsAVO"
 }

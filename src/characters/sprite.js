@@ -3,6 +3,8 @@ const esc = s => String(s).replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`);
 const span = (a, b) => (a <= b ? Array.from({ length: b - a + 1 }, (_, i) => a + i) : Array.from({ length: a - b + 1 }, (_, i) => a - i));
 const tail = (n, ease = []) => [...Array(Math.max(0, n - ease.length)).fill(1), ...ease.slice(-n)];
 
+export const TALLEST_WALK = 88;
+
 export function buildPlan(sheet, motion, stage, height) {
   const F = sheet.frames;
   const k = height / sheet.height;
@@ -44,7 +46,7 @@ export function buildPlan(sheet, motion, stage, height) {
     });
     if (!s.until) return pass();
     const next = motion.steps[n + 1] ? ids(motion.steps[n + 1]).length : 0;
-    while (dir * (stop(s.until) - x) > (list.length + next) * v) pass();
+    while (v > 0 && dir * (stop(s.until) - x) > (list.length + next) * v) pass();
   });
   return plan;
 }
@@ -81,8 +83,9 @@ export function spriteCharacter({ sheet, motion, atlas }) {
         },
       };
     }
-    const k = ctx.height / sheet.height;
-    const plan = buildPlan(sheet, motion, stage, ctx.height);
+    const tall = Math.min(ctx.height, TALLEST_WALK);
+    const k = tall / sheet.height;
+    const plan = buildPlan(sheet, motion, stage, tall);
     const end = plan[plan.length - 1];
     const sleep = plan.filter(p => p.step === rest);
     const group = doc.createElementNS(NS, 'g');

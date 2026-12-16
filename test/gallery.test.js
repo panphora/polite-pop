@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, writeFileSync, mkdtempSync, rmSync } from 'node:fs';
+import { readFileSync, readdirSync, writeFileSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { cardsHTML, sortCharacters, startGallery, DARK } from '../site/characters/gallery.js';
@@ -100,4 +100,10 @@ test('bake-off tracks: a track switch swaps the whole set', async () => {
   await tick(10);
   assert.deepEqual([...doc.querySelectorAll('.character')].map(el => el.dataset.id), ['cat']);
   PolitePop.destroy();
+});
+
+test('site pages load the animals from the built characters/<id>.min.js, never from their source modules, whose JSON imports Safari before 17.2 cannot load', () => {
+  const site = new URL('../site/', import.meta.url);
+  const offenders = readdirSync(site, { recursive: true }).filter(file => file.endsWith('.js') && /src\/characters\/\$\{/.test(readFileSync(new URL(file, site), 'utf8')));
+  assert.deepEqual(offenders, []);
 });

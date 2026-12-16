@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import sheet from './fixtures/sprite/walker.sheet.json' with { type: 'json' };
 import motion from './fixtures/sprite/walker.motion.json' with { type: 'json' };
-import { spriteCharacter, buildPlan } from '../src/characters/sprite.js';
+import { spriteCharacter, buildPlan, TALLEST_WALK } from '../src/characters/sprite.js';
 import { makeStage, drawStage } from '../src/targets/shelf.js';
 import { layout, shelfPack, densitySheet } from '../scripts/pack-frames.mjs';
 import { makeWindow, tick } from './helpers/dom.js';
@@ -51,7 +51,7 @@ test('plan: a nudge moves only its own frames', () => {
   assert.deepEqual(nudged.map((p, n) => [p.x - plain[n].x, p.y - plain[n].y]), [[0, 0], [0, 0], [6, -8], [0, 0]]);
 });
 
-function world({ reducedMotion = false, phone = false, picture = 'ok', fps = 240 } = {}) {
+function world({ reducedMotion = false, phone = false, picture = 'ok', fps = 240, height = 80 } = {}) {
   const win = makeWindow({ reducedMotion });
   const live = { frames: new Set(), asked: 0 };
   const raf = win.requestAnimationFrame.bind(win);
@@ -84,7 +84,7 @@ function world({ reducedMotion = false, phone = false, picture = 'ok', fps = 240
   const stage = drawStage(svg, { width: 300, shelf: true, walk: true, right: false, screen: 16, dpr: 1 });
   const host = win.document.createElement('div');
   win.document.body.append(host);
-  const c = spriteCharacter({ sheet: { ...sheet, fps }, motion, atlas: 'walker.avif' }).mount(host, { height: 80, width: 300, side: 'left', phone, reducedMotion, colors: {}, stage });
+  const c = spriteCharacter({ sheet: { ...sheet, fps }, motion, atlas: 'walker.avif' }).mount(host, { height, width: 300, side: 'left', phone, reducedMotion, colors: {}, stage });
   const frame = () => stage.layer.querySelector('svg');
   const draws = (attributes = ['viewBox', 'x', 'y', 'width', 'height']) => {
     const seen = [];
@@ -219,4 +219,15 @@ test('pack-frames: a density sheet keeps sheet units, packs the picture smaller,
   assert.deepEqual(crops.map(c => [c.i, c.from, c.size]), [[1, [100, 0, 80, 120], [40, 60]], [3, [240, 0, 101, 99], [51, 50]]], 'each crop is resized the way the player crops it: round(units x density)');
   for (const c of crops) assert.deepEqual(sheet.frames[c.i].slice(0, 2), c.at, 'the sheet points at where the crop was packed');
   assert.throws(() => densitySheet(master, { steps: [{ part: 'x', frames: [4, 4] }] }, 0.5), /frame 4/);
+});
+
+test('player: a walking animal is drawn at most TALLEST_WALK px tall, so a larger characterHeight cannot walk it off the card', async () => {
+  const { c, stage, draws } = world({ height: 112 });
+  const drawn = draws();
+  await c.play('enter');
+  const k = TALLEST_WALK / sheet.height;
+  const want = buildPlan(sheet, motion, stage, TALLEST_WALK).map(p => [crop(p.i), p.x, stage.floor + p.y, sheet.frames[p.i][2] * k, sheet.frames[p.i][3] * k].join(' '));
+  assert.ok(drawn.length > 5, `drew ${drawn.length} frames`);
+  for (const d of drawn) assert.ok(want.includes(d), `a frame off the ${TALLEST_WALK} px plan: ${d}`);
+  c.destroy();
 });

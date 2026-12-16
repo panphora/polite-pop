@@ -8,6 +8,7 @@ import { verdict, dialOffset } from '../home/meter.js';
 import { send } from '../../src/signup/send.js';
 import { resolveSignup } from '../../src/signup/detect.js';
 import { PROVIDERS } from '../../src/providers/index.js';
+import { loadCharacter } from '../../src/index.js';
 
 export const STORAGE_KEY = 'politepop-setup';
 
@@ -77,7 +78,7 @@ export function startSetup(win, deps = {}) {
   const root = doc.getElementById('setup');
   if (!root) return null;
   const {
-    load = id => import(`../../src/characters/${id}.js`).then(module => module.default),
+    load = (id, integrity = {}) => (id === 'wave' ? import('../../src/characters/wave.js').then(module => module.default) : loadCharacter(win, new URL(RELEASE.folder, win.location.href).href, id, { [id]: integrity[`characters/${id}.min.js`] })),
     capture = code => captureV1(win, code),
     sendSignup = send,
     confirm = text => win.confirm(text),

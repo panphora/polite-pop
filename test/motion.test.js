@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
-import { buildPlan } from '../src/characters/sprite.js';
+import { buildPlan, TALLEST_WALK } from '../src/characters/sprite.js';
 import { makeStage, drawStage } from '../src/targets/shelf.js';
 import { makeWindow } from './helpers/dom.js';
 
@@ -9,7 +9,7 @@ const dir = new URL('../src/characters/', import.meta.url);
 const ids = readdirSync(dir).filter(file => file.endsWith('.motion.json')).map(file => file.slice(0, -'.motion.json'.length)).sort();
 const load = (id, kind) => JSON.parse(readFileSync(new URL(`${id}.${kind}.json`, dir), 'utf8'));
 const span = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
-const HEIGHTS = [72, 80, 88];
+const HEIGHTS = [72, 80, TALLEST_WALK];
 const SCREEN = 16;
 // Known limit: the hedgehog's roll covers a fixed distance, so on a 280 px card at 88 px tall it still reaches past the right end (2.5 px on the storybook card, 16.7 px on the plain card). It is checked on 300 and 380 px cards only.
 const WIDTHS = { default: [280, 300, 380], hedgehog: [300, 380] };
@@ -34,6 +34,11 @@ function problems(sheet, motion, widths) {
       const k = tall / sheet.height;
       const plan = buildPlan(sheet, motion, stage, tall);
       const where = `on a ${width} px ${shelf ? 'storybook' : 'plain'} card at ${tall} px`;
+      const lost = plan.find(p => ![p.x, p.y].every(Number.isFinite));
+      if (lost) {
+        out.push(`${where}: frame ${lost.i} (${motion.steps[lost.step].part}) has no position: check speed and ground`);
+        continue;
+      }
       const right = p => p.x + sheet.frames[p.i][2] * k;
       const far = plan.reduce((a, p) => (right(p) > right(a) ? p : a));
       if (right(far) > width + 2) out.push(`${where}: frame ${far.i} (${motion.steps[far.step].part}) reaches ${(right(far) - width).toFixed(1)} px past the card's right end`);

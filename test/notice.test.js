@@ -316,3 +316,12 @@ test('a character that is not callable or throws never blocks the notice: it sti
     win.close();
   }
 });
+
+test('a page whose Trusted Types policy blocks innerHTML still shows the storybook notice, without its shelf', async () => {
+  const win = makeWindow();
+  Object.defineProperty(win.SVGElement.prototype, 'innerHTML', { configurable: true, set() { throw new win.TypeError("This document requires 'TrustedHTML' assignment."); } });
+  const n = notice({ style: 'storybook' }, ctxFor(win, { character: null }));
+  await n.show();
+  assert.equal(n.host.hasAttribute('data-in'), true, 'the notice slid in');
+  await n.hide();
+});

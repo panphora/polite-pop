@@ -190,8 +190,12 @@ export function notice(options = {}, ctx) {
   function mountCharacter() {
     const box = card.getBoundingClientRect();
     if (shelf) {
-      drawShelf(box);
-      followWidth(box.width || 300);
+      try {
+        drawShelf(box);
+        followWidth(box.width || 300);
+      } catch (error) {
+        characterError(error);
+      }
     }
     const module = ctx.character;
     if (!module || typeof module.mount !== 'function') return;
