@@ -1,7 +1,7 @@
 <?php
 defined( 'ABSPATH' ) || exit;
 
-const POLITE_POP_SETUP = 'https://politepop.com/setup/';
+const POLITE_POP_SETUP = 'https://politepop.com/setup/embed/';
 const POLITE_POP_SERVICE      = 'https://politepop.com';
 const POLITE_POP_PAGE         = 'polite-pop';
 

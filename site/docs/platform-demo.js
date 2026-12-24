@@ -1,6 +1,6 @@
 const frame = document.querySelector('[data-embed]');
 const out = document.querySelector('[data-received]');
-const setup = new URL('/setup/', window.location.href);
+const setup = new URL('/setup/embed/', window.location.href);
 
 frame.src = `${setup.pathname}?embed=1&origin=${encodeURIComponent(window.location.origin)}`;
 window.addEventListener('message', event => {

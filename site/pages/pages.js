@@ -135,7 +135,7 @@ export function buildPages({ copy, facts = {}, providers, release, prompt, chara
   const platformCode = {
     writers: `PolitePop({\n  signup: writer.signupAddress,\n  storageKey: 'politepop-' + writer.id,\n});`,
     preview: `PolitePop({ ...writer.config, waitDays: false });\nPolitePop.show();`,
-    embed: `<iframe id='polite-pop-settings' title='Polite Pop settings'></iframe>\n<script>\nconst frame = document.getElementById('polite-pop-settings');\nconst bytes = new TextEncoder().encode(JSON.stringify(writer.politePopConfig || {}));\nconst hash = btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');\nframe.src = 'https://politepop.com/setup/?embed=1&origin=' + encodeURIComponent(location.origin) + '#c=' + hash;\nwindow.addEventListener('message', event => {\n  if (event.origin !== 'https://politepop.com' || event.source !== frame.contentWindow) return;\n  if (event.data?.type !== 'politepop:changed') return;\n  saveWriterConfig(event.data.config);\n});\n</script>`,
+    embed: `<iframe id='polite-pop-settings' title='Polite Pop settings'></iframe>\n<script>\nconst frame = document.getElementById('polite-pop-settings');\nconst bytes = new TextEncoder().encode(JSON.stringify(writer.politePopConfig || {}));\nconst hash = btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');\nframe.src = 'https://politepop.com/setup/embed/?embed=1&origin=' + encodeURIComponent(location.origin) + '#c=' + hash;\nwindow.addEventListener('message', event => {\n  if (event.origin !== 'https://politepop.com' || event.source !== frame.contentWindow) return;\n  if (event.data?.type !== 'politepop:changed') return;\n  saveWriterConfig(event.data.config);\n});\n</script>`,
   };
   pages.push({
     ...base('/docs/platforms/', 'docs.platforms'),
@@ -143,7 +143,7 @@ export function buildPages({ copy, facts = {}, providers, release, prompt, chara
   });
   pages.push({
     ...base('/docs/platforms/demo/', 'docs.platforms-demo', { kind: 'page', noindex: true, crumbs: [{ name: 'Docs', path: '/docs/' }, { name: 'Platforms', path: '/docs/platforms/' }] }),
-    body: `<iframe class="embed-demo" src="/setup/?embed=1" title="${escape(t('docs.platforms-demo.frame'))}" data-embed></iframe>\n<h2>${p('docs.platforms-demo.received')}</h2>\n<pre><code data-received></code></pre>`,
+    body: `<iframe class="embed-demo" src="/setup/embed/?embed=1" title="${escape(t('docs.platforms-demo.frame'))}" data-embed></iframe>\n<h2>${p('docs.platforms-demo.received')}</h2>\n<pre><code data-received></code></pre>`,
     scripts: ['/site/docs/platform-demo.js'],
   });
 
@@ -164,6 +164,7 @@ export function buildPages({ copy, facts = {}, providers, release, prompt, chara
   const sees = transport => p(transport === 'frame' ? 'docs.connect.sees.frame' : 'docs.connect.sees.form');
   const after = fact => {
     if (fact.transport === 'frame') return p('docs.connect.after.frame');
+    if (fact.proof === 'docs') return p('docs.connect.after.docs');
     if (fact.message) return escape(fact.message);
     return p(`docs.connect.after.${fact.confirmed === 'unknown' ? 'unknown' : fact.confirmed === 'done' ? 'done' : 'pending'}`);
   };
@@ -177,7 +178,7 @@ export function buildPages({ copy, facts = {}, providers, release, prompt, chara
       [p('docs.connect.label.sees'), sees(fact.transport)],
       [p('docs.connect.label.after'), after(fact)],
       [p('docs.connect.label.readable'), p(fact.readableInBrowser ? 'docs.connect.yes' : 'docs.connect.no')],
-      [p('docs.connect.label.checked'), `<time datetime="${escape(fact.date)}">${escape(fact.date)}</time>`],
+      [fill(p(fact.proof === 'docs' ? 'docs.connect.label.checked-docs' : 'docs.connect.label.checked'), vars), `<time datetime="${escape(fact.date)}">${escape(fact.date)}</time>`],
     ];
     connectPages.push({
       ...base(`/docs/connect/${page.slug}/`, key, {

@@ -65,6 +65,7 @@
     if (!latest && data.carry && typeof data.carry === 'object') {
       reading = { seconds: Number(data.carry.seconds) || 0, slices: Array.isArray(data.carry.slices) ? data.carry.slices.map(Boolean) : [] };
     }
+    document.documentElement.setAttribute('data-scheme', data.scheme === 'dark' ? 'dark' : 'light');
     if (data.want && typeof data.want === 'object') want = { seconds: Number(data.want.seconds) || 0, read: Number(data.want.read) || 0 };
     if (data.config && typeof data.config === 'object') {
       latest = data;

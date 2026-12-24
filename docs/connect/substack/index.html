@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Substack signup popup for your own website | Polite Pop</title>
+  <meta name="description" content="Add a quiet Substack signup notice to a blog or website you own, opening your Substack embed form only after a visitor reads and pauses.">
+  <link rel="canonical" href="https://politepop.com/docs/connect/substack/">
+  <meta name="theme-color" content="#3755BD">
+  <link rel="icon" type="image/png" sizes="32x32" href="/website-assets/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/website-assets/favicon-16x16.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/website-assets/apple-touch-icon.png">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://politepop.com/docs/connect/substack/">
+  <meta property="og:title" content="Substack signup popup for your own website | Polite Pop">
+  <meta property="og:description" content="Add a quiet Substack signup notice to a blog or website you own, opening your Substack embed form only after a visitor reads and pauses.">
+  <meta property="og:image" content="https://politepop.com/website-assets/social/docs-connect-substack.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:creator" content="@panphora">
+  <link rel="preload" href="/website-assets/fonts/dm-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/site/shared/site.css">
+  <link rel="stylesheet" href="/site/docs/docs.css">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Polite Pop",
+          "item": "https://politepop.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Docs",
+          "item": "https://politepop.com/docs/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Connect",
+          "item": "https://politepop.com/docs/connect/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 4,
+          "name": "Connect Substack to Polite Pop",
+          "item": "https://politepop.com/docs/connect/substack/"
+        }
+      ]
+    },
+    {
+      "@type": "TechArticle",
+      "headline": "Connect Substack to Polite Pop",
+      "description": "Add a quiet Substack signup notice to a blog or website you own, opening your Substack embed form only after a visitor reads and pauses.",
+      "url": "https://politepop.com/docs/connect/substack/",
+      "image": "https://politepop.com/website-assets/social/docs-connect-substack.png",
+      "publisher": {
+        "@type": "Organization",
+        "name": "Polite Pop",
+        "url": "https://politepop.com/"
+      }
+    }
+  ]
+}
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#content">Skip to content</a>
+  <div class="page">
+    <header class="site-header">
+      <a class="brand" href="/"><img src="/website-assets/images/logo.png" alt="Polite Pop" width="1115" height="270"></a>
+      <nav class="site-nav">
+        <a href="/how-it-works/">How it works</a>
+        <a href="/docs/">Docs</a>
+        <a class="button button--small" href="/setup/">Set it up</a>
+      </nav>
+    </header>
+    <main id="content">
+      <article class="doc">
+        <h1>Connect Substack to Polite Pop</h1>
+        <p class="lede">Use Polite Pop on a personal website or blog you own to invite engaged readers to subscribe to your Substack publication after they read and pause.</p>
+<section id="steps">
+<h2>Find your form and connect it</h2>
+<ol><li>Open your Substack publication <strong>Dashboard</strong> and click <strong>Settings</strong> in the left menu.</li><li>Click <strong>Growth features</strong> to find your publication's embed signup form.</li><li>Copy the HTML iframe embed code, or simply copy your <code>substack.com</code> publication address.</li></ol>
+<ol class="steps"><li>Paste that code or address into <a href="/setup/">Setup</a> and send a test signup, or put it in <code>signup</code> as shown below.</li><li>Copy the generated script tag into your website using your <a href="/docs/install/">site builder guide</a>.</li></ol>
+<pre><code>&lt;script&gt;
+window.politePopConfig = {
+  &quot;signup&quot;: &quot;https://yourname.substack.com/&quot;
+};
+&lt;/script&gt;
+&lt;script async src=&quot;https://cdn.politepop.com/v2/polite-pop.min.js&quot;&gt;&lt;/script&gt;</code></pre>
+</section>
+<section id="facts">
+<h2>How Substack signups behave</h2>
+<div class="table-wrap"><table>
+<thead><tr><th scope="col">What</th><th scope="col">Answer</th></tr></thead>
+<tbody>
+<tr><td>What your reader sees</td><td>The provider's own signup form inside the notice, with a plain link below it.</td></tr>
+<tr><td>After submitting</td><td>The provider's own confirmation step inside the embedded frame.</td></tr>
+<tr><td>Outcome readable in browser</td><td>No</td></tr>
+<tr><td>Checked against Substack's published embed code</td><td><time datetime="2026-12-16">2026-12-16</time></td></tr>
+</tbody>
+</table></div>
+</section>
+<section id="unknown">
+<h2>What Polite Pop can and cannot see</h2>
+<p>Substack runs signups inside its own hosted frame rather than accepting direct browser posts from outside domains. When a reader clicks yes, Polite Pop opens that Substack frame inside the notice with a direct link underneath. Browser security prevents scripts from reading inside cross origin frames, so Polite Pop cannot tell whether the reader completed the form and waits 60 days before asking again.</p>
+</section>
+<section id="differs">
+<h2>Why use Polite Pop with Substack</h2>
+<p>Substack publication pages do not run custom scripts, so Polite Pop lives on your own website or blog (<a href="/docs/install/substack/">see the Substack install note</a>). Instead of placing a tall iframe block inside every page before a visitor reads a line, Polite Pop costs almost nothing while waiting, watches for active reading time and a pause, and loads your Substack embed frame inside the corner notice only after your reader clicks yes, with a plain subscribe link right below it.</p>
+</section>
+<nav class="doc-nav" aria-label="Documentation navigation"><a href="/docs/">All docs</a> <a href="/docs/connect/">Connect your newsletter provider</a></nav>
+      </article>
+    </main>
+    <footer class="site-footer">
+      <p>Polite Pop by @panphora. Free under the MIT license.</p>
+      <nav>
+        <a href="/license/">License</a>
+        <a href="/changelog/">Changelog</a>
+        <a href="/privacy/">Privacy</a>
+        <a href="https://github.com/panphora/polite-pop" data-clay-goal="github">GitHub</a>
+      </nav>
+    </footer>
+  </div>
+
+</body>
+</html>

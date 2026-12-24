@@ -1,4 +1,4 @@
-const CAPTCHA = /class\s*=\s*["'][^"']*\b(?:g-recaptcha|h-captcha|cf-turnstile)\b|data-sitekey\s*=|(?:recaptcha|hcaptcha\.com|turnstile)\/[^"'\s]*\.js/i;
+const CAPTCHA = /class\s*=\s*["'][^"']*\b(?:g-recaptcha|h-captcha|cf-turnstile)\b|data-sitekey\s*=|data-recaptcha\s*=\s*["']true["']|sendfox\.com\/js\/embed\.js|(?:recaptcha|hcaptcha\.com|turnstile)\/[^"'\s]*\.js/i;
 const hasCaptcha = html => CAPTCHA.test(String(html).replace(/<style\b[\s\S]*?<\/style>|<!--[\s\S]*?-->/gi, ''));
 const SECRET = /xkeysib-|^[a-f0-9]{32}-us\d{1,2}$/i;
 
@@ -67,7 +67,7 @@ export function detect(providers, pasted) {
     return found;
   }
   if (urls.length === 1 && urls[0].startsWith('https://') && !/<\w/.test(text)) return { id: 'endpoint', name: 'Your own endpoint', transport: 'json', config: { url: urls[0] } };
-  return null;
+  return captcha ? { id: null, refused: 'captcha' } : null;
 }
 
 const ON_PAGE = 'use the form on your page: open: { move: "#your-form" }';

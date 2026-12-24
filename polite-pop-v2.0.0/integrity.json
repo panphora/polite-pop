@@ -1,15 +1,15 @@
 {
-  "polite-pop.min.js": "sha384-PFJuZrip/N45ynmR1EKWPhukPCdObSMxRDY+XbiI7HZNJoju8hUZ9wFhiwMnY76k",
-  "polite-pop.js": "sha384-3ULF1yQIjHrqwHMnbtwfdHHxak3TSSCtS0dwQlLyNFP1BFT/ciVPUT6x8Si2fltR",
-  "polite-pop.esm.js": "sha384-hpnfTLJBE3dHMxQcR5SIp5bbipJerXppjiw5m+rVnh93Lcnyg1kDwhoncDt848x7",
+  "polite-pop.min.js": "sha384-FHOosJfVimBy6kls6bQnGUJdYu98L44vFiiF0sSWdEKlBLmVzju3mAETkTH5QGRi",
+  "polite-pop.js": "sha384-89eyqX2fOIftvNThkx1uwP1/dfmSvpe3dV2Sa31DiP55vXnYbiNe5FA+BtpFjCI6",
+  "polite-pop.esm.js": "sha384-M1SUTd3aJ2Q76m6IDh5p3bPwjNib45X0Hy02gJeQJeLoE436TczUJaybiVWbOqxr",
   "characters/cat.min.js": "sha384-e5PyT/GJJlJuzTFe+Y8nltzr9PkRu94HAZZNRTqIE1lxbjXlUCTwcBigSZ82+gDo",
-  "characters/cat.avif": "sha384-xvO3ojWEMSbdsEG+WsXaNkktB8Dyjrcd6DkVXSy5a3sIwEz8+yBH4fjRAgb1+PCA",
+  "characters/cat.avif": "sha384-SbI2K9bAk5E9lahdir9NQAa8fmrxbtE7xjzXfgqJw1c3g4Qpn4ZErZn2xPe3jNYS",
   "characters/dog.min.js": "sha384-zHSaBR5RwjTsMShMpCMXo6Plfjt+fH+OG3LRgetw5zAZ3cyTmdJUDQGkQgrdnB4l",
-  "characters/dog.avif": "sha384-bMMjUMTNSdK9dX5dNaORDk1D8THDFs17DJiHI6Ue/Z5oMuVL3g3FhNluwchmLMIt",
+  "characters/dog.avif": "sha384-9Su/DCUOerXVzSI1CXF2zQcpw/5yGu1rdVuV3Mu9B5neyYWu0TLJf4LEG3WDrGWa",
   "characters/hedgehog.min.js": "sha384-VpAS5vXk0fZ4PwPLd+xjDMIj9hgBBs0pSA1xYr9gL6V8AkBww7Qsk66ohzjazHJj",
-  "characters/hedgehog.avif": "sha384-ujxOoPtkSVLUZjrsbrQN9MZjh59X+iAASosbE5v+11rUQ8zW2PTH2GbaWjYvZjmK",
+  "characters/hedgehog.avif": "sha384-L6/C4vDiBvXO3IH8CWSVfL9FWOyTRdSlTmTpmqivDupwBGiHJkLNSv0HG3fsTaX7",
   "characters/robin.min.js": "sha384-canR4VlAttQEMJGxL+jM115Bcb5JVqHaeHElMpBGrbEkJ/RFvZ+2vEtCKWxa0G2e",
-  "characters/robin.avif": "sha384-WpV5MWOieGaaMo+GNt2cET7Av3Ma+DyM4qOx9KNnU5EuuYrsBowu9fMwePEY+s6l",
-  "characters/slug.min.js": "sha384-lWgezKkWoUxmBDe8kQYxZ0PVFji3sYU4U02ROozV6ZXLOkOXwhx0pTANlA+fyGKJ",
-  "characters/slug.avif": "sha384-rx22EpkxIykLz4t6OT79ZWljbHrN6vdw6z4EOE6yoqQn/IDEeB21kop4SmcmsAVO"
+  "characters/robin.avif": "sha384-Hglejk7h8Ljp/ZHclAVMN0IdskPWmVAdG3SqiBIYLSDBEunraaOgEI5DVFO489lo",
+  "characters/slug.min.js": "sha384-gaqRRH18UpjkUaDvggEqEieAq8jzM7liL8Buhkkv5pvQWxrdpH8xwAzvsq9GTN2k",
+  "characters/slug.avif": "sha384-M+fotj4KcW+CNGSSlUZ8F3q6OHAKXcVmFSpyqtLHEyDdAyqVNKFQSOLs3EguCwMt"
 }

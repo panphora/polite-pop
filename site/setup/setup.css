@@ -202,6 +202,7 @@ details.import summary, details.advanced summary { padding: 12px 0; font-size: 1
 .cfg-preview { min-width: 0; padding: 24px 32px 32px; border-top: 1px solid var(--line); }
 .preview-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
 .preview-head h2 { margin: 0; font-size: 20px; line-height: 1.3; color: var(--ink); }
+.preview-switches { display: flex; flex-wrap: wrap; gap: 12px; }
 .views { display: flex; gap: 4px; }
 
 .views button {

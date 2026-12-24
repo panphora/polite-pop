@@ -98,14 +98,14 @@ PolitePop.show();</code></pre>
 </section>
 <section id="embed">
 <h2>Embed Setup in your settings screen</h2>
-<p>Load <code>/setup/?embed=1</code> in an iframe and pass your dashboard's origin in the <code>origin</code> query parameter. To open Setup with a saved setup, encode its JSON as base64url and add it after <code>#c=</code>.</p>
+<p>Load <code>/setup/embed/?embed=1</code> in an iframe and pass your dashboard's origin in the <code>origin</code> query parameter. To open Setup with a saved setup, encode its JSON as base64url and add it after <code>#c=</code>.</p>
 <p>Setup posts <code>{ type: 'politepop:ready', version: 2, config }</code> once when it opens, and <code>{ type: 'politepop:changed', version: 2, config }</code> after each edit, only to the origin you gave it. It accepts no instructions back from the page around it. Check <code>event.origin</code> before you trust a message. Save <code>config</code> on <code>politepop:changed</code> and pass it to <code>PolitePop(config)</code> on the writer's site. Setup keeps settings it does not know about as they were.</p>
 <pre><code>&lt;iframe id='polite-pop-settings' title='Polite Pop settings'&gt;&lt;/iframe&gt;
 &lt;script&gt;
 const frame = document.getElementById('polite-pop-settings');
 const bytes = new TextEncoder().encode(JSON.stringify(writer.politePopConfig || {}));
 const hash = btoa(String.fromCharCode(...bytes)).replace(/+/g, '-').replace(///g, '_').replace(/=+$/, '');
-frame.src = 'https://politepop.com/setup/?embed=1&amp;origin=' + encodeURIComponent(location.origin) + '#c=' + hash;
+frame.src = 'https://politepop.com/setup/embed/?embed=1&amp;origin=' + encodeURIComponent(location.origin) + '#c=' + hash;
 window.addEventListener('message', event =&gt; {
   if (event.origin !== 'https://politepop.com' || event.source !== frame.contentWindow) return;
   if (event.data?.type !== 'politepop:changed') return;

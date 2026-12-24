@@ -257,7 +257,7 @@ test('Ghost: the official signup-form embed and a bare ghost.io address both rea
 test('beehiiv: today\'s v3 loader embed resolves to beehiiv\'s own form in a frame at its natural size', () => {
   const found = detect(PROVIDERS, fixture('beehiiv.html'));
   assert.deepEqual([found.id, found.transport], ['beehiiv', 'frame']);
-  assert.deepEqual(adapter('beehiiv').build(found.config, person), { frame: 'https://subscribe-forms.beehiiv.com/c1975ecf-8165-4b8c-9ea5-de3da8796671', height: 291 });
+  assert.deepEqual(adapter('beehiiv').build(found.config, person), { frame: 'https://subscribe-forms.beehiiv.com/v3/forms/c1975ecf-8165-4b8c-9ea5-de3da8796671', height: 291 });
 });
 
 test('Substack: the dashboard embed resolves to its frame, 320 high', () => {

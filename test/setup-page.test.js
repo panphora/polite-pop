@@ -371,7 +371,7 @@ test('Extra polite tags appear the moment a value crosses its line', async () =>
 test('the preview follows the character and draws the meter from the frame\'s progress', async () => {
   const { doc, frame, previews, fromFrame, fire } = await open();
   assert.equal(frame.getAttribute('sandbox'), 'allow-scripts allow-forms', 'the preview never shares this page\'s origin, and its demo signup form can submit');
-  assert.ok(frame.src.endsWith(`preview.html?folder=${encodeURIComponent(RELEASE.pinned)}`), frame.src);
+  assert.equal(frame.getAttribute('src'), `/setup/preview.html?folder=${encodeURIComponent(RELEASE.pinned)}`, 'an absolute path, so the embed copy one folder down loads the same preview');
   const before = frame.src;
   fromFrame({ type: 'politepop:preview-ready' });
   assert.equal(previews.at(-1).config.waitDays, false);
@@ -387,6 +387,20 @@ test('the preview follows the character and draws the meter from the frame\'s pr
   await tick(250);
   assert.equal(previews.at(-1).config.character, false, 'the preview follows the character');
   assert.equal(frame.src.split('#')[0], before.split('#')[0], 'the frame is never reloaded for another character');
+});
+
+test('the dark switch shows the preview on a dark page, so a writer with a dark theme sees the card their readers get', async () => {
+  const { doc, previews, fromFrame, click } = await open();
+  fromFrame({ type: 'politepop:preview-ready' });
+  assert.equal(previews.at(-1).scheme, 'light');
+  click('button[data-scheme="dark"]');
+  await tick(250);
+  assert.equal(previews.at(-1).scheme, 'dark');
+  assert.equal(doc.querySelector('button[data-scheme="dark"]').getAttribute('aria-pressed'), 'true');
+  assert.equal(doc.querySelector('button[data-scheme="light"]').getAttribute('aria-pressed'), 'false');
+  click('button[data-scheme="light"]');
+  await tick(250);
+  assert.equal(previews.at(-1).scheme, 'light');
 });
 
 test('the download is a zip of the core, the character and the helper files with the address that reopens this setup', async () => {

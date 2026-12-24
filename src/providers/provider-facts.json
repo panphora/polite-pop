@@ -1,4 +1,31 @@
 {
+  "beehiiv": {
+    "provider": "beehiiv",
+    "proof": "docs",
+    "date": "2026-12-16",
+    "ok": true,
+    "transport": "frame",
+    "confirmed": "unknown",
+    "message": null,
+    "readableInBrowser": false,
+    "sources": [
+      "https://subscribe-forms.beehiiv.com/v3/loader.js",
+      "https://www.beehiiv.com/support/article/12977090590487"
+    ]
+  },
+  "brevo": {
+    "provider": "brevo",
+    "proof": "docs",
+    "date": "2026-12-16",
+    "ok": true,
+    "transport": "json",
+    "confirmed": "unknown",
+    "message": null,
+    "readableInBrowser": true,
+    "sources": [
+      "https://sibforms.com/forms/end-form/build/main.js"
+    ]
+  },
   "buttondown": {
     "provider": "buttondown",
     "date": "2026-12-14",
@@ -67,6 +94,20 @@
       }
     ]
   },
+  "hubspot": {
+    "provider": "hubspot",
+    "proof": "docs",
+    "date": "2026-12-16",
+    "ok": true,
+    "transport": "json",
+    "confirmed": "unknown",
+    "message": null,
+    "readableInBrowser": true,
+    "sources": [
+      "https://developers.hubspot.com/docs/cms/start-building/features/forms/legacy-forms",
+      "https://js.hsforms.net/forms/embed/1714895.js"
+    ]
+  },
   "kit": {
     "provider": "kit",
     "date": "2026-12-14",
@@ -88,6 +129,20 @@
         "allowOrigin": "*",
         "body": "{\"consent\":{\"enabled\":false,\"url\":\"https://app.kit.com/forms/consents/eyJfcmFpbHMiOnsiZGF0YSI6NTYyOTI0NTA3LCJleHAiOiIyMDI2LTEyLTE0VDE3OjU0OjMwLjczMloiLCJwdXIiOiJnZHByX2NvbnNlbnQvY29uc2VudF9saW5rIn19--7c6da4f9ad6941d4264f93a7d50123bfe028acde5c99caba972c10416c7b04c4\"},\"status\":\"success\",\"redirect_url\""
       }
+    ]
+  },
+  "loops": {
+    "provider": "loops",
+    "proof": "docs",
+    "date": "2026-12-16",
+    "ok": true,
+    "transport": "json",
+    "confirmed": "unknown",
+    "message": null,
+    "readableInBrowser": true,
+    "sources": [
+      "https://loops.so/docs/forms/custom-form",
+      "https://loops.so/docs/forms/simple-form"
     ]
   },
   "mailchimp": {
@@ -126,6 +181,20 @@
         "allowOrigin": "*",
         "body": "{\"success\":true}"
       }
+    ]
+  },
+  "substack": {
+    "provider": "substack",
+    "proof": "docs",
+    "date": "2026-12-16",
+    "ok": true,
+    "transport": "frame",
+    "confirmed": "unknown",
+    "message": null,
+    "readableInBrowser": false,
+    "sources": [
+      "https://supascribe.com/guides/substack-subscribe-form-embed",
+      "https://substack.com/embed (frame-ancestors *)"
     ]
   }
 }

@@ -5,7 +5,8 @@ const plain = text => String(text ?? '').replace(/<[^>]*>/g, '').replace(/^\d+ -
 export function readOk({ ok, data, text = '' }) {
   if (data === null && /^\s*</.test(text)) return { ok: false };
   if (ok && data?.success !== false && data?.ok !== false && data?.status !== 'error' && !data?.errors) return { ok: true };
-  const listed = Array.isArray(data?.errors) ? data.errors[0]?.message : undefined;
+  const first = Array.isArray(data?.errors) ? data.errors[0] : undefined;
+  const listed = typeof first === 'string' ? first : first?.message;
   return { ok: false, message: plain(data?.message || listed) || undefined };
 }
 
@@ -20,6 +21,12 @@ const sameOrigin = (address, win) => {
 const beehiivLoader = text => {
   const form = /src\s*=\s*["']https:\/\/subscribe-forms\.beehiiv\.com\/v\d+\/loader\.js["']/i.test(text) && /data-beehiiv-form\s*=\s*["']([0-9a-f-]{36})["']/i.exec(text);
   return form ? [form[0], 'subscribe-forms.beehiiv.com', form[1]] : null;
+};
+
+const hubspotForm = text => {
+  const portal = /(?:portalId["']?\s*:\s*["']?|data-portal-id\s*=\s*["'])(\d+)/i.exec(text);
+  const form = /(?:formId["']?\s*:\s*|data-form-id\s*=\s*)["']([0-9a-f-]{36})["']/i.exec(text);
+  return portal && form ? [form[0], portal[1], form[1]] : null;
 };
 
 const personFields = p => [['email', p.email], ['name', p.name], ['consent', p.consent ? 'yes' : undefined], ['page', p.pageUrl]];
@@ -65,11 +72,12 @@ export const PROVIDERS = [
       if (!/^(?:embeds|subscribe-forms)\.beehiiv\.com$/i.test(String(c.host)) || !/^[0-9a-f-]{36}$/i.test(String(c.formId))) throw new Error('not a beehiiv address');
       return c.host === 'embeds.beehiiv.com'
         ? { frame: `https://embeds.beehiiv.com/${c.formId}?slim=true`, height: 52 }
-        : { frame: `https://${c.host}/${c.formId}`, height: 291 };
+        : { frame: `https://${c.host}/v3/forms/${c.formId}`, height: 291 };
     },
     frameMessage({ type, payload } = {}) {
       const height = Math.round(Number.parseFloat(payload?.height));
       if (type === 'beehiiv:child-loaded') return { reply: { type: 'beehiiv:parent-loaded', payload: { handlesRedirect: true } } };
+      if (type === 'beehiiv:challenge-resolved') return { reply: { type: 'beehiiv:resize' } };
       if (/^beehiiv:(?:styles|challenge)$/.test(type)) return height >= 40 && height <= 900 ? { height } : null;
       return /^beehiiv:(?:submitted|success-toast|redirect)$/.test(type) ? { done: true } : null;
     },
@@ -175,15 +183,24 @@ export const PROVIDERS = [
     transport: 'json',
     confirms: true,
     match: u => /^https:\/\/([a-z0-9-]+\.sibforms\.com)\/serve\/([A-Za-z0-9_+=-]+)/.exec(u),
-    config: m => ({ host: m[1], formId: m[2] }),
+    config(m, text = '') {
+      const form = readForm(text);
+      return { host: m[1], formId: m[2], hidden: form?.hidden, nameField: form?.nameField, consentField: form?.consentField, consentValue: form?.consentValue };
+    },
     build: (c, p) => {
       if (!/^[a-z0-9-]+\.sibforms\.com$/i.test(String(c.host)) || !/^[A-Za-z0-9_+=-]+$/.test(String(c.formId))) throw new Error('not a Brevo address');
       return {
         url: `https://${c.host}/serve/${c.formId}?isAjax=1`,
-        form: [['EMAIL', p.email], ['FIRSTNAME', p.name], ['email_address_check', ''], ['locale', 'en']],
+        form: [
+          ...(c.hidden?.length ? c.hidden : [['locale', 'en']]),
+          ['EMAIL', p.email],
+          [c.nameField || 'FIRSTNAME', p.name],
+          ['email_address_check', ''],
+          c.consentField && p.consent ? [c.consentField, c.consentValue || '1'] : null,
+        ].filter(Boolean),
       };
     },
-    read: readOk,
+    read: ({ data }) => (data?.success === true ? { ok: true } : { ok: false, message: plain(data?.message) || undefined }),
     hosted: c => `https://${c.host}/serve/${c.formId}`,
   },
   {
@@ -223,20 +240,20 @@ export const PROVIDERS = [
     name: 'Loops',
     transport: 'json',
     match: u => /^https:\/\/app\.loops\.so\/api\/newsletter-form\/([a-z0-9]+)/i.exec(u),
-    config: m => ({ formId: m[1] }),
-    build: (c, p) => ({ url: `https://app.loops.so/api/newsletter-form/${c.formId}`, form: [['email', p.email], ['firstName', p.name]] }),
+    config: (m, text = '') => ({ formId: m[1], hidden: readForm(text)?.hidden }),
+    build: (c, p) => ({ url: `https://app.loops.so/api/newsletter-form/${c.formId}`, form: [...(c.hidden || []), ['email', p.email], ['firstName', p.name]] }),
     read: readOk,
   },
   {
     id: 'hubspot',
     name: 'HubSpot',
     transport: 'json',
-    match: (u, text = '') => /portalId:\s*["']?(\d+)["']?[\s\S]*?formId:\s*["']([0-9a-f-]{36})["']/i.exec(text) || /^https:\/\/api\.hsforms\.com\/submissions\/v3\/integration\/submit\/(\d+)\/([0-9a-f-]{36})/i.exec(u),
+    match: (u, text = '') => hubspotForm(text) || /^https:\/\/api\.hsforms\.com\/submissions\/v3\/integration\/submit\/(\d+)\/([0-9a-f-]{36})/i.exec(u),
     config: m => ({ portalId: m[1], formId: m[2] }),
     build: (c, p) => ({
       url: `https://api.hsforms.com/submissions/v3/integration/submit/${c.portalId}/${c.formId}`,
       json: {
-        fields: [{ name: 'email', value: p.email }, ...(p.name ? [{ name: 'firstname', value: p.name }] : [])],
+        fields: [{ objectTypeId: '0-1', name: 'email', value: p.email }, ...(p.name ? [{ objectTypeId: '0-1', name: 'firstname', value: p.name }] : [])],
         context: { pageUri: p.pageUrl, pageName: p.pageTitle },
       },
     }),

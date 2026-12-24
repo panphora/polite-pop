@@ -126,7 +126,7 @@ test('the settings screen escapes the saved setup, and its editor opens with tha
   doc.querySelector('[data-open-setup]').click();
   const frame = doc.querySelector('iframe');
   const address = new URL(frame.getAttribute('src'));
-  assert.equal(address.origin + address.pathname, 'https://politepop.com/setup/');
+  assert.equal(address.origin + address.pathname, 'https://politepop.com/setup/embed/', 'the plugin opens the embed copy of Setup, which visitor counting keeps apart');
   assert.equal(address.searchParams.get('embed'), '1');
   assert.equal(address.searchParams.get('origin'), 'https://example.com');
   assert.deepEqual(configFromHash(address.hash), saved);

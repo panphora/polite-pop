@@ -95,7 +95,7 @@ export function startSetup(win, deps = {}) {
   const say = (key, values = {}) => Object.entries(values).reduce((text, [name, value]) => text.replaceAll(`{${name}}`, value), copy[key] || '');
   const embed = embedOrigin(win.location.search);
   const storage = embed === null ? storageOf(win) : null;
-  const state = { catalog: null, failed: false, frameReady: false, progress: null, asked: false, carry: null, view: 'computer', timer: 0, signupOptions: {} };
+  const state = { catalog: null, failed: false, frameReady: false, progress: null, asked: false, carry: null, view: 'computer', scheme: 'light', timer: 0, signupOptions: {} };
   const options = { embed: embed !== null };
   const read = () => fieldsOf(config, options);
   let startNote = '';
@@ -233,7 +233,7 @@ export function startSetup(win, deps = {}) {
   function postPreview(extra = {}) {
     if (!state.frameReady) return;
     const values = read();
-    frame.contentWindow.postMessage({ type: 'politepop:preview', config: previewConfig(config, { phone: state.view === 'phone' }), want: { seconds: values.seconds, read: values.read }, carry: state.carry, ...extra }, '*');
+    frame.contentWindow.postMessage({ type: 'politepop:preview', config: previewConfig(config, { phone: state.view === 'phone' }), want: { seconds: values.seconds, read: values.read }, carry: state.carry, scheme: state.scheme, ...extra }, '*');
   }
 
   function syncPreview() {
@@ -469,6 +469,10 @@ export function startSetup(win, deps = {}) {
       all('[data-view]').forEach(b => b.setAttribute('aria-pressed', String(b === button)));
       find('[data-view-box]').dataset.viewBox = state.view;
       update();
+    } else if (button.dataset.scheme) {
+      state.scheme = button.dataset.scheme;
+      all('button[data-scheme]').forEach(b => b.setAttribute('aria-pressed', String(b === button)));
+      update();
     }
   });
   find('[data-platform]')?.addEventListener('change', event => {
@@ -505,7 +509,7 @@ export function startSetup(win, deps = {}) {
     update();
   });
 
-  frame.src = `preview.html?folder=${encodeURIComponent(libraryFolder(win))}`;
+  frame.src = `/setup/preview.html?folder=${encodeURIComponent(libraryFolder(win))}`;
   fill();
   find('[data-import-result]').textContent = startNote;
   if (startNote) find('[data-import-result]').closest('details').open = true;

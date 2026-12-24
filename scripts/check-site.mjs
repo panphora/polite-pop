@@ -129,7 +129,7 @@ export function checkSite({ root = '.', pending = PENDING, legacy = LEGACY, allo
     }
     own.push(...copyProblems(page), ...linkProblems(page));
     for (const field of ['title', 'description']) {
-      if (!page[field]) continue;
+      if (!page[field] || page.noindex) continue;
       const other = seen[field].get(page[field]);
       if (other) own.push(`same ${field} as ${other}`);
       else seen[field].set(page[field], path);

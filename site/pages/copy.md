@@ -169,7 +169,7 @@ The notice redraws immediately with the writer's latest copy, colors, corner pla
 Embed Setup in your settings screen
 
 ## docs.platforms.embed.text
-Load `/setup/?embed=1` in an iframe and pass your dashboard's origin in the `origin` query parameter. To open Setup with a saved setup, encode its JSON as base64url and add it after `#c=`.
+Load `/setup/embed/?embed=1` in an iframe and pass your dashboard's origin in the `origin` query parameter. To open Setup with a saved setup, encode its JSON as base64url and add it after `#c=`.
 
 Setup posts `{ type: 'politepop:ready', version: 2, config }` once when it opens, and `{ type: 'politepop:changed', version: 2, config }` after each edit, only to the origin you gave it. It accepts no instructions back from the page around it. Check `event.origin` before you trust a message. Save `config` on `politepop:changed` and pass it to `PolitePop(config)` on the writer's site. Setup keeps settings it does not know about as they were.
 
@@ -245,13 +245,13 @@ When the notice opens, `mount(host, ctx)` builds your SVG inside `host` within P
 
 Only a character with `seat: 'walk'` receives `ctx.stage`. Polite Pop passes it on desktop, except while the notice peeks. The character draws inside `stage.layer`, is clipped to `stage.edge`, stands on `stage.floor`, and enters at `stage.enter`. Without a stage, the character draws a still picture in `host`.
 
-A sprite character is `<id>.js` plus three files. `scripts/pack-frames.mjs` writes the frame list `<id>.sheet.json` from a video; never edit it by hand. Edit `<id>.motion.json` by hand to set the walk: which frames play in which order, and how far each one moves. `<id>.avif` holds every frame in one picture under 200 KB.
+A sprite character is `<id>.js` plus three files. `scripts/pack-frames.mjs` writes the frame list `<id>.sheet.json` from a video; never edit it by hand. Edit `<id>.motion.json` by hand to set the walk: which frames play in which order, and how far each one moves. `<id>.avif` holds every frame in one picture under 250 KB.
 
 ## docs.connect.h1
 Connect your newsletter provider
 
 ## docs.connect.untested
-Paste your newsletter signup form address or embed code into [Setup](/setup/) to test your setup right in the browser. Dedicated guides for individual email providers publish here as each live signup test is recorded. Until your provider's guide appears above, use [any HTML signup form](/docs/connect/any-form/) or [webhooks and custom endpoints](/docs/connect/webhook/).
+Paste your newsletter signup form address or embed code into [Setup](/setup/) to test your setup right in the browser. Dedicated guides for individual email providers publish here as each provider passes a live signup test or a check against its published embed code. Until your provider's guide appears above, use [any HTML signup form](/docs/connect/any-form/) or [webhooks and custom endpoints](/docs/connect/webhook/).
 
 ## docs.connect.title
 Connect your newsletter provider
@@ -279,6 +279,12 @@ Outcome readable in browser
 
 ## docs.connect.yes
 Yes
+
+## docs.connect.label.checked-docs
+Checked against {name}'s published embed code
+
+## docs.connect.after.docs
+Polite Pop reads the reply to tell your reader the address was accepted or show any error, and your provider settings control confirmation emails.
 
 ## docs.connect.label.checked
 Last live signup check
@@ -1009,7 +1015,7 @@ Setup
 ## docs.privacy.setup.text
 [Setup](/setup/) saves your setup in this browser's localStorage under `politepop-setup`. Share links carry the setup after `#c=` in the address, and browsers never send that part to any server. The live preview uses a demo form and never sends a signup anywhere.
 
-When you paste an old snippet into the "Coming from v1" box, it runs in a sealed frame on the page and only its settings come out. In embed mode inside the WordPress plugin, it saves nothing in the browser, and the visit is counted like any other page.
+When you paste an old snippet into the "Coming from v1" box, it runs in a sealed frame on the page and only its settings come out. In embed mode inside the WordPress plugin, Setup loads from https://politepop.com/setup/embed/ and saves nothing in the browser. Visits to that address are counted like any other page, separately from visits to Setup on politepop.com.
 
 ## docs.privacy.wordpress.heading
 The WordPress plugin

@@ -1,10 +1,11 @@
+import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdtempSync, rmSync, existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { makeWindow, ready, tick } from './helpers/dom.js';
-import { loadInputs, renderSite, writeCards } from '../scripts/build-site.mjs';
+import { embedPage, EMBED_PATH, loadInputs, renderSite, writeCards } from '../scripts/build-site.mjs';
 import { characterIds } from '../scripts/build.mjs';
 import { readPage } from '../scripts/check-site.mjs';
 import { PROVIDER_PAGES } from '../site/pages/data/providers.js';
@@ -205,4 +206,26 @@ test('every script example on the docs pages loads a bundle the build makes and 
     assert.deepEqual(errors, [], `${path}: ${JSON.stringify(config)}`);
     PolitePop.destroy();
   }
+});
+
+test('the embed copy of Setup is the same page at its own address, kept out of search', () => {
+  const setup = readFileSync(new URL('../setup/index.html', import.meta.url), 'utf8');
+  const embed = embedPage(setup);
+  assert.equal(EMBED_PATH, '/setup/embed/');
+  assert.match(embed, /<link rel="canonical" href="https:\/\/politepop\.com\/setup\/embed\/">\s*<meta name="robots" content="noindex">/);
+  assert.ok(!embed.includes('href="https://politepop.com/setup/"'));
+  const body = html => html.slice(html.indexOf('<body'));
+  assert.equal(body(embed), body(setup), 'only the head differs');
+  assert.ok(!/\s(src|href)="(?![/#]|https?:|data:|mailto:)/.test(setup), 'Setup uses no relative addresses, so its copy one folder down still loads everything');
+});
+
+test('a guide checked against the provider\'s published embed code says so, and never claims a live signup', () => {
+  const built = renderSite(loadInputs(new URL('..', import.meta.url).pathname));
+  const brevo = built.pages.find(page => page.path === '/docs/connect/brevo/').html;
+  assert.match(brevo, /Checked against Brevo's published embed code/);
+  assert.ok(!brevo.includes('Last live signup check'));
+  assert.ok(!brevo.includes('{name}'));
+  const kit = built.pages.find(page => page.path === '/docs/connect/kit/').html;
+  assert.match(kit, /Last live signup check/);
+  assert.ok(!built.pages.some(page => page.path === '/docs/connect/sendfox/'), 'SendFox has no guide until its captcha question is settled');
 });

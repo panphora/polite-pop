@@ -307,9 +307,15 @@
         <aside class="cfg-preview" id="cfg-preview" aria-labelledby="preview-title">
           <div class="preview-head">
             <h2 id="preview-title" tabindex="-1">Preview</h2>
-            <div class="views" role="group" aria-label="Preview size">
-              <button type="button" data-view="computer" aria-pressed="true">Computer</button>
-              <button type="button" data-view="phone" aria-pressed="false">Phone</button>
+            <div class="preview-switches">
+              <div class="views" role="group" aria-label="Preview size">
+                <button type="button" data-view="computer" aria-pressed="true">Computer</button>
+                <button type="button" data-view="phone" aria-pressed="false">Phone</button>
+              </div>
+              <div class="views" role="group" aria-label="Preview page colors">
+                <button type="button" data-scheme="light" aria-pressed="true">Light</button>
+                <button type="button" data-scheme="dark" aria-pressed="false">Dark</button>
+              </div>
             </div>
           </div>
           <div class="preview-box" data-view-box="computer">

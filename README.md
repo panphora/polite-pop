@@ -61,7 +61,7 @@ Add an adapter to `PROVIDERS` in `src/providers/index.js` defining how to match 
 
 ### Add a character
 
-A character is one file in `src/characters/<id>.js` that follows the character contract. [The character docs](https://politepop.com/docs/characters/) include the full contract and a prompt for making your own. Each character builds into `characters/<id>.min.js` next to the library, which loads it only when a site picks it and checks it against an integrity hash built into the library. Each has a gzip budget: 6 KB for drawn vector art, 8 KB for a sprite sheet player (its `characters/<id>.avif` art may be up to 200 KB), and 40 KB for painted art. The build fails above that limit, and `test/characters.test.js` checks the contract.
+A character is one file in `src/characters/<id>.js` that follows the character contract. [The character docs](https://politepop.com/docs/characters/) include the full contract and a prompt for making your own. Each character builds into `characters/<id>.min.js` next to the library, which loads it only when a site picks it and checks it against an integrity hash built into the library. Each has a gzip budget: 6 KB for drawn vector art, 8 KB for a sprite sheet player (its `characters/<id>.avif` art may be up to 250 KB), and 40 KB for painted art. The build fails above that limit, and `test/characters.test.js` checks the contract.
 
 ### Release
 

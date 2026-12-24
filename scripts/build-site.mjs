@@ -26,6 +26,7 @@ export function loadInputs(root = '.') {
     prompt: read(root, 'site/characters/make-your-own-prompt.txt'),
     characters: characterIds(join(root, 'src/characters')),
     changelog: read(root, 'CHANGELOG.md'),
+    setup: readIf(root, 'setup/index.html'),
     license: read(root, 'LICENSE.md'),
     compare: Object.fromEntries(COMPARE_SLUGS.map(slug => [slug, readIf(root, `site/pages/compare/${slug}.html`)])),
   };
@@ -45,7 +46,22 @@ export function renderSite(inputs, { standIn = false, today = new Date().toISOSt
     pages: pages.map(page => ({ ...page, html: layout(page, parts) })),
     keys: [...copy.used].filter(key => !COMPETITOR_KEY.test(key)),
     waiting: PROVIDER_PAGES.filter(page => !shipsProviderPage(page, inputs.facts)).map(page => page.slug),
+    embed: inputs.setup ? embedPage(inputs.setup) : null,
   };
+}
+
+export const EMBED_PATH = '/setup/embed/';
+
+// Setup inside a platform's dashboard (the WordPress plugin, website builders) loads this copy of
+// Setup at its own address, so Hyperclay's visitor counting, which keeps only the path, counts
+// embedded visits apart from people opening Setup on politepop.com.
+export function embedPage(setup) {
+  const own = 'https://politepop.com/setup/';
+  const html = setup
+    .replace(`<link rel="canonical" href="${own}">`, `<link rel="canonical" href="https://politepop.com${EMBED_PATH}">\n  <meta name="robots" content="noindex">`)
+    .replace(`<meta property="og:url" content="${own}">`, `<meta property="og:url" content="https://politepop.com${EMBED_PATH}">`);
+  if (!html.includes('noindex')) throw new Error('setup/index.html has no canonical link to copy for the embed page');
+  return html;
 }
 
 export async function stillFor(id) {
@@ -89,6 +105,10 @@ export async function writeSite(root, rendered, { images = true, render } = {}) 
     const file = join(root, page.file || join(page.path, 'index.html'));
     mkdirSync(dirname(file), { recursive: true });
     writeFileSync(file, page.html);
+  }
+  if (rendered.embed) {
+    mkdirSync(join(root, EMBED_PATH), { recursive: true });
+    writeFileSync(join(root, EMBED_PATH, 'index.html'), rendered.embed);
   }
   const cards = images ? await writeCards(root, rendered.pages, { render }) : 0;
   return { pages: rendered.pages.length, cards };

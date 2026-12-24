@@ -348,7 +348,7 @@ const BEEHIIV = '<script async src="https://subscribe-forms.beehiiv.com/v3/loade
 const BEEHIIV_ORIGIN = 'https://subscribe-forms.beehiiv.com';
 const message = (win, frame, data, origin = BEEHIIV_ORIGIN, source = frame.contentWindow) => win.dispatchEvent(new win.MessageEvent('message', { data, origin, source }));
 function frameWindow(frame) {
-  const child = makeWindow({ url: 'https://subscribe-forms.beehiiv.com/c1975ecf-8165-4b8c-9ea5-de3da8796671' });
+  const child = makeWindow({ url: 'https://subscribe-forms.beehiiv.com/v3/forms/c1975ecf-8165-4b8c-9ea5-de3da8796671' });
   const posted = [];
   child.postMessage = (data, origin) => posted.push([data.type, origin]);
   Object.defineProperty(frame, 'contentWindow', { value: child, configurable: true });
@@ -372,7 +372,7 @@ test('beehiiv: the frame answers and resizes only for beehiiv\'s own frame, and 
   s.yes();
   await tick();
   const frame = s.root.querySelector('iframe');
-  assert.equal(frame.getAttribute('src'), 'https://subscribe-forms.beehiiv.com/c1975ecf-8165-4b8c-9ea5-de3da8796671');
+  assert.equal(frame.getAttribute('src'), 'https://subscribe-forms.beehiiv.com/v3/forms/c1975ecf-8165-4b8c-9ea5-de3da8796671');
   assert.equal(frame.getAttribute('height'), '291');
   const posted = frameWindow(frame);
   message(s.win, frame, { type: 'beehiiv:child-loaded' });

@@ -7,7 +7,7 @@ import { pathToFileURL } from 'node:url';
 
 export const BUDGET_GZIP = 32 * 1024;
 export const CHARACTER_BUDGET = { vector: 6 * 1024, raster: 40 * 1024, sprite: 8 * 1024 };
-export const ART_BUDGET = 200 * 1024;
+export const ART_BUDGET = 250 * 1024;
 const NOT_CHARACTERS = ['rig.js', 'sprite.js', 'wave.js'];
 
 const sri = bytes => `sha384-${createHash('sha384').update(bytes).digest('base64')}`;

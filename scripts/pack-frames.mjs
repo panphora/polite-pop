@@ -7,7 +7,9 @@ import { pathToFileURL } from 'node:url';
 const run = (cmd, args, quiet = false) => execFileSync(cmd, args, { encoding: 'utf8', maxBuffer: 64 << 20, stdio: ['ignore', 'pipe', quiet ? 'ignore' : 'inherit'] }).trim();
 const span = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
 
-export const AVIF = { quality: 32, alpha: 25, speed: 4 };
+export const AVIF = { quality: 40, alpha: 25, speed: 4 };
+// The hedgehog's spines make the largest picture: a coarser alpha edge and the slowest encoder keep it under the 250 KB art budget at colour quality 40.
+export const AVIF_FOR = { hedgehog: { alpha: 20, speed: 0 } };
 
 export function shelfPack(sizes, maxWidth = 2048, gap = 2) {
   let x = 0;
@@ -77,7 +79,8 @@ export function repack({ atlas, master, motion = null, density = 0.75, out, id =
   const png = join(out, `${id}.png`);
   run('magick', [atlas, '-write', 'mpr:a', '+delete', '-size', `${sheet.atlas[0]}x${sheet.atlas[1]}`, 'xc:none',
     ...crops.flatMap(c => ['(', 'mpr:a', '-crop', `${c.from[2]}x${c.from[3]}+${c.from[0]}+${c.from[1]}`, '+repage', '-filter', 'Lanczos', '-resize', `${c.size[0]}x${c.size[1]}!`, ')', '-geometry', `+${c.at[0]}+${c.at[1]}`, '-composite']), png]);
-  run('avifenc', ['-q', String(AVIF.quality), '--qalpha', String(AVIF.alpha), '-s', String(AVIF.speed), png, join(out, `${id}.avif`)], true);
+  const avif = { ...AVIF, ...AVIF_FOR[id] };
+  run('avifenc', ['-q', String(avif.quality), '--qalpha', String(avif.alpha), '-s', String(avif.speed), png, join(out, `${id}.avif`)], true);
   const next = { ...sheet, id };
   writeFileSync(join(out, `${id}.sheet.json`), `${JSON.stringify(next)}\n`);
   return next;

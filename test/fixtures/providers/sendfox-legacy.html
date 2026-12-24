@@ -1,0 +1,42 @@
+<form 
+        method="post" 
+        action="https://sendfox.com/form/10dleq/1gk8zx" 
+        class="sendfox-form" 
+        id="1gk8zx" 
+        data-async="true" 
+        data-recaptcha="true"
+      >
+        <p>
+          <label for="sendfox_form_name"></label>
+          <input 
+            type="text" 
+            id="sendfox_form_name" 
+            placeholder="nombre" 
+            name="first_name" 
+            required 
+          />
+        </p>
+        <p>
+          <label for="sendfox_form_email"></label>
+          <input 
+            type="email" 
+            id="sendfox_form_email" 
+            placeholder="correo favorito" 
+            name="email" 
+            required 
+          />
+        </p>
+        <!-- no botz please -->
+        <div style="position: absolute; left: -5000px;" aria-hidden="true">
+          <input type="text" name="a_password" tabindex="-1" value="" autocomplete="off" />
+        </div>
+        <p><button type="submit">¡Dame acceso!</button></p>
+      </form>
+<script>
+  if (!document.querySelector('script[src*="sendfox.com/js/form.js"]')) {
+    const script = document.createElement('script');
+    script.src = 'https://cdn.sendfox.com/js/form.js';
+    script.charset = 'utf-8';
+    document.head.appendChild(script);
+  }
+</script>

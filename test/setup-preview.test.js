@@ -167,3 +167,13 @@ test('the real library runs the preview setup in a frame with no storage, and sh
     rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test('the preview page turns dark when Setup asks, so the notice picks its dark colours from the page', async () => {
+  const { win, fromPage } = await openFrame('?folder=%2Fdist%2Fv2%2F');
+  fromPage({ type: 'politepop:preview', config: KIT, scheme: 'dark' });
+  assert.equal(win.document.documentElement.getAttribute('data-scheme'), 'dark');
+  assert.equal(win.getComputedStyle(win.document.body).backgroundColor, 'rgb(22, 26, 33)');
+  fromPage({ type: 'politepop:preview', config: KIT, scheme: 'light' });
+  assert.equal(win.document.documentElement.getAttribute('data-scheme'), 'light');
+  win.close();
+});
