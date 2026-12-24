@@ -28,6 +28,8 @@
   --tint: #EBF1FE;
   --line: #D5DBE6;
   --line-strong: #B9C2D0;
+  --red: #C42638;
+  --plum: #690067;
   --radius: 4px;
   --font: 'DM Sans', system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
 }
@@ -151,6 +153,12 @@ a { color: var(--green-ink); text-underline-offset: 0.15em; }
 
 .site-footer nav { display: flex; flex-wrap: wrap; gap: 4px 20px; }
 .site-footer a { color: var(--ink-soft); }
+
+.hl-c { color: var(--ink-soft); font-style: italic; }
+.hl-s { color: var(--green-deep); }
+.hl-k { color: var(--plum); }
+.hl-n, .hl-t { color: var(--blue); }
+.hl-a { color: var(--red); }
 
 @media (pointer: coarse) {
   .button--small { min-height: 44px; }

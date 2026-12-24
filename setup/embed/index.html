@@ -38,30 +38,12 @@
     <main class="cfg" id="setup">
       <section class="cfg-intro" data-chrome aria-labelledby="cfg-title">
         <h1 id="cfg-title">Set up your polite ask</h1>
-        <p class="lede">Answer six short steps, watch the live preview, then copy one script tag. No account and nothing to install first.</p>
+        <p class="lede">Answer five short steps, watch the live preview, then copy one script tag. No account and nothing to install first.</p>
       </section>
       <noscript><p class="cfg-noscript">Setup needs JavaScript to run in this browser.</p></noscript>
       <div class="cfg-layout">
         <form class="cfg-steps" data-form autocomplete="off" novalidate>
-          <section class="step" id="step-newsletter" aria-labelledby="step-newsletter-title">
-            <h2 id="step-newsletter-title"><span class="step-number" aria-hidden="true">1</span>Your newsletter</h2>
-            <p class="help">Paste your signup form, its address, or your newsletter page, and this page works out your provider. Secret API keys never go here.</p>
-            <label class="field">
-              <span class="field-name">Signup form or newsletter address</span>
-              <textarea data-field="paste" rows="3" spellcheck="false" placeholder="https://newsletter.example.com/subscribe"></textarea>
-            </label>
-            <p class="found" data-found role="status"></p>
-            <div class="test-signup" data-test-signup hidden>
-              <label class="field">
-                <span class="field-name">Try a real signup</span>
-                <span class="inline">
-                  <input type="email" data-field="testEmail" autocomplete="email" inputmode="email" placeholder="you@yourdomain.com">
-                  <button type="button" class="plain-button" data-action="test-signup">Send a test signup</button>
-                </span>
-              </label>
-              <p class="help">Pressing the button sends only this address straight to your provider, and nothing goes to Polite Pop.</p>
-              <p class="result" data-test-result role="status"></p>
-            </div>
+          <div class="import-row">
             <details class="import">
               <summary>Coming from v1? Paste your old snippet</summary>
               <p class="help">Your old snippet runs in a sealed frame on this page, and only its settings come out. The credit link stays off, because you already paid for v1.</p>
@@ -72,10 +54,10 @@
               <button type="button" class="plain-button" data-action="import">Import snippet</button>
               <p class="result" data-import-result role="status"></p>
             </details>
-          </section>
+          </div>
 
           <section class="step" id="step-who" aria-labelledby="step-who-title">
-            <h2 id="step-who-title"><span class="step-number" aria-hidden="true">2</span>Who asks</h2>
+            <h2 id="step-who-title"><span class="step-number" aria-hidden="true">1</span>Who asks</h2>
             <p class="help">Pick an illustrated character that reacts, the subtle waving hand, or nobody for a plain card.</p>
             <fieldset class="picks">
               <legend class="sr-only">Notice character</legend>
@@ -101,7 +83,7 @@
           </section>
 
           <section class="step" id="step-say" aria-labelledby="step-say-title">
-            <h2 id="step-say-title"><span class="step-number" aria-hidden="true">3</span>What it says</h2>
+            <h2 id="step-say-title"><span class="step-number" aria-hidden="true">2</span>What it says</h2>
             <label class="field">
               <span class="field-name">The question</span>
               <textarea data-field="text" rows="3"></textarea>
@@ -117,7 +99,7 @@
               </label>
             </div>
             <p class="help">Leave the no button empty to show only the small close button.</p>
-            <div data-when-opens="signup">
+            <div data-when-opens="signup" data-when-form="ours">
               <div class="pair">
                 <label class="field">
                   <span class="field-name">Signup button</span>
@@ -152,7 +134,7 @@
           </section>
 
           <section class="step" id="step-when" aria-labelledby="step-when-title">
-            <h2 id="step-when-title"><span class="step-number" aria-hidden="true">4</span>When it asks</h2>
+            <h2 id="step-when-title"><span class="step-number" aria-hidden="true">3</span>When it asks</h2>
             <p class="help">Polite Pop waits until your reader has read this long and this much of the post, then waits for a quiet pause. Higher numbers ask later.</p>
             <p class="help" data-when-custom hidden>This setup uses its own rule in code, which the reading time and depth fields cannot show. Changing these fields replaces that rule with their values.</p>
             <label class="control">
@@ -223,14 +205,56 @@
           </section>
 
           <section class="step" id="step-opens" aria-labelledby="step-opens-title">
-            <h2 id="step-opens-title"><span class="step-number" aria-hidden="true">5</span>What yes opens</h2>
+            <h2 id="step-opens-title"><span class="step-number" aria-hidden="true">4</span>What yes opens</h2>
             <fieldset class="choices">
               <legend class="sr-only">What yes opens</legend>
-              <label><input type="radio" name="opens" value="signup" data-field="opens"><span>The signup form</span></label>
-              <label><input type="radio" name="opens" value="link" data-field="opens"><span>A link to another page</span></label>
-              <label><input type="radio" name="opens" value="element" data-field="opens"><span>Something already on the page</span></label>
+              <label><input type="radio" name="yesOpens" value="ours" data-field="yesOpens"><span>Polite Pop's signup form</span></label>
+              <label data-own-only><input type="radio" name="yesOpens" value="embed" data-field="yesOpens"><span>Your platform's own signup form</span></label>
+              <label data-own-only><input type="radio" name="yesOpens" value="code" data-field="yesOpens"><span>Your own signup code</span></label>
+              <label><input type="radio" name="yesOpens" value="link" data-field="yesOpens"><span>A link to another page</span></label>
+              <label><input type="radio" name="yesOpens" value="element" data-field="yesOpens"><span>Something already on the page</span></label>
             </fieldset>
-            <fieldset class="segmented" data-when-opens="signup">
+            <p class="help" data-compare-hint hidden>Switch between the first two choices to compare both forms in the preview.</p>
+            <div data-when-opens="signup">
+              <p class="help" data-when-form="ours">Paste your signup form, its address, or your newsletter page, and this page works out your provider. Secret API keys never go here.</p>
+              <p class="help" data-when-form="embed">Paste the embed code from your newsletter platform. Your readers see that form inside the card, just as your platform made it.</p>
+              <div class="paste" data-when-form="ours embed">
+                <div class="paste-code">
+                  <label class="field">
+                    <span class="field-name" data-when-form="ours">Signup form or newsletter address</span>
+                    <span class="field-name" data-when-form="embed">Your platform's embed code</span>
+                    <textarea data-field="paste" rows="3" spellcheck="false" placeholder="https://newsletter.example.com/subscribe"></textarea>
+                  </label>
+                  <p class="found" data-found role="status"></p>
+                </div>
+                <div class="embed-preview" data-when-form="embed">
+                  <span class="field-name" aria-hidden="true">Preview embed</span>
+                  <iframe data-embed-preview sandbox="allow-scripts" title="Preview embed"></iframe>
+                </div>
+              </div>
+              <div class="test-signup" data-test-signup hidden>
+                <label class="field">
+                  <span class="field-name">Try a real signup</span>
+                  <span class="inline">
+                    <input type="email" data-field="testEmail" autocomplete="email" inputmode="email" placeholder="you@yourdomain.com">
+                    <button type="button" class="plain-button" data-action="test-signup">Send a test signup</button>
+                  </span>
+                </label>
+                <p class="help">Pressing the button sends only this address straight to your provider, and nothing goes to Polite Pop.</p>
+                <p class="result" data-test-result role="status"></p>
+              </div>
+              <div class="own-code" data-when-form="code">
+                <p class="help">Polite Pop still waits for a polite moment. When your reader says yes, it runs your code, so your own signup form opens.</p>
+                <label class="field">
+                  <span class="field-name">What yes runs</span>
+                  <input type="text" data-field="call" spellcheck="false" placeholder="For example openSignupForm()">
+                </label>
+                <p class="field-name" id="own-code-name">Code for your page</p>
+                <pre class="code" aria-labelledby="own-code-name"><code data-code></code></pre>
+                <p class="help">The last step adds this code under the script tag for you.</p>
+              </div>
+            </div>
+            <fieldset class="segmented" data-when-opens="signup" data-when-form="ours">
               <legend class="field-name">Where the form opens</legend>
               <label><input type="radio" name="signupIn" value="auto" data-field="signupIn"><span>In card</span></label>
               <label><input type="radio" name="signupIn" value="dialog" data-field="signupIn"><span>In dialog</span></label>
@@ -261,7 +285,7 @@
           </section>
 
           <section class="step" id="step-get" aria-labelledby="step-get-title">
-            <h2 id="step-get-title"><span class="step-number" aria-hidden="true">6</span>Get it</h2>
+            <h2 id="step-get-title"><span class="step-number" aria-hidden="true">5</span>Get it</h2>
             <p class="warning" data-get-warning role="status" hidden></p>
             <label class="field">
               <span class="field-name">Paste this before &lt;/body&gt; on every page</span>
@@ -315,9 +339,10 @@
           </div>
           <div class="preview-box" data-view-box="computer">
             <iframe data-preview sandbox="allow-scripts allow-forms" title="Live preview of your notice"></iframe>
-            <p class="preview-note" data-preview-off hidden>Phones are off in step 4, so phone readers never see it.</p>
+            <p class="preview-note" data-preview-off hidden>Phones are off in step 3, so phone readers never see it.</p>
             <p class="preview-note" data-preview-failed hidden>The preview could not load. Reload to try again.</p>
           </div>
+          <p class="help" data-preview-live hidden>Your platform's form runs for real in this preview, so test it only with your own address.</p>
           <div class="meter" data-meter>
             <div class="meter-row">
               <svg class="dial" viewBox="0 0 40 40" aria-hidden="true"><circle class="track" cx="20" cy="20" r="16"/><circle class="fill" data-dial cx="20" cy="20" r="16" transform="rotate(-90 20 20)" stroke-dasharray="100.53" stroke-dashoffset="100.53"/></svg>
@@ -339,7 +364,7 @@
               <button type="button" class="plain-button" data-action="show">Show it now</button>
               <button type="button" class="link-button" data-action="again">Ask again</button>
             </div>
-            <p class="help">Read the sample post above to fill the meter. The preview sends nothing, and only the test button in step 1 sends a signup.</p>
+            <p class="help">Read the sample post above to fill the meter. Polite Pop's form sends nothing from the preview, and only the test button in step 4 sends a signup.</p>
           </div>
         </aside>
       </div>
@@ -362,8 +387,11 @@
     <p data-copy="found.endpoint">Found a signup address, and Polite Pop will send each email straight to it.</p>
     <p data-copy="found.any-form">Found a signup form, and Polite Pop will send to its address with the same fields.</p>
     <p data-copy="found.secret">This looks like a secret API key, which must never sit on a public web page. Paste your public signup form or its address instead.</p>
-    <p data-copy="found.captcha">This form uses a captcha, which only works on your provider's page. Use a form without one, or link to your signup page in step 5.</p>
-    <p data-copy="found.fields">This form requires more than an email and a name. Make the extra fields optional at your provider, or link to the form in step 5.</p>
+    <p data-copy="found.captcha">This form uses a captcha, which only works on your provider's page. Use a form without one, or choose a link to your signup page above.</p>
+    <p data-copy="found.fields">This form requires more than an email and a name. Make the extra fields optional at your provider, or choose a link to the form above.</p>
+    <p data-copy="found.tryEmbed">Or choose your platform's own signup form above, which shows this form as it is.</p>
+    <p data-copy="found.embed">Your embed code is ready, and your readers see this form inside the card.</p>
+    <p data-copy="found.embedAddress">This is an address, not embed code. Copy the whole embed code from your platform and paste it here.</p>
     <p data-copy="found.linkNoSignup">This setup link left out where signups go, for safety. Paste your signup form or address above.</p>
     <p data-copy="found.unknown">Polite Pop could not find a signup form or address here. The provider guides show what to paste for each service.</p>
     <p data-copy="consent.default">Yes, send me new posts by email.</p>
@@ -390,10 +418,11 @@
     <p data-copy="import.group.look">custom colors</p>
     <p data-copy="import.group.phoneText">separate phone wording</p>
     <p data-copy="import.group.tools">developer options</p>
-    <p data-copy="get.missing.signup">Yes opens the signup form, but step 1 has no newsletter yet. Your readers would have nowhere to sign up.</p>
-    <p data-copy="get.missing.link">Yes opens a link, but the address in step 5 is empty or not a valid web address.</p>
-    <p data-copy="get.missing.selector">Yes opens something on the page, but step 5 does not name an element yet.</p>
-    <p data-copy="get.missing.reached">The "Wait until this element comes into view" field in step 4 is not a valid CSS selector, so Polite Pop would never ask.</p>
+    <p data-copy="get.missing.signup">Yes opens the signup form, but step 4 has no newsletter yet. Your readers would have nowhere to sign up.</p>
+    <p data-copy="get.missing.embed">Yes opens your platform's form, but step 4 has no embed code yet. Paste the embed code from your platform.</p>
+    <p data-copy="get.missing.link">Yes opens a link, but the address in step 4 is empty or not a valid web address.</p>
+    <p data-copy="get.missing.selector">Yes opens something on the page, but step 4 does not name an element yet.</p>
+    <p data-copy="get.missing.reached">The "Wait until this element comes into view" field in step 3 is not a valid CSS selector, so Polite Pop would never ask.</p>
     <p data-copy="get.loading">Preparing your snippet.</p>
     <p data-copy="get.failed">The snippet could not be built because the release list did not load. Reload to try again.</p>
     <p data-copy="get.copied">Copied. Paste it into your site.</p>
@@ -415,6 +444,7 @@ Once Polite Pop has asked, this browser remembers locally and waits before askin
     <p data-copy="readmeIntro">This folder holds the Polite Pop script, your setup in polite-pop-config.js, and an example page you can open from disk.</p>
     <p data-copy="readmeUpload">Upload the polite-pop folder to the top of your website.</p>
     <p data-copy="readmePaste">Paste these two lines before &lt;/body&gt; on every page.</p>
+    <p data-copy="readmeOwn">Then add this code on the same pages.</p>
     <p data-copy="readmeTry">Open example.html in your browser to try your setup from disk first.</p>
     <p data-copy="readmeChange">To change your setup later, open this address in your browser:</p>
     <p data-copy="readmeLicense">Free under the MIT license, and LICENSE.txt has the full text.</p>

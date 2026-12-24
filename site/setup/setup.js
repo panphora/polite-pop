@@ -1,5 +1,7 @@
-import { fieldsOf, edit, setSignup, optionsOf, readPaste, addressOf, missingFor, politeTags, previewConfig, configFromHash, hashFor, signupObject, copyOf, writeWhen } from './state.js';
-import { scriptTags, selfHostFiles } from './snippet.js';
+import { fieldsOf, edit, setSignup, optionsOf, readPaste, addressOf, missingFor, politeTags, previewConfig, configFromHash, hashFor, signupObject, copyOf, exportConfig, writeWhen, isEmbedCode } from './state.js';
+import { scriptTags, selfHostFiles, yesListener } from './snippet.js';
+import { highlight } from '../pages/highlight.js';
+import { SAMPLE_EMBED, EMBED_SIZE, embedPreviewDoc } from './embed-preview.js';
 import { zip } from './zip.js';
 import { loadCatalog, pickCharacter } from './catalog.js';
 import { fromV1, readSavedV1, captureV1 } from './import-v1.js';
@@ -11,14 +13,16 @@ import { PROVIDERS } from '../../src/providers/index.js';
 import { loadCharacter } from '../../src/index.js';
 
 export const STORAGE_KEY = 'politepop-setup';
+export const OWN_KEY = 'politepop-setup-own';
 
 const TEXTS = ['text', 'yes', 'no', 'button', 'success', 'content', 'reached', 'link', 'selector'];
 const CHECKS = ['peek', 'askName', 'credit', 'leaving', 'phones', 'newTab', 'move'];
 const NUMBERS = ['seconds'];
 const LINES = ['include', 'exclude'];
 const DAYS = ['shownDays', 'dismissedDays'];
-const RADIOS = ['side', 'style', 'opens', 'signupIn', 'character'];
-const ZIP_COPY = ['exampleTitle', 'exampleHeading', 'exampleBody', 'exampleAgain', 'readmeTitle', 'readmeIntro', 'readmeUpload', 'readmePaste', 'readmeTry', 'readmeChange', 'readmeLicense'];
+const RADIOS = ['side', 'style', 'signupIn', 'character'];
+const ZIP_COPY = ['exampleTitle', 'exampleHeading', 'exampleBody', 'exampleAgain', 'readmeTitle', 'readmeIntro', 'readmeUpload', 'readmePaste', 'readmeOwn', 'readmeTry', 'readmeChange', 'readmeLicense'];
+const FORM_PATHS = ['ours', 'embed', 'code'];
 
 export function embedOrigin(search) {
   const params = new URLSearchParams(search);
@@ -45,6 +49,15 @@ function savedConfig(storage) {
     return saved && typeof saved === 'object' && !Array.isArray(saved) ? saved : null;
   } catch {
     return null;
+  }
+}
+
+function savedOwn(storage) {
+  try {
+    const saved = JSON.parse(storage?.getItem(OWN_KEY) || 'null');
+    return { embed: typeof saved?.embed === 'string' ? saved.embed : '', call: typeof saved?.call === 'string' ? saved.call : '' };
+  } catch {
+    return { embed: '', call: '' };
   }
 }
 
@@ -87,15 +100,17 @@ export function startSetup(win, deps = {}) {
   const { getJson, getBytes, getText } = { ...fetcher(win), ...fetches };
   const form = root.querySelector('[data-form]');
   const frame = root.querySelector('[data-preview]');
+  const embedPreview = root.querySelector('[data-embed-preview]');
   const find = selector => root.querySelector(selector);
   const all = selector => [...root.querySelectorAll(selector)];
   const control = name => form.querySelector(`[data-field="${name}"]`);
   const radios = name => [...form.querySelectorAll(`input[type="radio"][name="${name}"]`)];
   const copy = Object.fromEntries([...doc.getElementById('setup-copy').content.querySelectorAll('[data-copy]')].map(node => [node.dataset.copy, node.textContent.trim()]));
-  const say = (key, values = {}) => Object.entries(values).reduce((text, [name, value]) => text.replaceAll(`{${name}}`, value), copy[key] || '');
   const embed = embedOrigin(win.location.search);
   const storage = embed === null ? storageOf(win) : null;
-  const state = { catalog: null, failed: false, frameReady: false, progress: null, asked: false, carry: null, view: 'computer', scheme: 'light', timer: 0, signupOptions: {} };
+  const state = { catalog: null, failed: false, frameReady: false, progress: null, asked: false, carry: null, view: 'computer', scheme: 'light', timer: 0, signupOptions: {}, openNext: false, found: { kind: 'empty' }, embedShown: null };
+  const say = (key, values = {}) => Object.entries(values).reduce((text, [name, value]) => text.replaceAll(`{${name}}`, value), copy[key] || '');
+  const own = savedOwn(storage);
   const options = { embed: embed !== null };
   const read = () => fieldsOf(config, options);
   let startNote = '';
@@ -151,6 +166,14 @@ export function startSetup(win, deps = {}) {
     select.append(new win.Option(String(value), String(value)));
   }
 
+  function saveOwn() {
+    try {
+      storage?.setItem(OWN_KEY, JSON.stringify(own));
+    } catch {}
+  }
+
+  const yesOf = values => (values.opens === 'signup' ? values.form : values.opens);
+
   function fill() {
     const values = read();
     TEXTS.forEach(name => { control(name).value = values[name]; });
@@ -169,11 +192,13 @@ export function startSetup(win, deps = {}) {
       control(name).value = String(values[name]);
     });
     RADIOS.forEach(name => radios(name).forEach(input => { input.checked = input.value === values[name]; }));
+    all('[data-field="yesOpens"]').forEach(input => { input.checked = input.value === yesOf(values); });
     control('consentOn').checked = values.consentOn;
     control('consent').value = values.consent;
-    control('paste').value = addressOf(config.signup);
+    control('paste').value = own.embed || addressOf(config.signup);
+    control('call').value = own.call;
     find('[data-when-custom]').hidden = !values.custom;
-    showFound(describeSignup(config.signup));
+    state.found = describeSignup(config.signup);
   }
 
   function readForm() {
@@ -185,14 +210,25 @@ export function startSetup(win, deps = {}) {
     DAYS.forEach(name => { values[name] = control(name).value === 'never' ? 'never' : Number(control(name).value); });
     RADIOS.forEach(name => { values[name] = radios(name).find(input => input.checked)?.value ?? values[name]; });
     if (!values.include.length) values.include = ['/**'];
+    const yes = form.querySelector('[data-field="yesOpens"]:checked');
+    if (yes && FORM_PATHS.includes(yes.value)) Object.assign(values, { opens: 'signup', form: yes.value });
+    else if (yes) values.opens = yes.value;
     values.consentOn = control('consentOn').checked;
     values.consent = values.consentOn ? control('consent').value.trim() || copy['consent.default'] : '';
     return values;
   }
 
   function showFound(result) {
+    const values = read();
+    const pasted = control('paste').value.trim();
+    if (values.form === 'embed') {
+      find('[data-found]').textContent = !pasted ? '' : isEmbedCode(own.embed) ? copy['found.embed'] : copy['found.embedAddress'];
+      return;
+    }
     const empty = signupLeftOut ? copy['found.linkNoSignup'] : '';
-    find('[data-found]').textContent = result.kind === 'empty' ? empty : say(`found.${result.kind}`, { name: result.name || '' });
+    const said = result.kind === 'empty' ? empty : say(`found.${result.kind}`, { name: result.name || '' });
+    const hint = embed === null && own.embed && values.form === 'ours' && ['captcha', 'fields', 'kitScript', 'mailerliteScript'].includes(result.kind) ? copy['found.tryEmbed'] : '';
+    find('[data-found]').textContent = [said, hint].filter(Boolean).join(' ');
   }
 
   function rememberSignup() {
@@ -201,7 +237,12 @@ export function startSetup(win, deps = {}) {
 
   function onPaste() {
     signupLeftOut = false;
-    const result = readPaste(control('paste').value);
+    const text = control('paste').value;
+    const result = readPaste(text);
+    own.embed = isEmbedCode(text) ? text.trim() : '';
+    saveOwn();
+    if (own.embed) state.openNext = true;
+    state.found = result;
     rememberSignup();
     setSignup(config, result.signup, state.signupOptions);
     const values = readForm();
@@ -211,11 +252,10 @@ export function startSetup(win, deps = {}) {
     control('askName').checked = after.askName;
     control('consentOn').checked = after.consentOn;
     control('consent').value = after.consent;
-    showFound(result);
     update();
   }
 
-  const canTest = () => ['provider', 'endpoint', 'any-form'].includes(describeSignup(config.signup).kind);
+  const canTest = () => read().form === 'ours' && ['provider', 'endpoint', 'any-form'].includes(describeSignup(config.signup).kind);
 
   function renderMeter() {
     const values = read();
@@ -231,7 +271,9 @@ export function startSetup(win, deps = {}) {
   function postPreview(extra = {}) {
     if (!state.frameReady) return;
     const values = read();
-    frame.contentWindow.postMessage({ type: 'politepop:preview', config: previewConfig(config, { phone: state.view === 'phone' }), want: { seconds: values.seconds }, carry: state.carry, scheme: state.scheme, ...extra }, '*');
+    const opening = state.openNext ? { action: 'open' } : {};
+    state.openNext = false;
+    frame.contentWindow.postMessage({ type: 'politepop:preview', config: previewConfig(config, { phone: state.view === 'phone' }), want: { seconds: values.seconds }, carry: state.carry, scheme: state.scheme, embed: own.embed, ...opening, ...extra }, '*');
   }
 
   function syncPreview() {
@@ -255,25 +297,45 @@ export function startSetup(win, deps = {}) {
     const ready = Boolean(state.catalog);
     const values = read();
     all('[data-action="copy"], [data-action="copy-latest"], [data-action="download"]').forEach(button => { button.disabled = !ready; });
-    const missing = missingFor(config) || (badSelector(values.reached) ? 'reached' : values.opens === 'element' && badSelector(values.selector) ? 'selector' : null);
+    const missing = missingFor(config, own) || (badSelector(values.reached) ? 'reached' : values.opens === 'element' && badSelector(values.selector) ? 'selector' : null);
     find('[data-get-warning]').hidden = !missing;
-    find('[data-get-warning]').textContent = missing ? copy[`get.missing.${missing}`] : '';
+    find('[data-get-warning]').textContent = missing ? say(`get.missing.${missing}`) : '';
     if (!ready) {
       box.value = copy[state.failed ? 'get.failed' : 'get.loading'];
       return;
     }
     try {
-      box.value = scriptTags(config, { integrity: state.catalog.integrity });
+      box.value = scriptTags(config, { integrity: state.catalog.integrity, own });
     } catch {
       box.value = copy['get.failed'];
       all('[data-action="copy"], [data-action="copy-latest"], [data-action="download"]').forEach(button => { button.disabled = true; });
     }
   }
 
+  function showEmbed() {
+    const html = isEmbedCode(own.embed) ? own.embed : SAMPLE_EMBED;
+    if (html === state.embedShown) return;
+    state.embedShown = html;
+    embedPreview.srcdoc = embedPreviewDoc(html);
+  }
+
+  function gate(values) {
+    const fits = (node, key, value) => !node.dataset[key] || node.dataset[key].split(' ').includes(value);
+    all('[data-when-opens], [data-when-form]').forEach(node => {
+      node.hidden = !(fits(node, 'whenOpens', values.opens) && fits(node, 'whenForm', values.form));
+    });
+    const signup = values.opens === 'signup';
+    find('[data-compare-hint]').hidden = !(signup && values.form !== 'code' && own.embed);
+    find('[data-preview-live]').hidden = !(signup && values.form === 'embed' && own.embed);
+    if (signup && values.form === 'embed') showEmbed();
+    if (values.form === 'code') find('[data-code]').innerHTML = highlight(yesListener(values.event, own.call), 'html');
+  }
+
   function update() {
     rememberSignup();
     const values = read();
-    all('[data-when-opens]').forEach(node => { node.hidden = node.dataset.whenOpens !== values.opens; });
+    gate(values);
+    showFound(state.found);
     find('[data-consent-label]').hidden = !values.consentOn;
     control('peek').disabled = values.character === 'none';
     find('[data-test-signup]').hidden = !canTest();
@@ -342,7 +404,7 @@ export function startSetup(win, deps = {}) {
 
   async function copySnippet(latest) {
     const out = find('[data-get-result]');
-    const text = scriptTags(config, { integrity: state.catalog.integrity, latest });
+    const text = scriptTags(config, { integrity: state.catalog.integrity, latest, own });
     try {
       await win.navigator.clipboard.writeText(text);
       out.textContent = copy[latest ? 'get.copiedLatest' : 'get.copied'];
@@ -369,8 +431,8 @@ export function startSetup(win, deps = {}) {
         art,
         video,
       ]);
-      const example = { ...copyOf(config), when: writeWhen({ ...read(), reached: '' }) ?? 'reading' };
-      const files = selfHostFiles({ config, bundle, character: script ? { id, script, art: picture, video: clip } : null, license, reopen: `${win.location.origin}${win.location.pathname}${hashFor(config)}`, example, copy: Object.fromEntries(ZIP_COPY.map(key => [key, copy[key]])) });
+      const example = { ...exportConfig(config), when: writeWhen({ ...read(), reached: '' }) ?? 'reading' };
+      const files = selfHostFiles({ config, own, bundle, character: script ? { id, script, art: picture, video: clip } : null, license, reopen: `${win.location.origin}${win.location.pathname}${hashFor(config)}`, example, copy: Object.fromEntries(ZIP_COPY.map(key => [key, copy[key]])) });
       const url = win.URL.createObjectURL(new win.Blob([zip(files)], { type: 'application/zip' }));
       const link = doc.createElement('a');
       Object.assign(link, { href: url, download: 'polite-pop.zip' });
@@ -431,6 +493,13 @@ export function startSetup(win, deps = {}) {
   const onField = event => {
     const field = event.target.dataset?.field;
     if (!field || ['v1', 'testEmail'].includes(field)) return;
+    if (field === 'call') {
+      own.call = control('call').value;
+      saveOwn();
+      update();
+      return;
+    }
+    if (field === 'yesOpens') state.openNext = true;
     if (field === 'paste') {
       if (event.type === 'input') {
         touched = true;
@@ -460,6 +529,8 @@ export function startSetup(win, deps = {}) {
     else if (action === 'reset' && confirm(copy['reset.confirm'])) {
       touched = true;
       signupLeftOut = false;
+      Object.assign(own, { embed: '', call: '' });
+      saveOwn();
       config = blank();
       pickFirstCharacter();
       fill();
@@ -480,6 +551,10 @@ export function startSetup(win, deps = {}) {
   });
 
   win.addEventListener('message', event => {
+    if (event.source && event.source === embedPreview.contentWindow) {
+      if (event.data?.type === EMBED_SIZE) embedPreview.style.height = `${Math.min(Math.max(Math.ceil(Number(event.data.height)) || 0, 80), 640)}px`;
+      return;
+    }
     if (event.source !== frame.contentWindow || !event.data || typeof event.data !== 'object') return;
     const data = event.data;
     if (data.type === 'politepop:preview-ready') {
@@ -530,5 +605,5 @@ export function startSetup(win, deps = {}) {
     update();
   });
 
-  return { ready, config: () => config };
+  return { ready, config: () => config, own: () => ({ ...own }) };
 }

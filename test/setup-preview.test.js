@@ -175,3 +175,27 @@ test('the preview page turns dark when Setup asks, so the notice picks its dark 
   assert.equal(win.document.documentElement.getAttribute('data-scheme'), 'light');
   win.close();
 });
+
+test('pasted embed code runs only inside the preview, which moves it into the card and never lets its form submit', async () => {
+  const { win, fromPage } = await openFrame('?folder=%2Fdist%2Fv2%2F');
+  const P = win.PolitePop;
+  const embed = '<form action="https://example.com/subscribe" method="post"><input type="email" name="email"><button>Join</button></form><script>window.embedRan = true; document.currentScript.previousElementSibling.addEventListener("submit", function () { window.embedSent = true; });</script>';
+  fromPage({ type: 'politepop:preview', config: { open: { move: '#politepop-form' } }, embed });
+  const box = win.document.getElementById('politepop-form');
+  assert.ok(box, 'the embed code is placed in the preview page');
+  assert.equal(box.hidden, true, 'hidden until yes moves it into the card');
+  assert.deepEqual(plain(P.calls.at(-1).open), { move: '#politepop-form' }, 'the real move runs, so the writer sees their form in the card');
+  assert.equal(win.embedRan, true, 'the embed\'s own script runs, as it would on their site');
+  const submit = new win.Event('submit', { bubbles: true, cancelable: true });
+  box.querySelector('form').dispatchEvent(submit);
+  assert.equal(submit.defaultPrevented, true, 'the form never leaves the preview');
+  assert.equal(win.embedSent, undefined, 'the embed\'s own submit handler never sees it');
+  assert.notEqual(box.querySelector('[data-preview-sent]').textContent.trim(), '');
+  fromPage({ type: 'politepop:preview', config: { open: { move: '#politepop-form' } }, embed: '' });
+  assert.equal(win.document.getElementById('politepop-form'), null, 'clearing the paste clears the preview');
+  const ran = P.configs.at(-1);
+  assert.equal(typeof ran.open, 'function', 'with no embed code the card says where to paste it');
+  const slot = win.document.createElement('div');
+  ran.open({ slot, onHide() {} });
+  assert.match(slot.textContent, /step 4/);
+});

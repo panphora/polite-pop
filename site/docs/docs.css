@@ -1,4 +1,4 @@
-.page { --round: 10px; --round-big: 14px; --red: #C42638; --plum: #690067; }
+.page { --round: 10px; --round-big: 14px; }
 
 @media (min-width: 590px) {
   .page { border-radius: 24px; }
@@ -64,12 +64,6 @@
 }
 
 .doc pre code { padding: 0; color: inherit; background: none; overflow-wrap: normal; white-space: pre; }
-
-.hl-c { color: var(--ink-soft); font-style: italic; }
-.hl-s { color: var(--green-deep); }
-.hl-k { color: var(--plum); }
-.hl-n, .hl-t { color: var(--blue); }
-.hl-a { color: var(--red); }
 
 .table-wrap { margin: 0 0 20px; overflow-x: auto; }
 

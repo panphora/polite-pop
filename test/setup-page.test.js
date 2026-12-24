@@ -1,4 +1,4 @@
-import test from 'node:test';
+import test, { after } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { JSDOM } from 'jsdom';
@@ -6,7 +6,8 @@ import { startSetup, STORAGE_KEY } from '../site/setup/setup.js';
 import { fieldsOf, hashFor } from '../site/setup/state.js';
 import { V1_SAVED_KEY } from '../site/setup/import-v1.js';
 import { createPolitePop } from '../src/index.js';
-import { makeWindow, tick } from './helpers/dom.js';
+import { makeWindow, tick, ready } from './helpers/dom.js';
+import { SAMPLE_EMBED } from '../site/setup/embed-preview.js';
 import { RELEASE } from '../site/shared/release.js';
 
 const COPY_PASTED = true;
@@ -319,7 +320,7 @@ test('the page warns before handing over a setup that cannot open anything', asy
   type('paste', KIT);
   assert.equal(warning().hidden, true);
   const pick = value => {
-    const radio = doc.querySelector(`[data-field="opens"][value="${value}"]`);
+    const radio = doc.querySelector(`[data-field="yesOpens"][value="${value}"]`);
     radio.checked = true;
     fire(radio, 'change');
   };
@@ -507,4 +508,130 @@ test('a bad or empty paste keeps the signup options for the next good address', 
   type('paste', '<script async data-uid="abc123" src="https://example.kit.com/abc123/index.js"></script>');
   type('paste', KIT);
   assert.deepEqual(app.config().signup, saved.signup);
+});
+
+const EMBED = '<form action="https://example.us1.list-manage.com/subscribe/post?u=abc&amp;id=def" method="post"><input type="email" name="EMAIL" required><input type="submit" value="Subscribe"></form>';
+
+async function livePage(snippet) {
+  const dom = new JSDOM(`<!doctype html><html><body><article><p>Post</p></article>${snippet.replace(/<script async src="[^"]*"[^>]*><\/script>/, '')}</body></html>`, { url: 'https://example.com/post/', runScripts: 'dangerously', pretendToBeVisual: true });
+  const win = dom.window;
+  win.matchMedia = query => ({ matches: query.includes('reduce'), media: query, addEventListener() {}, removeEventListener() {} });
+  await ready(win);
+  const PolitePop = createPolitePop(win);
+  win.PolitePop = PolitePop;
+  PolitePop({ ...win.politePopConfig, character: false });
+  const notice = () => win.document.querySelector('polite-pop')?.shadowRoot;
+  livePages.push({ win, PolitePop });
+  return { win, PolitePop, notice };
+}
+
+const livePages = [];
+after(() => livePages.forEach(({ win, PolitePop }) => {
+  PolitePop.destroy();
+  win.close();
+}));
+
+test('the embed path wraps the pasted embed code in a hidden box that yes moves into the card, and the code never leaves this browser', async () => {
+  const { win, doc, app, type, click, previews, fromFrame, view } = await open();
+  fromFrame({ type: 'politepop:preview-ready' });
+  click('[name="yesOpens"][value="embed"]');
+  assert.equal(view().form, 'embed');
+  assert.equal(doc.querySelector('[data-get-warning]').hidden, false, 'no embed code yet');
+  type('paste', EMBED);
+  assert.equal(doc.querySelector('[data-get-warning]').hidden, true);
+  const snippet = doc.querySelector('[data-snippet]').value;
+  assert.ok(snippet.startsWith('<div id="politepop-form" hidden>\n' + EMBED), 'the embed code sits in the hidden box, above the script tags');
+  const { win: page, PolitePop, notice } = await livePage(snippet);
+  assert.deepEqual(JSON.parse(JSON.stringify(page.politePopConfig)), { character: 'cat', open: { move: '#politepop-form' } }, 'the snippet carries no signup address for a form it never uses');
+  assert.equal(await PolitePop.show(), true);
+  notice().querySelector('.yes').click();
+  await tick(5);
+  const box = notice().querySelector('.slot #politepop-form');
+  assert.ok(box, 'yes moved the embed form into the card');
+  assert.equal(box.hidden, false);
+  box.querySelector('form').dispatchEvent(new page.Event('submit', { bubbles: true, cancelable: true }));
+  await tick(5);
+  assert.equal(page.document.body.querySelector(':scope > #politepop-form')?.hidden, true, 'after the signup the form goes back to its hidden place');
+  await tick(250);
+  assert.deepEqual(previews.at(-1).config.open, { move: '#politepop-form' }, 'the preview moves the same box into the card');
+  assert.equal(previews.at(-1).embed, EMBED, 'only the preview frame gets the embed code');
+  assert.ok(previews.some(message => message.action === 'open'), 'the preview opens the pasted form so the writer sees it at once');
+  assert.doesNotMatch(atob(win.location.hash.slice(3).replace(/-/g, '+').replace(/_/g, '/')), /EMAIL/, 'the setup link never holds the embed code');
+  assert.equal(app.own().embed, EMBED);
+  assert.equal(doc.querySelector('[data-compare-hint]').hidden, false, 'with embed code pasted, the writer can flip between both forms');
+  click('[name="yesOpens"][value="ours"]');
+  await tick(250);
+  assert.equal(previews.at(-1).config.signup.provider, 'demo');
+  assert.equal(previews.at(-1).config.open, undefined, 'the first choice shows Polite Pop\'s form in the same preview');
+  assert.equal(previews.at(-1).action, 'open');
+});
+
+test('the code path asks politely, then calls the writer\'s own signup method on yes', async () => {
+  const { doc, type, click, view } = await open();
+  click('[name="yesOpens"][value="code"]');
+  assert.equal(view().form, 'code');
+  assert.equal(doc.querySelector('[data-get-warning]').hidden, true, 'no newsletter address is needed');
+  type('call', 'mySignup.open()');
+  assert.match(doc.querySelector('[data-code]').innerHTML, /hl-/, 'the code block is highlighted like the docs');
+  assert.match(doc.querySelector('[data-code]').textContent, /mySignup\.open\(\);/);
+  const snippet = doc.querySelector('[data-snippet]').value;
+  const { win: page, PolitePop, notice } = await livePage(snippet);
+  assert.deepEqual(JSON.parse(JSON.stringify(page.politePopConfig.open)), { event: 'newsletter-yes' });
+  let opened = 0;
+  page.mySignup = { open: () => { opened++; } };
+  await PolitePop.show();
+  assert.equal(opened, 0, 'showing the notice runs nothing');
+  notice().querySelector('.yes').click();
+  await tick(5);
+  assert.equal(opened, 1, 'yes runs the writer\'s own method');
+});
+
+test('the newsletter choices sit inside what yes opens, so setup has five steps', async () => {
+  const { doc, click, field, view } = await open();
+  const order = [...doc.querySelectorAll('.step')].map(step => `${step.querySelector('.step-number').textContent} ${step.id}`);
+  assert.deepEqual(order, ['1 step-who', '2 step-say', '3 step-when', '4 step-opens', '5 step-get']);
+  assert.match(doc.querySelector('.lede').textContent, /five short steps/);
+  assert.ok(field('paste').closest('#step-opens'), 'the paste box sits inside what yes opens');
+  assert.equal(field('paste').closest('[hidden]'), null);
+  click('[name="yesOpens"][value="embed"]');
+  assert.deepEqual([view().opens, view().form], ['signup', 'embed']);
+  click('[name="yesOpens"][value="link"]');
+  assert.notEqual(field('paste').closest('[hidden]'), null, 'a link needs no newsletter');
+});
+
+test('the platform form choice always shows a small preview beside the code box: a sample until the writer pastes code, and the sample never reaches the snippet', async () => {
+  const { win, doc, type, click, field } = await open();
+  click('[name="yesOpens"][value="embed"]');
+  const box = doc.querySelector('[data-embed-preview]');
+  assert.equal(box.closest('[hidden]'), null, 'the preview sits beside the code box');
+  assert.equal(box.getAttribute('sandbox'), 'allow-scripts', 'pasted code runs only in a sealed frame that cannot submit or reach this page');
+  assert.ok(box.srcdoc.includes(SAMPLE_EMBED), 'an empty code box shows the sample form');
+  assert.doesNotMatch(SAMPLE_EMBED, /#fff\b|#ffffff\b|#000\b|#000000\b/i, 'the sample keeps the site colour rules');
+  const warning = doc.querySelector('[data-get-warning]');
+  const snippet = () => doc.querySelector('[data-snippet]').value;
+  assert.equal(warning.hidden, false);
+  assert.match(warning.textContent, /step 4 has no embed code yet/);
+  assert.equal(field('paste').value, '', 'the sample never fills the code box');
+  assert.doesNotMatch(snippet(), /ns-card|<div id="politepop-form"/, 'the sample is only a preview');
+  type('paste', EMBED);
+  assert.ok(box.srcdoc.includes(EMBED), 'pasted code replaces the sample');
+  assert.doesNotMatch(box.srcdoc, /ns-card/);
+  assert.match(snippet(), /<div id="politepop-form" hidden>/);
+  type('paste', '');
+  assert.ok(box.srcdoc.includes(SAMPLE_EMBED), 'clearing the code box brings the sample back');
+  assert.doesNotMatch(snippet(), /ns-card|<div id="politepop-form"/);
+  assert.equal(warning.hidden, false);
+  const inner = { postMessage() {} };
+  Object.defineProperty(box, 'contentWindow', { value: inner });
+  const size = (source, height) => {
+    const event = new win.MessageEvent('message', { data: { type: 'politepop:embed-size', height } });
+    Object.defineProperty(event, 'source', { value: source });
+    win.dispatchEvent(event);
+  };
+  size(inner, 312);
+  assert.equal(box.style.height, '312px', 'the frame fits its form');
+  size({}, 500);
+  assert.equal(box.style.height, '312px', 'only the preview frame can size itself');
+  size(inner, 99999);
+  assert.equal(box.style.height, '640px', 'a runaway embed cannot stretch the page');
 });

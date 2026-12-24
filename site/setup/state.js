@@ -33,7 +33,7 @@ const FIELDS = {
 };
 const GROUPS = {
   when: ['seconds', 'leaving', 'reached'],
-  open: ['opens', 'link', 'newTab', 'selector', 'move'],
+  open: ['opens', 'yesOpens', 'link', 'newTab', 'selector', 'move'],
   consent: ['consentOn', 'consent'],
 };
 
@@ -143,16 +143,23 @@ export function writeWhen({ seconds, leaving, reached }, existing) {
   return base === 'reading' ? undefined : base;
 }
 
+export const EMBED_BOX = '#politepop-form';
+export const YES_EVENT = 'newsletter-yes';
+export const isEmbedCode = text => /<[a-z]/i.test(String(text ?? ''));
+
 export function readOpen(open) {
   const { name, options } = open === undefined ? { name: 'signup' } : plug(open);
-  const o = typeof options === 'string' ? { url: options, selector: options } : options || {};
-  if (name === 'signup') return { opens: 'signup', link: '', newTab: true, selector: '', move: false };
-  if (name === 'link') return { opens: 'link', link: String(o.url || ''), newTab: o.newTab !== false, selector: '', move: false };
-  if (name === 'move' || name === 'reveal') return { opens: 'element', link: '', newTab: true, selector: String(o.selector || ''), move: name === 'move' };
-  return { opens: null, link: '', newTab: true, selector: '', move: false };
+  const o = typeof options === 'string' ? { url: options, selector: options, name: options } : options || {};
+  const base = { opens: 'signup', form: 'ours', event: '', link: '', newTab: true, selector: '', move: false };
+  if (name === 'signup') return base;
+  if (name === 'move' && o.selector === EMBED_BOX) return { ...base, form: 'embed' };
+  if (name === 'event') return { ...base, form: 'code', event: String(o.name || '') };
+  if (name === 'link') return { ...base, opens: 'link', link: String(o.url || ''), newTab: o.newTab !== false };
+  if (name === 'move' || name === 'reveal') return { ...base, opens: 'element', selector: String(o.selector || ''), move: name === 'move' };
+  return { ...base, opens: null };
 }
 
-export function writeOpen({ opens, link, newTab, selector, move }, existing) {
+export function writeOpen({ opens, form, link, newTab, selector, move }, existing) {
   if (opens === 'link') return { link: newTab ? link : { url: link, newTab: false } };
   if (opens === 'element') {
     if (move) return { move: selector };
@@ -160,6 +167,9 @@ export function writeOpen({ opens, link, newTab, selector, move }, existing) {
     const base = before.name === 'reveal' && isObject(before.options) ? before.options : null;
     return { reveal: base ? { ...base, selector } : selector };
   }
+  if (opens !== 'signup') return undefined;
+  if (form === 'embed') return { move: EMBED_BOX };
+  if (form === 'code') return plug(existing).name === 'event' ? existing : { event: YES_EVENT };
   return undefined;
 }
 
@@ -274,9 +284,10 @@ export function politeTags(config) {
   };
 }
 
-export function missingFor(config) {
+export function missingFor(config, own = {}) {
   const open = readOpen(config.open);
-  if (open.opens === 'signup' && !config.signup) return 'signup';
+  if (open.opens === 'signup' && open.form === 'ours' && !config.signup) return 'signup';
+  if (open.opens === 'signup' && open.form === 'embed' && !isEmbedCode(own.embed)) return 'embed';
   if (open.opens === 'link' && !(open.link && safeUrl(open.link))) return 'link';
   if (open.opens === 'element' && !open.selector) return 'selector';
   return null;
@@ -289,6 +300,13 @@ export function previewConfig(config, { phone = false } = {}) {
   c.phoneWidth = phone ? 100000 : 0;
   c.phones = phone ? config.phones !== false : true;
   c.signup = { provider: 'demo', ...optionsOf(config.signup) };
+  return c;
+}
+
+export function exportConfig(config) {
+  const c = copyOf(config);
+  const open = readOpen(config.open);
+  if (open.opens === 'signup' && open.form !== 'ours') delete c.signup;
   return c;
 }
 

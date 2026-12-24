@@ -17,7 +17,10 @@
 .cfg-layout { display: grid; grid-template-columns: minmax(0, 1fr); border-top: 1px solid var(--line); }
 
 .step { padding: 28px 32px; border-top: 1px solid var(--line); }
-.step:first-child { border-top: 0; }
+.step:first-of-type { border-top: 0; }
+
+.import-row { padding: 4px 32px; border-bottom: 1px solid var(--line); }
+.import-row details.import { margin: 0; border-top: 0; }
 
 .step h2 {
   display: flex;
@@ -105,6 +108,26 @@
 
 .segmented input:checked + span, .choices input:checked + span { color: var(--paper); background: var(--ink); border-color: var(--ink); }
 .segmented input:focus-visible + span, .choices input:focus-visible + span { outline: 2px solid var(--ink); outline-offset: 2px; }
+
+.paste { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 0 20px; }
+.paste-code { display: flex; flex-direction: column; min-width: 0; }
+.paste-code .field { flex: 1; grid-template-rows: auto 1fr; }
+.embed-preview { display: grid; align-content: start; gap: 6px; min-width: 0; margin: 14px 0; }
+.embed-preview iframe { display: block; width: 100%; height: 240px; background: var(--paper); border: 1px solid var(--line-strong); border-radius: var(--radius); }
+
+p.field-name { margin: 14px 0 6px; }
+
+.code {
+  margin: 0 0 12px;
+  padding: 14px 16px;
+  overflow-x: auto;
+  font: 14px/1.55 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  color: var(--ink);
+  background: var(--tint);
+  border-radius: var(--radius);
+}
+
+.code code { white-space: pre; }
 
 .pick-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; }
 
@@ -325,7 +348,7 @@ details.import summary, details.advanced summary { padding: 12px 0; font-size: 1
 
 @media (max-width: 589px) {
   .cfg-intro { padding: 32px 20px 24px; }
-  .step, .cfg-preview { padding-left: 20px; padding-right: 20px; }
+  .step, .cfg-preview, .import-row { padding-left: 20px; padding-right: 20px; }
   .preview-box iframe { height: 440px; }
 }
 
@@ -337,7 +360,7 @@ details.import summary, details.advanced summary { padding: 12px 0; font-size: 1
   .switch-track::after { transition: none; }
 }
 
-html[data-embed] [data-chrome], html[data-embed] #step-get { display: none; }
+html[data-embed] [data-chrome], html[data-embed] #step-get, html[data-embed] [data-own-only] { display: none; }
 html[data-embed] body { padding: 0; background: var(--paper); }
 html[data-embed] .page { max-width: none; border: 0; box-shadow: none; }
 html[data-embed] .cfg-layout { border-top: 0; }

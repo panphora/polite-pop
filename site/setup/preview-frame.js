@@ -10,6 +10,10 @@
   });
   var PolitePop = null;
   var latest = null;
+  var embedHtml = '';
+  var embedBox = null;
+  var openWhenShown = false;
+  var EMBED_BOX = 'politepop-form';
   var want = { seconds: 30 };
   var carried = 0;
   var seconds = 0;
@@ -38,10 +42,45 @@
     };
   }
 
+  function placeEmbed(html) {
+    html = typeof html === 'string' ? html.trim() : '';
+    if (html === embedHtml) return;
+    embedHtml = html;
+    if (embedBox) embedBox.remove();
+    embedBox = null;
+    if (!html) return;
+    embedBox = document.createElement('div');
+    embedBox.id = EMBED_BOX;
+    embedBox.hidden = true;
+    embedBox.innerHTML = html;
+    Array.from(embedBox.querySelectorAll('script')).forEach(function (old) {
+      var script = document.createElement('script');
+      Array.from(old.attributes).forEach(function (attr) { script.setAttribute(attr.name, attr.value); });
+      if (script.src) script.async = false;
+      script.textContent = old.textContent;
+      old.replaceWith(script);
+    });
+    embedBox.addEventListener('submit', function (event) {
+      event.preventDefault();
+      event.stopPropagation();
+      if (embedBox.querySelector('[data-preview-sent]')) return;
+      var note = document.createElement('p');
+      note.setAttribute('data-preview-sent', '');
+      note.textContent = copy.sent || '';
+      embedBox.appendChild(note);
+    }, true);
+    document.body.appendChild(embedBox);
+  }
+
   function prepare(config) {
     var next = Object.assign({}, config, { when: 'preview', waitDays: false });
     var open = next.open && typeof next.open === 'object' ? Object.keys(next.open)[0] : null;
-    if (open === 'link') next.open = standIn(copy.link || '');
+    var target = open ? next.open[open] : null;
+    var selector = target && typeof target === 'object' ? target.selector : target;
+    if (open === 'move' && selector === '#' + EMBED_BOX) {
+      if (!embedHtml) next.open = standIn(copy.embed || '');
+    } else if (open === 'link') next.open = standIn(copy.link || '');
+    else if (open === 'event') next.open = standIn(copy.code || '');
     else if (open === 'move' || open === 'reveal' || open === 'click') next.open = standIn(copy.element || '');
     delete next.asks;
     delete next.pages;
@@ -51,6 +90,8 @@
   function restart() {
     if (!PolitePop || !latest) return;
     carried = seconds;
+    if (PolitePop.destroy) PolitePop.destroy();
+    placeEmbed(latest.embed);
     PolitePop(prepare(latest.config));
     post({ type: 'politepop:restarted' });
   }
@@ -65,9 +106,14 @@
     if (data.want && typeof data.want === 'object') want = { seconds: Number(data.want.seconds) || 0 };
     if (data.config && typeof data.config === 'object') {
       latest = data;
+      openWhenShown = false;
       restart();
     }
     if (data.action === 'show' && PolitePop) PolitePop.show();
+    if (data.action === 'open' && PolitePop) {
+      openWhenShown = true;
+      PolitePop.show();
+    }
     if (data.action === 'again') restart();
   });
 
@@ -78,7 +124,14 @@
       var attention = detail.attention || {};
       post({ type: 'politepop:progress', parts: detail.parts, earned: detail.earned, polite: detail.polite, paused: Boolean(attention.paused), present: attention.present !== false, carry: { seconds: seconds } });
     });
-    PolitePop.on('shown', function () { post({ type: 'politepop:shown' }); });
+    PolitePop.on('shown', function () {
+      post({ type: 'politepop:shown' });
+      if (!openWhenShown) return;
+      openWhenShown = false;
+      var host = document.querySelector('polite-pop');
+      var yes = host && host.shadowRoot && host.shadowRoot.querySelector('.yes');
+      if (yes) yes.click();
+    });
     PolitePop.on('error', function (detail) { post({ type: 'politepop:error', where: String(detail.where), message: String(detail.message) }); });
     post({ type: 'politepop:preview-ready' });
   }
