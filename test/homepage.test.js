@@ -351,14 +351,14 @@ test('no reading runs until the visitor reaches the demo, then the meter counts 
   assert.equal(page.on('recent'), true);
   await until(() => page.demo.state().reading.engagedSeconds % 1 >= 0.5, 3000);
   const seconds = page.demo.state().reading.engagedSeconds;
-  assert.ok(Math.abs(page.fill('time') - seconds / 30) < 0.005, `the time bar is ${page.fill('time')} full after ${seconds} s: it should rise with every tick, not jump each whole second`);
+  assert.ok(Math.abs(page.fill('time') - seconds / 20) < 0.005, `the time bar is ${page.fill('time')} full after ${seconds} s: it should rise with every tick, not jump each whole second`);
 });
 
-test('the meter shows what the slider asks for as "≥ 30 s", with a bar under it that fills as the visitor reads', async () => {
+test('the meter shows what the slider asks for as "≥ 20 s", with a bar under it that fills as the visitor reads', async () => {
   const page = await homepage();
   const bar = page.root.querySelector('[data-progress="time"]');
   const num = () => bar.previousElementSibling.textContent.replace(/\s+/g, ' ').trim();
-  assert.equal(num(), '≥ 30 s');
+  assert.equal(num(), '≥ 20 s');
   assert.equal(page.fill('time'), 0);
   page.slide('seconds', 45);
   assert.equal(num(), '≥ 45 s');
@@ -515,24 +515,66 @@ test('Extra polite on phones turns to the phone view, peeks there with "Hello!" 
   assert.equal(page.reset().hasAttribute('data-on'), false);
 });
 
-test('skimming past parts of the sample post fills none of them, and the part the visitor stops on fills once the stop counts', async () => {
+function stubPost(page, { top = 0, height = 4000, screen = 800 } = {}) {
+  const post = { top };
+  page.frame.document.querySelector('[data-polite-content]').getBoundingClientRect = () => ({ top: post.top, height, bottom: post.top + height, left: 0, right: 600, width: 600 });
+  Object.defineProperty(page.frame, 'innerHeight', { value: screen, configurable: true });
+  post.scrollTo = y => {
+    post.top = top - y;
+    page.frame.document.dispatchEvent(new page.frame.Event('scroll'));
+  };
+  return post;
+}
+
+test('flinging past parts of the sample post fills none of them, and the part the visitor stops on fills once the stop counts', async () => {
   const page = await homepage();
-  const frameDoc = page.frame.document;
-  let top = 0;
-  frameDoc.querySelector('[data-polite-content]').getBoundingClientRect = () => ({ top, height: 4000, bottom: top + 4000, left: 0, right: 600, width: 600 });
-  Object.defineProperty(page.frame, 'innerHeight', { value: 800, configurable: true });
+  const post = stubPost(page);
   page.demo.begin();
-  for (let i = 0; i < 8; i++) {
-    top -= 400;
-    frameDoc.dispatchEvent(new page.frame.Event('scroll'));
-    await tick(300);
+  for (let y = 900; y < 4100; y += 900) {
+    post.scrollTo(Math.min(3200, y));
+    await tick(150);
   }
-  assert.equal(page.demo.state().reading.engagedSeconds, 0, 'skimming earned reading time');
-  assert.ok(page.demo.state().fills.every(fill => fill === 0), `skimming filled ${page.demo.state().fills}`);
+  assert.equal(page.demo.state().reading.engagedSeconds, 0, 'flinging earned reading time');
+  assert.ok(page.demo.state().fills.every(fill => fill === 0), `flinging filled ${page.demo.state().fills}`);
   await until(() => page.demo.state().reading.engagedSeconds > 0, 4000);
   const fills = page.demo.state().fills;
-  assert.ok(fills.slice(0, 8).every(fill => fill === 0), `a part skimmed past filled: ${fills}`);
+  assert.ok(fills.slice(0, 8).every(fill => fill === 0), `a part flung past filled: ${fills}`);
   assert.ok(fills[8] > 0 && fills[9] > 0, `the parts on screen at the stop did not fill: ${fills}`);
+});
+
+test('a fast reader scrolling a screen a second earns reading time the whole time it scrolls, and the page icon fills the part on screen', async () => {
+  const page = await homepage();
+  const post = stubPost(page, { height: 8000 });
+  page.demo.begin();
+  for (let y = 100; y <= 2000; y += 100) {
+    post.scrollTo(y);
+    await tick(125);
+  }
+  const seconds = page.demo.state().reading.engagedSeconds;
+  assert.ok(seconds >= 1.5, `two and a half seconds of scrolling at a screen a second earned only ${seconds} s`);
+  const fills = page.demo.state().fills;
+  assert.ok(fills[2] > 0, `the part on screen for the last second has not started to fill: ${fills}`);
+  assert.ok(fills.slice(4).every(fill => fill === 0), `a part never on screen filled: ${fills}`);
+});
+
+test('scrolling slowly through the whole sample post fills the time bar as it scrolls and every line of the page icon, then asks once the scroll settles', async () => {
+  const page = await homepage();
+  const post = stubPost(page, { top: 200, height: 2000 });
+  page.slide('seconds', 5);
+  page.demo.begin();
+  const bars = [];
+  for (let y = 40; y <= 1400; y += 40) {
+    post.scrollTo(y);
+    await tick(125);
+    bars.push(page.fill('time'));
+  }
+  const stalls = bars.map((fill, i) => (i >= 8 && fill <= bars[i - 4] ? i : -1)).filter(i => i >= 0);
+  assert.deepEqual(stalls, [], `the time bar stood still for half a second while the visitor scrolled: ${bars}`);
+  assert.ok(bars.at(-1) > 0.6, `the bar reached only ${bars.at(-1)} after more than four seconds of slow scrolling`);
+  await until(() => page.demo.state().asked, 5000);
+  assert.deepEqual(page.demo.state().fills, new Array(10).fill(1), 'every part the visitor scrolled past at reading pace is read');
+  assert.deepEqual([...page.root.querySelector('[data-parts]').children].map(line => line.hasAttribute('data-read')), new Array(10).fill(true), 'every line of the page icon shows read');
+  assert.equal(page.fill('time'), 1);
 });
 
 test('the phone switch gives the sample page a phone-sized screen and shows an open notice again in it', async () => {

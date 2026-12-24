@@ -78,14 +78,15 @@ test('moving a slider re-judges and re-tags at once and never restarts the readi
   await until(() => page.PolitePop.state()?.asks.main?.parts[0]?.value > 0, 5000);
   const before = page.PolitePop.state().asks.main.parts[0].value;
   assert.ok(before > 0, 'the reading has started');
-  page.slide('seconds', 59);
-  assert.equal(page.value('time-required'), 59);
+  assert.equal(page.value('time-required'), 20, 'the default reading time');
+  page.slide('seconds', 39);
+  assert.equal(page.value('time-required'), 39);
   assert.equal(page.tagged('seconds'), false);
-  page.slide('seconds', 60);
+  page.slide('seconds', 40);
   assert.equal(page.tagged('seconds'), true);
   await tick(300);
   assert.equal(page.starts.count, 1);
-  assert.equal(page.PolitePop.state().asks.main.parts[0].required, 60);
+  assert.equal(page.PolitePop.state().asks.main.parts[0].required, 40);
   assert.ok(page.PolitePop.state().asks.main.parts[0].value >= before, 'earned time is kept');
 });
 

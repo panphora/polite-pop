@@ -27,7 +27,7 @@ test('the library defaults never carry the tag, and every rule has a default to 
 
 test('the tag appears exactly at each line, not one step before', () => {
   const lines = [
-    ['when.reading.seconds', 59, 60],
+    ['when.reading.seconds', 39, 40],
     ['waitDays.shown', 6, 7],
     ['waitDays.dismissed', 29, 30],
   ];

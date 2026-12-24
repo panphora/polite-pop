@@ -14,7 +14,7 @@
   var embedBox = null;
   var openWhenShown = false;
   var EMBED_BOX = 'politepop-form';
-  var want = { seconds: 30 };
+  var want = { seconds: 20 };
   var carried = 0;
   var seconds = 0;
 

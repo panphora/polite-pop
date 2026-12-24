@@ -3,7 +3,7 @@ const atLeast = min => value => Number(value) >= min;
 const daysAtLeast = min => value => value === 'never' || Number(value) >= min;
 
 export const EXTRA_POLITE = [
-  { path: 'when.reading.seconds', test: atLeast(60) },
+  { path: 'when.reading.seconds', test: atLeast(40) },
   { path: 'notice.peek', test: value => value === true },
   { path: 'when', test: when => isObject(when) && Array.isArray(when.all) && when.all.length >= 2 },
   { path: 'waitDays.shown', test: daysAtLeast(7) },

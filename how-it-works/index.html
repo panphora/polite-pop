@@ -68,9 +68,9 @@
       "/site/home/main.js": "/site/home/main.js?v=c3873f386a",
       "/site/home/meter.js": "/site/home/meter.js?v=105990448c",
       "/site/home/stand-in.js": "/site/home/stand-in.js?v=6c496d493b",
-      "/site/shared/extra-polite.js": "/site/shared/extra-polite.js?v=eb948ef8fe",
+      "/site/shared/extra-polite.js": "/site/shared/extra-polite.js?v=7cbc5ccb0e",
       "/site/shared/release.js": "/site/shared/release.js?v=6a6c6ad248",
-      "/src/triggers/index.js": "/src/triggers/index.js?v=0acef6124f"
+      "/src/triggers/index.js": "/src/triggers/index.js?v=90a162f388"
     }
   }
   </script>
@@ -94,7 +94,7 @@
       </section>
       <div class="stage">
         <article class="ways" id="rules" data-polite-content>
-<div class="way intro"><p>Plain timers count minutes while a tab sits hidden in the background. Simple scroll triggers fire when someone flings the page to the bottom to check its length. Polite Pop replaces both by waiting for 30 seconds of real reading time and a pause. Every rule below runs live on this page: watch the Reading time bar, page icon, and pause light beside this text, or drag the goal to try it yourself.</p></div>
+<div class="way intro"><p>Plain timers count minutes while a tab sits hidden in the background. Simple scroll triggers fire when someone flings the page to the bottom to check its length. Polite Pop replaces both by waiting for 20 seconds of real reading time and a pause. Every rule below runs live on this page: watch the Reading time bar, page icon, and pause light beside this text, or drag the goal to try it yourself.</p></div>
 <section id="clock" class="way">
 <h2>A clock that counts only active reading</h2>
 <p>Counting seconds while a reader checks email in another window proves nothing about their interest in your writing. On a post longer than the screen, nothing counts until the reader first scrolls. After that, Polite Pop runs its clock only while your tab is visible on screen and your reader has given some input within the last 30 seconds. Scrolling, wheel movement, pointer movement, touch, key presses, focus changes, and text selection all count.</p>
@@ -109,7 +109,7 @@
 </section>
 <section id="slices" class="way">
 <h2>Slow scrolling counts, fast skims count nothing</h2>
-<p>Scrolling slowly at reading pace, up to about a third of a screen height per second measured over 2 seconds, counts as reading the whole time. Sitting still after a scroll counts too, up to 10 seconds per scroll, so leaving a tab open on one screen earns at most 10 seconds. Scrolling faster than reading pace counts nothing. Each second of reading waits 2 seconds before it counts, so when a skim starts, the moment before it is dropped and a skim earns nothing.</p>
+<p>Scrolling at reading pace, up to about two screen heights per second measured over 1 second, counts as reading the whole time. Sitting still after a scroll counts too, up to 10 seconds per scroll, so leaving a tab open on one screen earns at most 10 seconds. Scrolling faster than reading pace counts nothing. Each second of reading waits half a second before it counts, so when a skim starts, the moment before it is dropped and a skim earns nothing.</p>
 </section>
 <section id="pause" class="way">
 <h2>Waiting for a quiet pause</h2>
@@ -159,7 +159,7 @@
                   <span data-state="away">You stepped away. The clock stopped.</span>
                 </div>
               </div>
-              <div class="num"><b data-out="time">0</b> of <b data-out="time-required">30</b> s</div>
+              <div class="num"><b data-out="time">0</b> of <b data-out="time-required">20</b> s</div>
             </div>
             <div class="row">
               <span class="lamp" data-lamp="pause"></span>
@@ -196,8 +196,8 @@
               <label class="control">
                 <span>Reading time</span>
                 <span class="tag" data-tag="seconds">Extra polite</span>
-                <span class="control-value"><b data-out="time-required">30</b> s</span>
-                <input type="range" data-control="seconds" min="5" max="120" step="1" value="30">
+                <span class="control-value"><b data-out="time-required">20</b> s</span>
+                <input type="range" data-control="seconds" min="5" max="120" step="1" value="20">
               </label>
               <label class="switch">
                 <input type="checkbox" role="switch" data-control="peek">

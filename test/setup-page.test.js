@@ -347,11 +347,11 @@ test('a secret key is refused and never reaches the snippet', async () => {
 test('Extra polite tags appear the moment a value crosses its line', async () => {
   const { doc, type } = await open();
   const tag = name => doc.querySelector(`[data-tag="${name}"]`).hasAttribute('data-on');
-  type('seconds', '59');
+  type('seconds', '39');
   assert.equal(tag('seconds'), false);
-  type('seconds', '60');
+  type('seconds', '40');
   assert.equal(tag('seconds'), true);
-  assert.equal(doc.querySelector('[data-out="seconds"]').textContent, '60');
+  assert.equal(doc.querySelector('[data-out="seconds"]').textContent, '40');
   type('reached', '#comments');
   assert.equal(tag('reached'), true);
 });

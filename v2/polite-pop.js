@@ -8,13 +8,14 @@
     idleAfter: 30,
     initialGrace: 5,
     slices: 10,
-    secondsPerScreen: 4,
+    secondsPerScreen: 1,
     settle: 0.7,
     presentWithin: 8,
     maxStep: 1,
     skimBelow: 2,
     secondsPerScroll: 10,
-    readingPace: 1 / 3
+    readingPace: 2,
+    holdSeconds: 0.5
   };
   function createAttention(env, options = {}) {
     const o = { ...ATTENTION, ...options };
@@ -28,6 +29,7 @@
     let depth = 0;
     let still = 0;
     let held = [];
+    let lastSkim = -Infinity;
     let lastTop = env.viewport().top - env.content().top;
     let moves = [];
     const present = (now) => {
@@ -50,17 +52,18 @@
       const top = v.top - c.top;
       const moved = Math.abs(top - lastTop);
       lastTop = top;
-      moves = moves.filter((move2) => now - move2.at < o.skimBelow * 1e3);
+      moves = moves.filter((move2) => now - move2.at < 1e3);
       if (moved) moves.push({ at: now, moved });
-      const skimming = moves.reduce((sum, move2) => sum + move2.moved, 0) > o.readingPace * o.skimBelow * v.height;
+      const skimming = moves.reduce((sum, move2) => sum + move2.moved, 0) / v.height > o.readingPace;
       return { moved: moved > 0, skimming };
     }
-    function readingSeconds(dt, v, c, { moved, skimming }) {
+    function readingSeconds(now, dt, v, c, { moved, skimming }) {
       if (wholeOnScreen(v, c)) return lastInput === null ? 0 : dt;
       if (lastScroll === null) return 0;
       if (moved) still = 0;
       if (moved && skimming) {
         held = [];
+        lastSkim = now;
         return 0;
       }
       const seconds = Math.min(dt, o.secondsPerScroll - still);
@@ -73,7 +76,8 @@
       return overlap / Math.min(sliceH, v.height) >= 0.5;
     });
     function release(now) {
-      while (held.length && now - held[0].at >= o.skimBelow * 1e3) {
+      if (now - lastSkim < o.skimBelow * 1e3) return;
+      while (held.length && now - held[0].at >= o.holdSeconds * 1e3) {
         const { seconds, seen } = held.shift();
         engaged += seconds;
         seen.forEach((shown, i) => {
@@ -93,7 +97,7 @@
       const reached2 = (v.top + v.height - c.top) / c.height;
       depth = Math.max(depth, Math.min(1, Math.max(0, reached2)));
       const pace = travel(now, v, c);
-      const seconds = dt > 0 && present(now) ? readingSeconds(dt, v, c, pace) : 0;
+      const seconds = dt > 0 && present(now) ? readingSeconds(now, dt, v, c, pace) : 0;
       if (seconds > 0) held.push({ at: now, seconds, seen: inView(v, c, sliceH) });
       release(now);
       return state();
@@ -576,7 +580,7 @@
   }
 
   // src/triggers/index.js
-  var READING = { seconds: 30, depth: 0 };
+  var READING = { seconds: 20, depth: 0 };
   var LEAVING = { seconds: 10 };
   var REACHED = { selector: "", visible: 0.5, seconds: 0 };
   var part = (id, value, required) => ({ id, value: Math.min(value, required), required, met: value >= required });

@@ -111,7 +111,7 @@ export function startDemo(win, { load = loadLibrary, frame = null, step = 1000 }
     const box = frameWin.document.querySelector('[data-polite-content]')?.getBoundingClientRect() ?? { top: 0, height: 1 };
     const now = frameWin.performance.now();
     views.push({ at: now, parts: partsInView(box, frameWin.innerHeight) });
-    while (views.length > 1 && now - views[1].at >= ATTENTION.skimBelow * 1000) views.shift();
+    while (views.length > 1 && now - views[1].at >= ATTENTION.holdSeconds * 1000) views.shift();
     dwell.add(views[0].parts, Math.max(0, reading.engagedSeconds - before));
     fills = dwell.fills(secondsPerPart(box.height, frameWin.innerHeight), reading.slices);
     render();

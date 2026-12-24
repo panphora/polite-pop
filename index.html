@@ -59,14 +59,14 @@
   <script type="importmap">
   {
     "imports": {
-      "/site/home/demo.js": "/site/home/demo.js?v=a46086ece9",
+      "/site/home/demo.js": "/site/home/demo.js?v=a783c1d7c1",
       "/site/home/load.js": "/site/home/load.js?v=e24a1eeec3",
       "/site/home/meter.js": "/site/home/meter.js?v=105990448c",
       "/site/home/page.js": "/site/home/page.js?v=e1919ce9c7",
       "/site/shared/release.js": "/site/shared/release.js?v=6a6c6ad248",
       "/src/actions/index.js": "/src/actions/index.js?v=057385c3f6",
       "/src/characters/wave-line.js": "/src/characters/wave-line.js?v=30cb628a9e",
-      "/src/core/attention.js": "/src/core/attention.js?v=0ff2dc865e",
+      "/src/core/attention.js": "/src/core/attention.js?v=10826b1a9d",
       "/src/core/colors.js": "/src/core/colors.js?v=8c9c0de32e",
       "/src/core/config.js": "/src/core/config.js?v=63afaa59bf",
       "/src/core/events.js": "/src/core/events.js?v=f29e6519b7",
@@ -89,7 +89,7 @@
       "/src/targets/notice-css.js": "/src/targets/notice-css.js?v=98aa1f0bec",
       "/src/targets/notice.js": "/src/targets/notice.js?v=92d24b9017",
       "/src/targets/shelf.js": "/src/targets/shelf.js?v=6e88b357ed",
-      "/src/triggers/index.js": "/src/triggers/index.js?v=0acef6124f"
+      "/src/triggers/index.js": "/src/triggers/index.js?v=90a162f388"
     }
   }
   </script>
@@ -147,8 +147,8 @@
             <div class="gauge" data-gauge="time">
               <span class="parts" data-parts aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
               <div><p class="gauge-name" id="gauge-time">Reading time</p><p class="gauge-note">Counts active reading while this tab is visible.</p></div>
-              <p class="num">≥ <b data-out="time-required">30</b> s</p>
-              <span class="progress" role="progressbar" aria-labelledby="gauge-time" aria-valuemin="0" aria-valuemax="30" aria-valuenow="0" data-progress="time"><i></i></span>
+              <p class="num">≥ <b data-out="time-required">20</b> s</p>
+              <span class="progress" role="progressbar" aria-labelledby="gauge-time" aria-valuemin="0" aria-valuemax="20" aria-valuenow="0" data-progress="time"><i></i></span>
             </div>
             <div class="gauge" data-gauge="paused">
               <span class="lamp" aria-hidden="true"></span>
@@ -161,7 +161,7 @@
             <div class="customize">
               <h3><svg class="gear" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M128,80a48,48,0,1,0,48,48A48.05,48.05,0,0,0,128,80Zm0,80a32,32,0,1,1,32-32A32,32,0,0,1,128,160Zm88-29.84q.06-2.16,0-4.32l14.92-18.64a8,8,0,0,0,1.48-7.06,107.21,107.21,0,0,0-10.88-26.25,8,8,0,0,0-6-3.93l-23.72-2.64q-1.48-1.56-3-3L186,40.54a8,8,0,0,0-3.94-6,107.71,107.71,0,0,0-26.25-10.87,8,8,0,0,0-7.06,1.49L130.16,40Q128,40,125.84,40L107.2,25.11a8,8,0,0,0-7.06-1.48A107.6,107.6,0,0,0,73.89,34.51a8,8,0,0,0-3.93,6L67.32,64.27q-1.56,1.49-3,3L40.54,70a8,8,0,0,0-6,3.94,107.71,107.71,0,0,0-10.87,26.25,8,8,0,0,0,1.49,7.06L40,125.84Q40,128,40,130.16L25.11,148.8a8,8,0,0,0-1.48,7.06,107.21,107.21,0,0,0,10.88,26.25,8,8,0,0,0,6,3.93l23.72,2.64q1.49,1.56,3,3L70,215.46a8,8,0,0,0,3.94,6,107.71,107.71,0,0,0,26.25,10.87,8,8,0,0,0,7.06-1.49L125.84,216q2.16.06,4.32,0l18.64,14.92a8,8,0,0,0,7.06,1.48,107.21,107.21,0,0,0,26.25-10.88,8,8,0,0,0,3.93-6l2.64-23.72q1.56-1.48,3-3L215.46,186a8,8,0,0,0,6-3.94,107.71,107.71,0,0,0,10.87-26.25,8,8,0,0,0-1.49-7.06Zm-16.1-6.5a73.93,73.93,0,0,1,0,8.68,8,8,0,0,0,1.74,5.48l14.19,17.73a91.57,91.57,0,0,1-6.23,15L187,173.11a8,8,0,0,0-5.1,2.64,74.11,74.11,0,0,1-6.14,6.14,8,8,0,0,0-2.64,5.1l-2.51,22.58a91.32,91.32,0,0,1-15,6.23l-17.74-14.19a8,8,0,0,0-5-1.75h-.48a73.93,73.93,0,0,1-8.68,0,8,8,0,0,0-5.48,1.74L100.45,215.8a91.57,91.57,0,0,1-15-6.23L82.89,187a8,8,0,0,0-2.64-5.1,74.11,74.11,0,0,1-6.14-6.14,8,8,0,0,0-5.1-2.64L46.43,170.6a91.32,91.32,0,0,1-6.23-15l14.19-17.74a8,8,0,0,0,1.74-5.48,73.93,73.93,0,0,1,0-8.68,8,8,0,0,0-1.74-5.48L40.2,100.45a91.57,91.57,0,0,1,6.23-15L69,82.89a8,8,0,0,0,5.1-2.64,74.11,74.11,0,0,1,6.14-6.14A8,8,0,0,0,82.89,69L85.4,46.43a91.32,91.32,0,0,1,15-6.23l17.74,14.19a8,8,0,0,0,5.48,1.74,73.93,73.93,0,0,1,8.68,0,8,8,0,0,0,5.48-1.74L155.55,40.2a91.57,91.57,0,0,1,15,6.23L173.11,69a8,8,0,0,0,2.64,5.1,74.11,74.11,0,0,1,6.14,6.14,8,8,0,0,0,5.1,2.64l22.58,2.51a91.32,91.32,0,0,1,6.23,15l-14.19,17.74A8,8,0,0,0,199.87,123.66Z"/></svg>Customize your settings</h3>
               <p class="customize-note">You set these options on your own website. Change them here to test.</p>
-              <label class="slider"><span>Reading time</span><span class="slider-value"><b data-out="time-required">30</b> s</span><input type="range" data-control="seconds" min="5" max="60" step="1" value="30"></label>
+              <label class="slider"><span>Reading time</span><span class="slider-value"><b data-out="time-required">20</b> s</span><input type="range" data-control="seconds" min="5" max="60" step="1" value="20"></label>
               <div class="look">
                 <span class="look-label" id="look-label">Notice style</span>
                 <div class="views look-switch" role="group" aria-labelledby="look-label">
@@ -179,7 +179,7 @@
         </div>
       </section>
       <ul class="benefits">
-        <li><h2>Build a list of active readers</h2><p>Polite Pop waits until a reader is engaged in your article. It counts 30 seconds of active reading time and ignores fast skims, then asks during a pause.</p></li>
+        <li><h2>Build a list of active readers</h2><p>Polite Pop waits until a reader is engaged in your article. It counts 20 seconds of active reading time and ignores fast skims, then asks during a pause.</p></li>
         <li><h2>Noticeable, but easy to ignore</h2><p>A small character or waving hand walks into the corner without covering your article. Readers keep reading, and an ignored notice tucks away and leaves by itself.</p></li>
         <li><h2>Be welcoming on your blog</h2><p>Polite Pop never asks on the first second. It asks once, waits 3 days by default before asking again, and skips people who already subscribed.</p></li>
       </ul>

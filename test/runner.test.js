@@ -119,9 +119,9 @@ test('a visitor the store rules out is never shown, even when polite', async () 
 test('the character warms up once, when an ask has met half its reading time, so the walk is ready before the notice and never costs readers who leave early', () => {
   let warmed = 0;
   const s = setup({ asks: { main: false, a: { open: 'thing' } } }, { onWarm: () => { warmed += 1; } });
-  s.runner.tick(reader({ engagedSeconds: 14, paused: false }));
-  assert.equal(warmed, 0, 'warmed before half of the 30 s reading time');
-  s.runner.tick(reader({ engagedSeconds: 15, paused: false }));
+  s.runner.tick(reader({ engagedSeconds: 9, paused: false }));
+  assert.equal(warmed, 0, 'warmed before half of the 20 s reading time');
+  s.runner.tick(reader({ engagedSeconds: 10, paused: false }));
   assert.equal(warmed, 1);
   s.runner.tick(reader({ engagedSeconds: 35 }));
   assert.equal(warmed, 1, 'warmed more than once');

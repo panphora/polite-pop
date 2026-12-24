@@ -1,4 +1,4 @@
-export const READING = { seconds: 30, depth: 0 };
+export const READING = { seconds: 20, depth: 0 };
 export const LEAVING = { seconds: 10 };
 export const REACHED = { selector: '', visible: 0.5, seconds: 0 };
 

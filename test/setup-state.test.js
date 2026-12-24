@@ -44,10 +44,10 @@ test('a broken or hostile page address gives no config instead of throwing', () 
 
 test('the Extra polite tags follow the shared rules, including an element in view on top of reading', () => {
   assert.deepEqual(Object.values(politeTags({})), [false, false, false, false, false]);
-  const tags = politeTags({ when: { all: [{ reading: { seconds: 60 } }, { reached: '#end' }] }, notice: { peek: true }, waitDays: { shown: 7, dismissed: 'never' } });
+  const tags = politeTags({ when: { all: [{ reading: { seconds: 40 } }, { reached: '#end' }] }, notice: { peek: true }, waitDays: { shown: 7, dismissed: 'never' } });
   assert.deepEqual(tags, { seconds: true, peek: true, reached: true, shownDays: true, dismissedDays: true });
   assert.equal(politeTags({ when: ['leaving', { all: [{ reading: {} }, { reached: '#end' }] }] }).reached, true, 'the leaving switch does not take the tag away');
-  assert.equal(politeTags({ when: { reading: { seconds: 59 } }, waitDays: { shown: 6, dismissed: 29 } }).seconds, false);
+  assert.equal(politeTags({ when: { reading: { seconds: 39 } }, waitDays: { shown: 6, dismissed: 29 } }).seconds, false);
 });
 
 test('the preview never remembers, never sends, ignores page rules and shows the desktop notice in a narrow frame', () => {
