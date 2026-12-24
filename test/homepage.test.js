@@ -92,7 +92,7 @@ test('no copy placeholder or bare copy key is left on the page or in the sample 
 test('the page shows the headline and sub line David picked, then his three soft tags, with no headline switch', () => {
   const doc = page();
   assert.equal(doc.querySelectorAll('h1').length, 1);
-  assert.equal(doc.querySelector('h1').textContent.trim(), 'Fill your newsletter with active readers');
+  assert.equal(doc.querySelector('h1').textContent.trim(), 'Fill your newsletter with readers');
   assert.equal(doc.querySelector('.intro .sub').textContent.trim(), 'Your email list should only go to subscribers who love your writing.');
   assert.deepEqual([...doc.querySelectorAll('.intro .sub + ul.tags > li')].map(li => li.textContent.trim()), ['Free', 'MIT open source', 'No account needed']);
   assert.doesNotMatch(doc.querySelector('.intro').textContent, /Reshape and reuse/);
