@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdtempSync, rmSync, existsSync } from 'node:fs';
@@ -6,7 +7,8 @@ import { JSDOM } from 'jsdom';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { makeWindow, ready, tick } from './helpers/dom.js';
-import { embedPage, EMBED_PATH, loadInputs, renderSite, writeCards } from '../scripts/build-site.mjs';
+import { embedPage, EMBED_PATH, loadInputs, renderSite, writeCards, sitePages } from '../scripts/build-site.mjs';
+import { FROZEN } from '../scripts/check-frozen.mjs';
 import { buildLibrary, characterIds } from '../scripts/build.mjs';
 import { readPage } from '../scripts/check-site.mjs';
 import { PROVIDER_PAGES } from '../site/pages/data/providers.js';
@@ -380,4 +382,47 @@ test('a guide checked against the provider\'s published embed code says so, and 
   const sendfox = built.pages.find(page => page.path === '/docs/connect/sendfox/').html;
   assert.match(sendfox, /Checked against SendFox's published embed code/);
   assert.match(sendfox, /reCAPTCHA/);
+});
+
+test('every page the site serves loads its stylesheets and scripts by content hash, and maps every module it reaches to its hash, so a changed file never comes from the cache', () => {
+  const hashOf = path => createHash('sha256').update(readFileSync(join(root, path))).digest('hex').slice(0, 10);
+  const frozen = path => FROZEN.some(pattern => pattern.test(path.slice(1)));
+  const importsOf = path => [...readFileSync(join(root, path), 'utf8').matchAll(/\b(?:from|import)\s*\(?\s*['"](\.\.?\/[^'"]+)['"]/g)]
+    .map(match => new URL(match[1], `https://politepop.com${path}`).pathname)
+    .filter(path => existsSync(join(root, path)));
+  const reach = entries => {
+    const seen = new Set();
+    const queue = [...entries];
+    while (queue.length) {
+      const path = queue.pop();
+      if (seen.has(path)) continue;
+      seen.add(path);
+      queue.push(...importsOf(path));
+    }
+    return seen;
+  };
+  const pages = sitePages(root);
+  assert.ok(pages.includes('setup/index.html') && pages.includes('setup/preview.html') && pages.includes('404.html'));
+  let assets = 0;
+  let modules = 0;
+  for (const file of pages) {
+    const html = readFileSync(join(root, file), 'utf8');
+    for (const [, path, query] of html.matchAll(/<(?:link|script)\b[^>]*?\s(?:href|src)="(\/(?!\/)[^"?#]+\.(?:css|js))(\?[^"]*)?"/g)) {
+      if (frozen(path)) continue;
+      assert.equal(query, `?v=${hashOf(path)}`, `${file} loads ${path} without its current hash: run node scripts/build-site.mjs`);
+      assets++;
+    }
+    const tags = [...html.matchAll(/<script\b[^>]*>/g)].map(([tag]) => tag).filter(tag => /\btype="module"/.test(tag));
+    const entries = tags.map(tag => /\bsrc="(\/[^"?#]+)/.exec(tag)?.[1]).filter(Boolean);
+    if (!entries.length) continue;
+    const map = /<script type="importmap">([\s\S]*?)<\/script>/.exec(html);
+    assert.ok(map && map.index < html.indexOf(tags[0]), `${file} has no import map before its first module`);
+    const { imports } = JSON.parse(map[1]);
+    for (const path of reach(entries)) {
+      assert.equal(imports[path], `${path}?v=${hashOf(path)}`, `${file} imports ${path} without its current hash: run node scripts/build-site.mjs`);
+      modules++;
+    }
+  }
+  assert.ok(assets > 80, `checked ${assets} stylesheets and scripts`);
+  assert.ok(modules > 100, `checked ${modules} module imports`);
 });

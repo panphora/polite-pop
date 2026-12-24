@@ -50,13 +50,19 @@ export function readRedirects(root) {
   return { rules, problems };
 }
 
-export function findPages(root, dir = '', found = []) {
+function walk(root, dir, take, found = []) {
   for (const entry of readdirSync(join(root, dir), { withFileTypes: true })) {
-    if (entry.isDirectory() && !SKIP_DIRS.has(entry.name) && !(dir === '' && entry.name.startsWith('.'))) findPages(root, join(dir, entry.name), found);
-    else if (entry.isFile() && entry.name === 'index.html') found.push(`/${dir ? `${dir.split('\\').join('/')}/` : ''}`);
+    if (entry.isDirectory() && !SKIP_DIRS.has(entry.name) && !(dir === '' && entry.name.startsWith('.'))) walk(root, join(dir, entry.name), take, found);
+    else if (entry.isFile()) {
+      const item = take(dir.split('\\').join('/'), entry.name);
+      if (item) found.push(item);
+    }
   }
   return found;
 }
+
+export const findPages = (root, dir = '') => walk(root, dir, (at, name) => name === 'index.html' && `/${at ? `${at}/` : ''}`);
+export const findHtml = root => walk(root, '', (at, name) => name.endsWith('.html') && (at ? `${at}/${name}` : name));
 
 function changedToday(root, path) {
   try {

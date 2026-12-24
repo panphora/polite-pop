@@ -20,9 +20,9 @@
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:creator" content="@panphora">
   <link rel="preload" href="/website-assets/fonts/dm-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/site/shared/site.css">
-  <link rel="stylesheet" href="/website-assets/css/home.css">
-  <link rel="stylesheet" href="/site/docs/docs.css">
+  <link rel="stylesheet" href="/site/shared/site.css?v=dbae3a2eb3">
+  <link rel="stylesheet" href="/website-assets/css/home.css?v=9c1179994c">
+  <link rel="stylesheet" href="/site/docs/docs.css?v=3b6f0dfcb4">
   <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -59,7 +59,22 @@
   ]
 }
   </script>
-  <script type="module" src="/site/home/main.js"></script>
+  <script type="importmap">
+  {
+    "imports": {
+      "/site/home/demo-config.js": "/site/home/demo-config.js?v=74c931d542",
+      "/site/home/home.js": "/site/home/home.js?v=e3517c74f8",
+      "/site/home/load.js": "/site/home/load.js?v=e24a1eeec3",
+      "/site/home/main.js": "/site/home/main.js?v=c3873f386a",
+      "/site/home/meter.js": "/site/home/meter.js?v=105990448c",
+      "/site/home/stand-in.js": "/site/home/stand-in.js?v=6c496d493b",
+      "/site/shared/extra-polite.js": "/site/shared/extra-polite.js?v=eb948ef8fe",
+      "/site/shared/release.js": "/site/shared/release.js?v=6a6c6ad248",
+      "/src/triggers/index.js": "/src/triggers/index.js?v=0acef6124f"
+    }
+  }
+  </script>
+  <script type="module" src="/site/home/main.js?v=c3873f386a"></script>
 </head>
 <body>
   <a class="skip-link" href="#rules">Skip to content</a>

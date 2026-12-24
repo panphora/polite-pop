@@ -1,8 +1,9 @@
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
-import { join, dirname } from 'node:path';
+import { join, dirname, resolve } from 'node:path';
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { pathToFileURL, fileURLToPath } from 'node:url';
+import { buildSync } from 'esbuild';
 import { PROVIDERS } from '../src/providers/index.js';
 import { RELEASE } from '../site/shared/release.js';
 import { createCopy, parseCopy } from '../site/pages/copy.js';
@@ -12,6 +13,8 @@ import { PROVIDER_PAGES, shipsProviderPage } from '../site/pages/data/providers.
 import { socialCard } from '../site/pages/social.js';
 import { highlightBlocks } from '../site/pages/highlight.js';
 import { characterIds } from './build.mjs';
+import { findHtml, LEGACY } from './check-site.mjs';
+import { FROZEN } from './check-frozen.mjs';
 
 export const SOCIAL_DIR = 'website-assets/social';
 const COMPETITOR_KEY = new RegExp(`^docs\\.compare\\.(?:${COMPARE_SLUGS.join('|')})\\.`);
@@ -66,6 +69,45 @@ export function embedPage(setup) {
   return html;
 }
 
+const ASSET = /(<(?:link|script)\b[^>]*?\s(?:href|src)=")(\/(?!\/)[^"?#]+\.(?:css|js))(?:\?v=\w*)?"/g;
+const IMPORT_MAP = /[ \t]*<script type="importmap">[\s\S]*?<\/script>\n/g;
+const MODULE_TAG = /<script\b[^>]*\btype="module"[^>]*>/g;
+
+export const contentHash = bytes => createHash('sha256').update(bytes).digest('hex').slice(0, 10);
+export const sitePages = root => findHtml(root).filter(file => !LEGACY.some(path => file.startsWith(path.slice(1))));
+
+export function moduleGraph(root, entries) {
+  const { metafile } = buildSync({ absWorkingDir: resolve(root), entryPoints: entries.map(path => path.slice(1)), bundle: true, write: false, metafile: true, format: 'esm', outdir: 'graph', logLevel: 'silent' });
+  return Object.keys(metafile.inputs).map(path => `/${path}`);
+}
+
+export function bustPage(html, root, { hash, graph }) {
+  const local = path => !FROZEN.some(pattern => pattern.test(path.slice(1))) && existsSync(join(root, path));
+  const page = html.replace(IMPORT_MAP, '').replace(ASSET, (match, head, path) => (local(path) ? `${head}${path}?v=${hash(path)}"` : match));
+  const entries = [...page.matchAll(MODULE_TAG)].map(([tag]) => /\bsrc="(\/[^"?#]+)/.exec(tag)?.[1]).filter(path => path && local(path));
+  if (!entries.length) return page;
+  const imports = Object.fromEntries(graph(entries).filter(local).sort().map(path => [path, `${path}?v=${hash(path)}`]));
+  const at = page.search(MODULE_TAG);
+  const indent = /[ \t]*$/.exec(page.slice(0, at))[0];
+  const map = `<script type="importmap">\n${JSON.stringify({ imports }, null, 2)}\n</script>`.replaceAll('\n', `\n${indent}`);
+  return `${page.slice(0, at)}${map}\n${indent}${page.slice(at)}`;
+}
+
+export function buster(root) {
+  const hashes = new Map();
+  const graphs = new Map();
+  const hash = path => {
+    if (!hashes.has(path)) hashes.set(path, contentHash(readFileSync(join(root, path))));
+    return hashes.get(path);
+  };
+  const graph = entries => {
+    const key = entries.join(' ');
+    if (!graphs.has(key)) graphs.set(key, moduleGraph(root, entries));
+    return graphs.get(key);
+  };
+  return html => bustPage(html, root, { hash, graph });
+}
+
 export async function stillFor(id) {
   const line = new URL('../src/characters/wave-line.js', import.meta.url);
   const file = new URL(`../src/characters/${id}.js`, import.meta.url);
@@ -104,14 +146,20 @@ export async function writeCards(root, pages, { render = renderPng } = {}) {
 }
 
 export async function writeSite(root, rendered, { images = true, render } = {}) {
+  const bust = buster(root);
   for (const page of rendered.pages) {
     const file = join(root, page.file || join(page.path, 'index.html'));
     mkdirSync(dirname(file), { recursive: true });
-    writeFileSync(file, page.html);
+    writeFileSync(file, bust(page.html));
   }
   if (rendered.embed) {
     mkdirSync(join(root, EMBED_PATH), { recursive: true });
-    writeFileSync(join(root, EMBED_PATH, 'index.html'), rendered.embed);
+    writeFileSync(join(root, EMBED_PATH, 'index.html'), bust(rendered.embed));
+  }
+  for (const file of sitePages(root)) {
+    const html = read(root, file);
+    const busted = bust(html);
+    if (busted !== html) writeFileSync(join(root, file), busted);
   }
   const cards = images ? await writeCards(root, rendered.pages, { render }) : 0;
   return { pages: rendered.pages.length, cards };

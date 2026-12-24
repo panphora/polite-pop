@@ -20,9 +20,53 @@
   <link rel="icon" type="image/png" sizes="16x16" href="/website-assets/favicon-16x16.png">
   <link rel="apple-touch-icon" sizes="180x180" href="/website-assets/apple-touch-icon.png">
   <link rel="preload" href="/website-assets/fonts/dm-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/site/shared/site.css">
-  <link rel="stylesheet" href="/site/setup/setup.css">
-  <script type="module" src="/site/setup/main.js"></script>
+  <link rel="stylesheet" href="/site/shared/site.css?v=dbae3a2eb3">
+  <link rel="stylesheet" href="/site/setup/setup.css?v=183781e5bd">
+  <script type="importmap">
+  {
+    "imports": {
+      "/site/home/meter.js": "/site/home/meter.js?v=105990448c",
+      "/site/pages/copy.js": "/site/pages/copy.js?v=cbd29bfd66",
+      "/site/pages/highlight.js": "/site/pages/highlight.js?v=6feb2a5578",
+      "/site/setup/catalog.js": "/site/setup/catalog.js?v=466aad0cb8",
+      "/site/setup/main.js": "/site/setup/main.js?v=39e368c592",
+      "/site/setup/setup.js": "/site/setup/setup.js?v=b57b051dc8",
+      "/site/setup/snippet.js": "/site/setup/snippet.js?v=96b0e2ff08",
+      "/site/setup/state.js": "/site/setup/state.js?v=686e8b1cef",
+      "/site/setup/yes-preview.js": "/site/setup/yes-preview.js?v=615e519ecc",
+      "/site/setup/zip.js": "/site/setup/zip.js?v=9649a2b7e5",
+      "/site/shared/extra-polite.js": "/site/shared/extra-polite.js?v=eb948ef8fe",
+      "/site/shared/release.js": "/site/shared/release.js?v=6a6c6ad248",
+      "/src/actions/index.js": "/src/actions/index.js?v=057385c3f6",
+      "/src/characters/wave-line.js": "/src/characters/wave-line.js?v=30cb628a9e",
+      "/src/core/attention.js": "/src/core/attention.js?v=0ff2dc865e",
+      "/src/core/colors.js": "/src/core/colors.js?v=8c9c0de32e",
+      "/src/core/config.js": "/src/core/config.js?v=63afaa59bf",
+      "/src/core/events.js": "/src/core/events.js?v=f29e6519b7",
+      "/src/core/frequency.js": "/src/core/frequency.js?v=df8f8a503f",
+      "/src/core/page.js": "/src/core/page.js?v=a2a0709ee9",
+      "/src/core/registry.js": "/src/core/registry.js?v=eece253682",
+      "/src/core/reveal.js": "/src/core/reveal.js?v=7cc3d607bb",
+      "/src/core/runner.js": "/src/core/runner.js?v=fbf908efe2",
+      "/src/core/sanitize.js": "/src/core/sanitize.js?v=feb910b2d5",
+      "/src/core/sensors.js": "/src/core/sensors.js?v=57037e8944",
+      "/src/index.js": "/src/index.js?v=c09226f6b8",
+      "/src/providers/index.js": "/src/providers/index.js?v=35fd2dccd8",
+      "/src/signup/action.js": "/src/signup/action.js?v=56893110be",
+      "/src/signup/css.js": "/src/signup/css.js?v=2c55fffe23",
+      "/src/signup/detect.js": "/src/signup/detect.js?v=82cc663a8f",
+      "/src/signup/form.js": "/src/signup/form.js?v=acf61e6c35",
+      "/src/signup/recaptcha.js": "/src/signup/recaptcha.js?v=ad7553c278",
+      "/src/signup/send.js": "/src/signup/send.js?v=a419c94e7c",
+      "/src/targets/element.js": "/src/targets/element.js?v=9dcb1d0baa",
+      "/src/targets/notice-css.js": "/src/targets/notice-css.js?v=98aa1f0bec",
+      "/src/targets/notice.js": "/src/targets/notice.js?v=92d24b9017",
+      "/src/targets/shelf.js": "/src/targets/shelf.js?v=6e88b357ed",
+      "/src/triggers/index.js": "/src/triggers/index.js?v=0acef6124f"
+    }
+  }
+  </script>
+  <script type="module" src="/site/setup/main.js?v=39e368c592"></script>
 </head>
 <body>
   <a class="skip-link" href="#setup" data-chrome>Skip to content</a>
@@ -43,19 +87,6 @@
       <noscript><p class="cfg-noscript">Setup needs JavaScript to run in this browser.</p></noscript>
       <div class="cfg-layout">
         <form class="cfg-steps" data-form autocomplete="off" novalidate>
-          <div class="import-row">
-            <details class="import">
-              <summary>Coming from v1? Paste your old snippet</summary>
-              <p class="help">Your old snippet runs in a sealed frame on this page, and only its settings come out. The credit link stays off, because you already paid for v1.</p>
-              <label class="field">
-                <span class="field-name">Your old v1 snippet</span>
-                <textarea data-field="v1" rows="5" spellcheck="false"></textarea>
-              </label>
-              <button type="button" class="plain-button" data-action="import">Import snippet</button>
-              <p class="result" data-import-result role="status"></p>
-            </details>
-          </div>
-
           <section class="step" id="step-who" aria-labelledby="step-who-title">
             <h2 id="step-who-title"><span class="step-number" aria-hidden="true">1</span>Who asks</h2>
             <p class="help">Pick an illustrated character that reacts, the subtle waving hand, or nobody for a plain card.</p>
@@ -215,11 +246,12 @@
               <label><input type="radio" name="yesOpens" value="element" data-field="yesOpens"><span>Something already on the page</span></label>
             </fieldset>
             <p class="help" data-compare-hint hidden>Switch between the first two choices to compare both forms in the preview.</p>
-            <div data-when-opens="signup">
-              <p class="help" data-when-form="ours">Paste your signup form, its address, or your newsletter page, and this page works out your provider. Secret API keys never go here.</p>
-              <p class="help" data-when-form="embed">Paste the embed code from your newsletter platform. Your readers see that form inside the card, just as your platform made it.</p>
-              <div class="paste" data-when-form="ours embed">
-                <div class="paste-code">
+            <p class="help" data-when-opens="signup" data-when-form="ours">Paste your signup form, its address, or your newsletter page, and this page works out your provider. Secret API keys never go here.</p>
+            <p class="help" data-when-opens="signup" data-when-form="embed">Paste the embed code from your newsletter platform. Your readers see that form inside the card, just as your platform made it.</p>
+            <p class="help" data-when-opens="signup" data-when-form="code">Polite Pop still waits for a polite moment. When your reader says yes, it runs your code, so your own signup form opens.</p>
+            <div class="paste">
+              <div class="paste-code">
+                <div class="paste-input" data-when-opens="signup" data-when-form="ours embed">
                   <label class="field">
                     <span class="field-name" data-when-form="ours">Signup form or newsletter address</span>
                     <span class="field-name" data-when-form="embed">Your platform's embed code</span>
@@ -227,60 +259,59 @@
                   </label>
                   <p class="found" data-found role="status"></p>
                 </div>
-                <div class="embed-preview" data-when-form="embed">
-                  <span class="field-name" aria-hidden="true">Preview embed</span>
-                  <iframe data-embed-preview sandbox="allow-scripts" title="Preview embed"></iframe>
-                </div>
-              </div>
-              <div class="test-signup" data-test-signup hidden>
-                <label class="field">
-                  <span class="field-name">Try a real signup</span>
-                  <span class="inline">
-                    <input type="email" data-field="testEmail" autocomplete="email" inputmode="email" placeholder="you@yourdomain.com">
-                    <button type="button" class="plain-button" data-action="test-signup">Send a test signup</button>
-                  </span>
-                </label>
-                <p class="help">Pressing the button sends only this address straight to your provider, and nothing goes to Polite Pop.</p>
-                <p class="result" data-test-result role="status"></p>
-              </div>
-              <div class="own-code" data-when-form="code">
-                <p class="help">Polite Pop still waits for a polite moment. When your reader says yes, it runs your code, so your own signup form opens.</p>
-                <label class="field">
+                <fieldset class="segmented" data-when-opens="signup" data-when-form="ours">
+                  <legend class="field-name">Where the form opens</legend>
+                  <label><input type="radio" name="signupIn" value="auto" data-field="signupIn"><span>In card</span></label>
+                  <label><input type="radio" name="signupIn" value="dialog" data-field="signupIn"><span>In dialog</span></label>
+                </fieldset>
+                <label class="field" data-when-opens="signup" data-when-form="code">
                   <span class="field-name">What yes runs</span>
                   <input type="text" data-field="call" spellcheck="false" placeholder="For example openSignupForm()">
                 </label>
-                <p class="field-name" id="own-code-name">Code for your page</p>
-                <pre class="code" aria-labelledby="own-code-name"><code data-code></code></pre>
-                <p class="help">The last step adds this code under the script tag for you.</p>
+                <div data-when-opens="link">
+                  <label class="field">
+                    <span class="field-name">Page address</span>
+                    <input type="url" data-field="link" spellcheck="false" placeholder="https://">
+                  </label>
+                  <label class="switch">
+                    <input type="checkbox" role="switch" data-field="newTab">
+                    <span class="switch-track" aria-hidden="true"></span>
+                    <span>Open in a new tab</span>
+                  </label>
+                </div>
+                <div data-when-opens="element">
+                  <label class="field">
+                    <span class="field-name">Which element</span>
+                    <input type="text" data-field="selector" spellcheck="false" placeholder="For example #signup-form">
+                  </label>
+                  <label class="switch">
+                    <input type="checkbox" role="switch" data-field="move">
+                    <span class="switch-track" aria-hidden="true"></span>
+                    <span>Move it into the card</span>
+                  </label>
+                  <p class="help">Enter a CSS selector for a form or box on your page. Off scrolls to it, and on moves it into the card.</p>
+                </div>
+              </div>
+              <div class="yes-preview">
+                <span class="field-name" aria-hidden="true" data-yes-preview-name></span>
+                <iframe data-yes-preview sandbox="allow-scripts"></iframe>
               </div>
             </div>
-            <fieldset class="segmented" data-when-opens="signup" data-when-form="ours">
-              <legend class="field-name">Where the form opens</legend>
-              <label><input type="radio" name="signupIn" value="auto" data-field="signupIn"><span>In card</span></label>
-              <label><input type="radio" name="signupIn" value="dialog" data-field="signupIn"><span>In dialog</span></label>
-            </fieldset>
-            <div data-when-opens="link">
-              <label class="field">
-                <span class="field-name">Page address</span>
-                <input type="url" data-field="link" spellcheck="false" placeholder="https://">
-              </label>
-              <label class="switch">
-                <input type="checkbox" role="switch" data-field="newTab">
-                <span class="switch-track" aria-hidden="true"></span>
-                <span>Open in a new tab</span>
-              </label>
+            <div class="own-code" data-when-opens="signup" data-when-form="code">
+              <p class="field-name" id="own-code-name">Code for your page</p>
+              <pre class="code" aria-labelledby="own-code-name"><code data-code></code></pre>
+              <p class="help">The last step adds this code under the script tag for you.</p>
             </div>
-            <div data-when-opens="element">
+            <div class="test-signup" data-test-signup hidden>
               <label class="field">
-                <span class="field-name">Which element</span>
-                <input type="text" data-field="selector" spellcheck="false" placeholder="For example #signup-form">
+                <span class="field-name">Try a real signup</span>
+                <span class="inline">
+                  <input type="email" data-field="testEmail" autocomplete="email" inputmode="email" placeholder="you@yourdomain.com">
+                  <button type="button" class="plain-button" data-action="test-signup">Send a test signup</button>
+                </span>
               </label>
-              <label class="switch">
-                <input type="checkbox" role="switch" data-field="move">
-                <span class="switch-track" aria-hidden="true"></span>
-                <span>Move it into the card</span>
-              </label>
-              <p class="help">Enter a CSS selector for a form or box on your page. Off scrolls to it, and on moves it into the card.</p>
+              <p class="help">Pressing the button sends only this address straight to your provider, and nothing goes to Polite Pop.</p>
+              <p class="result" data-test-result role="status"></p>
             </div>
           </section>
 
@@ -405,19 +436,18 @@
     <p data-copy="test.sent">Sent. Your provider does not report back to the browser, so check your subscriber list to confirm it arrived.</p>
     <p data-copy="test.failed">The test signup did not go through.</p>
     <p data-copy="test.cannot">This setup cannot send a test signup from this page.</p>
-    <p data-copy="import.empty">Paste your old snippet first.</p>
-    <p data-copy="import.reading">Reading the snippet.</p>
-    <p data-copy="import.none">No Polite Pop settings were found in this code. Paste the whole snippet, including its script tags.</p>
-    <p data-copy="import.failed">The old snippet could not be read. Check that you pasted the whole snippet and try again.</p>
-    <p data-copy="import.done">Your old settings are now loaded into the steps below.</p>
-    <p data-copy="import.saved">Found your saved v1 setup in this browser and loaded its settings into the steps.</p>
-    <p data-copy="import.dropped">Left out because v2 does not include them: {list}.</p>
-    <p data-copy="import.cannotShow">Setup has no controls for {list}, so it leaves them out of the setup it writes. Keep your own copy, or add them back by hand after copying.</p>
-    <p data-copy="import.group.exit">the leaving popup</p>
-    <p data-copy="import.group.box">the signup box text</p>
-    <p data-copy="import.group.look">custom colors</p>
-    <p data-copy="import.group.phoneText">separate phone wording</p>
-    <p data-copy="import.group.tools">developer options</p>
+    <p data-copy="yesPreview.name.ours">Preview form</p>
+    <p data-copy="yesPreview.name.embed">Preview embed</p>
+    <p data-copy="yesPreview.name.code">Preview code</p>
+    <p data-copy="yesPreview.name.link">Preview link</p>
+    <p data-copy="yesPreview.name.element">Preview element</p>
+    <p data-copy="yesPreview.frame">{name} shows its own signup form here.</p>
+    <p data-copy="yesPreview.opens">Your signup form opens here.</p>
+    <p data-copy="yesPreview.runs">Yes runs</p>
+    <p data-copy="yesPreview.newTab">Yes opens this address in a new tab.</p>
+    <p data-copy="yesPreview.sameTab">Yes opens this address in the same tab.</p>
+    <p data-copy="yesPreview.moves">Yes moves this element into the card.</p>
+    <p data-copy="yesPreview.scrolls">Yes scrolls the page to this element.</p>
     <p data-copy="get.missing.signup">Yes opens the signup form, but step 4 has no newsletter yet. Your readers would have nowhere to sign up.</p>
     <p data-copy="get.missing.embed">Yes opens your platform's form, but step 4 has no embed code yet. Paste the embed code from your platform.</p>
     <p data-copy="get.missing.link">Yes opens a link, but the address in step 4 is empty or not a valid web address.</p>

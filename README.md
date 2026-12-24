@@ -38,9 +38,9 @@ PolitePop({ signup: 'https://app.kit.com/forms/1234567/subscriptions', character
 
 Paste your form address or embed code into Setup and Polite Pop works out the rest. Signups go straight from your reader's browser to your email provider: Kit, Substack, beehiiv, Mailchimp, Ghost, Buttondown, MailerLite, Brevo, EmailOctopus, SendFox, Loops, HubSpot, Formspree, or any form, form endpoint, or webhook.
 
-## Coming from v1
+## Moving from v1
 
-Every v1 script tag keeps working unchanged, file for file, from `cdn.politepop.com`. To move to v2, paste your old snippet into the "Coming from v1" box in [Setup](https://politepop.com/setup/). It gives you the matching v2 setup, and the small credit link stays off for people who paid for v1.
+Every v1 script tag keeps working unchanged, file for file, from `cdn.politepop.com`. To move to v2, make a new setup in [Setup](https://politepop.com/setup/) and swap in its script tag.
 
 ## Develop
 

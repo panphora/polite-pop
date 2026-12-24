@@ -1,3 +1,9 @@
+import { NOTICE_CSS } from '../../src/targets/notice-css.js';
+import { SIGNUP_CSS, SHEET_CSS } from '../../src/signup/css.js';
+import { signupForm, el } from '../../src/signup/form.js';
+import { applyColors } from '../../src/targets/notice.js';
+import { readColors } from '../../src/core/colors.js';
+
 export const SAMPLE_EMBED = `<style>
   .ns-card,
   .ns-card *,
@@ -183,18 +189,74 @@ export const SAMPLE_EMBED = `<style>
   <p class="ns-note">Your email is safe with us. We never send spam.</p>
 </form>`;
 
-export const EMBED_SIZE = 'politepop:embed-size';
+export const PREVIEW_SIZE = 'politepop:preview-size';
+export const SAMPLES = { call: 'openSignupForm()', link: 'https://example.com/newsletter', selector: '#signup-form' };
 
-export const embedPreviewDoc = html => `<!doctype html>
+const SAMPLE_PAGE = { document: { body: {}, documentElement: {} }, getComputedStyle: () => ({ backgroundColor: 'rgb(246, 247, 249)', color: 'rgb(39, 44, 56)' }) };
+
+const PICTURE_CSS = `
+.picture { display: grid; justify-items: start; gap: 10px; font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+.then { margin: 0; font-size: 14px; }
+.stand-in { width: 300px; max-width: 100%; margin: 0; padding: 14px 12px; font-size: 14px; text-align: center; overflow-wrap: anywhere; border: 1px dashed #B9C2D0; border-radius: 3px; }
+.slot .stand-in { width: auto; border-color: var(--pp-border); }
+code { font: 13px/1.4 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; overflow-wrap: anywhere; }
+dialog { position: relative; margin: 0; max-width: 100%; max-height: none; }
+`;
+
+const frameDoc = (body, css = '') => `<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<style>body { margin: 0; padding: 16px; font: 16px/1.5 system-ui, sans-serif; color: #272C38; }</style>
-<script>new ResizeObserver(function () { parent.postMessage({ type: '${EMBED_SIZE}', height: Math.ceil(document.documentElement.getBoundingClientRect().height) }, '*'); }).observe(document.documentElement);</script>
+<style>body { margin: 0; padding: 16px; font: 16px/1.5 system-ui, sans-serif; color: #272C38; }${css}</style>
+<script>new ResizeObserver(function () { parent.postMessage({ type: '${PREVIEW_SIZE}', height: Math.ceil(document.documentElement.getBoundingClientRect().height) }, '*'); }).observe(document.documentElement);</script>
 </head>
 <body>
-${html}
+${body}
 </body>
 </html>
 `;
+
+function card(doc, values, colors, { actions = true, slot = null } = {}) {
+  const node = el(doc, 'div', { class: 'notice' },
+    el(doc, 'div', { class: 'body' },
+      el(doc, 'div', { class: 'text', dir: 'auto' }, el(doc, 'p', {}, String(values.text))),
+      actions && el(doc, 'div', { class: 'actions' }, el(doc, 'span', { class: 'yes' }, String(values.yes)), values.no && el(doc, 'span', { class: 'no' }, String(values.no))),
+      slot && el(doc, 'div', { class: 'slot' }, slot)),
+    el(doc, 'span', { class: 'close', 'aria-hidden': 'true' }, '×'));
+  applyColors(node, colors);
+  return node;
+}
+
+function sheet(doc, colors, content) {
+  const node = el(doc, 'dialog', { open: true }, el(doc, 'span', { class: 'close', 'aria-hidden': 'true' }, '×'), el(doc, 'div', { class: 'body' }, content));
+  applyColors(node, colors);
+  return node;
+}
+
+const standIn = (doc, ...children) => el(doc, 'p', { class: 'stand-in' }, ...children);
+const code = (doc, text) => el(doc, 'code', {}, text);
+const then = (doc, ...children) => el(doc, 'p', { class: 'then' }, ...children);
+
+function signupPicture(doc, values, colors, { frame, words }) {
+  const content = frame ? standIn(doc, words.frame) : signupForm(doc, { button: values.button, askName: values.askName, consent: values.consent, credit: values.credit }).root;
+  return values.signupIn === 'dialog' ? [sheet(doc, colors, content)] : [card(doc, values, colors, { actions: false, slot: content })];
+}
+
+function parts(doc, path, values, colors, view) {
+  const { words } = view;
+  if (path === 'ours') return signupPicture(doc, values, colors, view);
+  if (path === 'code') return [card(doc, values, colors), standIn(doc, words.opens), then(doc, words.runs, ' ', code(doc, view.call || SAMPLES.call))];
+  if (path === 'link') return [card(doc, values, colors), standIn(doc, code(doc, values.link || SAMPLES.link)), then(doc, values.newTab ? words.newTab : words.sameTab)];
+  const selector = code(doc, values.selector || SAMPLES.selector);
+  if (values.move) return [card(doc, values, colors, { slot: standIn(doc, selector) }), then(doc, words.moves)];
+  return [card(doc, values, colors), standIn(doc, selector), then(doc, words.scrolls)];
+}
+
+export function yesPreviewDoc(doc, path, view) {
+  if (path === 'embed') return frameDoc(view.embed || SAMPLE_EMBED);
+  const colors = readColors(SAMPLE_PAGE, view.colors || 'auto');
+  const picture = el(doc, 'div', { class: 'picture', inert: true }, ...parts(doc, path, view.values, colors, view));
+  const css = path === 'ours' && view.values.signupIn === 'dialog' ? SHEET_CSS + SIGNUP_CSS : NOTICE_CSS + SIGNUP_CSS;
+  return frameDoc(picture.outerHTML, css + PICTURE_CSS);
+}

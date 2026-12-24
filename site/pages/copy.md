@@ -970,7 +970,7 @@ If you paid for version 1
 ## docs.license.bought.text
 Thank you for supporting Polite Pop early on and helping shape what it became. Your existing version 1 install keeps working exactly as it is today: none of the files your website loads have changed or moved.
 
-You can leave your current script untouched for as long as you like. Whenever you want the version 2 reading engine, characters, or new provider support, paste your old version 1 snippet into [Setup](/setup/) to carry your setup across for free.
+You can leave your current script untouched for as long as you like. Whenever you want the version 2 reading engine, characters, or new provider support, make a new setup in [Setup](/setup/) for free.
 
 ## docs.index.title
 Polite Pop documentation and setup guides
@@ -1067,7 +1067,7 @@ Setup
 ## docs.privacy.setup.text
 [Setup](/setup/) saves your setup in this browser's localStorage under `politepop-setup`. Share links carry the setup after `#c=` in the address, and browsers never send that part to any server. The live preview uses a demo form and never sends a signup anywhere.
 
-When you paste an old snippet into the "Coming from v1" box, it runs in a sealed frame on the page and only its settings come out. In embed mode inside the WordPress plugin, Setup loads from https://politepop.com/setup/embed/ and saves nothing in the browser. Visits to that address are counted like any other page, separately from visits to Setup on politepop.com.
+In embed mode inside the WordPress plugin, Setup loads from https://politepop.com/setup/embed/ and saves nothing in the browser. Visits to that address are counted like any other page, separately from visits to Setup on politepop.com.
 
 ## docs.privacy.wordpress.heading
 The WordPress plugin

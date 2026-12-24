@@ -4,10 +4,9 @@ import { readFileSync } from 'node:fs';
 import { JSDOM } from 'jsdom';
 import { startSetup, STORAGE_KEY } from '../site/setup/setup.js';
 import { fieldsOf, hashFor } from '../site/setup/state.js';
-import { V1_SAVED_KEY } from '../site/setup/import-v1.js';
 import { createPolitePop } from '../src/index.js';
 import { makeWindow, tick, ready } from './helpers/dom.js';
-import { SAMPLE_EMBED } from '../site/setup/embed-preview.js';
+import { SAMPLE_EMBED, SAMPLES, PREVIEW_SIZE } from '../site/setup/yes-preview.js';
 import { RELEASE } from '../site/shared/release.js';
 
 const COPY_PASTED = true;
@@ -18,7 +17,7 @@ const CAT = { id: 'cat', name: 'Cat', api: 1, seat: 'on-top', still: () => '<svg
 const WAVE = { id: 'wave', name: 'Wave', api: 1, seat: 'corner', still: () => '<svg data-still="wave"></svg>' };
 const INTEGRITY = { 'polite-pop.min.js': 'sha384-core', 'characters/cat.min.js': 'sha384-cat' };
 
-async function open({ url = 'https://politepop.com/setup/', storage = {}, characters = [CAT], integrity = INTEGRITY, sendSignup, capture } = {}) {
+async function open({ url = 'https://politepop.com/setup/', storage = {}, characters = [CAT], integrity = INTEGRITY, sendSignup } = {}) {
   const win = makeWindow({ html: PAGE, url });
   for (const [key, value] of Object.entries(storage)) win.localStorage.setItem(key, value);
   const posts = [];
@@ -40,7 +39,6 @@ async function open({ url = 'https://politepop.com/setup/', storage = {}, charac
       sent.push(input);
       return { ok: true, confirmed: 'pending' };
     }),
-    capture: capture || (async () => []),
     confirm: () => true,
   });
   await app.ready;
@@ -71,7 +69,7 @@ test('every copy key the script reads is on the page, and placeholders are well 
     ...[...script.matchAll(/copy\['([^']+)'\]/g)].map(m => m[1]),
     ...[...script.matchAll(/say\('([^']+)'/g)].map(m => m[1]),
     ...['provider', 'frame', 'endpoint', 'any-form', 'secret', 'captcha', 'fields', 'unknown'].map(kind => `found.${kind}`),
-    ...['exit', 'box', 'look', 'phoneText', 'tools'].map(group => `import.group.${group}`),
+    ...['ours', 'embed', 'code', 'link', 'element'].map(path => `yesPreview.name.${path}`),
     ...['test.pending', 'test.sent', 'test.done', 'get.copied', 'get.copiedLatest', 'get.loading', 'get.failed', 'get.missing.signup', 'get.missing.link', 'get.missing.selector'],
     ...[...script.match(/const ZIP_COPY = \[([^\]]+)\]/)[1].matchAll(/'([^']+)'/g)].map(m => m[1]),
   ];
@@ -90,7 +88,7 @@ test('the page meets the search basics and loads only files that exist', () => {
   assert.equal(doc.querySelector('link[rel="canonical"]').getAttribute('href'), 'https://politepop.com/setup/');
   const files = [...doc.querySelectorAll('link[rel="stylesheet"], script[src], img[src]')].map(node => node.getAttribute('href') || node.getAttribute('src'));
   for (const file of files) assert.doesNotThrow(() => read(file.slice(1)), file);
-  for (const page of ['setup/preview.html', 'setup/import-v1.html']) assert.match(read(page), /<meta name="robots" content="noindex">/, page);
+  assert.match(read('setup/preview.html'), /<meta name="robots" content="noindex">/);
 });
 
 test('the page styles follow the site rules: no pure white or black, and every select has its own inset chevron', () => {
@@ -209,22 +207,11 @@ test('below the two-column width the preview is a bottom sheet: a real button op
   assert.match(phone.slice(phone.indexOf('.cfg-preview {')), /^\.cfg-preview \{[^}]*position: fixed;[^}]*visibility: hidden;/);
 });
 
-test('the page address wins over the saved setup, which wins over an old v1 setup', async () => {
+test('the page address wins over the saved setup', async () => {
   const hashed = { when: { reading: { seconds: 40 } } };
   const saved = JSON.stringify({ when: { reading: { seconds: 50 } } });
-  const v1 = JSON.stringify({ politePopTimeInSecondsRequired: 9 });
   assert.equal((await open({ url: `https://politepop.com/setup/${hashFor(hashed)}`, storage: { [STORAGE_KEY]: saved } })).view().seconds, 40);
-  assert.equal((await open({ storage: { [STORAGE_KEY]: saved, [V1_SAVED_KEY]: v1 } })).view().seconds, 50);
-  const fromV1 = await open({ storage: { [V1_SAVED_KEY]: v1 } });
-  assert.equal(fromV1.view().seconds, 9);
-  assert.equal(fromV1.app.config().credit, false, 'a paying v1 writer gets no credit link');
-  assert.notEqual(fromV1.app.config().character, 'hedgehog');
-  assert.ok([CAT.id, 'wave'].includes(fromV1.app.config().character), 'a saved v1 setup picks a character this release has');
-  assert.notEqual(fromV1.doc.querySelector('[data-import-result]').textContent, '');
-  const look = await open({ storage: { [V1_SAVED_KEY]: JSON.stringify({ popTextColor: 'purple' }) } });
-  const copyOf = (doc, key) => doc.getElementById('setup-copy').content.querySelector(`[data-copy="${key}"]`).textContent.trim();
-  assert.equal(look.doc.querySelector('[data-import-result]').textContent, `${copyOf(look.doc, 'import.saved')} ${copyOf(look.doc, 'import.dropped').replace('{list}', copyOf(look.doc, 'import.group.look'))}`, 'a saved v1 setup says that some of its options were left out');
-  assert.equal(look.doc.querySelector('[data-import-result]').closest('details').open, true, 'the start-up note is in view, not inside a closed box');
+  assert.equal((await open({ storage: { [STORAGE_KEY]: saved } })).view().seconds, 50);
 });
 
 test('embedded in a platform, the page posts each change to that one origin and keeps nothing in storage', async () => {
@@ -457,21 +444,6 @@ test('the downloaded example page never waits for an element the sample page doe
   assert.deepEqual(shown.pages, { include: ['/**'], exclude: [] });
 });
 
-test('importing an old snippet replaces the setup, with no credit, and says what was left out', async () => {
-  const { doc, app, field, click, view } = await open({ capture: async () => [{ signupFormAction: 'https://app.convertkit.com/forms/3683139/subscriptions', politePopYesText: 'Sure', exitIntentPopHtml: '<p>Bye</p>', styles: { popTextColor: 'red' } }] });
-  field('v1').value = 'PolitePop({...})';
-  click('[data-action="import"]');
-  await tick(5);
-  assert.equal(app.config().yes, 'Sure');
-  assert.equal(app.config().signup, 'https://app.convertkit.com/forms/3683139/subscriptions');
-  assert.equal(field('credit').checked, false);
-  assert.equal(view().leaving, true);
-  const importedCharacter = app.config().character;
-  assert.notEqual(importedCharacter, 'hedgehog');
-  assert.ok([CAT.id, 'wave'].includes(importedCharacter), 'the v1 hedgehog falls back to a character this release has');
-  assert.notEqual(doc.querySelector('[data-import-result]').textContent, '');
-});
-
 test('embedded in a platform, editing one setting posts the whole config with only that setting changed', async () => {
   const writer = { signup: { form: KIT, button: 'Join' }, text: 'Liked this?', asks: { exit: { when: 'leaving' } }, colors: { button: '#3755BD' }, fromLater: 1 };
   const win = makeWindow({ html: PAGE, url: `https://politepop.com/setup/?embed=1&origin=https%3A%2F%2Fplatform.example${hashFor(writer)}` });
@@ -485,7 +457,6 @@ test('embedded in a platform, editing one setting posts the whole config with on
     getBytes: async () => new Uint8Array([1]),
     getText: async () => 'MIT',
     confirm: () => true,
-    capture: async () => [],
   });
   await app.ready;
   const field = name => win.document.querySelector(`[data-field="${name}"]`);
@@ -599,11 +570,60 @@ test('the newsletter choices sit inside what yes opens, so setup has five steps'
   assert.notEqual(field('paste').closest('[hidden]'), null, 'a link needs no newsletter');
 });
 
-test('the platform form choice always shows a small preview beside the code box: a sample until the writer pastes code, and the sample never reaches the snippet', async () => {
-  const { win, doc, type, click, field } = await open();
-  click('[name="yesOpens"][value="embed"]');
-  const box = doc.querySelector('[data-embed-preview]');
-  assert.equal(box.closest('[hidden]'), null, 'the preview sits beside the code box');
+test('every choice in step 4 shows a small preview beside its input: a sample until the writer fills it in, the writer\'s code never runs, and the sample never reaches the snippet', async () => {
+  const { win, doc, type, click, field, view } = await open();
+  const box = doc.querySelector('[data-yes-preview]');
+  const page = () => new JSDOM(box.srcdoc).window.document;
+  const text = selector => page().querySelector(selector)?.textContent ?? null;
+  const choose = value => click(`[name="yesOpens"][value="${value}"]`);
+  const names = new Set();
+  for (const value of ['ours', 'embed', 'code', 'link', 'element']) {
+    choose(value);
+    assert.equal(box.closest('[hidden]'), null, `${value}: the preview sits beside the input`);
+    assert.equal(box.title, doc.querySelector('[data-yes-preview-name]').textContent);
+    names.add(box.title);
+  }
+  assert.equal(names.size, 5, 'each choice names its own preview');
+
+  choose('ours');
+  type('paste', KIT);
+  type('button', 'Join the list');
+  assert.equal(text('.notice .text'), view().text, 'our form shows in the card under the question');
+  assert.equal(text('.notice .slot .send'), 'Join the list', 'with the writer\'s button');
+  assert.equal(page().querySelector('[name="name"]'), null);
+  field('askName').click();
+  assert.ok(page().querySelector('.notice [name="name"]'), 'and the writer\'s first name field');
+  click('[name="signupIn"][value="dialog"]');
+  assert.equal(text('dialog .send'), 'Join the list', 'a dialog shows the same form');
+  assert.equal(page().querySelector('.notice'), null);
+
+  choose('code');
+  assert.equal(text('.then code'), SAMPLES.call, 'an empty call shows the sample call');
+  assert.ok(page().querySelector('.stand-in'), 'with a calm stand-in for the form it opens');
+  const call = 'openForm()</script><script>parent.hacked = 1</script>';
+  type('call', call);
+  assert.equal(text('.then code'), call);
+  assert.equal(page().querySelectorAll('script').length, 1, 'the writer\'s code is shown as text and never runs');
+
+  choose('link');
+  assert.equal(text('.stand-in code'), SAMPLES.link);
+  type('link', 'https://ada.example/join');
+  assert.equal(text('.stand-in code'), 'https://ada.example/join');
+  const tab = text('.then');
+  field('newTab').click();
+  assert.notEqual(text('.then'), tab, 'the preview says whether the link opens in a new tab');
+
+  choose('element');
+  assert.equal(text('.stand-in code'), SAMPLES.selector);
+  type('selector', '#join');
+  const moved = view().move;
+  assert.equal(text('.notice .slot .stand-in code'), moved ? '#join' : null);
+  field('move').click();
+  assert.equal(text('.notice .slot .stand-in code'), moved ? null : '#join', 'moving puts the element in the card, and scrolling leaves it on the page');
+  assert.equal(text('.stand-in code'), '#join');
+
+  choose('embed');
+  type('paste', '');
   assert.equal(box.getAttribute('sandbox'), 'allow-scripts', 'pasted code runs only in a sealed frame that cannot submit or reach this page');
   assert.ok(box.srcdoc.includes(SAMPLE_EMBED), 'an empty code box shows the sample form');
   assert.doesNotMatch(SAMPLE_EMBED, /#fff\b|#ffffff\b|#000\b|#000000\b/i, 'the sample keeps the site colour rules');
@@ -624,7 +644,7 @@ test('the platform form choice always shows a small preview beside the code box:
   const inner = { postMessage() {} };
   Object.defineProperty(box, 'contentWindow', { value: inner });
   const size = (source, height) => {
-    const event = new win.MessageEvent('message', { data: { type: 'politepop:embed-size', height } });
+    const event = new win.MessageEvent('message', { data: { type: PREVIEW_SIZE, height } });
     Object.defineProperty(event, 'source', { value: source });
     win.dispatchEvent(event);
   };

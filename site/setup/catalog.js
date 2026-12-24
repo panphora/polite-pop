@@ -25,9 +25,3 @@ export async function loadCatalog({ folder = RELEASE.folder, getJson, load }) {
     wave: wave ? entry(wave) : null,
   };
 }
-
-export function pickCharacter(wanted, catalog) {
-  if (wanted === 'wave' || wanted === 'none') return wanted;
-  if (catalog.characters.some(c => c.id === wanted)) return wanted;
-  return catalog.characters[0]?.id ?? 'wave';
-}

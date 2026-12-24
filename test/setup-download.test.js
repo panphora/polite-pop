@@ -8,7 +8,7 @@ import zlib from 'node:zlib';
 import { JSDOM } from 'jsdom';
 import { scriptTags, configScript, selfHostFiles, exampleHtml } from '../site/setup/snippet.js';
 import { zip, crc32 } from '../site/setup/zip.js';
-import { loadCatalog, pickCharacter } from '../site/setup/catalog.js';
+import { loadCatalog } from '../site/setup/catalog.js';
 import { RELEASE } from '../site/shared/release.js';
 import { buildLibrary } from '../scripts/build.mjs';
 import { tick } from './helpers/dom.js';
@@ -183,10 +183,6 @@ test('the character list comes from the release: every built character file, the
   assert.deepEqual(catalog.characters.map(c => c.id), ['cat', 'dog'], 'an unloadable or wrong-version module is left out');
   assert.equal(catalog.characters[0].still, '<svg id="c"></svg>');
   assert.equal(catalog.wave.name, 'Wave');
-  assert.equal(pickCharacter('dog', catalog), 'dog');
-  assert.equal(pickCharacter('hedgehog', catalog), 'cat', 'a character this release lacks falls back to the first one');
-  assert.equal(pickCharacter('cat', { characters: [] }), 'wave');
-  assert.equal(pickCharacter('none', { characters: [] }), 'none');
 });
 
 test('the catalog hands each character its hash from integrity.json, so Setup can load the built file the release ships', async () => {

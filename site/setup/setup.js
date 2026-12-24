@@ -1,10 +1,9 @@
 import { fieldsOf, edit, setSignup, optionsOf, readPaste, addressOf, missingFor, politeTags, previewConfig, configFromHash, hashFor, signupObject, copyOf, exportConfig, writeWhen, isEmbedCode } from './state.js';
 import { scriptTags, selfHostFiles, yesListener } from './snippet.js';
 import { highlight } from '../pages/highlight.js';
-import { SAMPLE_EMBED, EMBED_SIZE, embedPreviewDoc } from './embed-preview.js';
+import { PREVIEW_SIZE, yesPreviewDoc } from './yes-preview.js';
 import { zip } from './zip.js';
-import { loadCatalog, pickCharacter } from './catalog.js';
-import { fromV1, readSavedV1, captureV1 } from './import-v1.js';
+import { loadCatalog } from './catalog.js';
 import { libraryFolder } from '../shared/release.js';
 import { verdict, dialOffset } from '../home/meter.js';
 import { send } from '../../src/signup/send.js';
@@ -92,7 +91,6 @@ export function startSetup(win, deps = {}) {
   if (!root) return null;
   const {
     load = (id, integrity = {}) => (id === 'wave' && !integrity['characters/wave.min.js'] ? import('../../src/characters/wave-line.js').then(module => module.default) : loadCharacter(win, new URL(libraryFolder(win), win.location.href).href, id, { [id]: integrity[`characters/${id}.min.js`] })),
-    capture = code => captureV1(win, code),
     sendSignup = send,
     confirm = text => win.confirm(text),
     ...fetches
@@ -100,7 +98,7 @@ export function startSetup(win, deps = {}) {
   const { getJson, getBytes, getText } = { ...fetcher(win), ...fetches };
   const form = root.querySelector('[data-form]');
   const frame = root.querySelector('[data-preview]');
-  const embedPreview = root.querySelector('[data-embed-preview]');
+  const yesPreview = root.querySelector('[data-yes-preview]');
   const find = selector => root.querySelector(selector);
   const all = selector => [...root.querySelectorAll(selector)];
   const control = name => form.querySelector(`[data-field="${name}"]`);
@@ -108,17 +106,15 @@ export function startSetup(win, deps = {}) {
   const copy = Object.fromEntries([...doc.getElementById('setup-copy').content.querySelectorAll('[data-copy]')].map(node => [node.dataset.copy, node.textContent.trim()]));
   const embed = embedOrigin(win.location.search);
   const storage = embed === null ? storageOf(win) : null;
-  const state = { catalog: null, failed: false, frameReady: false, progress: null, asked: false, carry: null, view: 'computer', scheme: 'light', timer: 0, signupOptions: {}, openNext: false, found: { kind: 'empty' }, embedShown: null };
+  const state = { catalog: null, failed: false, frameReady: false, progress: null, asked: false, carry: null, view: 'computer', scheme: 'light', timer: 0, signupOptions: {}, openNext: false, found: { kind: 'empty' }, previewShown: null };
   const say = (key, values = {}) => Object.entries(values).reduce((text, [name, value]) => text.replaceAll(`{${name}}`, value), copy[key] || '');
   const own = savedOwn(storage);
   const options = { embed: embed !== null };
   const read = () => fieldsOf(config, options);
-  let startNote = '';
   let signupLeftOut = false;
   let fresh = false;
   let touched = false;
   let announced = false;
-  let fixCharacter = false;
   let config = initialConfig();
 
   if (embed !== null) doc.documentElement.setAttribute('data-embed', '');
@@ -138,27 +134,12 @@ export function startSetup(win, deps = {}) {
     const fromHash = configFromHash(win.location.hash);
     if (fromHash) return fromLink(fromHash);
     const saved = savedConfig(storage);
-    if (saved) return saved;
-    const v1 = readSavedV1(storage);
-    if (v1) {
-      const { config: imported, dropped } = fromV1(v1);
-      fixCharacter = true;
-      startNote = [copy['import.saved'], dropped.length && say('import.dropped', { list: dropped.map(group => copy[`import.group.${group}`]).join(', ') })].filter(Boolean).join(' ');
-      return imported;
-    }
-    return blank();
+    return saved || blank();
   }
 
   function pickFirstCharacter() {
     const first = state.catalog?.characters[0]?.id;
     if (fresh && first && config.character === undefined) config.character = first;
-  }
-
-  function fixImportedCharacter() {
-    if (!fixCharacter || !state.catalog) return;
-    fixCharacter = false;
-    if (config.character === false) return;
-    config.character = pickCharacter(config.character, state.catalog);
   }
 
   function ensureOption(select, value) {
@@ -255,7 +236,10 @@ export function startSetup(win, deps = {}) {
     update();
   }
 
-  const canTest = () => read().form === 'ours' && ['provider', 'endpoint', 'any-form'].includes(describeSignup(config.signup).kind);
+  const canTest = () => {
+    const values = read();
+    return values.opens === 'signup' && values.form === 'ours' && ['provider', 'endpoint', 'any-form'].includes(describeSignup(config.signup).kind);
+  };
 
   function renderMeter() {
     const values = read();
@@ -312,11 +296,31 @@ export function startSetup(win, deps = {}) {
     }
   }
 
-  function showEmbed() {
-    const html = isEmbedCode(own.embed) ? own.embed : SAMPLE_EMBED;
-    if (html === state.embedShown) return;
-    state.embedShown = html;
-    embedPreview.srcdoc = embedPreviewDoc(html);
+  function showPreview(values) {
+    const path = values.opens === 'signup' ? values.form : values.opens;
+    const signup = describeSignup(config.signup);
+    const html = yesPreviewDoc(doc, path, {
+      values,
+      colors: config.colors,
+      embed: isEmbedCode(own.embed) ? own.embed : '',
+      call: own.call.trim(),
+      words: {
+        frame: say('yesPreview.frame', { name: signup.name || '' }),
+        opens: copy['yesPreview.opens'],
+        runs: copy['yesPreview.runs'],
+        newTab: copy['yesPreview.newTab'],
+        sameTab: copy['yesPreview.sameTab'],
+        moves: copy['yesPreview.moves'],
+        scrolls: copy['yesPreview.scrolls'],
+      },
+      frame: signup.kind === 'frame',
+    });
+    const name = copy[`yesPreview.name.${path}`];
+    find('[data-yes-preview-name]').textContent = name;
+    yesPreview.title = name;
+    if (html === state.previewShown) return;
+    state.previewShown = html;
+    yesPreview.srcdoc = html;
   }
 
   function gate(values) {
@@ -327,7 +331,7 @@ export function startSetup(win, deps = {}) {
     const signup = values.opens === 'signup';
     find('[data-compare-hint]').hidden = !(signup && values.form !== 'code' && own.embed);
     find('[data-preview-live]').hidden = !(signup && values.form === 'embed' && own.embed);
-    if (signup && values.form === 'embed') showEmbed();
+    showPreview(values);
     if (values.form === 'code') find('[data-code]').innerHTML = highlight(yesListener(values.event, own.call), 'html');
   }
 
@@ -446,37 +450,6 @@ export function startSetup(win, deps = {}) {
     }
   }
 
-  async function importV1() {
-    const out = find('[data-import-result]');
-    const code = control('v1').value;
-    if (!code.trim()) {
-      out.textContent = copy['import.empty'];
-      return;
-    }
-    out.textContent = copy['import.reading'];
-    let calls;
-    try {
-      calls = await capture(code);
-    } catch {
-      out.textContent = copy['import.failed'];
-      return;
-    }
-    if (!calls.length) {
-      out.textContent = copy['import.none'];
-      return;
-    }
-    const { config: imported, dropped } = fromV1(calls[calls.length - 1]);
-    touched = true;
-    fresh = false;
-    config = imported;
-    fixCharacter = true;
-    fixImportedCharacter();
-    fill();
-    update();
-    const left = dropped.map(group => copy[`import.group.${group}`]).join(', ');
-    out.textContent = [copy['import.done'], left && say('import.dropped', { list: left })].filter(Boolean).join(' ');
-  }
-
   const sheet = find('[data-sheet]');
   function setSheet(open) {
     root.toggleAttribute('data-sheet-open', open);
@@ -492,7 +465,7 @@ export function startSetup(win, deps = {}) {
 
   const onField = event => {
     const field = event.target.dataset?.field;
-    if (!field || ['v1', 'testEmail'].includes(field)) return;
+    if (!field || field === 'testEmail') return;
     if (field === 'call') {
       own.call = control('call').value;
       saveOwn();
@@ -521,7 +494,6 @@ export function startSetup(win, deps = {}) {
     const action = button.dataset.action;
     if (button === sheet) setSheet(!root.hasAttribute('data-sheet-open'));
     else if (action === 'test-signup') testSignup();
-    else if (action === 'import') importV1();
     else if (action === 'copy' || action === 'copy-latest') copySnippet(action === 'copy-latest');
     else if (action === 'download') download();
     else if (action === 'show') postPreview({ action: 'show' });
@@ -551,8 +523,8 @@ export function startSetup(win, deps = {}) {
   });
 
   win.addEventListener('message', event => {
-    if (event.source && event.source === embedPreview.contentWindow) {
-      if (event.data?.type === EMBED_SIZE) embedPreview.style.height = `${Math.min(Math.max(Math.ceil(Number(event.data.height)) || 0, 80), 640)}px`;
+    if (event.source && event.source === yesPreview.contentWindow) {
+      if (event.data?.type === PREVIEW_SIZE) yesPreview.style.height = `${Math.min(Math.max(Math.ceil(Number(event.data.height)) || 0, 80), 640)}px`;
       return;
     }
     if (event.source !== frame.contentWindow || !event.data || typeof event.data !== 'object') return;
@@ -586,14 +558,11 @@ export function startSetup(win, deps = {}) {
 
   frame.src = `/setup/preview.html?folder=${encodeURIComponent(libraryFolder(win))}`;
   fill();
-  find('[data-import-result]').textContent = startNote;
-  if (startNote) find('[data-import-result]').closest('details').open = true;
   update();
   renderMeter();
 
   const ready = loadCatalog({ folder: libraryFolder(win), getJson, load }).then(catalog => {
     state.catalog = catalog;
-    fixImportedCharacter();
     buildPicker();
     pickFirstCharacter();
   }, () => {
