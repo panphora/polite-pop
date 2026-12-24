@@ -4,7 +4,10 @@ description: Compare Polite Pop and Popup Maker for WordPress: adding one script
 h1: Polite Pop and Popup Maker compared
 checked: 2026-12-14
 ---
-<p>WordPress writers often weigh installing Popup Maker against adding a standalone script tag without another plugin to maintain. Popup Maker fits sites that need general purpose WordPress modals for contact forms, cookie notices, store upsells, or click triggered boxes. Polite Pop fits writers on WordPress or any other platform who want one quiet newsletter invitation after genuine reading.</p>
+
+<p>Some WordPress authors consider Popup Maker, others go with a bare script tag.</p>
+<p>If you need a multipurpose modal system for WordPress: store upsells, cookie banners, contact forms, modal click triggers, and the like, Popup Maker makes sense.</p>
+<p>But if you're a writer (WordPress or otherwise) looking to ask once, politely, for your newsletter, that's where Polite Pop comes in.</p>
 
 <h2>How the two compare</h2>
 <table>
@@ -21,39 +24,48 @@ checked: 2026-12-14
 </tbody>
 </table>
 
-<h2>A general WordPress modal builder versus one polite ask</h2>
-<p>Popup Maker is built to handle almost any overlay job inside WordPress. Its free plugin on WordPress.org pairs a theme editor with over 60 styling controls and integrations for WPForms, Gravity Forms, Ninja Forms, and Contact Form 7. Its paid Pro and Pro+ plans add scroll triggers, exit detection, split testing, and revenue tracking for WooCommerce, Easy Digital Downloads, and LifterLMS on your own server.</p>
-<p>Polite Pop does one job and works on WordPress or off it. It starts from the belief that your website is your home: you would not ask a guest for an email address at the front door. Instead of an auto open timer that counts hidden tabs, Polite Pop counts visible active reading time, checks that half the article was read across ten slices, and waits for a scroll pause.</p>
-<p>Because Polite Pop lives outside the page layout and moves by CSS transform only, it causes no layout shift, never takes focus, and never blocks scrolling. On desktop it is a small card in a corner; on phones it sits at the bottom of the screen (covering the bottom lines until answered or it leaves) and opens the signup form as a dialog over a light dimmed backdrop after yes.</p>
+<h2>Popup Maker vs. Polite Pop</h2>
+<p>Popup Maker is a multipurpose overlay system for WordPress.</p>
+<p>The free version, available on WordPress.org, includes a theme editor, 60+ style options, and integrations with Contact Form 7, Ninja Forms, Gravity Forms, and WPForms.</p>
+<p>Then there's the Pro+ and Pro tiers. These unlock things like exit and scroll triggers, split testing, and WooCommerce, LifterLMS, and Easy Digital Downloads revenue metrics on your own server.</p>
+<p>Polite Pop, on the other hand, is a single purpose tool. It works on and off WordPress, but it's all about asking, politely, for your email.</p>
+<p>The idea behind it is simple: your site is your house. You don't ask visitors for their email the second they walk in.</p>
+<p>So rather than an auto open timer that counts hidden tabs, Polite Pop waits for active, visible time spent reading. It makes sure you've read at least half the post across ten slices, then holds until you pause scrolling.</p>
+<p>The popup itself never blocks scrolling, shifts the layout, or steals focus. It's positioned with a CSS transform, floating outside of the post.</p>
+<p>On mobile, it tucks itself at the bottom of the screen, covering the last few lines until the reader answers, and leaves by itself if ignored.</p>
+<p>After a yes, it opens up a signup dialog on a faded background.</p>
+<p>On desktop, it's just a little notice in the corner.</p>
 
-<h2>When Popup Maker is the better pick</h2>
+<h2>Prefer Popup Maker if</h2>
 <ul>
-<li>You want to edit popups inside the WordPress block editor or Elementor and trigger modals when visitors click buttons, menus, or images.</li>
-<li>You need overlays for tasks beyond newsletter signups, such as contact forms, EU cookie notices, login boxes, or site announcements.</li>
-<li>You already collect leads through Gravity Forms, WPForms, Ninja Forms, or FluentCRM and want tight WordPress hook and shortcode support.</li>
-<li>You run WooCommerce, Easy Digital Downloads, or LifterLMS and want Pro+ cart recovery, course enrollment popups, and per popup revenue reports.</li>
+<li>You want to build and edit modals right in Elementor or the WordPress editor</li>
+<li>You want to trigger popups on clicks of menus, images, buttons, and the like</li>
+<li>Popups aren't just for the newsletter: you also need things like cookie banners, announcements, login modals, and contact forms</li>
+<li>You use WPForms, FluentCRM, Ninja Forms, or Gravity Forms. Popup Maker has tight shortcode and WordPress hook support for these.</li>
+<li>You use LifterLMS, Easy Digital Downloads, or WooCommerce. The Pro+ version of Popup Maker has per popup revenue stats, course signup modals, and cart recovery.</li>
 </ul>
 
-<h2>When Polite Pop is the better pick</h2>
+<h2>Prefer Polite Pop if</h2>
 <ul>
-<li>You want to add newsletter signups on WordPress with a single script tag instead of another database backed plugin to update, or you also publish on Ghost, Webflow, or plain HTML.</li>
-<li>You want reading depth and scroll pause detection included for free, whereas scroll and exit triggers in Popup Maker require a paid annual license.</li>
-<li>You want Polite Pop to connect to the provider you already use, such as Kit, Mailchimp, beehiiv, Substack, and others, or <a href="/docs/connect/any-form/">any HTML form</a> without installing a second form plugin: Substack and beehiiv show their own signup form in a frame inside the notice, Polite Pop's own email field posts directly for the other providers, and each <a href="/docs/#providers">provider guide</a> is published once a real test signup has passed.</li>
-<li>You want a corner notice that uses no cookies, takes no keyboard focus, and recognizes existing subscribers arriving from your newsletter links.</li>
+<li>You're adding a newsletter signup to a WordPress (or Ghost, HTML, Webflow, etc.) site and would rather drop in a script than add, maintain, and update another plugin on top of a database</li>
+<li>You want scroll pause detection and content depth built in. (Scroll and exit triggers are paid features in Popup Maker, available only with an annual license.)</li>
+<li>You want to use your own email provider. Polite Pop integrates with Substack, beehiiv, Mailchimp, Kit, and more, or even just <a href="/docs/connect/any-form/">a plain HTML form</a>. No extra form plugins needed. beehiiv and Substack embed their own forms in the notice, while Polite Pop submits its own field to all the rest. Each <a href="/docs/#providers">integration guide</a> here is published after a real test signup passed.</li>
+<li>You want a quiet corner notice that uses no cookies and doesn't steal focus. It even knows when a visitor arriving from your newsletter links is one of your existing subscribers.</li>
 </ul>
 
-<h2>Switching from Popup Maker on WordPress</h2>
-<ol>
-<li>If Popup Maker handles only your newsletter prompt, unpublish that popup or deactivate Popup Maker in your WordPress admin so readers are not asked twice.</li>
-<li>Open <a href="/setup/">Setup</a> in your browser, paste your email provider's form address, and pick your words, character, and reading thresholds.</li>
-<li>Paste the script tag into your WordPress header or footer following <a href="/docs/install/wordpress/">the WordPress installation guide</a>.</li>
-<li>Visit a published post while logged out or in a private window, read halfway down over 20 seconds, pause, and test a real signup.</li>
-</ol>
+<h2>Moving away from Popup Maker</h2>
+<p>If you're using Popup Maker just for the newsletter, either unpublish the popup or turn off the plugin in your WordPress dashboard.</p>
+<p>No double asks.</p>
+<p>Then go to <a href="/setup/">Setup</a> in your browser.</p>
+<p>Drop in your form URL from your email provider, choose your thresholds, character, and copy.</p>
+<p>From there, follow the instructions on <a href="/docs/install/wordpress/">the WordPress page</a> to drop your script into the footer or header.</p>
+<p>Then go to one of your live posts. Browse it as if you're not logged in, either in a private window or logged out.</p>
+<p>Scroll halfway, wait 20 seconds, pause, and try out the signup for real.</p>
 
 <h2>Sources</h2>
 <ul>
-<li><a href="https://wordpress.org/plugins/popup-maker/">Popup Maker on WordPress.org</a>, read <time datetime="2026-12-14">December 14, 2026</time></li>
-<li><a href="https://wppopupmaker.com/">Popup Maker homepage</a>, read <time datetime="2026-12-14">December 14, 2026</time></li>
-<li><a href="https://wppopupmaker.com/pricing/">Popup Maker pricing</a>, read <time datetime="2026-12-14">December 14, 2026</time></li>
-<li><a href="https://wppopupmaker.com/features/">Popup Maker features</a>, read <time datetime="2026-12-14">December 14, 2026</time></li>
+<li><a href="https://wordpress.org/plugins/popup-maker/">Popup Maker on WordPress.org</a> (retrieved <time datetime="2026-12-14">December 14, 2026</time>)</li>
+<li><a href="https://wppopupmaker.com/">Popup Maker site</a> (retrieved <time datetime="2026-12-14">December 14, 2026</time>)</li>
+<li><a href="https://wppopupmaker.com/pricing/">Popup Maker pricing</a> (retrieved <time datetime="2026-12-14">December 14, 2026</time>)</li>
+<li><a href="https://wppopupmaker.com/features/">Popup Maker features</a> (retrieved <time datetime="2026-12-14">December 14, 2026</time>)</li>
 </ul>

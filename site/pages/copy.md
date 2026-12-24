@@ -800,13 +800,13 @@ Learn why exit intent popups misfire on phones and interrupt readers, and how wa
 A calmer alternative to exit intent popups
 
 ## docs.exit-intent.lede
-Exit intent popups try to catch people at the door, and on phones they guess wrong. Waiting for real reading and a pause treats visitors far better.
+Exit intent popups are the "let's try to grab them as they're leaving" kind. They don't work well on mobile, where they end up guessing. A better approach: wait until people have actually read and paused.
 
 ## docs.exit-intent.what.heading
-What exit intent does and why it grates
+How (and why) exit intent sucks
 
 ## docs.exit-intent.what.text
-An exit intent popup watches the mouse pointer and fires an overlay the moment the pointer moves toward the top of the browser window, as if the visitor is about to close the tab or click the address bar.
+Exit intent popups track your cursor. The second you move it towards the top of the window, they'll assume you're leaving: about to leave the tab, hit the address bar, whatever.
 
 In practice, people reach toward the top of their browser for plenty of ordinary reasons: switching tabs to check a reference, bookmarking your essay to finish tonight, or copying the link to share with a colleague. Firing a screen blocking modal when a guest has barely read three lines feels less like an invitation and more like someone blocking the doorway. Even saying no forces the reader to stop and hunt for a close button.
 
@@ -814,15 +814,17 @@ In practice, people reach toward the top of their browser for plenty of ordinary
 Why exit intent fails on phones
 
 ## docs.exit-intent.phones.text
-Phones have no hovering mouse pointer, so there is no cursor moving toward the top of a window to measure. Popup tools that promise mobile exit intent have to guess from other gestures instead, most often upward scrolling or back button behavior.
+On mobile, there isn't any cursor to track. So mobile "exit intent" popups have to approximate it.
 
 On a narrow phone screen, scrolling up a few paragraphs is how a careful reader rereads a sentence, checks a subheading, or looks back at a chart. Triggering a popup on an upward scroll punishes the exact people paying the closest attention to your writing. For that reason, Polite Pop never runs exit intent on phones. Phone readers only ever see a quiet bottom card after real reading and a pause.
 
 ## docs.exit-intent.instead.heading
-Ask during a pause after real reading
+Try asking on the pause, not the exit
 
 ## docs.exit-intent.instead.text
-The best moment to invite someone to your newsletter is right after they have enjoyed a piece of your writing and paused to take it in, not while they are trying to leave. Polite Pop makes that its default rule ([see every detail in how it works](/how-it-works/)):
+If you're looking to bring people into your newsletter, ask when they've just gotten some value out of your content. When they've read something they liked and taken a beat to sit with it.
+
+That's what Polite Pop does by default ([here's the full breakdown on how it works](/how-it-works/)):
 
 - Active reading clock: counts only while the tab is visible and the reader moved within the last 30 seconds.
 - Real article depth: splits your writing into ten slices and requires half of them to stay in view for real reading time (20 seconds by default).
@@ -833,7 +835,9 @@ The best moment to invite someone to your newsletter is right after they have en
 If you still want a desktop leaving rule
 
 ## docs.exit-intent.use.text
-Sometimes a writer wants to ask engaged desktop readers who finish a quick read and reach for the tab bar before pausing long enough on the page. Polite Pop includes an optional `leaving` trigger designed without the usual bad habits.
+If you really want a "people leaving on desktop" prompt, Polite Pop has it too. An optional `leaving` trigger. One built without all the normal pitfalls.
+
+It's for when you want to prompt people on desktop who are engaged enough to have read something quickly, then try to leave before actually pausing.
 
 It runs on desktop only, never on phones. More importantly, it does nothing at all until the reader has already logged 10 seconds of active reading time (you can raise `seconds` in [options](/docs/options/)). Someone who bounces right away is left in peace. Once 10 seconds of real reading have passed, moving the pointer out through the top of the window makes the ask polite for 1.5 seconds. Combine `reading` and `leaving` in [Setup](/setup/) or with the snippet below.
 
@@ -847,13 +851,15 @@ Read what Google Search Central says about intrusive interstitials, how a small 
 Popups, search, and intrusive interstitials
 
 ## docs.popups-and-seo.lede
-Search guidance targets popups that cover the writing people came to read, especially right after arriving on a phone. A small corner notice after reading is a different pattern.
+The advice around search is all about those popups that get in the way of what people searched for in the first place. The kind that pop up the moment you land on mobile. Not the small notification that shows up midway through reading.
 
 ## docs.popups-and-seo.rule.heading
 What Google says about intrusive interstitials
 
 ## docs.popups-and-seo.rule.text
-Google Search Central's guidance on intrusive interstitials and dialogs focuses on overlays that block a visitor's view of the primary content they clicked a search result to read. When someone taps a link on a phone and immediately hits a full screen promotional modal or a standalone gate they must dismiss before seeing the article, the page frustrates readers and makes the underlying content harder to access.
+Google's guidance around intrusive interstitials and dialogs is about the kinds of overlays and popups that get in the way of what people came to read.
+
+Like when someone clicks a search result on mobile, only to be greeted by an in-your-face popup modal or popup gate that they have to close first.
 
 That guidance draws a clear line between blocking overlays that obscure main text on arrival and modest banners that use a small, reasonable share of the screen and stay easy to dismiss. No script can promise higher search rankings, and Google does not certify or approve third party popup libraries. What you control as a publisher is whether your site blocks readers or lets them read.
 
@@ -861,7 +867,11 @@ That guidance draws a clear line between blocking overlays that obscure main tex
 How a corner notice after reading differs
 
 ## docs.popups-and-seo.notice.text
-An arrival interstitial interrupts every visitor at zero seconds and hides the main column. Polite Pop is built around the opposite behavior so a guest arriving from search reads your article right away without anything in front of the words:
+The mid-read notification, the one that shows up in the corner? That's a different story.
+
+An arrival interstitial shows up for everyone the second they land on your site. It obscures your content.
+
+With Polite Pop, people landing on your site from search can read your content right away:
 
 - Nothing shows on arrival: by default a reader must spend 20 seconds actively reading across half of the writing and come to a 0.7 second pause before anything appears.
 - Scrolling and focus stay free: on desktop a small card sits in a bottom corner; on phones (under 640 px) a card at least 76 px tall sits at the bottom of the screen, covering the bottom lines of text until the reader answers or it leaves, and tapping yes on a phone opens the signup form as a dialog over a light dimmed backdrop. It never takes keyboard focus and never blocks scrolling.
@@ -871,7 +881,9 @@ An arrival interstitial interrupts every visitor at zero seconds and hides the m
 Page speed and zero layout shift
 
 ## docs.popups-and-seo.speed.text
-Slow third party scripts and jumping layouts hurt readers as much as blocking modals do. Polite Pop stays light and out of your document's layout flow:
+It's not just popups that make for a bad experience. So do slow scripts and layout shifts.
+
+Polite Pop is lightweight and doesn't shift your layout:
 
 - Loads after content: the script tag uses `async`, so it never blocks HTML parsing or first paint.
 - Small footprint: the default bundle is about 25 KB gzipped with every newsletter provider included, and a character loads separately, only on pages where Polite Pop may ask.
@@ -882,7 +894,7 @@ Slow third party scripts and jumping layouts hurt readers as much as blocking mo
 A practical checklist before adding any signup ask
 
 ## docs.popups-and-seo.checklist.text
-Whether you use Polite Pop or another tool on your site, running through six quick checks keeps your pages welcoming for readers arriving from search:
+Before you add a popup of any kind, including Polite Pop, here are six things to keep in mind:
 
 - Open your article from a phone browser and confirm the headline and opening paragraphs are completely uncovered on arrival.
 - Scroll up a few lines on a phone to make sure rereading a paragraph does not trigger a fake exit popup.
@@ -898,7 +910,11 @@ Checked against public docs and pricing on {date}.
 Polite Pop compared with popup builders
 
 ## docs.compare.fair
-Full marketing popup suites and WordPress popup builders are built for stores and growth teams that need coupon wheels, split testing dashboards, targeting rules, and server analytics. If you need a campaign suite, those tools exist for good reason. Polite Pop does one quiet job for writers and small publishers: wait until a guest has actually read your post and paused, show one corner notice with no cookies or account, and stay free under the [MIT license](/license/).
+If you're looking for a full suite of marketing popups, there are plenty of options. Like WordPress popup builders or full popup platforms.
+
+They're there for a reason. If you're running a store or a growth team and you need server analytics, split testing, targeting and coupon wheels, those tools are for you.
+
+Polite Pop is for authors and small publishers who want to show one unobtrusive notification in the corner, once people have read their content and paused. No account. No cookies. It's free, under the [MIT license](/license/).
 
 ## docs.compare.title
 Free popup builder alternative for writers
@@ -907,7 +923,7 @@ Free popup builder alternative for writers
 Compare Polite Pop with full marketing popup suites and see when one free, cookie free corner notice after real reading fits your site better.
 
 ## docs.compare.lede
-Honest comparisons between Polite Pop and traditional popup tools, with verified facts and clear reasons why you might pick either one.
+Here's how Polite Pop compares to regular popups, and who each is for.
 
 ## docs.changelog.title
 Changelog: version 2.0 and earlier releases
