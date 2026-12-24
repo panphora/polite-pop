@@ -1,0 +1,6 @@
+# Runs the full `npm test` suite on a small throwaway box: `testbox run --small`.
+# php-cli runs the WordPress plugin tests and librsvg2-bin draws the share images.
+TESTBOX_REPO=polite-pop
+TESTBOX_SETUP='sudo apt-get update -qq && sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq php-cli librsvg2-bin unzip >/dev/null && npm ci --no-audit --no-fund'
+TESTBOX_COMMAND='npm test'
+TESTBOX_TIMEOUT=15m

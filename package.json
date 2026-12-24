@@ -12,6 +12,11 @@
     "reading"
   ],
   "homepage": "https://politepop.com",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/panphora/polite-pop.git"
+  },
+  "bugs": "https://github.com/panphora/polite-pop/issues",
   "license": "MIT",
   "author": "David Miranda",
   "type": "module",

@@ -4,4 +4,5 @@ TEMP-UNMINIFIED.js
 TEMP-MINIFIED.js
 dist/
 out/
+test-box-out/
 wordpress/polite-pop/js/
