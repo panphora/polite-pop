@@ -1,7 +1,7 @@
 /*! Polite Pop v2.0.0 | MIT | https://politepop.com */
 (() => {
   // <define:__POLITE_POP_CHARACTERS__>
-  var define_POLITE_POP_CHARACTERS_default = { cat: "sha384-ui6wCK4sOcHsmT9xmCV8LMZbtEy74mdAjbB896OL3gbQi2K/DRZCTXEP2sXnLrlO", dog: "sha384-PXZE4cJ9ZzbQWwEoqageavD6cU8fe2yEstyjLmsZb36dG9oCnHy6i8FgitfyiMYj", hedgehog: "sha384-wrPR4rc/c9xzQTEoa9u+ykm/UW09LV2EYm4ognh2CuXX7Ky7MG619lOuc8iNZT0+", robin: "sha384-+vU9imbqxeOM/VC+8D04kXWFc05wYy1j2/xC1CdKBkkvgmE/MFcMTescEERrzL0l", slug: "sha384-nNJqBJO9qmNjMM73w0pLPQqsQ7ncAHSIPa40QfTcSPIdPhC+JVOJQvL7XHJIpNbI" };
+  var define_POLITE_POP_CHARACTERS_default = { cat: "sha384-ui6wCK4sOcHsmT9xmCV8LMZbtEy74mdAjbB896OL3gbQi2K/DRZCTXEP2sXnLrlO", dog: "sha384-9jekmd8V95eBZ/TdjC/rx9EHeE4NKC/JwbJCgd6ifH1OETmLT25v/N6AW9do/bye", hedgehog: "sha384-wrPR4rc/c9xzQTEoa9u+ykm/UW09LV2EYm4ognh2CuXX7Ky7MG619lOuc8iNZT0+", robin: "sha384-+vU9imbqxeOM/VC+8D04kXWFc05wYy1j2/xC1CdKBkkvgmE/MFcMTescEERrzL0l", slug: "sha384-nNJqBJO9qmNjMM73w0pLPQqsQ7ncAHSIPa40QfTcSPIdPhC+JVOJQvL7XHJIpNbI" };
 
   // src/core/attention.js
   var ATTENTION = {
