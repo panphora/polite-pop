@@ -55,6 +55,7 @@ export function startDemo(win, { load = loadLibrary, frame = null, step = 1000 }
   const glass = find('.glass');
   const resetLine = find('[data-reset]');
   const parts = [...find('[data-parts]').children];
+  const bars = Object.fromEntries(all('[data-progress]').map(bar => [bar.dataset.progress, bar]));
   const inputs = { seconds: find('[data-control="seconds"]'), read: find('[data-control="read"]'), peek: find('[data-control="peek"]'), phonePeek: find('[data-control="phone-peek"]') };
   const copy = Object.fromEntries([...doc.getElementById('demo-copy').content.querySelectorAll('[data-copy]')].map(node => [node.dataset.copy, node.textContent.trim()]));
   const controls = { seconds: Number(inputs.seconds.value), read: Number(inputs.read.value) };
@@ -105,8 +106,14 @@ export function startDemo(win, { load = loadLibrary, frame = null, step = 1000 }
       part.style.setProperty('--fill', fills[i].toFixed(3));
       part.toggleAttribute('data-read', Boolean(reading.slices[i]));
     });
-    const outputs = { time: Math.floor(time.value), 'time-required': time.required, read: read.value, 'read-required': read.required };
+    const outputs = { 'time-required': time.required, 'read-required': read.required };
     for (const [name, value] of Object.entries(outputs)) all(`[data-out="${name}"]`).forEach(node => { node.textContent = String(value); });
+    for (const [name, { value, required }] of Object.entries({ time: { ...time, value: Math.floor(time.value) }, read })) {
+      const bar = bars[name];
+      bar.style.setProperty('--progress', Math.min(1, value / required).toFixed(3));
+      bar.setAttribute('aria-valuenow', String(Math.min(value, required)));
+      bar.setAttribute('aria-valuemax', String(required));
+    }
     find('[data-gauge="time"]').toggleAttribute('data-on', time.met);
     find('[data-gauge="read"]').toggleAttribute('data-on', read.met);
     find('[data-gauge="paused"]').toggleAttribute('data-on', reading.paused);

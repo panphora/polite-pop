@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Add a polite newsletter popup to Ghost | Polite Pop</title>
+  <meta name="description" content="Install Polite Pop in Ghost Admin code injection and connect Ghost Portal or magic link signups, asking readers only after active reading.">
+  <link rel="canonical" href="https://politepop.com/docs/ghost/">
+  <meta name="theme-color" content="#3755BD">
+  <link rel="icon" type="image/png" sizes="32x32" href="/website-assets/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/website-assets/favicon-16x16.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/website-assets/apple-touch-icon.png">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://politepop.com/docs/ghost/">
+  <meta property="og:title" content="Add a polite newsletter popup to Ghost | Polite Pop">
+  <meta property="og:description" content="Install Polite Pop in Ghost Admin code injection and connect Ghost Portal or magic link signups, asking readers only after active reading.">
+  <meta property="og:image" content="https://politepop.com/website-assets/social/docs-ghost.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:creator" content="@panphora">
+  <link rel="preload" href="/website-assets/fonts/dm-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/site/shared/site.css">
+  <link rel="stylesheet" href="/site/docs/docs.css">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Polite Pop",
+          "item": "https://politepop.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Docs",
+          "item": "https://politepop.com/docs/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Set up Polite Pop with Ghost",
+          "item": "https://politepop.com/docs/ghost/"
+        }
+      ]
+    },
+    {
+      "@type": "TechArticle",
+      "headline": "Set up Polite Pop with Ghost",
+      "description": "Install Polite Pop in Ghost Admin code injection and connect Ghost Portal or magic link signups, asking readers only after active reading.",
+      "url": "https://politepop.com/docs/ghost/",
+      "image": "https://politepop.com/website-assets/social/docs-ghost.png",
+      "publisher": {
+        "@type": "Organization",
+        "name": "Polite Pop",
+        "url": "https://politepop.com/"
+      }
+    }
+  ]
+}
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#content">Skip to content</a>
+  <div class="page">
+    <header class="site-header">
+      <a class="brand" href="/"><img src="/website-assets/images/logo.png" alt="Polite Pop" width="1115" height="270"></a>
+      <nav class="site-nav">
+        <a href="/how-it-works/">How it works</a>
+        <a href="/docs/">Docs</a>
+        <a class="button button--small" href="/setup/">Set it up</a>
+      </nav>
+    </header>
+    <main id="content">
+      <article class="doc">
+        <h1>Set up Polite Pop with Ghost</h1>
+        <p class="lede">Ghost runs both your website and your newsletter. Paste the script into Ghost code injection, and connect Ghost signups to open Portal or send magic links.</p>
+<section id="install">
+<h2>Install the script on Ghost</h2>
+<ol><li>Set up your notice in <a href="/setup/">Setup</a> and copy the script snippet.</li><li>Sign in to <strong>Ghost Admin</strong> and click the <strong>Settings</strong> gear icon in the bottom left corner.</li><li>Scroll to the <strong>Advanced</strong> section and click <strong>Code injection</strong>.</li><li>Paste your Polite Pop snippet into the <strong>Site footer</strong> (or <strong>Site header</strong>) tab and click <strong>Save</strong>.</li></ol>
+<h3>Which script tag to choose</h3>
+<p><a href="/setup/">Setup</a> offers three ways to load Polite Pop. By default it copies a script tag pinned to one exact version with a subresource integrity hash, so the file running on your site never changes behind your back.</p>
+<p>If you prefer automatic bug fixes without editing your template later, pick the self updating tag shown below (which carries no integrity hash). You can also download a zip archive to serve the files from your own domain. Every option loads <code>async</code> in about 25 KB gzipped and never blocks page rendering.</p>
+<pre><code class="language-html"><span class="hl-t">&lt;script</span><span class="hl-t">&gt;</span>
+window.politePopConfig = {
+  <span class="hl-a">&quot;signup&quot;</span>: <span class="hl-s">&quot;https://yourname.ghost.io/members/api/&quot;</span>
+};
+<span class="hl-t">&lt;/script</span><span class="hl-t">&gt;</span>
+<span class="hl-t">&lt;script</span> <span class="hl-a">async</span> <span class="hl-a">src</span>=<span class="hl-s">&quot;https://cdn.politepop.com/v2/polite-pop.min.js&quot;</span><span class="hl-t">&gt;</span><span class="hl-t">&lt;/script</span><span class="hl-t">&gt;</span></code></pre>
+<h3>Verify that it works</h3>
+<p>Before pasting the snippet, use <strong>Send a test signup</strong> in <a href="/setup/">Setup</a> with your own email address to confirm your provider connection.</p>
+<p>After publishing your site, open any article and add <code>?politepop=debug</code> to the end of the page address: if Polite Pop decides at start not to ask, it prints one console line with the reason (for example <code>Polite Pop: not asking (shown)</code>), and prints nothing while it waits or when it shows. Read for 20 seconds across half the post and pause to watch the notice arrive naturally, or run <code>PolitePop.show()</code> in the console to open it at once.</p>
+</section>
+<section id="connect">
+<h2>Connect Ghost newsletter signups</h2>
+<ol><li>In <strong>Ghost Admin</strong>, click the <strong>Settings</strong> gear icon and scroll to the <strong>Growth</strong> section.</li><li>Open <strong>Signup forms</strong>, click <strong>Embed</strong>, and copy the script snippet (or copy your Ghost site's <code>/members/api/</code> address).</li></ol>
+<ol class="steps"><li>Paste that code or address into <a href="/setup/">Setup</a> and send a test signup, or put it in <code>signup</code> as shown below.</li><li>Copy the generated script tag into your website using your <a href="#install">site builder guide</a>.</li></ol>
+<pre><code class="language-html"><span class="hl-t">&lt;script</span><span class="hl-t">&gt;</span>
+window.politePopConfig = {
+  <span class="hl-a">&quot;signup&quot;</span>: <span class="hl-s">&quot;https://yourname.ghost.io/members/api/&quot;</span>
+};
+<span class="hl-t">&lt;/script</span><span class="hl-t">&gt;</span>
+<span class="hl-t">&lt;script</span> <span class="hl-a">async</span> <span class="hl-a">src</span>=<span class="hl-s">&quot;https://cdn.politepop.com/v2/polite-pop.min.js&quot;</span><span class="hl-t">&gt;</span><span class="hl-t">&lt;/script</span><span class="hl-t">&gt;</span></code></pre>
+<h3>How Ghost signups behave</h3>
+<div class="table-wrap"><table>
+<thead><tr><th scope="col">What</th><th scope="col">Answer</th></tr></thead>
+<tbody>
+<tr><td>What your reader sees</td><td>Polite Pop's email form inside the notice on desktop, or in a dialog on phones.</td></tr>
+<tr><td>After submitting</td><td>A message asking your reader to check their inbox and confirm.</td></tr>
+<tr><td>Outcome readable in browser</td><td>Yes</td></tr>
+<tr><td>Last live signup check</td><td><time datetime="2026-12-14">2026-12-14</time></td></tr>
+</tbody>
+</table></div>
+<h3>What Polite Pop can and cannot see</h3>
+<p>Your reader's browser sends the signup straight to Ghost and reads back its JSON response when Ghost replies. When that response arrives, Polite Pop sees whether Ghost accepted or rejected the email address, shows the matching confirmation or error message, and remembers locally never to ask again once accepted, though inbox confirmation still happens in email. If Ghost does not answer within 8 seconds, Polite Pop shows the reader an honest message and, where Ghost has its own signup page, offers a link to it.</p>
+<h3>Why use Polite Pop with Ghost</h3>
+<p>Polite Pop adapts to where you install it. When it runs on your <a href="#install">Ghost site</a> itself, clicking yes on the corner notice opens Ghost's own Portal signup screen, so readers get the native membership flow only after real reading and a pause. When Polite Pop runs on a separate website or documentation site on another domain, it fetches a Ghost integrity token and sends a signup magic link directly from the notice, with no cookies or server in between.</p>
+<h3>Moving from Substack to your own site</h3>
+<p>Moving from Substack to Ghost gives you full ownership of your publication and domain. Adding Polite Pop alongside Ghost Portal lets you keep the reading screen completely clear when a guest arrives from search or a shared link, then offer one polite corner invite once they have actually spent time reading your essay and paused.</p>
+</section>
+<nav class="doc-nav" aria-label="Documentation navigation"><a href="/docs/">All docs</a></nav>
+      </article>
+    </main>
+    <footer class="site-footer">
+      <p>Polite Pop by @panphora. Free under the MIT license.</p>
+      <nav>
+        <a href="/docs/">Documentation</a>
+        <a href="/license/">License</a>
+        <a href="/changelog/">Changelog</a>
+        <a href="/privacy/">Privacy</a>
+        <a href="https://github.com/panphora/polite-pop" data-clay-goal="github">GitHub</a>
+      </nav>
+    </footer>
+  </div>
+
+</body>
+</html>

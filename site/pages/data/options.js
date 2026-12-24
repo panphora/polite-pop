@@ -63,7 +63,7 @@ export const OPTION_GROUPS = [
       { name: 'notice.label', default: NOTICE.label, type: 'string', text: 'The name screen readers hear for the notice.' },
       { name: 'notice.side', default: NOTICE.side, type: "'left' | 'right'", text: 'The corner it sits in.' },
       { name: 'notice.peek', default: NOTICE.peek, type: 'boolean', text: 'Start with the character alone. The notice opens when the reader clicks it. Needs a character.' },
-      { name: 'notice.peekText', default: NOTICE.peekText, type: 'string', text: 'Sets the small text shown under a peeking character before the notice opens ("Hello" by default).' },
+      { name: 'notice.peekText', default: NOTICE.peekText, type: 'string', text: 'Sets the small text shown under a peeking character before the notice opens ("Hello!" by default).' },
       { name: 'notice.phonePeek', default: NOTICE.phonePeek, type: 'boolean', text: 'Makes the notice peek first on phones and open in full only when the reader taps it (on by default).' },
       { name: 'notice.restAfter', default: NOTICE.restAfter, type: 'seconds', text: 'Seconds with no pointer or focus on the notice before the character rests.' },
       { name: 'notice.leaveAfter', default: NOTICE.leaveAfter, type: 'seconds', text: 'Seconds after resting before the notice leaves by itself. `0` keeps it.' },
@@ -72,7 +72,7 @@ export const OPTION_GROUPS = [
       { name: 'element.selector', default: NONE, type: 'selector', text: 'An element of your page. Buttons inside it marked `data-polite-yes` or `data-polite-no` report the answer.' },
       { name: 'element.how', default: 'auto', type: "'auto' | 'dialog' | 'popover' | 'hidden'", text: '`auto` opens a `<dialog>`, shows a `[popover]` element, or removes `hidden` from anything else.' },
       { name: 'element.modal', default: true, type: 'boolean', text: 'Open a `<dialog>` as a modal.' },
-      { name: 'event', default: NONE, type: 'name', text: 'Shows nothing. Your own code shows something and calls `PolitePop.record()`.' },
+      { name: 'event', default: NONE, type: 'name', text: 'Shows nothing and dispatches the DOM event `name` on `document`. Your own code shows something and calls `PolitePop.record()`.' },
     ],
   },
   {

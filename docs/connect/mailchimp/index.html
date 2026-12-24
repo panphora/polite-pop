@@ -44,12 +44,6 @@
         {
           "@type": "ListItem",
           "position": 3,
-          "name": "Connect",
-          "item": "https://politepop.com/docs/connect/"
-        },
-        {
-          "@type": "ListItem",
-          "position": 4,
           "name": "Connect Mailchimp to Polite Pop",
           "item": "https://politepop.com/docs/connect/mailchimp/"
         }
@@ -89,13 +83,13 @@
 <section id="steps">
 <h2>Find your form and connect it</h2>
 <ol><li>In Mailchimp, click <strong>Forms</strong> in the left navigation (or open <strong>Audience</strong> and click <strong>Signup forms</strong>).</li><li>Choose <strong>Embedded forms</strong> under other form types and pick the fields or audience tags you want.</li><li>Click <strong>Continue</strong> and copy the generated HTML form code.</li></ol>
-<ol class="steps"><li>Paste that code or address into <a href="/setup/">Setup</a> and send a test signup, or put it in <code>signup</code> as shown below.</li><li>Copy the generated script tag into your website using your <a href="/docs/install/">site builder guide</a>.</li></ol>
-<pre><code>&lt;script&gt;
+<ol class="steps"><li>Paste that code or address into <a href="/setup/">Setup</a> and send a test signup, or put it in <code>signup</code> as shown below.</li><li>Copy the generated script tag into your website using your <a href="/docs/#platforms">site builder guide</a>.</li></ol>
+<pre><code class="language-html"><span class="hl-t">&lt;script</span><span class="hl-t">&gt;</span>
 window.politePopConfig = {
-  &quot;signup&quot;: &quot;https://yourname.us21.list-manage.com/subscribe/post?u=1a2b3c4d5e6f7a8b9c0d1e2f3&amp;id=a1b2c3d4e5&quot;
+  <span class="hl-a">&quot;signup&quot;</span>: <span class="hl-s">&quot;https://yourname.us21.list-manage.com/subscribe/post?u=1a2b3c4d5e6f7a8b9c0d1e2f3&amp;id=a1b2c3d4e5&quot;</span>
 };
-&lt;/script&gt;
-&lt;script async src=&quot;https://cdn.politepop.com/v2/polite-pop.min.js&quot;&gt;&lt;/script&gt;</code></pre>
+<span class="hl-t">&lt;/script</span><span class="hl-t">&gt;</span>
+<span class="hl-t">&lt;script</span> <span class="hl-a">async</span> <span class="hl-a">src</span>=<span class="hl-s">&quot;https://cdn.politepop.com/v2/polite-pop.min.js&quot;</span><span class="hl-t">&gt;</span><span class="hl-t">&lt;/script</span><span class="hl-t">&gt;</span></code></pre>
 </section>
 <section id="facts">
 <h2>How Mailchimp signups behave</h2>
@@ -117,12 +111,13 @@ window.politePopConfig = {
 <h2>Why use Polite Pop with Mailchimp</h2>
 <p>Writers often search for a Mailchimp popup delay or scroll setting because ordinary timers count hidden tabs and simple scroll triggers count quick skims. Polite Pop counts time only while the tab is visible and active, checks ten slices of your article, and waits for a pause. It preserves hidden fields from your pasted Mailchimp embed (such as welcome automation tags) and optional GDPR consent checkboxes, sets no cookies, and skips anyone arriving from your newsletter with <code>mc_eid</code> in the page address.</p>
 </section>
-<nav class="doc-nav" aria-label="Documentation navigation"><a href="/docs/">All docs</a> <a href="/docs/connect/">Connect your newsletter provider</a></nav>
+<nav class="doc-nav" aria-label="Documentation navigation"><a href="/docs/">All docs</a></nav>
       </article>
     </main>
     <footer class="site-footer">
       <p>Polite Pop by @panphora. Free under the MIT license.</p>
       <nav>
+        <a href="/docs/">Documentation</a>
         <a href="/license/">License</a>
         <a href="/changelog/">Changelog</a>
         <a href="/privacy/">Privacy</a>

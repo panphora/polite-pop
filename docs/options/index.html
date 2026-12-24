@@ -141,7 +141,7 @@
 <tr><td><code>notice.label</code></td><td><code>&quot;A note from this site&quot;</code></td><td>string</td><td>The name screen readers hear for the notice.</td></tr>
 <tr><td><code>notice.side</code></td><td><code>&quot;left&quot;</code></td><td>'left' | 'right'</td><td>The corner it sits in.</td></tr>
 <tr><td><code>notice.peek</code></td><td><code>false</code></td><td>boolean</td><td>Start with the character alone. The notice opens when the reader clicks it. Needs a character.</td></tr>
-<tr><td><code>notice.peekText</code></td><td><code>&quot;Hello&quot;</code></td><td>string</td><td>Sets the small text shown under a peeking character before the notice opens (&quot;Hello&quot; by default).</td></tr>
+<tr><td><code>notice.peekText</code></td><td><code>&quot;Hello!&quot;</code></td><td>string</td><td>Sets the small text shown under a peeking character before the notice opens (&quot;Hello!&quot; by default).</td></tr>
 <tr><td><code>notice.phonePeek</code></td><td><code>true</code></td><td>boolean</td><td>Makes the notice peek first on phones and open in full only when the reader taps it (on by default).</td></tr>
 <tr><td><code>notice.restAfter</code></td><td><code>9</code></td><td>seconds</td><td>Seconds with no pointer or focus on the notice before the character rests.</td></tr>
 <tr><td><code>notice.leaveAfter</code></td><td><code>45</code></td><td>seconds</td><td>Seconds after resting before the notice leaves by itself. <code>0</code> keeps it.</td></tr>
@@ -150,7 +150,7 @@
 <tr><td><code>element.selector</code></td><td></td><td>selector</td><td>An element of your page. Buttons inside it marked <code>data-polite-yes</code> or <code>data-polite-no</code> report the answer.</td></tr>
 <tr><td><code>element.how</code></td><td><code>&quot;auto&quot;</code></td><td>'auto' | 'dialog' | 'popover' | 'hidden'</td><td><code>auto</code> opens a <code>&lt;dialog&gt;</code>, shows a <code>[popover]</code> element, or removes <code>hidden</code> from anything else.</td></tr>
 <tr><td><code>element.modal</code></td><td><code>true</code></td><td>boolean</td><td>Open a <code>&lt;dialog&gt;</code> as a modal.</td></tr>
-<tr><td><code>event</code></td><td></td><td>name</td><td>Shows nothing. Your own code shows something and calls <code>PolitePop.record()</code>.</td></tr>
+<tr><td><code>event</code></td><td></td><td>name</td><td>Shows nothing and dispatches the DOM event <code>name</code> on <code>document</code>. Your own code shows something and calls <code>PolitePop.record()</code>.</td></tr>
 </tbody>
 </table></div>
 </section>
@@ -230,6 +230,7 @@
     <footer class="site-footer">
       <p>Polite Pop by @panphora. Free under the MIT license.</p>
       <nav>
+        <a href="/docs/">Documentation</a>
         <a href="/license/">License</a>
         <a href="/changelog/">Changelog</a>
         <a href="/privacy/">Privacy</a>

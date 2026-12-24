@@ -2,6 +2,7 @@ import { readFileSync, writeFileSync, existsSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
+import { PENDING as COPY_PENDING } from '../site/pages/copy.js';
 
 export const ORIGIN = 'https://politepop.com';
 export const PENDING = {};
@@ -110,6 +111,8 @@ export function checkSite({ root = '.', pending = PENDING, legacy = LEGACY, allo
 
   for (const path of pages) {
     const page = readPage(readFileSync(join(root, path, 'index.html'), 'utf8'));
+    const waiting = page.markup.includes(COPY_PENDING);
+    if (waiting && release) problems.push(`${path}: copy pending in site/pages/copy.md (release needs it written)`);
     const own = [];
     if (!page.title) own.push('no title');
     else if (page.title.length > 60) own.push(`title is ${page.title.length} characters (60 at most)`);
@@ -134,8 +137,8 @@ export function checkSite({ root = '.', pending = PENDING, legacy = LEGACY, allo
       if (other) own.push(`same ${field} as ${other}`);
       else seen[field].set(page[field], path);
     }
-    if (pending[path] !== undefined) {
-      held.push(...own.map(problem => `${path}: ${problem}`));
+    if (pending[path] !== undefined || waiting) {
+      held.push(...(waiting ? [`${path}: copy pending in site/pages/copy.md`] : []), ...own.map(problem => `${path}: ${problem}`));
       if (!own.length && !page.noindex) passed.push(path);
     } else {
       problems.push(...own.map(problem => `${path}: ${problem}`));

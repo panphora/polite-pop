@@ -478,7 +478,7 @@ export function startSetup(win, deps = {}) {
     }
   });
   find('[data-platform]')?.addEventListener('change', event => {
-    find('[data-guide]').href = `/docs/install/${event.target.value}/`;
+    find('[data-guide]').href = ['ghost', 'substack'].includes(event.target.value) ? `/docs/${event.target.value}/` : `/docs/install/${event.target.value}/`;
   });
 
   win.addEventListener('message', event => {

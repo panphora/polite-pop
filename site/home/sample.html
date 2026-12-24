@@ -24,6 +24,8 @@
     .byline .bar { width: 96px; }
     .byline .bar + .bar { width: 64px; }
     .photo { display: block; width: 100%; height: auto; margin: 0 0 28px; border-radius: 8px; }
+    .photo.side-right, .photo.side-left { width: 40%; margin: 4px 0 18px 24px; float: right; }
+    .photo.side-left { margin: 4px 24px 18px 0; float: left; }
     .para { display: grid; gap: 18px; margin: 0 0 30px; }
     .para .bar { height: 11px; }
     .para .bar:last-child { width: 62%; }
@@ -36,6 +38,8 @@
       .links .bar { width: 28px; }
       article { padding: 24px 18px 160px; }
       .title .bar { height: 22px; }
+      .photo.side-right { margin-left: 16px; }
+      .photo.side-left { margin-right: 16px; }
       .threshold span { right: 10px; }
     }
   </style>
@@ -47,11 +51,21 @@
     <div class="byline"><span class="bar"></span><span class="bar"></span></div>
     <svg class="photo" viewBox="0 0 640 280"><rect width="640" height="280" fill="#E9DFCF"/><circle cx="470" cy="92" r="34" fill="#F0C77A"/><path d="M0 210C120 150 220 150 330 196C420 232 520 170 640 186V280H0Z" fill="#B7C6A2"/><path d="M0 242C140 214 260 226 380 250C480 270 560 244 640 236V280H0Z" fill="#8DA482"/></svg>
     <div class="para"><span class="bar"></span><span class="bar"></span><span class="bar"></span><span class="bar"></span></div>
+    <svg class="photo side-right" viewBox="0 0 320 200"><rect width="320" height="200" fill="#E9DFCF"/><circle cx="86" cy="62" r="24" fill="#F0C77A"/><path d="M0 140C70 104 140 110 200 134C250 154 290 126 320 120V200H0Z" fill="#B7C6A2"/><path d="M0 170C80 150 150 162 220 176C270 186 300 172 320 166V200H0Z" fill="#8DA482"/></svg>
     <div class="para"><span class="bar"></span><span class="bar"></span><span class="bar"></span><span class="bar"></span><span class="bar"></span></div>
     <div class="para"><span class="bar"></span><span class="bar"></span><span class="bar"></span></div>
     <div class="para"><span class="bar"></span><span class="bar"></span><span class="bar"></span><span class="bar"></span><span class="bar"></span></div>
     <div class="para"><span class="bar"></span><span class="bar"></span><span class="bar"></span><span class="bar"></span></div>
     <div class="para"><span class="bar"></span><span class="bar"></span><span class="bar"></span><span class="bar"></span></div>
+    <div class="para"><span class="bar"></span><span class="bar"></span><span class="bar"></span></div>
+    <svg class="photo side-left" viewBox="0 0 320 200"><rect width="320" height="200" fill="#E9DFCF"/><circle cx="240" cy="56" r="22" fill="#F0C77A"/><path d="M0 120C60 132 110 150 170 138C230 126 280 100 320 112V200H0Z" fill="#B7C6A2"/><path d="M0 164C70 176 140 184 210 172C260 164 300 158 320 162V200H0Z" fill="#8DA482"/></svg>
+    <div class="para"><span class="bar"></span><span class="bar"></span><span class="bar"></span><span class="bar"></span><span class="bar"></span></div>
+    <div class="para"><span class="bar"></span><span class="bar"></span><span class="bar"></span><span class="bar"></span></div>
+    <div class="para"><span class="bar"></span><span class="bar"></span><span class="bar"></span></div>
+    <div class="para"><span class="bar"></span><span class="bar"></span><span class="bar"></span><span class="bar"></span><span class="bar"></span></div>
+    <div class="para"><span class="bar"></span><span class="bar"></span><span class="bar"></span><span class="bar"></span></div>
+    <div class="para"><span class="bar"></span><span class="bar"></span><span class="bar"></span><span class="bar"></span></div>
+    <div class="para"><span class="bar"></span><span class="bar"></span><span class="bar"></span><span class="bar"></span><span class="bar"></span></div>
     <div class="para"><span class="bar"></span><span class="bar"></span><span class="bar"></span></div>
   </article>
   <div class="threshold" data-threshold hidden aria-hidden="true"><span>People must read to here</span></div>

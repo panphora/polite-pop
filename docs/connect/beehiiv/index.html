@@ -44,12 +44,6 @@
         {
           "@type": "ListItem",
           "position": 3,
-          "name": "Connect",
-          "item": "https://politepop.com/docs/connect/"
-        },
-        {
-          "@type": "ListItem",
-          "position": 4,
           "name": "Connect beehiiv to Polite Pop",
           "item": "https://politepop.com/docs/connect/beehiiv/"
         }
@@ -89,20 +83,20 @@
 <section id="steps">
 <h2>Find your form and connect it</h2>
 <ol><li>In your beehiiv dashboard, open <strong>Subscribers</strong> or <strong>Audience</strong> in the left menu and click <strong>Subscribe forms</strong>.</li><li>Select an existing subscribe form or create a new one.</li><li>Click the menu next to <strong>Save</strong> and select <strong>Get embed code</strong> to copy the iframe snippet.</li></ol>
-<ol class="steps"><li>Paste that code or address into <a href="/setup/">Setup</a> and send a test signup, or put it in <code>signup</code> as shown below.</li><li>Copy the generated script tag into your website using your <a href="/docs/install/">site builder guide</a>.</li></ol>
-<pre><code>&lt;script&gt;
+<ol class="steps"><li>Paste that code or address into <a href="/setup/">Setup</a> and send a test signup, or put it in <code>signup</code> as shown below.</li><li>Copy the generated script tag into your website using your <a href="/docs/#platforms">site builder guide</a>.</li></ol>
+<pre><code class="language-html"><span class="hl-t">&lt;script</span><span class="hl-t">&gt;</span>
 window.politePopConfig = {
-  &quot;signup&quot;: &quot;https://embeds.beehiiv.com/1b2c3d4e-0000-4000-8000-00000000abcd&quot;
+  <span class="hl-a">&quot;signup&quot;</span>: <span class="hl-s">&quot;https://embeds.beehiiv.com/1b2c3d4e-0000-4000-8000-00000000abcd&quot;</span>
 };
-&lt;/script&gt;
-&lt;script async src=&quot;https://cdn.politepop.com/v2/polite-pop.min.js&quot;&gt;&lt;/script&gt;</code></pre>
+<span class="hl-t">&lt;/script</span><span class="hl-t">&gt;</span>
+<span class="hl-t">&lt;script</span> <span class="hl-a">async</span> <span class="hl-a">src</span>=<span class="hl-s">&quot;https://cdn.politepop.com/v2/polite-pop.min.js&quot;</span><span class="hl-t">&gt;</span><span class="hl-t">&lt;/script</span><span class="hl-t">&gt;</span></code></pre>
 </section>
 <section id="facts">
 <h2>How beehiiv signups behave</h2>
 <div class="table-wrap"><table>
 <thead><tr><th scope="col">What</th><th scope="col">Answer</th></tr></thead>
 <tbody>
-<tr><td>What your reader sees</td><td>The provider's own signup form inside the notice, with a plain link below it.</td></tr>
+<tr><td>What your reader sees</td><td>The provider's own signup form inside the notice on desktop, or in a dialog on phones, with a plain link below it.</td></tr>
 <tr><td>After submitting</td><td>The provider's own confirmation step inside the embedded frame.</td></tr>
 <tr><td>Outcome readable in browser</td><td>No</td></tr>
 <tr><td>Checked against beehiiv's published embed code</td><td><time datetime="2026-12-16">2026-12-16</time></td></tr>
@@ -111,22 +105,23 @@ window.politePopConfig = {
 </section>
 <section id="unknown">
 <h2>What Polite Pop can and cannot see</h2>
-<p>beehiiv runs signups inside its own hosted frame rather than accepting direct browser posts from outside domains. When a reader clicks yes, Polite Pop opens that beehiiv frame inside the notice with a direct link underneath. Browser security prevents scripts from reading inside cross origin frames, so Polite Pop cannot tell whether the reader completed the form and waits 60 days before asking again.</p>
+<p>beehiiv runs signups inside its own hosted frame rather than accepting direct browser posts from outside domains. When a reader clicks yes, Polite Pop opens that beehiiv frame inside the notice (in a dialog on phones) with a direct link underneath. Browser security prevents scripts from reading inside cross origin frames, so Polite Pop cannot tell whether the reader completed the form and waits 60 days before asking again.</p>
 </section>
 <section id="differs">
 <h2>Why use Polite Pop with beehiiv</h2>
-<p>Polite Pop recognizes both <code>embeds.beehiiv.com</code> and <code>subscribe-forms.beehiiv.com</code> addresses. Rather than loading an embedded frame on every page view for visitors who skim and leave, Polite Pop runs in about 22 KB gzipped, waits for 20 seconds of active reading across half your article and a pause, and opens your beehiiv frame inside the corner card only when the reader clicks yes. It sets no cookies and includes a direct link below the frame.</p>
+<p>Polite Pop recognizes both <code>embeds.beehiiv.com</code> and <code>subscribe-forms.beehiiv.com</code> addresses. Rather than loading an embedded frame on every page view for visitors who skim and leave, Polite Pop runs in about 25 KB gzipped, waits for 20 seconds of active reading across half your article and a pause, and opens your beehiiv frame inside the corner card only when the reader clicks yes. It sets no cookies and includes a direct link below the frame.</p>
 </section>
 <section id="from-substack">
 <h2>Moving from Substack to your own site</h2>
 <p>If you moved your newsletter from Substack to beehiiv while publishing articles on your own website, Polite Pop gives your site a calm way to invite subscribers without copying aggressive marketing popups. Your guest reads undisturbed on arrival, gets one quiet notice during a natural pause, and completes their beehiiv signup inside the card on desktop or in a dialog on phones.</p>
 </section>
-<nav class="doc-nav" aria-label="Documentation navigation"><a href="/docs/">All docs</a> <a href="/docs/connect/">Connect your newsletter provider</a></nav>
+<nav class="doc-nav" aria-label="Documentation navigation"><a href="/docs/">All docs</a></nav>
       </article>
     </main>
     <footer class="site-footer">
       <p>Polite Pop by @panphora. Free under the MIT license.</p>
       <nav>
+        <a href="/docs/">Documentation</a>
         <a href="/license/">License</a>
         <a href="/changelog/">Changelog</a>
         <a href="/privacy/">Privacy</a>

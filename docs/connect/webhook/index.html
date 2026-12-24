@@ -44,12 +44,6 @@
         {
           "@type": "ListItem",
           "position": 3,
-          "name": "Connect",
-          "item": "https://politepop.com/docs/connect/"
-        },
-        {
-          "@type": "ListItem",
-          "position": 4,
           "name": "Connect a webhook or your own endpoint",
           "item": "https://politepop.com/docs/connect/webhook/"
         }
@@ -90,12 +84,12 @@
 <h2>Send signups to a webhook URL</h2>
 <p>Paste a webhook catch URL from Zapier, Make, Pipedream, or a form address from Formspree into <a href="/setup/">Setup</a> or directly into <code>signup</code>. Polite Pop recognizes those addresses automatically and sends the signup straight from the browser with no secret API key in your page.</p>
 <p>Formspree returns readable JSON so your reader sees real confirmation or error feedback. Automation webhooks accept the submission opaquely across origins, so Polite Pop shows &quot;Sent. Check your inbox.&quot; as soon as the request is sent.</p>
-<pre><code>&lt;script&gt;
+<pre><code class="language-html"><span class="hl-t">&lt;script</span><span class="hl-t">&gt;</span>
 window.politePopConfig = {
-  &quot;signup&quot;: &quot;https://hooks.zapier.com/hooks/catch/123456/abcdef/&quot;
+  <span class="hl-a">&quot;signup&quot;</span>: <span class="hl-s">&quot;https://hooks.zapier.com/hooks/catch/123456/abcdef/&quot;</span>
 };
-&lt;/script&gt;
-&lt;script async src=&quot;https://cdn.politepop.com/v2/polite-pop.min.js&quot;&gt;&lt;/script&gt;</code></pre>
+<span class="hl-t">&lt;/script</span><span class="hl-t">&gt;</span>
+<span class="hl-t">&lt;script</span> <span class="hl-a">async</span> <span class="hl-a">src</span>=<span class="hl-s">&quot;https://cdn.politepop.com/v2/polite-pop.min.js&quot;</span><span class="hl-t">&gt;</span><span class="hl-t">&lt;/script</span><span class="hl-t">&gt;</span></code></pre>
 </section>
 <section id="fields">
 <h2>Fields sent with each signup</h2>
@@ -113,22 +107,23 @@ window.politePopConfig = {
 <h2>Post to your own HTTPS endpoint</h2>
 <p>If you paste any other <code>https://</code> address (or configure <code>provider: 'endpoint'</code> as below), Polite Pop sends a JSON <code>POST</code> request containing the fields above with an <code>Accept: application/json</code> header.</p>
 <p>Return a normal HTTP <code>200</code> JSON object (and allow your site's origin with CORS headers if your API lives on another domain) so Polite Pop can confirm the signup and stop asking that browser again. Return an error status or <code>{ ok: false, message }</code> to show a retry message. Never place a secret API key in client configuration.</p>
-<pre><code>&lt;script&gt;
+<pre><code class="language-html"><span class="hl-t">&lt;script</span><span class="hl-t">&gt;</span>
 window.politePopConfig = {
-  &quot;signup&quot;: {
-    &quot;provider&quot;: &quot;endpoint&quot;,
-    &quot;action&quot;: &quot;https://example.com/api/subscribe&quot;
+  <span class="hl-a">&quot;signup&quot;</span>: {
+    <span class="hl-a">&quot;provider&quot;</span>: <span class="hl-s">&quot;endpoint&quot;</span>,
+    <span class="hl-a">&quot;action&quot;</span>: <span class="hl-s">&quot;https://example.com/api/subscribe&quot;</span>
   }
 };
-&lt;/script&gt;
-&lt;script async src=&quot;https://cdn.politepop.com/v2/polite-pop.min.js&quot;&gt;&lt;/script&gt;</code></pre>
+<span class="hl-t">&lt;/script</span><span class="hl-t">&gt;</span>
+<span class="hl-t">&lt;script</span> <span class="hl-a">async</span> <span class="hl-a">src</span>=<span class="hl-s">&quot;https://cdn.politepop.com/v2/polite-pop.min.js&quot;</span><span class="hl-t">&gt;</span><span class="hl-t">&lt;/script</span><span class="hl-t">&gt;</span></code></pre>
 </section>
-<nav class="doc-nav" aria-label="Documentation navigation"><a href="/docs/">All docs</a> <a href="/docs/connect/">Connect your newsletter provider</a></nav>
+<nav class="doc-nav" aria-label="Documentation navigation"><a href="/docs/">All docs</a></nav>
       </article>
     </main>
     <footer class="site-footer">
       <p>Polite Pop by @panphora. Free under the MIT license.</p>
       <nav>
+        <a href="/docs/">Documentation</a>
         <a href="/license/">License</a>
         <a href="/changelog/">Changelog</a>
         <a href="/privacy/">Privacy</a>

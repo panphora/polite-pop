@@ -89,22 +89,36 @@ test('no copy placeholder or bare copy key is left on the page or in the sample 
   }
 });
 
-test('the page shows the one headline and sub line David picked, with no headline switch', () => {
+test('the page shows the headline and sub line David picked, then his three soft tags, with no headline switch', () => {
   const doc = page();
   assert.equal(doc.querySelectorAll('h1').length, 1);
-  assert.equal(doc.querySelector('h1').textContent.trim(), 'Fill your newsletter with people who open your emails');
-  assert.match(doc.querySelector('.intro .sub').textContent, /^Subscribers who sign up while reading stick around\./);
+  assert.equal(doc.querySelector('h1').textContent.trim(), 'Fill your newsletter with readers');
+  assert.equal(doc.querySelector('.intro .sub').textContent.trim(), 'Your email list should only go to subscribers who love your writing.');
+  assert.deepEqual([...doc.querySelectorAll('.intro .sub + ul.tags > li')].map(li => li.textContent.trim()), ['Free', 'MIT open source', 'No account needed']);
+  assert.doesNotMatch(doc.querySelector('.intro').textContent, /Reshape and reuse/);
   assert.equal(doc.getElementById('headlines'), null);
 });
 
-test('the Free tag sits by the logo unless a preview picks another place, every place says "Free", and the GitHub corner links where the footer does', () => {
+test('the benefit headings, the facts and the footer use David\'s words, and the footer opens with the documentation', () => {
   const doc = page();
-  assert.equal(doc.querySelector('.page').dataset.free, '1');
-  const tags = [...doc.querySelectorAll('[data-free-at]')];
-  assert.deepEqual(tags.map(tag => tag.dataset.freeAt).sort(), ['1', '2', '4']);
-  for (const tag of tags) assert.equal(tag.textContent.trim(), 'Free');
-  assert.equal(doc.querySelector('h1').dataset.freeTag, 'Free', 'the place beside the headline');
-  assert.ok(doc.querySelector('.masthead .free-logo[data-free-at="1"]'));
+  assert.deepEqual([...doc.querySelectorAll('.benefits h2')].map(h => h.textContent.trim()), ['Build a list of active readers', 'Noticeable, but easy to ignore', 'Be welcoming on your blog']);
+  assert.ok([...doc.querySelectorAll('.facts li')].some(li => li.textContent.trim() === "Doesn't hurt your search rankings"));
+  const footer = doc.querySelector('.site-footer');
+  assert.equal(footer.querySelector('p a').textContent.trim(), '@panphora');
+  assert.equal(footer.querySelector('p a').getAttribute('href'), 'https://panphora.com');
+  const first = footer.querySelector('nav a');
+  assert.deepEqual([first.textContent.trim(), first.getAttribute('href')], ['Documentation', '/docs/']);
+});
+
+test('one red Free tag sits by the logo, with no preview switch to move it, and the GitHub corner links where the footer does', () => {
+  const doc = page();
+  const tags = [...doc.querySelectorAll('.free')];
+  assert.equal(tags.length, 1);
+  assert.equal(tags[0].textContent.trim(), 'Free');
+  assert.ok(doc.querySelector('.masthead .brand-wrap > .free'));
+  assert.equal(doc.querySelector('[data-free], [data-free-at], [data-free-tag]'), null);
+  assert.equal(exists('/site/home/preview.js'), false, 'the preview switch is gone');
+  assert.doesNotMatch(read('site/home/page.css'), /preview-switch|data-free/);
   const corner = doc.querySelector('a.github-corner');
   const footer = [...doc.querySelectorAll('.site-footer a')].find(link => link.textContent.trim() === 'GitHub');
   assert.equal(corner.getAttribute('href'), footer.getAttribute('href'));
@@ -121,8 +135,11 @@ test('with script off the sample post still reads in its frame, and every contro
   const post = sample.querySelector('[data-polite-content]');
   assert.equal(post.textContent.trim(), '', 'the sample post is filler bars, not words');
   assert.ok(post.querySelectorAll('.title .bar').length >= 2, 'tall bars stand in for the heading');
-  assert.ok(post.querySelectorAll('.para').length >= 5, 'the sample post has its paragraphs');
+  assert.ok(post.querySelectorAll('.para').length >= 12, 'the sample post is long enough that the read line sits a few paragraphs in');
   assert.ok(post.querySelector('svg.photo'), 'the picture stays');
+  const sides = [...post.querySelectorAll('svg.photo.side-right, svg.photo.side-left')];
+  assert.deepEqual(sides.map(svg => sample.defaultView.getComputedStyle(svg).float), ['right', 'left'], 'one smaller picture floats right and one left');
+  for (const svg of sides) assert.equal(svg.nextElementSibling.className, 'para', 'each sits beside a paragraph');
   assert.equal(sample.querySelector('[data-threshold]').hidden, true, 'the read line waits for the demo to place it');
 });
 
@@ -143,7 +160,6 @@ test('the character row offers every character in the release build and None, ea
 const { mergeReading, judge, verdict, dialOffset } = await import('../site/home/meter.js');
 const { loadLibrary } = await import('../site/home/load.js');
 const { SAMPLE_COLORS, partsInView, secondsPerPart, createDwell, startDemo, VIEWS } = await import('../site/home/demo.js');
-const { previewChoice, startPreview } = await import('../site/home/preview.js');
 const { contrast } = await import('../src/core/colors.js');
 const { createAttention } = await import('../src/core/attention.js');
 
@@ -243,41 +259,6 @@ test('a part fills while the reader stays on it, barely moves when they skim pas
   assert.ok(dwell.fills(need, none).every(fill => fill === 0));
 });
 
-test('the Free tag switch shows on this computer or with ?free=N, and opens on the place asked for', () => {
-  const at = href => previewChoice(new URL(href), 'free', 4);
-  assert.deepEqual(at('https://politepop.com/'), { show: false, at: 0 });
-  assert.deepEqual(at('http://localhost:8794/'), { show: true, at: 0 });
-  assert.deepEqual(at('http://127.0.0.1:8794/'), { show: true, at: 0 });
-  assert.deepEqual(at('https://politepop.com/?free=3'), { show: true, at: 2 });
-  assert.deepEqual(at('https://politepop.com/?free=9'), { show: true, at: 0 });
-});
-
-test('the Free tag switch flips through all four places and wraps around, and is absent on the live site', async () => {
-  const apply = win => at => { win.document.querySelector('.page').dataset.free = String(at + 1); };
-  const live = makeWindow({ html: read('index.html'), url: 'https://politepop.com/' });
-  await ready(live);
-  startPreview(live, { param: 'free', count: 4, label: 'Free tag', apply: apply(live) });
-  assert.equal(live.document.querySelector('.preview-switch'), null);
-  assert.equal(live.document.querySelector('.page').dataset.free, '1');
-
-  const local = makeWindow({ html: read('index.html'), url: 'http://127.0.0.1:8794/' });
-  await ready(local);
-  const doc = local.document;
-  const switcher = startPreview(local, { param: 'free', count: 4, label: 'Free tag', apply: apply(local) });
-  const bar = doc.querySelector('.preview-switch');
-  assert.ok(bar.hasAttribute('data-dev-only'));
-  const seen = [];
-  for (let i = 0; i < 4; i++) {
-    seen.push(doc.querySelector('.page').dataset.free);
-    bar.querySelectorAll('button')[1].click();
-  }
-  assert.deepEqual(seen, ['1', '2', '3', '4']);
-  assert.equal(switcher.at(), 0, 'next after the fourth comes back to the first');
-  bar.querySelectorAll('button')[0].click();
-  assert.equal(bar.querySelector('output').textContent, '4/4');
-  assert.equal(new URL(local.location.href).searchParams.get('free'), '4');
-});
-
 const { createPolitePop } = await import('../src/index.js');
 
 const stub = (doc, mounted) => CAST.map(id => ({
@@ -344,6 +325,8 @@ async function homepage({ fails = false } = {}) {
     win, frame, doc, root, demo, starts, errors, mounted, sent,
     get core() { return core; },
     value: name => Number(root.querySelector(`[data-out="${name}"]`).textContent),
+    done: name => Number(root.querySelector(`[data-progress="${name}"]`).getAttribute('aria-valuenow')),
+    fill: name => Number(root.querySelector(`[data-progress="${name}"]`).style.getPropertyValue('--progress')),
     on: name => root.querySelector(`[data-gauge="${name}"]`).hasAttribute('data-on'),
     slide(name, value) {
       const input = root.querySelector(`[data-control="${name}"]`);
@@ -364,8 +347,31 @@ test('no reading runs until the visitor reaches the demo, then the meter counts 
   page.root.dispatchEvent(new page.win.Event('pointerover', { bubbles: true }));
   assert.equal(page.starts.count, 1);
   await until(() => page.core.state()?.asks.main?.parts[0]?.value > 0);
-  await until(() => page.value('time') >= 1, 3000);
+  await until(() => page.done('time') >= 1, 3000);
   assert.equal(page.on('recent'), true);
+  assert.ok(Math.abs(page.fill('time') - page.done('time') / 12) < 0.01, `the time bar is ${page.fill('time')} full`);
+});
+
+test('the meter shows what the sliders ask for as "≥ 12 s" and "≥ 40%", with a bar under each that fills as the visitor reads', async () => {
+  const page = await homepage();
+  const num = name => page.root.querySelector(`[data-progress="${name}"]`).previousElementSibling.textContent.replace(/\s+/g, ' ').trim();
+  assert.equal(num('time'), '≥ 12 s');
+  assert.equal(num('read'), '≥ 40%');
+  assert.equal(page.fill('time'), 0);
+  page.slide('seconds', 30);
+  page.slide('read', 70);
+  assert.equal(num('time'), '≥ 30 s');
+  assert.equal(num('read'), '≥ 70%');
+  for (const name of ['time', 'read']) {
+    const bar = page.root.querySelector(`[data-progress="${name}"]`);
+    assert.equal(bar.getAttribute('role'), 'progressbar');
+    assert.ok(page.doc.getElementById(bar.getAttribute('aria-labelledby')).textContent.trim(), `the ${name} bar has a name`);
+  }
+  assert.equal(page.root.querySelector('[data-progress="time"]').getAttribute('aria-valuemax'), '30');
+  assert.equal(page.root.querySelector('[data-progress="read"]').getAttribute('aria-valuemax'), '70');
+  page.demo.begin();
+  await until(() => page.done('time') >= 1, 3000);
+  assert.ok(page.fill('time') > 0 && page.fill('time') <= 1);
 });
 
 test('moving a slider re-judges at once and never restarts the reading', async () => {
@@ -384,7 +390,7 @@ test('moving a slider re-judges at once and never restarts the reading', async (
 test('the peek switch takes effect at once: mid-read it keeps the reading, and an open notice comes back as a peek', async () => {
   const page = await homepage();
   page.demo.begin();
-  await until(() => page.value('time') >= 1, 3000);
+  await until(() => page.done('time') >= 1, 3000);
   const toggle = page.doc.querySelector('[data-control="peek"]');
   const flip = on => {
     toggle.checked = on;
@@ -392,7 +398,7 @@ test('the peek switch takes effect at once: mid-read it keeps the reading, and a
   };
   flip(true);
   await until(() => page.starts.count === 2);
-  assert.ok(page.value('time') >= 1, 'the reading carries over');
+  assert.ok(page.done('time') >= 1, 'the reading carries over');
   page.doc.querySelector('[data-character="cat"]').click();
   await until(() => page.notice() && page.demo.state().asked);
   assert.ok(page.notice().hasAttribute('data-peek'));
@@ -438,8 +444,9 @@ test('closing the notice counts down 3, 2, 1 and then starts over from nothing b
   assert.deepEqual(page.scrolled, [0, 0], 'the sample post goes back to its top');
   assert.equal(page.demo.state().asked, false);
   assert.equal(page.on('recent'), true);
-  assert.equal(page.value('time'), 0);
-  assert.equal(page.value('read'), 0);
+  assert.equal(page.done('time'), 0);
+  assert.equal(page.done('read'), 0);
+  assert.equal(page.fill('time'), 0);
   assert.equal(page.notice(), null);
 });
 
@@ -489,7 +496,7 @@ test('the notice style switch shows the countertop look and back, without starti
   assert.equal(page.reset().hasAttribute('data-on'), false);
 });
 
-test('Extra polite on phones turns to the phone view, peeks there with "Hello" while on, and shows the notice in full once off', async () => {
+test('Extra polite on phones turns to the phone view, peeks there with "Hello!" while on, and shows the notice in full once off', async () => {
   const page = await homepage();
   const toggle = page.doc.querySelector('[data-control="phone-peek"]');
   const flip = on => {
@@ -505,7 +512,8 @@ test('Extra polite on phones turns to the phone view, peeks there with "Hello" w
   await until(() => page.notice() && page.demo.state().asked);
   assert.ok(page.notice().hasAttribute('data-phone'));
   assert.ok(page.notice().hasAttribute('data-peek'));
-  assert.equal(page.notice().shadowRoot.querySelector('.peek').textContent, 'Hello');
+  assert.equal(page.notice().shadowRoot.querySelector('.peek').textContent, 'Hello!');
+  assert.ok(page.notice().shadowRoot.querySelector('.hello .leave'), 'the phone peek has its own close button');
   flip(false);
   await until(() => page.notice() && !page.notice().hasAttribute('data-peek') && page.demo.state().asked);
   assert.equal(page.notice().shadowRoot.querySelector('.close'), null, 'no close button on a phone');

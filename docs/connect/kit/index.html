@@ -44,12 +44,6 @@
         {
           "@type": "ListItem",
           "position": 3,
-          "name": "Connect",
-          "item": "https://politepop.com/docs/connect/"
-        },
-        {
-          "@type": "ListItem",
-          "position": 4,
           "name": "Connect Kit to Polite Pop",
           "item": "https://politepop.com/docs/connect/kit/"
         }
@@ -89,13 +83,13 @@
 <section id="steps">
 <h2>Find your form and connect it</h2>
 <ol><li>In your Kit dashboard, open <strong>Grow</strong> in the top navigation and click <strong>Landing Pages &amp; Forms</strong>.</li><li>Open the form you want to use (choose a Form rather than a Landing Page) and click <strong>Publish</strong> or <strong>Embed</strong> in the top right.</li><li>Choose the <strong>HTML</strong> tab and copy the form embed code.</li></ol>
-<ol class="steps"><li>Paste that code or address into <a href="/setup/">Setup</a> and send a test signup, or put it in <code>signup</code> as shown below.</li><li>Copy the generated script tag into your website using your <a href="/docs/install/">site builder guide</a>.</li></ol>
-<pre><code>&lt;script&gt;
+<ol class="steps"><li>Paste that code or address into <a href="/setup/">Setup</a> and send a test signup, or put it in <code>signup</code> as shown below.</li><li>Copy the generated script tag into your website using your <a href="/docs/#platforms">site builder guide</a>.</li></ol>
+<pre><code class="language-html"><span class="hl-t">&lt;script</span><span class="hl-t">&gt;</span>
 window.politePopConfig = {
-  &quot;signup&quot;: &quot;https://app.kit.com/forms/1234567/subscriptions&quot;
+  <span class="hl-a">&quot;signup&quot;</span>: <span class="hl-s">&quot;https://app.kit.com/forms/1234567/subscriptions&quot;</span>
 };
-&lt;/script&gt;
-&lt;script async src=&quot;https://cdn.politepop.com/v2/polite-pop.min.js&quot;&gt;&lt;/script&gt;</code></pre>
+<span class="hl-t">&lt;/script</span><span class="hl-t">&gt;</span>
+<span class="hl-t">&lt;script</span> <span class="hl-a">async</span> <span class="hl-a">src</span>=<span class="hl-s">&quot;https://cdn.politepop.com/v2/polite-pop.min.js&quot;</span><span class="hl-t">&gt;</span><span class="hl-t">&lt;/script</span><span class="hl-t">&gt;</span></code></pre>
 </section>
 <section id="facts">
 <h2>How Kit signups behave</h2>
@@ -121,12 +115,13 @@ window.politePopConfig = {
 <h2>Moving from Substack to your own site</h2>
 <p>Writers who move their list from Substack to Kit and publish essays on their own site often want a gentle way to turn readers into subscribers without turning their blog into a wall of modal overlays. Polite Pop keeps your site feeling like your own home: one small corner card slides in after 20 seconds of reading and half the article, leaves by itself if ignored, and sends signups straight to Kit.</p>
 </section>
-<nav class="doc-nav" aria-label="Documentation navigation"><a href="/docs/">All docs</a> <a href="/docs/connect/">Connect your newsletter provider</a></nav>
+<nav class="doc-nav" aria-label="Documentation navigation"><a href="/docs/">All docs</a></nav>
       </article>
     </main>
     <footer class="site-footer">
       <p>Polite Pop by @panphora. Free under the MIT license.</p>
       <nav>
+        <a href="/docs/">Documentation</a>
         <a href="/license/">License</a>
         <a href="/changelog/">Changelog</a>
         <a href="/privacy/">Privacy</a>

@@ -198,7 +198,7 @@ export type TriggerFactory = (options: any, ctx: PlugContext & { makeTrigger(spe
 export type TargetFactory = (options: any, ctx: PlugContext & { askId: string; character: CharacterModule | null; hasAction: boolean; yesHref?: string; newTab?: boolean }) => Target;
 export type ActionFactory = (options: any, ctx: PlugContext & { askId: string; onHide(fn: () => void): void; react(moment: Moment): Promise<void> | undefined; record(outcome: Outcome): void }) => Action;
 
-export type Moment = 'enter' | 'greet' | 'rest' | 'wake' | 'yes' | 'success' | 'error' | 'exit';
+export type Moment = 'peek' | 'enter' | 'greet' | 'rest' | 'wake' | 'yes' | 'success' | 'error' | 'exit';
 
 export interface MountContext {
   height: number;
@@ -207,6 +207,7 @@ export interface MountContext {
   phone: boolean;
   reducedMotion: boolean;
   colors: CharacterColors;
+  peek: boolean;
   stage?: Stage;
 }
 
@@ -284,6 +285,7 @@ export interface SpriteMotion {
 
 export interface MountedCharacter {
   play(moment: Moment): Promise<void>;
+  spot?: { x: number; y: number };
   destroy(): void;
 }
 

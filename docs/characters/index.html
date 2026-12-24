@@ -82,20 +82,20 @@
         <p class="lede">A small character on the notice greets your reader once, waits quietly, and rests if ignored. Pick one from the <a href="/characters/">gallery</a>, use plain text with none, or build your own.</p>
 <section id="use">
 <h2>Choose a character or turn characters off</h2>
-<p>The waving hand is the default character. Pick another character in Setup, or set <code>character</code> to a name from <a href="/characters/">the gallery</a>. Polite Pop waits until the notice is about to show, then loads the character file by itself from the same folder as <code>polite-pop.min.js</code> with integrity checked. Set <code>character: false</code> to show no character.</p>
+<p>The waving hand is the default character. Pick another character in Setup, or set <code>character</code> to a name from <a href="/characters/">the gallery</a>. On pages where it may ask, Polite Pop loads the character file by itself from the same folder as <code>polite-pop.min.js</code> with integrity checked. Set <code>character: false</code> to show no character.</p>
 <p>If your site prefers a quiet text card with no illustration at all, set <code>character: false</code>. When you use a character, you can also turn on the <strong>Peek first</strong> switch in <a href="/setup/">Setup</a> or set <code>notice: { peek: true }</code> so only the character appears at first and the notice opens when your reader clicks it.</p>
-<pre><code>&lt;script&gt;
+<pre><code class="language-html"><span class="hl-t">&lt;script</span><span class="hl-t">&gt;</span>
 window.politePopConfig = {
-  &quot;character&quot;: &quot;cat&quot;
+  <span class="hl-a">&quot;character&quot;</span>: <span class="hl-s">&quot;cat&quot;</span>
 };
-&lt;/script&gt;
-&lt;script async src=&quot;https://cdn.politepop.com/v2/polite-pop.min.js&quot;&gt;&lt;/script&gt;</code></pre>
+<span class="hl-t">&lt;/script</span><span class="hl-t">&gt;</span>
+<span class="hl-t">&lt;script</span> <span class="hl-a">async</span> <span class="hl-a">src</span>=<span class="hl-s">&quot;https://cdn.politepop.com/v2/polite-pop.min.js&quot;</span><span class="hl-t">&gt;</span><span class="hl-t">&lt;/script</span><span class="hl-t">&gt;</span></code></pre>
 </section>
 <section id="make">
 <h2>Make your own character with an AI prompt</h2>
 <p>Anyone can create a custom character that matches their publication. Copy the prompt below into an AI coding assistant, describe your character on the <code>MY CHARACTER</code> line, and ask it to write both the module file and the <code>check.mjs</code> test script.</p>
 <p>Once <code>node check.mjs</code> passes, load <code>polite-pop.min.js</code>, call <code>PolitePop.use({ characters: [character] })</code>, and set <code>character</code> to its id. Serve the test page over local HTTP, because opening the file directly does not work.</p>
-<pre><code>Make a character for Polite Pop, the small free library that asks website visitors
+<pre><code class="language-text">Make a character for Polite Pop, the small free library that asks website visitors
 to subscribe only once they have really read the page (https://politepop.com).
 
 MY CHARACTER: [describe it: what it is, its mood, how it greets, how it rests]
@@ -187,19 +187,19 @@ On a real site, drop waitDays: false and PolitePop.show(), so Polite Pop waits f
 <p>If you prefer to write a character by hand, export a default ES module with no imports that matches the contract below. The <code>still</code> method returns a complete <code>&lt;svg&gt;</code> string for the <code>idle</code> and <code>rest</code> poses, used for static previews and reduced motion.</p>
 <p>When the notice opens, <code>mount(host, ctx)</code> builds your SVG inside <code>host</code> within Polite Pop's shadow root and returns lifecycle methods for arriving, greeting, resting, reacting to clicks, updating colors, and stopping every timer and animation frame on <code>destroy()</code>.</p>
 <p>Only a character with <code>seat: 'walk'</code> receives <code>ctx.stage</code>. Polite Pop passes it on desktop and on phones, except while the notice peeks. The character draws inside <code>stage.layer</code>, is clipped to <code>stage.edge</code>, stands on <code>stage.floor</code>, and enters at <code>stage.enter</code>. Without a stage, the character draws a still picture in <code>host</code>.</p>
-<p>A sprite character is <code>&lt;id&gt;.js</code> plus three files. <code>scripts/pack-frames.mjs</code> writes the frame list <code>&lt;id&gt;.sheet.json</code> from a video; never edit it by hand. Edit <code>&lt;id&gt;.motion.json</code> by hand to set the walk: which frames play in which order, and how far each one moves. <code>&lt;id&gt;.avif</code> holds every frame in one picture under 250 KB.</p>
-<pre><code>interface CharacterModule {
-  id: string, name: string, api: 1,
-  seat: 'on-top' | 'beside' | 'corner' | 'walk',
-  still(pose: 'idle' | 'rest', { colors, height }: { colors?: Colors, height?: number }): string,
-  mount(host: HTMLElement, ctx: { height: number, width: number, side: 'left' | 'right', phone: boolean, reducedMotion: boolean, colors: Colors, stage?: Stage }): Character,
+<p>A sprite character is <code>&lt;id&gt;.js</code> plus five files. <code>scripts/pack-frames.mjs</code> writes the frame list <code>&lt;id&gt;.sheet.json</code> from a video; never edit it by hand. Edit <code>&lt;id&gt;.motion.json</code> by hand to set the walk: which frames play in which order, and how far each one moves. <code>&lt;id&gt;.avif</code> holds every frame in one picture under 250 KB, and <code>&lt;id&gt;.avc</code> with <code>&lt;id&gt;.video.json</code> holds the same frames as a short video that desktop browsers play.</p>
+<pre><code class="language-ts"><span class="hl-k">interface</span> CharacterModule {
+  <span class="hl-a">id</span>: string, <span class="hl-a">name</span>: string, <span class="hl-a">api</span>: <span class="hl-n">1</span>,
+  <span class="hl-a">seat</span>: <span class="hl-s">'on-top'</span> | <span class="hl-s">'beside'</span> | <span class="hl-s">'corner'</span> | <span class="hl-s">'walk'</span>,
+  still(<span class="hl-a">pose</span>: <span class="hl-s">'idle'</span> | <span class="hl-s">'rest'</span>, { colors, height }: { colors?: Colors, height?: number }): string,
+  mount(<span class="hl-a">host</span>: HTMLElement, <span class="hl-a">ctx</span>: { <span class="hl-a">height</span>: number, <span class="hl-a">width</span>: number, <span class="hl-a">side</span>: <span class="hl-s">'left'</span> | <span class="hl-s">'right'</span>, <span class="hl-a">phone</span>: boolean, <span class="hl-a">reducedMotion</span>: boolean, <span class="hl-a">colors</span>: Colors, stage?: Stage }): Character,
 }
-interface Character {
-  play(moment: 'enter' | 'greet' | 'rest' | 'wake' | 'yes' | 'success' | 'error' | 'exit'): Promise&lt;void&gt;,
-  destroy(): void,
+<span class="hl-k">interface</span> Character {
+  play(<span class="hl-a">moment</span>: <span class="hl-s">'enter'</span> | <span class="hl-s">'greet'</span> | <span class="hl-s">'rest'</span> | <span class="hl-s">'wake'</span> | <span class="hl-s">'yes'</span> | <span class="hl-s">'success'</span> | <span class="hl-s">'error'</span> | <span class="hl-s">'exit'</span>): Promise&lt;<span class="hl-k">void</span>&gt;,
+  destroy(): <span class="hl-k">void</span>,
 }
-type Colors = { text, page, card, border, button, buttonText, scheme: 'light' | 'dark' };
-type Stage = { layer: SVGGElement, edge: string, floor: number, width: number, enter: number, screen: number };</code></pre>
+<span class="hl-k">type</span> Colors = { text, page, card, border, button, buttonText, <span class="hl-a">scheme</span>: <span class="hl-s">'light'</span> | <span class="hl-s">'dark'</span> };
+<span class="hl-k">type</span> Stage = { <span class="hl-a">layer</span>: SVGGElement, <span class="hl-a">edge</span>: string, <span class="hl-a">floor</span>: number, <span class="hl-a">width</span>: number, <span class="hl-a">enter</span>: number, <span class="hl-a">screen</span>: number };</code></pre>
 </section>
 <nav class="doc-nav" aria-label="Documentation navigation"><a href="/docs/">All docs</a></nav>
       </article>
@@ -207,6 +207,7 @@ type Stage = { layer: SVGGElement, edge: string, floor: number, width: number, e
     <footer class="site-footer">
       <p>Polite Pop by @panphora. Free under the MIT license.</p>
       <nav>
+        <a href="/docs/">Documentation</a>
         <a href="/license/">License</a>
         <a href="/changelog/">Changelog</a>
         <a href="/privacy/">Privacy</a>

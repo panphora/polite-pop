@@ -39,25 +39,26 @@ const shelfMarkup = g => '<defs><linearGradient id="w" gradientUnits="userSpaceO
   + '<path fill="url(#w)" d="' + g.top + '"/><path class="seam" d="' + g.seams + '"/><path class="rim" fill-rule="evenodd" d="' + g.rim + '"/>'
   + '<path fill="url(#f)" d="' + g.front + '"/><path class="rim front-rim" fill-rule="evenodd" d="' + g.frontRim + '"/>';
 
-export function drawStage(svg, { width, shelf, walk, right, screen, dpr }) {
+export function drawStage(svg, { width, shelf, walk, right, screen, dpr, paint = true, from = null }) {
   const tall = shelf ? SHELF.h : 1;
   const floor = shelf ? SHELF.h - SHELF.floor : 1;
   const g = shelf ? shelfGeometry(width) : null;
   const B = 1e4;
-  const cut = g ? revealPath(g, 1 / dpr) : 'M' + n3(EDGE.x + EDGE.slant * (floor + B)) + ' ' + -B + 'H' + B + 'V' + B + 'H' + n3(EDGE.x + EDGE.slant * (floor - B)) + 'Z';
+  const cut = from !== null ? 'M' + n3(from) + ' ' + -B + 'H' + B + 'V' + B + 'H' + n3(from) + 'Z'
+    : g ? revealPath(g, 1 / dpr) : 'M' + n3(EDGE.x + EDGE.slant * (floor + B)) + ' ' + -B + 'H' + B + 'V' + B + 'H' + n3(EDGE.x + EDGE.slant * (floor - B)) + 'Z';
   for (const [name, value] of Object.entries({ width: n3(width), height: tall, viewBox: '0 0 ' + n3(width) + ' ' + tall })) svg.setAttribute(name, value);
   const layer = walk ? svg.querySelector('.layer') || svg.ownerDocument.createElementNS(NS, 'g') : null;
-  svg.innerHTML = (g ? shelfMarkup(g) : '') + (walk ? '<clipPath id="e"><path d="' + cut + '"/></clipPath>' : '');
+  svg.innerHTML = (g && paint ? shelfMarkup(g) : '') + (walk ? '<clipPath id="e"><path d="' + cut + '"/></clipPath>' : '');
   if (!layer) return null;
   layer.setAttribute('class', 'layer');
   if (right) layer.setAttribute('transform', 'translate(' + n3(width) + ' 0) scale(-1 1)');
   svg.append(layer);
-  return { layer, edge: 'url(#e)', cut, floor, back: g ? 0 : floor, width, enter: g ? g.a + g.l + SHELF.lead : EDGE.x + EDGE.lead, screen };
+  return { layer, edge: 'url(#e)', cut, floor, back: g ? 0 : floor, width, enter: from ?? (g ? g.a + g.l + SHELF.lead : EDGE.x + EDGE.lead), screen };
 }
 
-export const makeStage = doc => {
+export const makeStage = (doc, name = 'shelf') => {
   const svg = doc.createElementNS(NS, 'svg');
-  svg.setAttribute('class', 'shelf');
+  svg.setAttribute('class', name);
   svg.setAttribute('aria-hidden', 'true');
   return svg;
 };

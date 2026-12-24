@@ -6,6 +6,8 @@ const span = (a, b) => (a <= b ? Array.from({ length: b - a + 1 }, (_, i) => a +
 const tail = (n, ease = []) => [...Array(Math.max(0, n - ease.length)).fill(1), ...ease.slice(-n)];
 
 export const TALLEST_WALK = 59;
+export const PEEK_OUT = 0.5;
+const PEEK_GAP = 6;
 
 export function buildPlan(sheet, motion, stage, height) {
   const F = sheet.frames;
@@ -98,7 +100,13 @@ export function spriteCharacter({ sheet, motion, atlas, video = null, videoUrl =
     const clipped = (motion.enter !== 'screen' || Boolean(ctx.phone)) && !rises;
     const base = rises ? stage.back : stage.floor;
     const k = tall / sheet.height;
-    const plan = buildPlan(sheet, motion, stage, tall);
+    const peekFirst = Boolean(ctx.peek);
+    const built = buildPlan(sheet, motion, stage, tall);
+    const shift = peekFirst && rises ? stage.enter + PEEK_GAP - Math.min(...built.map(p => p.x)) : 0;
+    const plan = shift ? built.map(p => ({ ...p, x: p.x + shift })) : built;
+    const found = !peekFirst ? -1 : rises ? plan.findIndex(p => p.step === rest) : plan.findIndex(p => p.x + F[p.i][2] * k * (1 - PEEK_OUT) >= stage.enter);
+    const pauseAt = found < 0 ? plan.length - 1 : found;
+    const lead = Math.min(pauseAt, Math.max(0, plan.findIndex(p => p.x + F[p.i][2] * k > stage.enter) - 1));
     const end = plan[plan.length - 1];
     const sleep = plan.filter(p => p.step === rest);
     const inside = Math.min(...sleep.map(p => p.x));
@@ -260,11 +268,19 @@ export function spriteCharacter({ sheet, motion, atlas, video = null, videoUrl =
       fade = win.requestAnimationFrame(out);
     });
     let entering = null;
+    let peeked = null;
+    const peek = () => (peeked ||= loaded.then(async () => {
+      if (!alive || entering) return;
+      state = 'peeking';
+      if (ctx.reducedMotion) draw(plan[pauseAt]);
+      else await run(plan.slice(lead, pauseAt + 1));
+    }));
     const enter = () => (entering ||= loaded.then(async () => {
       if (!alive) return;
+      const from = state === 'peeking' ? Math.max(0, plan.indexOf(shown)) : 0;
       state = 'entering';
       if (ctx.reducedMotion) draw(posed('idle'));
-      else await run(plan);
+      else await run(from ? plan.slice(from) : plan);
       if (state !== 'entering') return;
       if (motion.leave && !ctx.reducedMotion) {
         state = 'gone';
@@ -279,7 +295,9 @@ export function spriteCharacter({ sheet, motion, atlas, video = null, videoUrl =
     const wake = () => (state !== 'resting' ? Promise.resolve() : ctx.reducedMotion ? jump('idle').then(() => { state = 'awake'; }) : settle([...sleep].reverse(), 'awake'));
     const moments = {
       enter,
+      peek: () => (peekFirst ? peek() : enter()),
       async rest() {
+        if (peekFirst && !entering) return;
         await enter();
         if (!alive || state !== 'awake') return;
         if (ctx.reducedMotion) {
@@ -297,8 +315,10 @@ export function spriteCharacter({ sheet, motion, atlas, video = null, videoUrl =
       },
     };
 
+    const pause = plan[pauseAt];
     return {
       play: moment => (moments[moment] ? moments[moment]() : Promise.resolve()),
+      ...(peekFirst && { spot: { x: pause.x + F[pause.i][2] * k, y: stage.floor - base - pause.y } }),
       destroy() {
         alive = false;
         if (raf) win.cancelAnimationFrame(raf);

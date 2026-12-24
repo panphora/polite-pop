@@ -93,18 +93,19 @@ test('a link action makes yes a real link; no action means no yes button', async
   assert.equal(b.root.querySelector('.yes'), null);
 });
 
-test('peek shows the character with a small "Hello" under it, and clicking either one opens the notice', async () => {
+test('peek shows the character with a small "Hello!" under it, and clicking either one opens the notice', async () => {
   for (const target of ['.peek', '.figure > *']) {
     const win = makeWindow();
     const n = notice({ peek: true }, ctxFor(win));
     await n.show();
     assert.equal(n.host.hasAttribute('data-peek'), true);
     const label = n.root.querySelector('.peek');
-    assert.equal(label.textContent, 'Hello');
-    assert.equal(label.getAttribute('aria-label'), 'Hello: A note from this site');
+    assert.equal(label.textContent, 'Hello!');
+    assert.equal(label.getAttribute('aria-label'), 'Hello!: A note from this site');
     assert.equal(n.root.querySelector('.sr').textContent, '', 'the notice text waits until it opens');
     n.root.querySelector(target).dispatchEvent(new win.MouseEvent('click', { bubbles: true }));
     assert.equal(n.host.hasAttribute('data-peek'), false, `clicking ${target} opens it`);
+    assert.equal(n.root.querySelector('.hello'), null, 'the pill and its close button go once the notice opens');
     assert.match(n.root.querySelector('.sr').textContent, /Enjoying this/);
     await n.hide();
   }
@@ -114,7 +115,7 @@ test('peek shows the character with a small "Hello" under it, and clicking eithe
   await n.hide();
 });
 
-test('on a phone the notice peeks first by default, phonePeek: false shows it in full, and desktop and character-free notices never peek by themselves', async () => {
+test('on a phone the notice peeks first by default, phonePeek: false shows it in full, desktop never peeks by itself, and a notice with no character peeks as the pill alone', async () => {
   const peeks = async (options, extra) => {
     const n = notice(options, ctxFor(makeWindow(), extra));
     await n.show();
@@ -127,7 +128,13 @@ test('on a phone the notice peeks first by default, phonePeek: false shows it in
   assert.equal(await peeks({ phonePeek: false }, phone), false);
   assert.equal(await peeks({ phonePeek: false, peek: true }, phone), true, 'peek still asks for a peek everywhere');
   assert.equal(await peeks({}, {}), false, 'desktop shows in full');
-  assert.equal(await peeks({}, { ...phone, character: null }), false, 'no character, nothing to peek');
+  assert.equal(await peeks({}, { ...phone, character: null }), true, 'with no character the pill still asks first');
+  const bare = notice({ peek: true }, ctxFor(makeWindow(), { character: null }));
+  await bare.show();
+  assert.ok(bare.root.querySelector('.hello .peek'));
+  assert.equal(bare.host.hasAttribute('data-seat'), false, 'no seat: the pill sits where the card will be');
+  assert.equal(bare.host.hasAttribute('data-head'), false);
+  await bare.hide();
 });
 
 test('on a phone the notice has no close button while it has a No button; No and Escape still close it', async () => {
@@ -222,6 +229,11 @@ function recorder(seat = 'walk') {
 }
 
 const shelfOf = n => n.root.querySelector('.notice > svg.shelf');
+const stageOf = n => n.root.querySelector('.wrap > .top > svg.stage');
+const boxes = (win, box = { left: 16, right: 316, width: 300, top: 400, bottom: 530, height: 130 }) => {
+  win.HTMLElement.prototype.getBoundingClientRect = () => ({ ...box, x: box.left, y: box.top });
+  Object.defineProperty(win.document.documentElement, 'clientWidth', { configurable: true, value: 1200 });
+};
 
 test('the character hears one play() per moment: enter, greet, rest, wake, yes, exit', async () => {
   const win = makeWindow({ reducedMotion: false });
@@ -230,7 +242,7 @@ test('the character hears one play() per moment: enter, greet, rest, wake, yes, 
   const PolitePop = createPolitePop(win);
   PolitePop({ character: module, notice: { restAfter: 0.8, leaveAfter: 0 }, open: () => new Promise(() => {}) });
   await PolitePop.show();
-  assert.deepEqual(Object.keys(mounts[0]).sort(), ['colors', 'height', 'phone', 'reducedMotion', 'side', 'stage', 'width']);
+  assert.deepEqual(Object.keys(mounts[0]).sort(), ['colors', 'height', 'peek', 'phone', 'reducedMotion', 'side', 'stage', 'width']);
   await tick(1100);
   const card = win.document.querySelector('polite-pop').shadowRoot.querySelector('.notice');
   card.dispatchEvent(new win.Event('pointerenter'));
@@ -257,14 +269,18 @@ test('style: storybook draws the shelf as one SVG on the card, with or without a
   }
 });
 
-test('a walking character on the storybook card gets a stage inside the shelf SVG: clipped at the entrance, entering 14 px past the countertop end, standing 12 px down', async () => {
+test('a walking character on the storybook card gets its own stage above the card, lined up with the countertop: clipped at the entrance, entering 14 px past the countertop end, standing 12 px down', async () => {
   const win = makeWindow();
   const { module, mounts } = recorder();
   const n = notice({ style: 'storybook' }, ctxFor(win, { character: module }));
   await n.show();
-  const svg = shelfOf(n);
+  const svg = stageOf(n);
   const { stage } = mounts[0];
-  assert.equal(stage.layer.parentNode, svg, 'the animal is drawn inside the shelf SVG');
+  assert.equal(stage.layer.parentNode, svg, 'the animal is drawn in the stage SVG outside the card, so the card can slide under it');
+  assert.equal(shelfOf(n).querySelector('.layer'), null, 'the countertop stays on the card');
+  assert.ok(shelfOf(n).querySelector('path[fill="url(#w)"]'), 'the countertop is painted on the card');
+  assert.equal(svg.querySelector('path[fill]'), null, 'the stage does not paint a second countertop');
+  assert.deepEqual([svg.getAttribute('width'), svg.getAttribute('height')], [shelfOf(n).getAttribute('width'), shelfOf(n).getAttribute('height')]);
   assert.equal(stage.edge, 'url(#e)');
   assert.equal(svg.querySelector('[id="e"]')?.localName, 'clipPath', 'the entrance edge the character clips to exists');
   assert.equal(stage.floor, 12);
@@ -280,8 +296,9 @@ test('today\'s card on the right: a walking character gets a 1 px stage with no 
   const { module, mounts } = recorder();
   const n = notice({ side: 'right' }, ctxFor(win, { character: module }));
   await n.show();
-  const svg = shelfOf(n);
+  const svg = stageOf(n);
   const { stage } = mounts[0];
+  assert.equal(shelfOf(n), null, 'no countertop on the plain card');
   assert.equal(svg.querySelector('path[fill]'), null, 'no shelf on the plain card');
   assert.equal(svg.getAttribute('height'), '1');
   assert.equal(stage.floor, 1);
@@ -307,31 +324,115 @@ test('on a phone a walking character gets a stage that starts at the card edge a
   await d.hide();
 });
 
-test('opening a peek mounts the walking character again on its stage, and it walks in', async () => {
+test('a peek gives the walking character its stage at once, entering at the screen edge, and opening plays enter on the same character, never mounting it again', async () => {
+  const win = makeWindow();
+  boxes(win);
   const { module, mounts, played } = recorder();
-  const n = notice({ peek: true }, ctxFor(makeWindow(), { character: module }));
+  const n = notice({ peek: true }, ctxFor(win, { character: module }));
   await n.show();
-  assert.equal('stage' in mounts[0], false);
+  assert.equal(mounts.length, 1);
+  assert.equal(mounts[0].peek, true);
+  const { stage } = mounts[0];
+  assert.equal(stage.enter, -16, 'the walk starts at the screen edge, 16 px left of the card');
+  assert.equal(stage.cut, 'M-16 -10000H10000V10000H-16Z', 'it is hidden past the screen edge, not the card edge');
+  assert.ok(stageOf(n), 'the stage is drawn while the card waits below the screen');
+  assert.equal(mounts[0].height, 54);
+  assert.deepEqual(played, ['peek']);
   n.root.querySelector('.peek').click();
-  assert.equal(mounts.length, 2);
-  assert.ok(mounts[1].stage, 'the opened notice gives it a stage');
-  assert.ok(shelfOf(n));
-  assert.ok(played.includes('destroyed'), 'the peeking still goes away');
+  assert.equal(mounts.length, 1, 'opening does not mount the character again');
   await tick(0);
-  assert.equal(played.filter(m => m === 'enter').length, 2, 'it enters again once opened');
+  assert.deepEqual(played, ['peek', 'enter'], 'it carries on walking');
+  assert.ok(!played.includes('destroyed'));
   await n.hide();
 });
 
-test('no stage for a character that does not walk, or while the notice peeks', async () => {
-  for (const [label, seat, options, extra] of [['corner seat', 'corner', {}, {}], ['peek', 'walk', { peek: true }, {}]]) {
-    const win = makeWindow();
-    const { module, mounts } = recorder(seat);
-    const n = notice(options, ctxFor(win, { character: module, ...extra }));
-    await n.show();
-    assert.equal('stage' in mounts[0], false, label);
-    assert.equal(shelfOf(n), null, `${label}: no stage SVG on the plain card`);
-    await n.hide();
-  }
+test('the "Hello!" pill and its close button wait until the character has stopped at the screen edge', async () => {
+  const win = makeWindow();
+  let arrive;
+  const { module } = recorder();
+  module.mount = () => ({ play: m => (m === 'peek' ? new Promise(resolve => { arrive = resolve; }) : Promise.resolve()), destroy() {} });
+  const n = notice({ peek: true }, ctxFor(win, { character: module }));
+  await n.show();
+  const pill = n.root.querySelector('.hello');
+  assert.equal(pill.classList.contains('on'), false, 'no pill floating on its own while the character is still walking in');
+  arrive();
+  await tick(0);
+  assert.equal(pill.classList.contains('on'), true);
+  await n.hide();
+
+  const bare = notice({ peek: true }, ctxFor(makeWindow(), { character: null }));
+  await bare.show();
+  await tick(0);
+  assert.equal(bare.root.querySelector('.hello').classList.contains('on'), true, 'with no character the pill shows at once');
+  await bare.hide();
+});
+
+test('the peek close button sits by the head the character reports, and closes without opening', async () => {
+  const win = makeWindow();
+  boxes(win);
+  const { module } = recorder();
+  module.mount = () => ({ play: async () => {}, spot: { x: 30, y: 40 }, destroy() {} });
+  const n = notice({ peek: true }, ctxFor(win, { character: module }));
+  const got = [];
+  n.onNo(how => got.push(how));
+  await n.show();
+  assert.equal(n.host.hasAttribute('data-head'), true);
+  const vars = Object.fromEntries(['--pp-edge', '--pp-lift', '--pp-hit-w', '--pp-hit-h', '--pp-leave-x', '--pp-leave-y'].map(name => [name, n.host.style.getPropertyValue(name)]));
+  assert.deepEqual(vars, { '--pp-edge': '16px', '--pp-lift': '0px', '--pp-hit-w': '46px', '--pp-hit-h': '40px', '--pp-leave-x': '40px', '--pp-leave-y': '-44px' });
+  const leave = n.root.querySelector('.hello .leave');
+  assert.equal(leave.getAttribute('aria-label'), 'Close');
+  leave.click();
+  assert.deepEqual(got, ['close']);
+  assert.equal(n.host.hasAttribute('data-peek'), true, 'closing a peek does not open it');
+  await n.hide();
+});
+
+test('on the countertop a peek stands as high as the countertop it will stand on', async () => {
+  const win = makeWindow();
+  boxes(win);
+  const { module, mounts } = recorder();
+  const n = notice({ peek: true, style: 'storybook' }, ctxFor(win, { character: module }));
+  await n.show();
+  assert.equal(mounts[0].stage.floor, 12);
+  assert.equal(n.host.style.getPropertyValue('--pp-lift'), '20px');
+  await n.hide();
+});
+
+test('a phone peek uses the phone size from the start, so the character does not change size when it opens', async () => {
+  const win = makeWindow();
+  boxes(win, { left: 8, right: 288, width: 280, top: 500, bottom: 620, height: 120 });
+  const { module, mounts } = recorder();
+  const n = notice({}, ctxFor(win, { character: module, isPhone: () => true }));
+  await n.show();
+  assert.equal(n.host.hasAttribute('data-peek'), true);
+  assert.equal(mounts[0].height, PHONE_HEIGHT);
+  assert.equal(mounts[0].stage.enter, -8, 'it peeks from the real screen edge');
+  assert.ok(n.root.querySelector('.hello .leave'), 'a phone peek can be closed too');
+  n.root.querySelector('.peek').click();
+  assert.equal(mounts.length, 1);
+  assert.equal(n.root.querySelector('.close'), null, 'the open phone notice keeps No instead of a close button');
+  await n.hide();
+});
+
+test('opening the peek from the keyboard moves focus to the notice', async () => {
+  const win = makeWindow();
+  const n = notice({ peek: true }, ctxFor(win));
+  await n.show();
+  n.root.querySelector('.peek').focus();
+  n.root.querySelector('.peek').click();
+  assert.equal(n.root.activeElement, n.root.querySelector('.yes'));
+  await n.hide();
+});
+
+test('no stage for a character that does not walk', async () => {
+  const win = makeWindow();
+  const { module, mounts } = recorder('corner');
+  const n = notice({}, ctxFor(win, { character: module }));
+  await n.show();
+  assert.equal('stage' in mounts[0], false);
+  assert.equal(stageOf(n), null, 'no stage SVG');
+  assert.equal(shelfOf(n), null, 'no shelf SVG on the plain card');
+  await n.hide();
 });
 
 test('the shelf is drawn again when the card changes width, a walking character keeps its layer, and hide stops watching', async () => {
@@ -352,8 +453,9 @@ test('the shelf is drawn again when the card changes width, a walking character 
   n.root.querySelector('.notice').getBoundingClientRect = () => ({ left: 16, right: 276, width: 260, top: 0, bottom: 0, height: 0 });
   observed();
   assert.equal(svg.getAttribute('width'), '260');
+  assert.equal(stageOf(n).getAttribute('width'), '260', 'the stage follows the countertop');
   assert.equal(animal.parentNode, layer, 'the walking animal is still in its layer');
-  assert.equal(layer.parentNode, svg, 'the layer is still in the shelf');
+  assert.equal(layer.parentNode, stageOf(n), 'the layer is still on the stage');
   await n.hide();
   assert.equal(observed, null, 'hide stops watching the card');
 });

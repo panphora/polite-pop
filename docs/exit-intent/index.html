@@ -99,20 +99,20 @@
 <h2>If you still want a desktop leaving rule</h2>
 <p>Sometimes a writer wants to ask engaged desktop readers who finish a quick read and reach for the tab bar before pausing long enough on the page. Polite Pop includes an optional <code>leaving</code> trigger designed without the usual bad habits.</p>
 <p>It runs on desktop only, never on phones. More importantly, it does nothing at all until the reader has already logged 10 seconds of active reading time (you can raise <code>seconds</code> in <a href="/docs/options/">options</a>). Someone who bounces right away is left in peace. Once 10 seconds of real reading have passed, moving the pointer out through the top of the window makes the ask polite for 1.5 seconds. Combine <code>reading</code> and <code>leaving</code> in <a href="/setup/">Setup</a> or with the snippet below.</p>
-<pre><code>&lt;script&gt;
+<pre><code class="language-html"><span class="hl-t">&lt;script</span><span class="hl-t">&gt;</span>
 window.politePopConfig = {
-  &quot;signup&quot;: &quot;https://app.kit.com/forms/1234567/subscriptions&quot;,
-  &quot;when&quot;: [
+  <span class="hl-a">&quot;signup&quot;</span>: <span class="hl-s">&quot;https://app.kit.com/forms/1234567/subscriptions&quot;</span>,
+  <span class="hl-a">&quot;when&quot;</span>: [
     {
-      &quot;reading&quot;: {}
+      <span class="hl-a">&quot;reading&quot;</span>: {}
     },
     {
-      &quot;leaving&quot;: {}
+      <span class="hl-a">&quot;leaving&quot;</span>: {}
     }
   ]
 };
-&lt;/script&gt;
-&lt;script async src=&quot;https://cdn.politepop.com/v2/polite-pop.min.js&quot;&gt;&lt;/script&gt;</code></pre>
+<span class="hl-t">&lt;/script</span><span class="hl-t">&gt;</span>
+<span class="hl-t">&lt;script</span> <span class="hl-a">async</span> <span class="hl-a">src</span>=<span class="hl-s">&quot;https://cdn.politepop.com/v2/polite-pop.min.js&quot;</span><span class="hl-t">&gt;</span><span class="hl-t">&lt;/script</span><span class="hl-t">&gt;</span></code></pre>
 </section>
 <nav class="doc-nav" aria-label="Documentation navigation"><a href="/docs/">All docs</a></nav>
       </article>
@@ -120,6 +120,7 @@ window.politePopConfig = {
     <footer class="site-footer">
       <p>Polite Pop by @panphora. Free under the MIT license.</p>
       <nav>
+        <a href="/docs/">Documentation</a>
         <a href="/license/">License</a>
         <a href="/changelog/">Changelog</a>
         <a href="/privacy/">Privacy</a>

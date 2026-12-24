@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Show your own popup or banner politely | Polite Pop</title>
+  <meta name="description" content="Use Polite Pop's reading time and pause rules to reveal your own HTML dialog or hidden banner, or fire a custom DOM event for your own code.">
+  <link rel="canonical" href="https://politepop.com/docs/your-own-popup/">
+  <meta name="theme-color" content="#3755BD">
+  <link rel="icon" type="image/png" sizes="32x32" href="/website-assets/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/website-assets/favicon-16x16.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/website-assets/apple-touch-icon.png">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://politepop.com/docs/your-own-popup/">
+  <meta property="og:title" content="Show your own popup or banner politely | Polite Pop">
+  <meta property="og:description" content="Use Polite Pop's reading time and pause rules to reveal your own HTML dialog or hidden banner, or fire a custom DOM event for your own code.">
+  <meta property="og:image" content="https://politepop.com/website-assets/social/docs-your-own-popup.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:creator" content="@panphora">
+  <link rel="preload" href="/website-assets/fonts/dm-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/site/shared/site.css">
+  <link rel="stylesheet" href="/site/docs/docs.css">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Polite Pop",
+          "item": "https://politepop.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Docs",
+          "item": "https://politepop.com/docs/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Show your own popup politely",
+          "item": "https://politepop.com/docs/your-own-popup/"
+        }
+      ]
+    },
+    {
+      "@type": "TechArticle",
+      "headline": "Show your own popup politely",
+      "description": "Use Polite Pop's reading time and pause rules to reveal your own HTML dialog or hidden banner, or fire a custom DOM event for your own code.",
+      "url": "https://politepop.com/docs/your-own-popup/",
+      "image": "https://politepop.com/website-assets/social/docs-your-own-popup.png",
+      "publisher": {
+        "@type": "Organization",
+        "name": "Polite Pop",
+        "url": "https://politepop.com/"
+      }
+    }
+  ]
+}
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#content">Skip to content</a>
+  <div class="page">
+    <header class="site-header">
+      <a class="brand" href="/"><img src="/website-assets/images/logo.png" alt="Polite Pop" width="1115" height="270"></a>
+      <nav class="site-nav">
+        <a href="/how-it-works/">How it works</a>
+        <a href="/docs/">Docs</a>
+        <a class="button button--small" href="/setup/">Set it up</a>
+      </nav>
+    </header>
+    <main id="content">
+      <article class="doc">
+        <h1>Show your own popup politely</h1>
+        <p class="lede">Use Polite Pop's reading rules without its corner card. Reveal an element already on your page or dispatch a DOM event once a reader is engaged.</p>
+<section id="element">
+<h2>Reveal your own HTML element</h2>
+<p>Set <code>show</code> to <code>{ element: { selector, how, modal } }</code>. By default, <code>how: &quot;auto&quot;</code> opens a <code>&lt;dialog&gt;</code> as a modal, shows a <code>[popover]</code>, or removes <code>hidden</code> from another element. Add <code>data-polite-yes</code> and <code>data-polite-no</code> to buttons inside it to report the reader's answer.</p>
+<pre><code class="language-html"><span class="hl-t">&lt;dialog</span> <span class="hl-a">id</span>=<span class="hl-s">&quot;next-essay&quot;</span><span class="hl-t">&gt;</span>
+  <span class="hl-t">&lt;p</span><span class="hl-t">&gt;</span>Want the next essay by email?<span class="hl-t">&lt;/p</span><span class="hl-t">&gt;</span>
+  <span class="hl-t">&lt;a</span> <span class="hl-a">href</span>=<span class="hl-s">&quot;/newsletter/&quot;</span> <span class="hl-a">data-polite-yes</span><span class="hl-t">&gt;</span>Yes, send it to me<span class="hl-t">&lt;/a</span><span class="hl-t">&gt;</span>
+  <span class="hl-t">&lt;button</span> <span class="hl-a">type</span>=<span class="hl-s">&quot;button&quot;</span> <span class="hl-a">data-polite-no</span><span class="hl-t">&gt;</span>No thanks<span class="hl-t">&lt;/button</span><span class="hl-t">&gt;</span>
+<span class="hl-t">&lt;/dialog</span><span class="hl-t">&gt;</span>
+
+<span class="hl-t">&lt;script</span><span class="hl-t">&gt;</span>
+  window.politePopConfig = {
+    <span class="hl-a">character</span>: <span class="hl-n">false</span>,
+    <span class="hl-a">show</span>: { <span class="hl-a">element</span>: { <span class="hl-a">selector</span>: <span class="hl-s">'#next-essay'</span>, <span class="hl-a">modal</span>: <span class="hl-n">false</span> } },
+    <span class="hl-a">open</span>: { <span class="hl-a">link</span>: <span class="hl-s">'/newsletter/'</span> },
+  };
+<span class="hl-t">&lt;/script</span><span class="hl-t">&gt;</span>
+<span class="hl-t">&lt;script</span> <span class="hl-a">async</span> <span class="hl-a">src</span>=<span class="hl-s">&quot;https://cdn.politepop.com/v2/polite-pop.min.js&quot;</span><span class="hl-t">&gt;</span><span class="hl-t">&lt;/script</span><span class="hl-t">&gt;</span></code></pre>
+</section>
+<section id="event">
+<h2>Run code on a custom event</h2>
+<p>Set <code>show</code> to <code>{ event: &quot;your-event&quot; }</code> when a script builds your popup. Polite Pop draws nothing and dispatches that <code>CustomEvent</code> on <code>document</code> once asking is polite. Listen for the event on <code>document</code>, run your code, and call <code>PolitePop.record(&quot;dismissed&quot;)</code> or <code>PolitePop.record(&quot;signedUp&quot;)</code> so cooldowns apply.</p>
+<pre><code class="language-html"><span class="hl-t">&lt;aside</span> <span class="hl-a">id</span>=<span class="hl-s">&quot;course-note&quot;</span> <span class="hl-a">hidden</span><span class="hl-t">&gt;</span>
+  <span class="hl-t">&lt;p</span><span class="hl-t">&gt;</span>My writing course opens next week.<span class="hl-t">&lt;/p</span><span class="hl-t">&gt;</span>
+  <span class="hl-t">&lt;a</span> <span class="hl-a">href</span>=<span class="hl-s">&quot;/course/&quot;</span><span class="hl-t">&gt;</span>See the course<span class="hl-t">&lt;/a</span><span class="hl-t">&gt;</span>
+  <span class="hl-t">&lt;button</span> <span class="hl-a">type</span>=<span class="hl-s">&quot;button&quot;</span><span class="hl-t">&gt;</span>Not now<span class="hl-t">&lt;/button</span><span class="hl-t">&gt;</span>
+<span class="hl-t">&lt;/aside</span><span class="hl-t">&gt;</span>
+
+<span class="hl-t">&lt;script</span><span class="hl-t">&gt;</span>
+  window.politePopConfig = {
+    <span class="hl-a">character</span>: <span class="hl-n">false</span>,
+    <span class="hl-a">show</span>: { <span class="hl-a">event</span>: <span class="hl-s">'course-note'</span> },
+  };
+  document.addEventListener(<span class="hl-s">'course-note'</span>, () =&gt; {
+    <span class="hl-k">const</span> note = document.getElementById(<span class="hl-s">'course-note'</span>);
+    note.hidden = <span class="hl-n">false</span>;
+    note.querySelector(<span class="hl-s">'a'</span>).addEventListener(<span class="hl-s">'click'</span>, () =&gt; PolitePop.record(<span class="hl-s">'opened'</span>));
+    note.querySelector(<span class="hl-s">'button'</span>).addEventListener(<span class="hl-s">'click'</span>, () =&gt; {
+      note.hidden = <span class="hl-n">true</span>;
+      PolitePop.record(<span class="hl-s">'dismissed'</span>);
+    });
+  });
+<span class="hl-t">&lt;/script</span><span class="hl-t">&gt;</span>
+<span class="hl-t">&lt;script</span> <span class="hl-a">async</span> <span class="hl-a">src</span>=<span class="hl-s">&quot;https://cdn.politepop.com/v2/polite-pop.min.js&quot;</span><span class="hl-t">&gt;</span><span class="hl-t">&lt;/script</span><span class="hl-t">&gt;</span></code></pre>
+</section>
+<section id="rules">
+<h2>Same reading rules and cooldowns</h2>
+<p>Custom asks follow the same rules, waiting for 20 active reading seconds, half the article read, a scroll pause, and 3 days between asks. Pass <code>when</code> or <code>waitDays</code> to change them, and see <a href="/docs/options/">options</a> for all triggers.</p>
+<pre><code class="language-html"><span class="hl-t">&lt;div</span> <span class="hl-a">id</span>=<span class="hl-s">&quot;archive-tip&quot;</span> <span class="hl-a">popover</span>=<span class="hl-s">&quot;manual&quot;</span><span class="hl-t">&gt;</span>
+  <span class="hl-t">&lt;p</span><span class="hl-t">&gt;</span>There are 40 more essays like this one in the archive.<span class="hl-t">&lt;/p</span><span class="hl-t">&gt;</span>
+  <span class="hl-t">&lt;a</span> <span class="hl-a">href</span>=<span class="hl-s">&quot;/archive/&quot;</span> <span class="hl-a">data-polite-yes</span><span class="hl-t">&gt;</span>Open the archive<span class="hl-t">&lt;/a</span><span class="hl-t">&gt;</span>
+  <span class="hl-t">&lt;button</span> <span class="hl-a">type</span>=<span class="hl-s">&quot;button&quot;</span> <span class="hl-a">data-polite-no</span><span class="hl-t">&gt;</span>Close<span class="hl-t">&lt;/button</span><span class="hl-t">&gt;</span>
+<span class="hl-t">&lt;/div</span><span class="hl-t">&gt;</span>
+
+<span class="hl-t">&lt;script</span><span class="hl-t">&gt;</span>
+  window.politePopConfig = {
+    <span class="hl-a">character</span>: <span class="hl-n">false</span>,
+    <span class="hl-a">when</span>: { <span class="hl-a">reading</span>: { <span class="hl-a">seconds</span>: <span class="hl-n">40</span>, <span class="hl-a">read</span>: <span class="hl-n">75</span> } },
+    <span class="hl-a">waitDays</span>: { <span class="hl-a">dismissed</span>: <span class="hl-n">30</span> },
+    <span class="hl-a">show</span>: { <span class="hl-a">element</span>: <span class="hl-s">'#archive-tip'</span> },
+    <span class="hl-a">open</span>: { <span class="hl-a">link</span>: <span class="hl-s">'/archive/'</span> },
+  };
+<span class="hl-t">&lt;/script</span><span class="hl-t">&gt;</span>
+<span class="hl-t">&lt;script</span> <span class="hl-a">async</span> <span class="hl-a">src</span>=<span class="hl-s">&quot;https://cdn.politepop.com/v2/polite-pop.min.js&quot;</span><span class="hl-t">&gt;</span><span class="hl-t">&lt;/script</span><span class="hl-t">&gt;</span></code></pre>
+<ul class="link-list"><li><a href="/docs/options/#when"><code>when</code></a></li><li><a href="/docs/options/#waitDays"><code>waitDays</code></a></li><li><a href="/docs/options/#events"><code>PolitePop.on()</code></a></li><li><a href="/docs/options/#methods"><code>PolitePop.record()</code></a></li></ul>
+</section>
+<nav class="doc-nav" aria-label="Documentation navigation"><a href="/docs/">All docs</a></nav>
+      </article>
+    </main>
+    <footer class="site-footer">
+      <p>Polite Pop by @panphora. Free under the MIT license.</p>
+      <nav>
+        <a href="/docs/">Documentation</a>
+        <a href="/license/">License</a>
+        <a href="/changelog/">Changelog</a>
+        <a href="/privacy/">Privacy</a>
+        <a href="https://github.com/panphora/polite-pop" data-clay-goal="github">GitHub</a>
+      </nav>
+    </footer>
+  </div>
+
+</body>
+</html>

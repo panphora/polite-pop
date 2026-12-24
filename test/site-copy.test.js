@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { parseCopy, inline, blocks, createCopy, standInFor, STAND_IN } from '../site/pages/copy.js';
+import { parseCopy, inline, blocks, createCopy, standInFor, STAND_IN, PENDING } from '../site/pages/copy.js';
 
 test('the copy file gives one value per "## key" line, trimmed, and skips notes above the first key and after a "## notes" line', () => {
   const copy = parseCopy('# Notes\nignored\n\n## docs.a.title\nHello\n\n## docs.a.text\nOne.\n\nTwo.\n\n## notes\nSources: https://example.com/help\n');
@@ -40,4 +40,12 @@ test('stand-in copy is marked, titles stay short and distinct, descriptions fit 
   for (const title of titles) assert.ok(title.length <= 47, title);
   const description = standInFor('docs.connect.kit.description');
   assert.ok(description.length >= 120 && description.length <= 155, String(description.length));
+});
+
+test('a key marked COPY PENDING shows its own name and is listed as pending, so the build runs while the copy is written', () => {
+  const copy = createCopy({ 'docs.a': PENDING, 'docs.b': 'Ready' });
+  assert.equal(copy.text('docs.a'), 'COPY PENDING docs.a');
+  assert.equal(copy.text('docs.b'), 'Ready');
+  assert.deepEqual([...copy.pending], ['docs.a']);
+  assert.equal(copy.missing.size, 0);
 });

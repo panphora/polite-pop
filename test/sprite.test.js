@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import sheet from './fixtures/sprite/walker.sheet.json' with { type: 'json' };
 import motion from './fixtures/sprite/walker.motion.json' with { type: 'json' };
-import { spriteCharacter, buildPlan, TALLEST_WALK } from '../src/characters/sprite.js';
+import { spriteCharacter, buildPlan, TALLEST_WALK, PEEK_OUT } from '../src/characters/sprite.js';
 import { makeStage, drawStage } from '../src/targets/shelf.js';
 import { layout, shelfPack, densitySheet, mp4Box, codecOf, samplesOf, checkBlocks } from '../scripts/pack-frames.mjs';
 import { makeWindow, tick } from './helpers/dom.js';
@@ -71,7 +71,7 @@ test('plan: a nudge moves only its own frames', () => {
   assert.deepEqual(nudged.map((p, n) => [p.x - plain[n].x, p.y - plain[n].y]), [[0, 0], [0, 0], [6, -8], [0, 0]]);
 });
 
-function world({ reducedMotion = false, phone = false, picture = 'ok', fps = 240, height = 54, art = { sheet, motion }, shelf = true } = {}) {
+function world({ reducedMotion = false, phone = false, picture = 'ok', fps = 240, height = 54, art = { sheet, motion }, shelf = true, peek = false } = {}) {
   const win = makeWindow({ reducedMotion });
   const live = { frames: new Set(), asked: 0 };
   const raf = win.requestAnimationFrame.bind(win);
@@ -101,10 +101,10 @@ function world({ reducedMotion = false, phone = false, picture = 'ok', fps = 240
   };
   const svg = makeStage(win.document);
   win.document.body.append(svg);
-  const stage = drawStage(svg, { width: 300, shelf, walk: true, right: false, screen: 16, dpr: 1 });
+  const stage = drawStage(svg, { width: 300, shelf, walk: true, right: false, screen: 16, dpr: 1, from: peek ? -16 : null });
   const host = win.document.createElement('div');
   win.document.body.append(host);
-  const c = spriteCharacter({ sheet: { ...art.sheet, fps }, motion: art.motion, atlas: 'walker.avif' }).mount(host, { height, width: 300, side: 'left', phone, reducedMotion, colors: {}, stage });
+  const c = spriteCharacter({ sheet: { ...art.sheet, fps }, motion: art.motion, atlas: 'walker.avif' }).mount(host, { height, width: 300, side: 'left', phone, reducedMotion, colors: {}, peek, stage });
   const frame = () => stage.layer.querySelector('svg');
   const draws = (attributes = ['viewBox', 'x', 'y', 'width', 'height']) => {
     const seen = [];
@@ -217,6 +217,48 @@ test('player: on a phone it walks out from the card edge, clipped there even whe
   assert.equal(stage.layer.firstElementChild.getAttribute('clip-path'), stage.edge);
   await c.play('enter');
   assert.equal(frame().getAttribute('visibility'), 'visible');
+  c.destroy();
+});
+
+test('player: a peek walks in from the screen edge with the normal walk, stops about half out, and enter carries on from there to the rest without starting over', async () => {
+  const cat = { sheet: catSheet, motion: catMotion };
+  const { c, frame, draws } = world({ peek: true, art: cat, shelf: false });
+  const k = 54 / catSheet.height;
+  const at = () => ({ i: catSheet.frames.findIndex((f, n) => f && `${f[0]} ${f[1]} ${Math.round(f[2] * catSheet.density)} ${Math.round(f[3] * catSheet.density)}` === frame().getAttribute('viewBox')), x: Number(frame().getAttribute('x')) });
+  const drawn = draws(['viewBox', 'x']);
+  await c.play('peek');
+  const paused = at();
+  const wide = catSheet.frames[paused.i][2] * k;
+  const out = (paused.x + wide + 16) / wide;
+  assert.ok(out >= PEEK_OUT && out < PEEK_OUT + 0.3, `${Math.round(out * 100)}% of the frame is out past the screen edge`);
+  assert.ok(drawn.length > 2, `it walked to get there: ${drawn.length} frames`);
+  const xs = drawn.map(d => Number(d.split(' ').at(-1)));
+  assert.ok(xs[0] + wide > -16 - 12, `the peek starts where the cat reaches the screen edge, not ${Math.round(-16 - xs[0] - wide)} px behind it`);
+  assert.deepEqual(xs, [...xs].sort((a, b) => a - b), 'the peek only walks forward');
+  assert.ok(Math.abs(c.spot.x - (paused.x + wide)) < 1e-6, 'the head spot is the front of the paused frame');
+  assert.ok(c.spot.y > 20 && c.spot.y <= 54, `the head is ${c.spot.y} px above the floor`);
+  const before = drawn.length;
+  await c.play('rest');
+  assert.equal(drawn.length, before, 'a peeking character does not go to sleep or walk in on its own');
+  drawn.splice(0);
+  await c.play('enter');
+  const next = Number(drawn[0].split(' ').at(-1));
+  assert.ok(next >= paused.x - 1e-6 && next - paused.x < 12, `the walk carries on from ${paused.x} to ${next}, not from the screen edge`);
+  assert.equal(at().i, 119, 'and ends asleep on the card');
+  c.destroy();
+});
+
+test('player: the hand peeks by waving just inside the screen edge, holds there, and bows out once the notice opens', async () => {
+  const { c, frame, host } = world({ peek: true, art: { sheet: waveSheet, motion: waveMotion }, shelf: false });
+  await c.play('peek');
+  const x = Number(frame().getAttribute('x'));
+  assert.ok(x >= -16 && x < 0, `the hand stands at ${x}, just inside the screen edge`);
+  assert.ok(c.spot.y > 0);
+  assert.equal(frame().getAttribute('visibility'), 'visible');
+  await c.play('enter');
+  const group = frame().parentNode;
+  assert.equal(group.style.opacity, '0', 'it fades away after its wave, as it does without a peek');
+  host.remove();
   c.destroy();
 });
 

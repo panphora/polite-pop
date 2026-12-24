@@ -44,12 +44,6 @@
         {
           "@type": "ListItem",
           "position": 3,
-          "name": "Connect",
-          "item": "https://politepop.com/docs/connect/"
-        },
-        {
-          "@type": "ListItem",
-          "position": 4,
           "name": "Connect EmailOctopus to Polite Pop",
           "item": "https://politepop.com/docs/connect/emailoctopus/"
         }
@@ -89,13 +83,13 @@
 <section id="steps">
 <h2>Find your form and connect it</h2>
 <ol><li>In your EmailOctopus dashboard, click <strong>Grow</strong> (or <strong>Forms</strong>) in the left menu and select <strong>Forms</strong>.</li><li>Open an inline embedded form or create a new one.</li><li>Click <strong>Add to your website</strong> in the upper right corner and copy the script snippet.</li></ol>
-<ol class="steps"><li>Paste that code or address into <a href="/setup/">Setup</a> and send a test signup, or put it in <code>signup</code> as shown below.</li><li>Copy the generated script tag into your website using your <a href="/docs/install/">site builder guide</a>.</li></ol>
-<pre><code>&lt;script&gt;
+<ol class="steps"><li>Paste that code or address into <a href="/setup/">Setup</a> and send a test signup, or put it in <code>signup</code> as shown below.</li><li>Copy the generated script tag into your website using your <a href="/docs/#platforms">site builder guide</a>.</li></ol>
+<pre><code class="language-html"><span class="hl-t">&lt;script</span><span class="hl-t">&gt;</span>
 window.politePopConfig = {
-  &quot;signup&quot;: &quot;https://eocampaign1.com/form/1b2c3d4e-0000-4000-8000-00000000abcd&quot;
+  <span class="hl-a">&quot;signup&quot;</span>: <span class="hl-s">&quot;https://eocampaign1.com/form/1b2c3d4e-0000-4000-8000-00000000abcd&quot;</span>
 };
-&lt;/script&gt;
-&lt;script async src=&quot;https://cdn.politepop.com/v2/polite-pop.min.js&quot;&gt;&lt;/script&gt;</code></pre>
+<span class="hl-t">&lt;/script</span><span class="hl-t">&gt;</span>
+<span class="hl-t">&lt;script</span> <span class="hl-a">async</span> <span class="hl-a">src</span>=<span class="hl-s">&quot;https://cdn.politepop.com/v2/polite-pop.min.js&quot;</span><span class="hl-t">&gt;</span><span class="hl-t">&lt;/script</span><span class="hl-t">&gt;</span></code></pre>
 </section>
 <section id="facts">
 <h2>How EmailOctopus signups behave</h2>
@@ -117,12 +111,13 @@ window.politePopConfig = {
 <h2>Why use Polite Pop with EmailOctopus</h2>
 <p>When you paste your EmailOctopus script snippet into <a href="/setup/">Setup</a>, Polite Pop extracts your form identifier and sends signups (email and optional first name) straight to your EmailOctopus form endpoint without loading external widget scripts on every visit. It measures active reading time on your article, waits for a quiet pause, never blocks scrolling or steals keyboard focus, and stays away for 3 days if ignored or forever after a signup, using only <code>localStorage</code>.</p>
 </section>
-<nav class="doc-nav" aria-label="Documentation navigation"><a href="/docs/">All docs</a> <a href="/docs/connect/">Connect your newsletter provider</a></nav>
+<nav class="doc-nav" aria-label="Documentation navigation"><a href="/docs/">All docs</a></nav>
       </article>
     </main>
     <footer class="site-footer">
       <p>Polite Pop by @panphora. Free under the MIT license.</p>
       <nav>
+        <a href="/docs/">Documentation</a>
         <a href="/license/">License</a>
         <a href="/changelog/">Changelog</a>
         <a href="/privacy/">Privacy</a>

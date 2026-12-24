@@ -10,6 +10,7 @@ import { layout, partials, slugFor, imageFor } from '../site/pages/layout.js';
 import { buildPages, COMPARE_SLUGS } from '../site/pages/pages.js';
 import { PROVIDER_PAGES, shipsProviderPage } from '../site/pages/data/providers.js';
 import { socialCard } from '../site/pages/social.js';
+import { highlightBlocks } from '../site/pages/highlight.js';
 import { characterIds } from './build.mjs';
 
 export const SOCIAL_DIR = 'website-assets/social';
@@ -43,8 +44,9 @@ export function renderSite(inputs, { standIn = false, today = new Date().toISOSt
   const twice = paths.filter((path, i) => paths.indexOf(path) !== i);
   if (twice.length) throw new Error(`two pages share ${twice.join(', ')}`);
   return {
-    pages: pages.map(page => ({ ...page, html: layout(page, parts) })),
+    pages: pages.map(page => ({ ...page, html: layout({ ...page, body: highlightBlocks(page.body) }, parts) })),
     keys: [...copy.used].filter(key => !COMPETITOR_KEY.test(key)),
+    pending: [...copy.pending],
     waiting: PROVIDER_PAGES.filter(page => !shipsProviderPage(page, inputs.facts)).map(page => page.slug),
     embed: inputs.setup ? embedPage(inputs.setup) : null,
   };
@@ -126,6 +128,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
       const result = await writeSite('.', rendered, { images: !args.includes('--no-images') });
       console.log(`built ${result.pages} pages, ${result.cards} social images made`);
       if (rendered.waiting.length) console.log(`provider pages waiting for a real signup: ${rendered.waiting.join(', ')}`);
+      if (rendered.pending.length) console.log(`copy pending in site/pages/copy.md for ${rendered.pending.length} keys: ${rendered.pending.join(', ')}`);
     }
   } catch (error) {
     console.error(error.message);

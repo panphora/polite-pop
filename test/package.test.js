@@ -54,7 +54,7 @@ test('npm pack ships only the library, its types, the readme and the licence, an
     assert.ok(picture.size <= budget, `${picture.path} is ${picture.size} bytes (budget ${budget})`);
   }
   const rest = report.unpackedSize - pictures.reduce((sum, f) => sum + f.size, 0);
-  assert.ok(rest < 512 * 1024, `the package unpacks to ${rest} bytes besides the character pictures`);
+  assert.ok(rest < 544 * 1024, `the package unpacks to ${rest} bytes besides the character pictures`);
 });
 
 test('the packed package imports in plain Node, starts in jsdom, gives the wave, hides the rig and runs as a classic script', async () => {

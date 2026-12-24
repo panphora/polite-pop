@@ -44,12 +44,6 @@
         {
           "@type": "ListItem",
           "position": 3,
-          "name": "Connect",
-          "item": "https://politepop.com/docs/connect/"
-        },
-        {
-          "@type": "ListItem",
-          "position": 4,
           "name": "Connect SendFox to Polite Pop",
           "item": "https://politepop.com/docs/connect/sendfox/"
         }
@@ -90,13 +84,13 @@
 <h2>Find your form and connect it</h2>
 <ol><li>In SendFox, open <strong>Grow</strong> (or <strong>Forms</strong>) and click <strong>All forms</strong>.</li><li>Open your signup form, or click the menu next to it and choose <strong>Get embed code</strong>.</li><li>Copy the script tag SendFox shows: <code>&lt;script src=&quot;https://sendfox.com/js/embed.js&quot; data-form=&quot;your-form-name&quot; async&gt;&lt;/script&gt;</code>.</li><li>Paste that embed code into <a href="/setup/">Setup</a> as it is. Polite Pop reads your form's name from it.</li></ol>
 <p>You can avoid Google's script altogether as a backup option. Turn reCAPTCHA off for the form in SendFox, then copy its HTML <code>&lt;form&gt;</code> version that posts to <code>sendfox.com/form/...</code> instead of the script tag. Setup refuses a pasted HTML form with reCAPTCHA still on, because SendFox drops a signup without the token.</p>
-<ol class="steps"><li>Paste that code or address into <a href="/setup/">Setup</a> and send a test signup, or put it in <code>signup</code> as shown below.</li><li>Copy the generated script tag into your website using your <a href="/docs/install/">site builder guide</a>.</li></ol>
-<pre><code>&lt;script&gt;
+<ol class="steps"><li>Paste that code or address into <a href="/setup/">Setup</a> and send a test signup, or put it in <code>signup</code> as shown below.</li><li>Copy the generated script tag into your website using your <a href="/docs/#platforms">site builder guide</a>.</li></ol>
+<pre><code class="language-html"><span class="hl-t">&lt;script</span><span class="hl-t">&gt;</span>
 window.politePopConfig = {
-  &quot;signup&quot;: &quot;https://sendfox.com/form/abc123/def456&quot;
+  <span class="hl-a">&quot;signup&quot;</span>: <span class="hl-s">&quot;https://sendfox.com/form/abc123/def456&quot;</span>
 };
-&lt;/script&gt;
-&lt;script async src=&quot;https://cdn.politepop.com/v2/polite-pop.min.js&quot;&gt;&lt;/script&gt;</code></pre>
+<span class="hl-t">&lt;/script</span><span class="hl-t">&gt;</span>
+<span class="hl-t">&lt;script</span> <span class="hl-a">async</span> <span class="hl-a">src</span>=<span class="hl-s">&quot;https://cdn.politepop.com/v2/polite-pop.min.js&quot;</span><span class="hl-t">&gt;</span><span class="hl-t">&lt;/script</span><span class="hl-t">&gt;</span></code></pre>
 </section>
 <section id="facts">
 <h2>How SendFox signups behave</h2>
@@ -118,12 +112,13 @@ window.politePopConfig = {
 <h2>Why use Polite Pop with SendFox</h2>
 <p>Polite Pop waits for real reading time, about half the article read, and a pause before asking. Nothing from Google loads beforehand. When a reader clicks subscribe, Polite Pop asks SendFox for the form settings, loads Google's reCAPTCHA script only if reCAPTCHA is on, and sends its token with the signup. Polite Pop reads the reply to show whether SendFox accepted the address or returned an error, and SendFox sends its confirmation email for double opt in.</p>
 </section>
-<nav class="doc-nav" aria-label="Documentation navigation"><a href="/docs/">All docs</a> <a href="/docs/connect/">Connect your newsletter provider</a></nav>
+<nav class="doc-nav" aria-label="Documentation navigation"><a href="/docs/">All docs</a></nav>
       </article>
     </main>
     <footer class="site-footer">
       <p>Polite Pop by @panphora. Free under the MIT license.</p>
       <nav>
+        <a href="/docs/">Documentation</a>
         <a href="/license/">License</a>
         <a href="/changelog/">Changelog</a>
         <a href="/privacy/">Privacy</a>

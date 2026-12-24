@@ -140,3 +140,12 @@ test('legacy pages kept as they are and redirected pages are not checked', () =>
   assert.deepEqual(result.problems, []);
   assert.ok(!result.pages.includes('/old/'));
 });
+test('a page with copy still pending is held, not counted, and fails a release check', () => {
+  const root = site({ 'docs/index.html': page('/docs/', { description: 'COPY PENDING docs.index.description', body: '<p>COPY PENDING docs.index.lede</p>' }) });
+  const result = run(root);
+  assert.deepEqual(result.problems, []);
+  assert.ok(result.held.includes('/docs/: copy pending in site/pages/copy.md'));
+  assert.ok(result.held.some(line => line.startsWith('/docs/: description is 35 characters')));
+  assert.ok(!result.passed.includes('/docs/'));
+  assert.ok(run(root, { release: true }).problems.includes('/docs/: copy pending in site/pages/copy.md (release needs it written)'));
+});

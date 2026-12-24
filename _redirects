@@ -2,8 +2,8 @@
 /why /how-it-works/ 301
 /demo/ /#demo 301
 /demo /#demo 301
-/form-action-how-to/ /docs/connect/ 301
-/form-action-how-to /docs/connect/ 301
+/form-action-how-to/ /docs/#providers 301
+/form-action-how-to /docs/#providers 301
 /license-agreement/ /license/ 301
 /license-agreement /license/ 301
 /configurator/ /setup/ 301
@@ -18,8 +18,8 @@
 /member/platform /docs/platforms/ 301
 /member/platform-demo/ /docs/platforms/demo/ 301
 /member/platform-demo /docs/platforms/demo/ 301
-/member/welcome/ /docs/install/ 301
-/member/welcome /docs/install/ 301
+/member/welcome/ /docs/#platforms 301
+/member/welcome /docs/#platforms 301
 /member/welcome/wordpress-website/ /docs/install/wordpress/ 301
 /member/welcome/wordpress-website /docs/install/wordpress/ 301
 /member/welcome/squarespace-website/ /docs/install/squarespace/ 301

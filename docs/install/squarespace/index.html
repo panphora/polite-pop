@@ -44,12 +44,6 @@
         {
           "@type": "ListItem",
           "position": 3,
-          "name": "Install",
-          "item": "https://politepop.com/docs/install/"
-        },
-        {
-          "@type": "ListItem",
-          "position": 4,
           "name": "Squarespace: Polite Pop setup",
           "item": "https://politepop.com/docs/install/squarespace/"
         }
@@ -93,25 +87,26 @@
 <section id="tag">
 <h2>Which script tag to choose</h2>
 <p><a href="/setup/">Setup</a> offers three ways to load Polite Pop. By default it copies a script tag pinned to one exact version with a subresource integrity hash, so the file running on your site never changes behind your back.</p>
-<p>If you prefer automatic bug fixes without editing your template later, pick the self updating tag shown below (which carries no integrity hash). You can also download a zip archive to serve the files from your own domain. Every option loads <code>async</code> in about 22 KB gzipped and never blocks page rendering.</p>
-<pre><code>&lt;script&gt;
+<p>If you prefer automatic bug fixes without editing your template later, pick the self updating tag shown below (which carries no integrity hash). You can also download a zip archive to serve the files from your own domain. Every option loads <code>async</code> in about 25 KB gzipped and never blocks page rendering.</p>
+<pre><code class="language-html"><span class="hl-t">&lt;script</span><span class="hl-t">&gt;</span>
 window.politePopConfig = {
-  &quot;signup&quot;: &quot;https://app.kit.com/forms/1234567/subscriptions&quot;
+  <span class="hl-a">&quot;signup&quot;</span>: <span class="hl-s">&quot;https://app.kit.com/forms/1234567/subscriptions&quot;</span>
 };
-&lt;/script&gt;
-&lt;script async src=&quot;https://cdn.politepop.com/v2/polite-pop.min.js&quot;&gt;&lt;/script&gt;</code></pre>
+<span class="hl-t">&lt;/script</span><span class="hl-t">&gt;</span>
+<span class="hl-t">&lt;script</span> <span class="hl-a">async</span> <span class="hl-a">src</span>=<span class="hl-s">&quot;https://cdn.politepop.com/v2/polite-pop.min.js&quot;</span><span class="hl-t">&gt;</span><span class="hl-t">&lt;/script</span><span class="hl-t">&gt;</span></code></pre>
 </section>
 <section id="check">
 <h2>Verify that it works</h2>
 <p>Before pasting the snippet, use <strong>Send a test signup</strong> in <a href="/setup/">Setup</a> with your own email address to confirm your provider connection.</p>
 <p>After publishing your site, open any article and add <code>?politepop=debug</code> to the end of the page address: if Polite Pop decides at start not to ask, it prints one console line with the reason (for example <code>Polite Pop: not asking (shown)</code>), and prints nothing while it waits or when it shows. Read for 20 seconds across half the post and pause to watch the notice arrive naturally, or run <code>PolitePop.show()</code> in the console to open it at once.</p>
 </section>
-<nav class="doc-nav" aria-label="Documentation navigation"><a href="/docs/">All docs</a> <a href="/docs/install/">Install Polite Pop on your website</a></nav>
+<nav class="doc-nav" aria-label="Documentation navigation"><a href="/docs/">All docs</a></nav>
       </article>
     </main>
     <footer class="site-footer">
       <p>Polite Pop by @panphora. Free under the MIT license.</p>
       <nav>
+        <a href="/docs/">Documentation</a>
         <a href="/license/">License</a>
         <a href="/changelog/">Changelog</a>
         <a href="/privacy/">Privacy</a>

@@ -3,6 +3,7 @@ const ENTITIES = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' };
 export const escape = value => String(value).replace(/[&<>"]/g, c => ENTITIES[c]);
 
 export const STAND_IN = '[stand-in]';
+export const PENDING = 'COPY PENDING';
 
 const SAFE_HREF = /^(\/(?!\/)|#|https:\/\/|mailto:)/;
 
@@ -57,8 +58,13 @@ export function standInFor(key) {
 export function createCopy(values = {}, { standIn = false } = {}) {
   const used = new Set();
   const missing = new Set();
+  const pending = new Set();
   const text = key => {
     used.add(key);
+    if (values[key] === PENDING) {
+      pending.add(key);
+      return `${PENDING} ${key}`;
+    }
     if (values[key]) return values[key];
     if (standIn) return standInFor(key);
     missing.add(key);
@@ -67,6 +73,7 @@ export function createCopy(values = {}, { standIn = false } = {}) {
   return {
     used,
     missing,
+    pending,
     text,
     has: key => Boolean(values[key]),
     inline: key => inline(text(key)),

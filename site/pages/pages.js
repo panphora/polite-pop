@@ -2,12 +2,16 @@ import { escape, inline } from './copy.js';
 import { PROVIDER_PAGES, GENERIC_PAGES, passedIds, shipsProviderPage } from './data/providers.js';
 import { BUILDERS } from './data/builders.js';
 import { OPTION_GROUPS, EVENTS, METHODS } from './data/options.js';
+import { ownPopupExamples } from './data/own-popup.js';
 
 const FRAGMENT_TAGS = new Set(['p', 'h2', 'h3', 'ul', 'ol', 'li', 'a', 'table', 'thead', 'tbody', 'tr', 'th', 'td', 'code', 'pre', 'strong', 'em', 'blockquote', 'cite', 'br', 'time']);
 
-export const code = text => `<pre><code>${escape(text)}</code></pre>`;
+export const code = (text, lang = 'text') => `<pre><code class="language-${lang}">${escape(text)}</code></pre>`;
 const fill = (html, vars) => Object.entries(vars).reduce((out, [name, value]) => out.replaceAll(`{${name}}`, escape(value)), html);
 const section = (id, heading, body, cls = '') => `<section id="${id}"${cls ? ` class="${cls}"` : ''}>\n<h2>${heading}</h2>\n${body}\n</section>`;
+const part = (id, heading, body) => ({ id, heading, body });
+const sections = parts => parts.map(({ id, heading, body }) => section(id, heading, body)).join('\n');
+const group = (id, heading, parts) => `<section id="${id}">\n<h2>${heading}</h2>\n${parts.map(({ heading: sub, body }, i) => (i ? `<h3>${sub}</h3>\n${body}` : body)).join('\n')}\n</section>`;
 const json = value => (value === undefined ? '' : `<code>${escape(JSON.stringify(value))}</code>`);
 
 function table(headers, rows) {
@@ -106,15 +110,15 @@ export function buildPages({ copy, facts = {}, providers, release, prompt, chara
     character: 'wave',
     ...extra,
   });
-  const nav = parent => `<nav class="doc-nav" aria-label="${escape(t('docs.nav.label'))}"><a href="/docs/">${p('docs.nav.all')}</a>${parent ? ` <a href="${parent.path}">${escape(parent.name)}</a>` : ''}</nav>`;
-  const sections = (key, ids, cls) => ids.map(id => section(id, p(`${key}.${id}.heading`), b(`${key}.${id}.text`), cls)).join('\n');
+  const nav = `<nav class="doc-nav" aria-label="${escape(t('docs.nav.label'))}"><a href="/docs/">${p('docs.nav.all')}</a></nav>`;
+  const keyed = (key, ids, cls) => ids.map(id => section(id, p(`${key}.${id}.heading`), b(`${key}.${id}.text`), cls)).join('\n');
   const providerName = id => providers.find(provider => provider.id === id)?.name || id;
   const example = PROVIDER_PAGES[0].example;
   const pages = [];
 
   pages.push({
     ...base('/how-it-works/', 'docs.how-it-works', { crumbs: [] }),
-    body: `<div class="way intro">${b('docs.how-it-works.intro')}</div>\n${sections('docs.how-it-works', HOW_IT_WORKS, 'way')}`,
+    body: `<div class="way intro">${b('docs.how-it-works.intro')}</div>\n${keyed('docs.how-it-works', HOW_IT_WORKS, 'way')}`,
     stage: { instrument: parts.instrument, templates: parts.templates },
     scripts: ['/site/home/main.js'],
   });
@@ -135,11 +139,11 @@ export function buildPages({ copy, facts = {}, providers, release, prompt, chara
   const platformCode = {
     writers: `PolitePop({\n  signup: writer.signupAddress,\n  storageKey: 'politepop-' + writer.id,\n});`,
     preview: `PolitePop({ ...writer.config, waitDays: false });\nPolitePop.show();`,
-    embed: `<iframe id='polite-pop-settings' title='Polite Pop settings'></iframe>\n<script>\nconst frame = document.getElementById('polite-pop-settings');\nconst bytes = new TextEncoder().encode(JSON.stringify(writer.politePopConfig || {}));\nconst hash = btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');\nframe.src = 'https://politepop.com/setup/embed/?embed=1&origin=' + encodeURIComponent(location.origin) + '#c=' + hash;\nwindow.addEventListener('message', event => {\n  if (event.origin !== 'https://politepop.com' || event.source !== frame.contentWindow) return;\n  if (event.data?.type !== 'politepop:changed') return;\n  saveWriterConfig(event.data.config);\n});\n</script>`,
+    embed: `<iframe id='polite-pop-settings' title='Polite Pop settings'></iframe>\n<script>\nconst frame = document.getElementById('polite-pop-settings');\nconst bytes = new TextEncoder().encode(JSON.stringify(writer.politePopConfig || {}));\nconst hash = btoa(String.fromCharCode(...bytes)).replace(/\\+/g, '-').replace(/\\//g, '_').replace(/=+$/, '');\nframe.src = 'https://politepop.com/setup/embed/?embed=1&origin=' + encodeURIComponent(location.origin) + '#c=' + hash;\nwindow.addEventListener('message', event => {\n  if (event.origin !== 'https://politepop.com' || event.source !== frame.contentWindow) return;\n  if (event.data?.type !== 'politepop:changed') return;\n  saveWriterConfig(event.data.config);\n});\n</script>`,
   };
   pages.push({
     ...base('/docs/platforms/', 'docs.platforms'),
-    body: PLATFORMS.map(id => section(id, p(`docs.platforms.${id}.heading`), `${b(`docs.platforms.${id}.text`)}${platformCode[id] ? `\n${code(platformCode[id])}` : ''}`)).join('\n'),
+    body: PLATFORMS.map(id => section(id, p(`docs.platforms.${id}.heading`), `${b(`docs.platforms.${id}.text`)}${platformCode[id] ? `\n${code(platformCode[id], id === 'embed' ? 'html' : 'js')}` : ''}`)).join('\n'),
   });
   pages.push({
     ...base('/docs/platforms/demo/', 'docs.platforms-demo', { kind: 'page', noindex: true, crumbs: [{ name: 'Docs', path: '/docs/' }, { name: 'Platforms', path: '/docs/platforms/' }] }),
@@ -151,16 +155,14 @@ export function buildPages({ copy, facts = {}, providers, release, prompt, chara
   pages.push({
     ...base('/docs/characters/', 'docs.characters'),
     body: [
-      section('use', p('docs.characters.use.heading'), `${b('docs.characters.use.text')}\n${code(snippet(release, { character: sample }, sample))}`),
+      section('use', p('docs.characters.use.heading'), `${b('docs.characters.use.text')}\n${code(snippet(release, { character: sample }), 'html')}`),
       section('make', p('docs.characters.make.heading'), `${b('docs.characters.make.text')}\n${code(prompt.trim())}`),
       section('rules', p('docs.characters.rules.heading'), b('docs.characters.rules.text')),
-      section('contract', p('docs.characters.contract.heading'), `${b('docs.characters.contract.text')}\n${code(SLOT_CONTRACT)}`),
+      section('contract', p('docs.characters.contract.heading'), `${b('docs.characters.contract.text')}\n${code(SLOT_CONTRACT, 'ts')}`),
     ].join('\n'),
   });
 
-  const connectParent = { name: t('docs.connect.h1'), path: '/docs/connect/' };
-  const connectCrumbs = [{ name: 'Docs', path: '/docs/' }, { name: 'Connect', path: '/docs/connect/' }];
-  const connectPages = [];
+  const MERGED = BUILDERS.filter(builder => builder.alsoProvider).map(builder => builder.slug);
   const sees = transport => p(transport === 'frame' ? 'docs.connect.sees.frame' : 'docs.connect.sees.form');
   const after = fact => {
     if (fact.transport === 'frame') return p('docs.connect.after.frame');
@@ -168,86 +170,113 @@ export function buildPages({ copy, facts = {}, providers, release, prompt, chara
     if (fact.message) return escape(fact.message);
     return p(`docs.connect.after.${fact.confirmed === 'unknown' ? 'unknown' : fact.confirmed === 'done' ? 'done' : 'pending'}`);
   };
-  for (const page of PROVIDER_PAGES.filter(page => shipsProviderPage(page, facts))) {
+  const connectParts = page => {
     const id = passedIds(page, facts)[0];
     const fact = facts[id];
-    const name = providerName(id);
+    const vars = { name: providerName(id) };
     const key = `docs.connect.${page.slug}`;
-    const vars = { name };
     const rows = [
       [p('docs.connect.label.sees'), sees(fact.transport)],
       [p('docs.connect.label.after'), after(fact)],
       [p('docs.connect.label.readable'), p(fact.readableInBrowser ? 'docs.connect.yes' : 'docs.connect.no')],
       [fill(p(fact.proof === 'docs' ? 'docs.connect.label.checked-docs' : 'docs.connect.label.checked'), vars), `<time datetime="${escape(fact.date)}">${escape(fact.date)}</time>`],
     ];
+    return [
+      part('steps', p('docs.connect.steps.heading'), `${b(`${key}.find`)}\n<ol class="steps"><li>${p('docs.connect.step.paste')}</li><li>${p('docs.connect.step.install')}</li></ol>\n${code(snippet(release, { signup: page.example }), 'html')}`),
+      part('facts', fill(p('docs.connect.facts.heading'), vars), table([p('docs.table.what'), p('docs.table.answer')], rows)),
+      part('unknown', p('docs.connect.unknown.heading'), fill(b(`docs.connect.unknown.${fact.transport}`), vars)),
+      part('differs', fill(p('docs.connect.differs.heading'), vars), b(`${key}.differs`)),
+      ...(page.fromSubstack ? [part('from-substack', p('docs.connect.from-substack.heading'), b(`${key}.from-substack`))] : []),
+    ];
+  };
+  const installParts = (builder, signup = example) => {
+    const key = `docs.install.${builder.slug}`;
+    return [
+      ...(builder.plugin ? [part('plugin', p('docs.install.wordpress.plugin.heading'), b('docs.install.wordpress.plugin.text').replaceAll('{plugin}', escape(builder.plugin)))] : []),
+      part('steps', p('docs.install.steps.heading'), b(`${key}.steps`)),
+      ...(builder.takesScripts !== false ? [
+        part('tag', p('docs.install.tag.heading'), `${b('docs.install.tag.text')}\n${code(snippet(release, { signup }), 'html')}`),
+        part('check', p('docs.install.check.heading'), b('docs.install.check.text')),
+      ] : []),
+    ];
+  };
+
+  const connectPages = [];
+  const shipped = PROVIDER_PAGES.filter(page => shipsProviderPage(page, facts));
+  for (const page of shipped.filter(page => !MERGED.includes(page.slug))) {
+    const name = providerName(passedIds(page, facts)[0]);
+    const key = `docs.connect.${page.slug}`;
     connectPages.push({
       ...base(`/docs/connect/${page.slug}/`, key, {
-        crumbs: connectCrumbs,
-        h1: fill(p('docs.connect.h1-provider'), vars),
+        h1: fill(p('docs.connect.h1-provider'), { name }),
         h1Text: t('docs.connect.h1-provider').replaceAll('{name}', name),
         lede: p(`${key}.intro`),
       }),
-      nav: nav(connectParent),
-      body: [
-        section('steps', p('docs.connect.steps.heading'), `${b(`${key}.find`)}\n<ol class="steps"><li>${p('docs.connect.step.paste')}</li><li>${p('docs.connect.step.install')}</li></ol>\n${code(snippet(release, { signup: page.example }))}`),
-        section('facts', fill(p('docs.connect.facts.heading'), vars), table([p('docs.table.what'), p('docs.table.answer')], rows)),
-        section('unknown', p('docs.connect.unknown.heading'), fill(b(`docs.connect.unknown.${fact.transport}`), vars)),
-        section('differs', fill(p('docs.connect.differs.heading'), vars), b(`${key}.differs`)),
-        ...(page.fromSubstack ? [section('from-substack', p('docs.connect.from-substack.heading'), b(`${key}.from-substack`))] : []),
-      ].join('\n'),
+      body: sections(connectParts(page)),
     });
   }
   const formExample = GENERIC_PAGES[0].example;
   connectPages.push({
-    ...base('/docs/connect/any-form/', 'docs.connect.any-form', { crumbs: connectCrumbs }),
-    nav: nav(connectParent),
+    ...base('/docs/connect/any-form/', 'docs.connect.any-form'),
     body: [
-      section('steps', p('docs.connect.any-form.steps.heading'), `${b('docs.connect.any-form.steps.text')}\n${code(snippet(release, { signup: formExample }))}`),
-      section('limits', p('docs.connect.any-form.limits.heading'), `${b('docs.connect.any-form.limits.text')}\n${code(snippet(release, { open: { move: '#subscribe' } }))}`),
+      section('steps', p('docs.connect.any-form.steps.heading'), `${b('docs.connect.any-form.steps.text')}\n${code(snippet(release, { signup: formExample }), 'html')}`),
+      section('limits', p('docs.connect.any-form.limits.heading'), `${b('docs.connect.any-form.limits.text')}\n${code(snippet(release, { open: { move: '#subscribe' } }), 'html')}`),
     ].join('\n'),
   });
   const webhookFields = [['email', 'docs.connect.webhook.field.email'], ['name', 'docs.connect.webhook.field.name'], ['consent', 'docs.connect.webhook.field.consent'], ['page', 'docs.connect.webhook.field.page']];
   connectPages.push({
-    ...base('/docs/connect/webhook/', 'docs.connect.webhook', { crumbs: connectCrumbs }),
-    nav: nav(connectParent),
+    ...base('/docs/connect/webhook/', 'docs.connect.webhook'),
     body: [
-      section('webhook', p('docs.connect.webhook.hook.heading'), `${b('docs.connect.webhook.hook.text')}\n${code(snippet(release, { signup: GENERIC_PAGES[1].example }))}`),
+      section('webhook', p('docs.connect.webhook.hook.heading'), `${b('docs.connect.webhook.hook.text')}\n${code(snippet(release, { signup: GENERIC_PAGES[1].example }), 'html')}`),
       section('fields', p('docs.connect.webhook.fields.heading'), table([p('docs.table.field'), p('docs.table.meaning')], webhookFields.map(([field, key]) => [`<code>${field}</code>`, p(key)]))),
-      section('endpoint', p('docs.connect.webhook.endpoint.heading'), `${b('docs.connect.webhook.endpoint.text')}\n${code(snippet(release, { signup: { provider: 'endpoint', action: 'https://example.com/api/subscribe' } }))}`),
+      section('endpoint', p('docs.connect.webhook.endpoint.heading'), `${b('docs.connect.webhook.endpoint.text')}\n${code(snippet(release, { signup: { provider: 'endpoint', action: 'https://example.com/api/subscribe' } }), 'html')}`),
     ].join('\n'),
   });
   pages.push(...connectPages);
 
-  const installParent = { name: t('docs.install.h1'), path: '/docs/install/' };
-  const installCrumbs = [{ name: 'Docs', path: '/docs/' }, { name: 'Install', path: '/docs/install/' }];
-  const installPages = BUILDERS.map(builder => {
+  const installPages = BUILDERS.filter(builder => !MERGED.includes(builder.slug)).map(builder => {
     const key = `docs.install.${builder.slug}`;
-    const takesScripts = builder.takesScripts !== false;
     return {
       ...base(`/docs/install/${builder.slug}/`, key, {
-        crumbs: installCrumbs,
         h1: fill(p('docs.install.h1-builder'), { name: builder.name }),
         h1Text: t('docs.install.h1-builder').replaceAll('{name}', builder.name),
         lede: p(`${key}.intro`),
       }),
-      nav: nav(installParent),
-      body: [
-        ...(builder.plugin ? [section('plugin', p('docs.install.wordpress.plugin.heading'), b('docs.install.wordpress.plugin.text').replaceAll('{plugin}', escape(builder.plugin)))] : []),
-        section('steps', p('docs.install.steps.heading'), b(`${key}.steps`)),
-        ...(takesScripts ? [
-          section('tag', p('docs.install.tag.heading'), `${b('docs.install.tag.text')}\n${code(snippet(release, { signup: example }))}`),
-          section('check', p('docs.install.check.heading'), b('docs.install.check.text')),
-        ] : []),
-      ].join('\n'),
+      body: sections(installParts(builder)),
     };
   });
   pages.push(...installPages);
 
+  const onThisPage = html => html.replaceAll('href="/docs/#platforms"', 'href="#install"');
+  const mergedPages = BUILDERS.filter(builder => MERGED.includes(builder.slug)).map(builder => {
+    const key = `docs.${builder.slug}`;
+    const provider = shipped.find(page => page.slug === builder.slug);
+    return {
+      ...base(`/docs/${builder.slug}/`, key),
+      body: [
+        group('install', p(`${key}.install.heading`), installParts(builder, provider?.example)),
+        ...(provider ? [onThisPage(group('connect', p(`${key}.connect.heading`), connectParts(provider)))] : []),
+      ].join('\n'),
+    };
+  });
+  pages.push(...mergedPages);
+
+  const ownExamples = ownPopupExamples(`${release.latest}polite-pop.min.js`);
+  const optionLinks = [['/docs/options/#when', 'when'], ['/docs/options/#waitDays', 'waitDays'], ['/docs/options/#events', 'PolitePop.on()'], ['/docs/options/#methods', 'PolitePop.record()']];
+  pages.push({
+    ...base('/docs/your-own-popup/', 'docs.own'),
+    body: [
+      section('element', p('docs.own.element.heading'), `${b('docs.own.element.text')}\n${code(ownExamples.element, 'html')}`),
+      section('event', p('docs.own.event.heading'), `${b('docs.own.event.text')}\n${code(ownExamples.event, 'html')}`),
+      section('rules', p('docs.own.rules.heading'), `${b('docs.own.rules.text')}\n${code(ownExamples.rules, 'html')}\n<ul class="link-list">${optionLinks.map(([path, name]) => `<li><a href="${path}"><code>${escape(name)}</code></a></li>`).join('')}</ul>`),
+    ].join('\n'),
+  });
+
   pages.push({
     ...base('/docs/exit-intent/', 'docs.exit-intent'),
-    body: sections('docs.exit-intent', EXIT_INTENT.slice(0, 3)) + '\n' + section('use', p('docs.exit-intent.use.heading'), `${b('docs.exit-intent.use.text')}\n${code(snippet(release, { signup: example, when: [{ reading: {} }, { leaving: {} }] }))}`),
+    body: keyed('docs.exit-intent', EXIT_INTENT.slice(0, 3)) + '\n' + section('use', p('docs.exit-intent.use.heading'), `${b('docs.exit-intent.use.text')}\n${code(snippet(release, { signup: example, when: [{ reading: {} }, { leaving: {} }] }), 'html')}`),
   });
-  pages.push({ ...base('/docs/popups-and-seo/', 'docs.popups-and-seo'), body: sections('docs.popups-and-seo', POPUPS_SEO) });
+  pages.push({ ...base('/docs/popups-and-seo/', 'docs.popups-and-seo'), body: keyed('docs.popups-and-seo', POPUPS_SEO) });
 
   const comparePages = Object.entries(compare).map(([slug, text]) => {
     const name = `site/pages/compare/${slug}.html`;
@@ -287,7 +316,7 @@ export function buildPages({ copy, facts = {}, providers, release, prompt, chara
   });
   pages.push({
     ...base('/privacy/', 'docs.privacy', { kind: 'page', crumbs: [] }),
-    body: sections('docs.privacy', PRIVACY),
+    body: keyed('docs.privacy', PRIVACY),
   });
   pages.push({
     path: '/404.html',
@@ -304,25 +333,33 @@ export function buildPages({ copy, facts = {}, providers, release, prompt, chara
   });
 
   const list = items => `<ul class="doc-list">\n${items.map(page => `<li><a href="${page.path}">${page.h1}</a> <span>${escape(page.description)}</span></li>`).join('\n')}\n</ul>`;
-  const index = (path, key, items, extra = {}) => ({ ...base(path, key, { kind: 'page', ...extra }), body: `${extra.before || ''}${list(items)}${extra.after || ''}` });
   const find = path => pages.find(page => page.path === path);
-  const connectIndex = index('/docs/connect/', 'docs.connect', connectPages, { after: b('docs.connect.untested') });
-  const installIndex = index('/docs/install/', 'docs.install', installPages);
-  const compareIndex = index('/compare/', 'docs.compare', comparePages, { crumbs: [], before: b('docs.compare.fair') });
-  pages.push(connectIndex, installIndex, compareIndex);
-  const groups = [
-    ['install', [installIndex, ...installPages]],
-    ['connect', [connectIndex, ...connectPages]],
-    ['reference', ['/docs/options/', '/docs/platforms/', '/docs/characters/'].map(find)],
-    ['guides', ['/how-it-works/', '/docs/exit-intent/', '/docs/popups-and-seo/'].map(find)],
-    ['compare', [compareIndex, ...comparePages]],
+  const compareIndex = { ...base('/compare/', 'docs.compare', { kind: 'page', crumbs: [] }), body: `${b('docs.compare.fair')}${list(comparePages)}` };
+  pages.push(compareIndex);
+
+  const START = [['setup', '/setup/'], ['install', '#platforms'], ['connect', '#providers'], ['own', '/docs/your-own-popup/']];
+  const start = `<section id="start">\n<h2>${p('docs.start.heading')}</h2>\n<ol class="start">\n${START.map(([id, path], i) => `<li><a href="${path}"><strong>${i + 1}. ${escape(t(`docs.start.${id}.title`))}</strong><span>${escape(t(`docs.start.${id}.text`))}</span></a></li>`).join('\n')}\n</ol>\n</section>`;
+  const tile = ({ path, name, logo }) => `<li><a href="${path}"><img src="/site/docs/logos/${logo}.svg" alt="" width="28" height="28">${escape(name)}</a></li>`;
+  const grid = (id, key, items) => `<section id="${id}">\n<h2>${p(`${key}.heading`)}</h2>\n<p class="group-note">${p(`${key}.text`)}</p>\n<ul class="logo-grid">\n${items.map(tile).join('\n')}\n</ul>\n</section>`;
+  const platformTiles = BUILDERS.map(builder => ({ name: builder.name, logo: builder.slug, path: MERGED.includes(builder.slug) ? `/docs/${builder.slug}/` : `/docs/install/${builder.slug}/` }));
+  const providerTiles = [
+    ...shipped.map(page => ({ name: providerName(passedIds(page, facts)[0]), logo: page.slug, path: MERGED.includes(page.slug) ? `/docs/${page.slug}/#connect` : `/docs/connect/${page.slug}/` })),
+    { name: 'Any HTML form', logo: 'any-form', path: '/docs/connect/any-form/' },
+    { name: 'Webhook', logo: 'webhook', path: '/docs/connect/webhook/' },
   ];
+  const links = (id, paths) => `<section id="${id}">\n<h2>${p(`docs.${id}.heading`)}</h2>\n<ul class="link-list">\n${paths.map(path => `<li><a href="${path}">${find(path).h1}</a></li>`).join('\n')}\n</ul>\n</section>`;
   pages.push({
     ...base('/docs/', 'docs.index', { kind: 'page', crumbs: [] }),
-    body: groups.map(([id, items]) => section(id, p(`docs.index.${id}`), list(items))).join('\n'),
+    body: [
+      start,
+      grid('platforms', 'docs.platforms.grid', platformTiles),
+      grid('providers', 'docs.providers.grid', providerTiles),
+      links('reference', ['/docs/options/', '/docs/characters/', '/docs/platforms/']),
+      links('learn', ['/how-it-works/', '/docs/exit-intent/', '/docs/popups-and-seo/', '/compare/']),
+    ].join('\n'),
   });
 
-  for (const page of pages) if (page.kind === 'guide' && !page.nav) page.nav = nav(null);
+  for (const page of pages) if (page.kind === 'guide' && !page.nav) page.nav = nav;
   return pages;
 }
 

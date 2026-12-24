@@ -44,12 +44,6 @@
         {
           "@type": "ListItem",
           "position": 3,
-          "name": "Connect",
-          "item": "https://politepop.com/docs/connect/"
-        },
-        {
-          "@type": "ListItem",
-          "position": 4,
           "name": "Connect any HTML signup form",
           "item": "https://politepop.com/docs/connect/any-form/"
         }
@@ -90,36 +84,37 @@
 <h2>Paste a standard HTML form</h2>
 <p>Providers such as AWeber, ActiveCampaign, and custom mailing list tools give you a plain HTML <code>&lt;form&gt;</code> snippet with an <code>action</code> URL. Paste that HTML into <a href="/setup/">Setup</a>. Polite Pop reads the form's <code>action</code>, HTTP method, email field name, optional first name and consent checkbox names, hidden inputs, and bot honeypot traps, then turns them into a clean configuration like the example below.</p>
 <p>Because browsers block scripts from reading cross origin form replies, your reader sees &quot;Sent. Check your inbox.&quot; once the form submits.</p>
-<pre><code>&lt;script&gt;
+<pre><code class="language-html"><span class="hl-t">&lt;script</span><span class="hl-t">&gt;</span>
 window.politePopConfig = {
-  &quot;signup&quot;: {
-    &quot;provider&quot;: &quot;any-form&quot;,
-    &quot;url&quot;: &quot;https://example.com/subscribe&quot;,
-    &quot;emailField&quot;: &quot;email&quot;
+  <span class="hl-a">&quot;signup&quot;</span>: {
+    <span class="hl-a">&quot;provider&quot;</span>: <span class="hl-s">&quot;any-form&quot;</span>,
+    <span class="hl-a">&quot;url&quot;</span>: <span class="hl-s">&quot;https://example.com/subscribe&quot;</span>,
+    <span class="hl-a">&quot;emailField&quot;</span>: <span class="hl-s">&quot;email&quot;</span>
   }
 };
-&lt;/script&gt;
-&lt;script async src=&quot;https://cdn.politepop.com/v2/polite-pop.min.js&quot;&gt;&lt;/script&gt;</code></pre>
+<span class="hl-t">&lt;/script</span><span class="hl-t">&gt;</span>
+<span class="hl-t">&lt;script</span> <span class="hl-a">async</span> <span class="hl-a">src</span>=<span class="hl-s">&quot;https://cdn.politepop.com/v2/polite-pop.min.js&quot;</span><span class="hl-t">&gt;</span><span class="hl-t">&lt;/script</span><span class="hl-t">&gt;</span></code></pre>
 </section>
 <section id="limits">
 <h2>Forms with a captcha or extra required fields</h2>
 <p>Polite Pop refuses to post blindly to a pasted form that contains a captcha, extra required fields beyond first name and consent, or anything that looks like a secret API key. Sending without a required captcha token would cause your provider to drop the signup silently.</p>
 <p>For those forms, render your provider's own form element on your page (hidden if you prefer) and tell Polite Pop to move that element into the notice when your reader clicks yes, using <code>open.element</code> with <code>move: true</code> as shown below.</p>
-<pre><code>&lt;script&gt;
+<pre><code class="language-html"><span class="hl-t">&lt;script</span><span class="hl-t">&gt;</span>
 window.politePopConfig = {
-  &quot;open&quot;: {
-    &quot;move&quot;: &quot;#subscribe&quot;
+  <span class="hl-a">&quot;open&quot;</span>: {
+    <span class="hl-a">&quot;move&quot;</span>: <span class="hl-s">&quot;#subscribe&quot;</span>
   }
 };
-&lt;/script&gt;
-&lt;script async src=&quot;https://cdn.politepop.com/v2/polite-pop.min.js&quot;&gt;&lt;/script&gt;</code></pre>
+<span class="hl-t">&lt;/script</span><span class="hl-t">&gt;</span>
+<span class="hl-t">&lt;script</span> <span class="hl-a">async</span> <span class="hl-a">src</span>=<span class="hl-s">&quot;https://cdn.politepop.com/v2/polite-pop.min.js&quot;</span><span class="hl-t">&gt;</span><span class="hl-t">&lt;/script</span><span class="hl-t">&gt;</span></code></pre>
 </section>
-<nav class="doc-nav" aria-label="Documentation navigation"><a href="/docs/">All docs</a> <a href="/docs/connect/">Connect your newsletter provider</a></nav>
+<nav class="doc-nav" aria-label="Documentation navigation"><a href="/docs/">All docs</a></nav>
       </article>
     </main>
     <footer class="site-footer">
       <p>Polite Pop by @panphora. Free under the MIT license.</p>
       <nav>
+        <a href="/docs/">Documentation</a>
         <a href="/license/">License</a>
         <a href="/changelog/">Changelog</a>
         <a href="/privacy/">Privacy</a>
