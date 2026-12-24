@@ -91,15 +91,14 @@ function scrollSteadily(engine, p, seconds, pxPerTick) {
 test('scrolling at reading speed counts the whole time, tick by tick, with no per-scroll cap', () => {
   const { p, env } = page({ contentHeight: 40000 });
   const engine = createAttention(env);
-  const hold = ATTENTION.holdSeconds;
   const each = scrollSteadily(engine, p, 30, 30);
   const gains = each.map((total, i) => total - (each[i - 1] ?? 0));
-  assert.deepEqual(gains, [1 - hold, ...new Array(29).fill(1)], 'each second of slow scrolling lands half a second after it is read');
-  assert.equal(run(engine, p, hold, () => scrollBy(engine, p, 30)).engagedSeconds, 30, 'all 30 s of slow scrolling count, well past the per-scroll cap');
+  assert.deepEqual(gains, new Array(30).fill(1), 'each second of slow scrolling counts as it is read, with no lag');
+  assert.equal(each.at(-1), 30, 'all 30 s of slow scrolling count, well past the per-scroll cap');
 
   const wheel = page();
   const notched = createAttention(wheel.env);
-  const s = run(notched, wheel.p, 20 + hold, sec => { if (sec % 1 === 0.25) scrollBy(notched, wheel.p, 100); });
+  const s = run(notched, wheel.p, 20, sec => { if (sec % 1 === 0.25) scrollBy(notched, wheel.p, 100); });
   assert.equal(s.engagedSeconds, 20, 'a wheel notch every second counts every second between notches');
 });
 
@@ -109,7 +108,7 @@ test('reading at up to two screens a second counts the whole time; a fling faste
     const engine = createAttention(env);
     return scrollSteadily(engine, p, 20, pxPerTick).at(-1);
   };
-  const landed = 20 - ATTENTION.holdSeconds;
+  const landed = 20;
   assert.equal(steady(30), landed, 'a slow reader');
   assert.equal(steady(200), landed, 'a fast reader at one screen a second');
   assert.equal(steady(400), landed, 'two screens a second is still reading');
@@ -126,7 +125,8 @@ test('a slow scroll through the whole post reads every part and is asked at the 
   const s = run(engine, p, 20, () => scrollBy(engine, p, 4200 / 80));
   assert.equal(s.depthPct, 100);
   assert.equal(READING.seconds, 20);
-  assert.equal(wants(s).earned, false, 'the last half second is still on hold');
+  assert.equal(wants(s).earned, true, 'reading time is earned the moment 20 s of reading is done');
+  assert.equal(wants(s).polite, false, 'but not polite while still scrolling');
   const settled = run(engine, p, 0.75);
   assert.ok(settled.engagedSeconds >= 20, `only ${settled.engagedSeconds} s of the 20 s scroll landed`);
   assert.deepEqual(settled.slices, new Array(10).fill(true), 'every part that passed on screen is read');
@@ -136,16 +136,15 @@ test('a slow scroll through the whole post reads every part and is asked at the 
 test('a reader who mixes slow scrolling, a fling and stops earns the slow scrolling and the stops, not the fling', () => {
   const { p, env } = page({ contentHeight: 40000 });
   const engine = createAttention(env);
-  const hold = ATTENTION.holdSeconds;
   const slow = scrollSteadily(engine, p, 10, 30).at(-1);
-  assert.equal(slow, 10 - hold, 'slow scrolling lands as it goes');
+  assert.equal(slow, 10, 'slow scrolling counts as it goes');
   run(engine, p, 0.5, () => scrollBy(engine, p, 1.5 * p.vh));
   const glanced = run(engine, p, 1.5).engagedSeconds;
   assert.ok(glanced - slow <= 0.25, `the fling and the glance after it added ${glanced - slow} s, more than the last slow tick before it`);
   run(engine, p, 3.5);
   const after = scrollSteadily(engine, p, 10, 30).at(-1);
-  assert.equal(after, glanced + 5 + (10 - hold), 'the five second stop after the fling and the next slow scrolling count in full');
-  const sat = run(engine, p, 60, () => engine.input('move')).engagedSeconds - (after + hold);
+  assert.equal(after, glanced + 5 + 10, 'the five second stop after the fling and the next slow scrolling count in full');
+  const sat = run(engine, p, 60, () => engine.input('move')).engagedSeconds - after;
   assert.ok(sat > ATTENTION.secondsPerScroll - 0.5 && sat <= ATTENTION.secondsPerScroll, `sitting still on one screen then earned ${sat} s, the rest of one capped stretch`);
 });
 
@@ -203,8 +202,8 @@ test('a post that fits on the screen has nothing to scroll, so it counts from th
   const { p, env } = page({ contentHeight: 500 });
   const engine = createAttention(env);
   assert.equal(run(engine, p, 10).engagedSeconds, 0, 'nothing before the reader does anything');
-  const s = run(engine, p, 30 + ATTENTION.holdSeconds, () => engine.input('move'));
-  assert.equal(s.engagedSeconds, 30, 'every second from the first sign of life, half a second after it is read');
+  const s = run(engine, p, 30, () => engine.input('move'));
+  assert.equal(s.engagedSeconds, 30, 'every second from the first sign of life, as it is read');
   assert.equal(s.readPct, 100);
   assert.equal(wants(s).earned, true);
 });

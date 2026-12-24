@@ -23,7 +23,8 @@ export function createAttention(env, options = {}) {
   let engaged = 0;
   let depth = 0;
   let still = 0;
-  let held = [];
+  let recent = [];
+  let pending = [];
   let lastSkim = -Infinity;
   let lastTop = env.viewport().top - env.content().top;
   let moves = [];
@@ -63,7 +64,7 @@ export function createAttention(env, options = {}) {
     if (lastScroll === null) return 0;
     if (moved) still = 0;
     if (moved && skimming) {
-      held = [];
+      takeBack();
       lastSkim = now;
       return 0;
     }
@@ -78,14 +79,27 @@ export function createAttention(env, options = {}) {
     return overlap / Math.min(sliceH, v.height) >= 0.5;
   });
 
-  function release(now) {
-    if (now - lastSkim < o.skimBelow * 1000) return;
-    while (held.length && now - held[0].at >= o.holdSeconds * 1000) {
-      const { seconds, seen } = held.shift();
-      engaged += seconds;
-      seen.forEach((shown, i) => {
-        if (shown) dwell[i] += seconds;
-      });
+  function add(seconds, seen, sign = 1) {
+    engaged += sign * seconds;
+    seen.forEach((shown, i) => {
+      if (shown) dwell[i] += sign * seconds;
+    });
+  }
+
+  function takeBack() {
+    recent.forEach(({ seconds, seen }) => add(seconds, seen, -1));
+    recent = [];
+    pending = [];
+  }
+
+  function credit(now, seconds, seen) {
+    recent = recent.filter(entry => now - entry.at < o.holdSeconds * 1000);
+    const afterSkim = now - lastSkim < o.skimBelow * 1000;
+    if (seconds > 0) (afterSkim ? pending : recent).push({ at: now, seconds, seen });
+    if (seconds > 0 && !afterSkim) add(seconds, seen);
+    if (!afterSkim && pending.length) {
+      pending.forEach(entry => add(entry.seconds, entry.seen));
+      pending = [];
     }
   }
 
@@ -104,8 +118,7 @@ export function createAttention(env, options = {}) {
 
     const pace = travel(now, v, c);
     const seconds = dt > 0 && present(now) ? readingSeconds(now, dt, v, c, pace) : 0;
-    if (seconds > 0) held.push({ at: now, seconds, seen: inView(v, c, sliceH) });
-    release(now);
+    credit(now, seconds, seconds > 0 ? inView(v, c, sliceH) : []);
     return state();
   }
 

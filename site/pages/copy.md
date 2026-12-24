@@ -39,7 +39,7 @@ Many blog pages carry tall footers, related post grids, or long comment threads 
 Slow scrolling counts, fast skims count nothing
 
 ## docs.how-it-works.slices.text
-Scrolling at reading pace, up to about two screen heights per second measured over 1 second, counts as reading the whole time. Sitting still after a scroll counts too, up to 10 seconds per scroll, so leaving a tab open on one screen earns at most 10 seconds. Scrolling faster than reading pace counts nothing. Each second of reading waits half a second before it counts, so when a skim starts, the moment before it is dropped and a skim earns nothing.
+Scrolling at reading pace, up to about two screen heights per second measured over 1 second, counts as reading the whole time. Sitting still after a scroll counts too, up to 10 seconds per scroll, so leaving a tab open on one screen earns at most 10 seconds. Scrolling faster than reading pace counts nothing. Reading time counts as it happens. When a skim starts, the half second before it is taken back, so a skim earns nothing, and the reading just after a skim counts once the reader has slowed down for 2 seconds.
 
 ## docs.how-it-works.pause.heading
 Waiting for a quiet pause

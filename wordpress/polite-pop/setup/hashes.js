@@ -5,5 +5,5 @@ export default {
   "characters/robin.min.js": "sha384-PtIFYFcMl175xb8lA6j6sr+Fjj6riz7+cKKtjQHoU4OrqdvXAeskSe487Xu7zPm4",
   "characters/slug.min.js": "sha384-gySi349Aai9inXd21UB9B3B8tj0JLD3mvCwJFB2gh4Wu1zofIWshLy1yAN6pypjn",
   "characters/wave.min.js": "sha384-up8skepdtjaN0cJe6wpGBPE2pJRQ33AQBJa7RXCbBwgd1lMamJ+YUzmI62lhRMAQ",
-  "polite-pop.min.js": "sha384-UU7urlGEjVNYciDI/LmHJskWEwGP+s6lsycqYHNUx7rW3/0X+aVthl2eIoQbs6n8"
+  "polite-pop.min.js": "sha384-hPHtnjo3y94j2hWOaiAG4pKx4iNQeerv7vygV0fr9KUJPSgnaOmW5qX73DALe/iG"
 };
