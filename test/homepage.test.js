@@ -138,7 +138,7 @@ test('with script off the sample post still reads in its frame, and every contro
   assert.ok(post.querySelectorAll('.para').length >= 12, 'the sample post is long enough to take several scrolls to read');
   assert.ok(post.querySelector('svg.photo'), 'the picture stays');
   const sides = [...post.querySelectorAll('svg.photo.side-right, svg.photo.side-left')];
-  assert.deepEqual(sides.map(svg => sample.defaultView.getComputedStyle(svg).float), ['right', 'left', 'right'], 'the smaller pictures float right, left, right');
+  assert.deepEqual(sides.map(svg => sample.defaultView.getComputedStyle(svg).float), ['right', 'left', 'right', 'left'], 'the smaller pictures alternate right and left');
   for (const svg of sides) assert.equal(svg.nextElementSibling.className, 'para', 'each sits beside a paragraph');
 });
 
