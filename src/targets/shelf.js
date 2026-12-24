@@ -1,5 +1,5 @@
 export const SHELF = { h: 32, top: 21, front: 20, inset: 0.04, line: 1.5, grow: 1, round: 3, floor: 20, lead: 14, seams: [0.125, 0.275, 0.425, 0.575, 0.725, 0.875] };
-export const EDGE = { x: 13.5, slant: 0.1, lead: 25 };
+export const EDGE = { x: 0, slant: 0.1, lead: 25 };
 const NS = 'http://www.w3.org/2000/svg';
 const n3 = v => +v.toFixed(3);
 

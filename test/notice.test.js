@@ -236,7 +236,8 @@ test('today\'s card on the right: a walking character gets a 1 px stage with no 
   assert.equal(svg.querySelector('path[fill]'), null, 'no shelf on the plain card');
   assert.equal(svg.getAttribute('height'), '1');
   assert.equal(stage.floor, 1);
-  assert.equal(stage.enter, 38.5);
+  assert.equal(stage.enter, 25);
+  assert.equal(stage.cut, 'M1000.1 -10000H10000V10000H-999.9Z', 'the slanted edge meets the card at its top-left corner');
   assert.equal(stage.layer.getAttribute('transform'), 'translate(300 0) scale(-1 1)');
   await n.hide();
 });

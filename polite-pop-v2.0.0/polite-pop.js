@@ -807,7 +807,7 @@ canvas.walk{position:absolute;left:-1px;bottom:100%;display:block;pointer-events
 
   // src/targets/shelf.js
   var SHELF = { h: 32, top: 21, front: 20, inset: 0.04, line: 1.5, grow: 1, round: 3, floor: 20, lead: 14, seams: [0.125, 0.275, 0.425, 0.575, 0.725, 0.875] };
-  var EDGE = { x: 13.5, slant: 0.1, lead: 25 };
+  var EDGE = { x: 0, slant: 0.1, lead: 25 };
   var NS = "http://www.w3.org/2000/svg";
   var n3 = (v) => +v.toFixed(3);
   function shelfGeometry(W) {
