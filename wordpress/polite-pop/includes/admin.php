@@ -21,6 +21,16 @@ function polite_pop_register_setting() {
 			'show_in_rest'      => false,
 		)
 	);
+	register_setting(
+		'polite_pop',
+		POLITE_POP_PLACEMENT_OPTION,
+		array(
+			'type'              => 'array',
+			'sanitize_callback' => 'polite_pop_sanitize_placement',
+			'default'           => polite_pop_default_placement(),
+			'show_in_rest'      => false,
+		)
+	);
 }
 
 function polite_pop_sanitize_option( $value ) {
@@ -43,6 +53,25 @@ function polite_pop_error_text( $code, $has_previous = true ) {
 	);
 	$lead  = isset( $texts[ $code ] ) ? $texts[ $code ] : $texts['not_json'];
 	return $lead . ' ' . $tail;
+}
+
+function polite_pop_status_text( $placement, $has_setup ) {
+	if ( empty( $placement['enabled'] ) ) {
+		return __( 'Off. Polite Pop is turned off below.', 'polite-pop' );
+	}
+	if ( ! $has_setup ) {
+		return __( 'Off. Save a setup below to turn Polite Pop on.', 'polite-pop' );
+	}
+	if ( ! empty( $placement['posts'] ) && ! empty( $placement['pages'] ) ) {
+		return __( 'On. Polite Pop runs on your posts and pages.', 'polite-pop' );
+	}
+	if ( ! empty( $placement['posts'] ) ) {
+		return __( 'On. Polite Pop runs on your posts, and anywhere you add [polite_pop].', 'polite-pop' );
+	}
+	if ( ! empty( $placement['pages'] ) ) {
+		return __( 'On. Polite Pop runs on your pages, and anywhere you add [polite_pop].', 'polite-pop' );
+	}
+	return __( 'On. Polite Pop runs on posts and pages that have [polite_pop].', 'polite-pop' );
 }
 
 function polite_pop_admin_menu() {
@@ -75,23 +104,35 @@ function polite_pop_render_page() {
 	if ( ! current_user_can( 'manage_options' ) ) {
 		return;
 	}
-	$json  = (string) get_option( POLITE_POP_OPTION, '' );
-	$is_on = null !== polite_pop_page_setup( $json, polite_pop_bundles() );
+	$json      = (string) get_option( POLITE_POP_OPTION, '' );
+	$placement = polite_pop_get_placement();
+	$has_setup = null !== polite_pop_page_setup( $json, polite_pop_bundles() );
+	$is_on     = ! empty( $placement['enabled'] ) && $has_setup;
+	$status    = polite_pop_status_text( $placement, $has_setup );
 	?>
-	<div class="wrap polite-pop-settings">
+	<div class="wrap polite-pop-settings"<?php echo ! empty( $placement['enabled'] ) ? '' : ' data-turned-off'; ?>>
 		<h1><?php echo esc_html( get_admin_page_title() ); ?></h1>
-		<p class="polite-pop-intro"><?php echo esc_html__( 'Choose who asks, what the card says, when it appears, and where signups go. Nothing changes on your site until you click Save Changes.', 'polite-pop' ); ?></p>
+		<p class="polite-pop-intro"><?php echo esc_html__( 'Choose where Polite Pop appears, who asks, what the card says, when it shows, and where signups go. Nothing changes on your site until you click Save Changes.', 'polite-pop' ); ?></p>
 		<div class="polite-pop-surface">
 			<div class="polite-pop-bar">
 				<p class="polite-pop-status" data-on="<?php echo esc_attr( $is_on ? 'true' : 'false' ); ?>">
 					<span class="polite-pop-dot" aria-hidden="true"></span>
-					<span><?php echo $is_on ? esc_html__( 'On. Polite Pop loads in your site footer.', 'polite-pop' ) : esc_html__( 'Off. Save a setup below to turn Polite Pop on.', 'polite-pop' ); ?></span>
+					<span><?php echo esc_html( $status ); ?></span>
 				</p>
 				<div class="polite-pop-bar-actions">
 					<p class="polite-pop-unsaved" data-unsaved role="status" hidden><?php echo esc_html__( 'Unsaved changes. Click Save Changes to update your site.', 'polite-pop' ); ?></p>
 					<button type="submit" form="polite-pop-form" class="button button-primary"><?php echo esc_html__( 'Save Changes', 'polite-pop' ); ?></button>
 				</div>
 			</div>
+			<section class="polite-pop-top-preview" data-top-preview aria-labelledby="polite-pop-preview-heading">
+				<div class="polite-pop-preview-head">
+					<h2 id="polite-pop-preview-heading"><?php echo esc_html__( 'Preview', 'polite-pop' ); ?></h2>
+					<button type="button" class="polite-pop-run-demo" data-run-demo<?php echo ! empty( $placement['enabled'] ) ? '' : ' disabled'; ?>><?php echo esc_html__( 'Run demo', 'polite-pop' ); ?></button>
+				</div>
+				<div class="polite-pop-preview-stage">
+					<iframe data-top-preview-frame sandbox="allow-scripts allow-same-origin allow-forms" title="<?php echo esc_attr__( 'Live preview of your notice', 'polite-pop' ); ?>"></iframe>
+				</div>
+			</section>
 			<div
 				id="polite-pop-setup"
 				data-embed
@@ -104,6 +145,9 @@ function polite_pop_render_page() {
 		</div>
 		<form id="polite-pop-form" method="post" action="options.php" data-polite-pop-form>
 			<?php settings_fields( 'polite_pop' ); ?>
+			<input type="hidden" name="<?php echo esc_attr( POLITE_POP_PLACEMENT_OPTION ); ?>[enabled]" value="<?php echo esc_attr( ! empty( $placement['enabled'] ) ? '1' : '0' ); ?>" data-placement-input="enabled">
+			<input type="hidden" name="<?php echo esc_attr( POLITE_POP_PLACEMENT_OPTION ); ?>[posts]" value="<?php echo esc_attr( ! empty( $placement['posts'] ) ? '1' : '0' ); ?>" data-placement-input="posts">
+			<input type="hidden" name="<?php echo esc_attr( POLITE_POP_PLACEMENT_OPTION ); ?>[pages]" value="<?php echo esc_attr( ! empty( $placement['pages'] ) ? '1' : '0' ); ?>" data-placement-input="pages">
 			<div class="polite-pop-footer-bar">
 				<?php submit_button( __( 'Save Changes', 'polite-pop' ), 'primary', 'submit', false ); ?>
 				<p class="polite-pop-unsaved" data-unsaved-bottom aria-hidden="true" hidden><?php echo esc_html__( 'Unsaved changes. Click Save Changes to update your site.', 'polite-pop' ); ?></p>

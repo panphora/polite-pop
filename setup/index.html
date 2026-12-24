@@ -23,7 +23,7 @@
   <link rel="apple-touch-icon" sizes="180x180" href="/website-assets/apple-touch-icon.png">
   <link rel="preload" href="/website-assets/fonts/dm-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/site/shared/site.css?v=dbae3a2eb3">
-  <link rel="stylesheet" href="/site/setup/setup.css?v=3940f90471">
+  <link rel="stylesheet" href="/site/setup/setup.css?v=ea9792e2ef">
   <script type="importmap">
   {
     "imports": {
@@ -32,10 +32,10 @@
       "/site/pages/highlight.js": "/site/pages/highlight.js?v=6feb2a5578",
       "/site/setup/catalog.js": "/site/setup/catalog.js?v=5b15326e85",
       "/site/setup/main.js": "/site/setup/main.js?v=39e368c592",
-      "/site/setup/setup.js": "/site/setup/setup.js?v=60c1d988c8",
+      "/site/setup/setup.js": "/site/setup/setup.js?v=da36af1ee1",
       "/site/setup/snippet.js": "/site/setup/snippet.js?v=96b0e2ff08",
       "/site/setup/state.js": "/site/setup/state.js?v=686e8b1cef",
-      "/site/setup/yes-preview.js": "/site/setup/yes-preview.js?v=615e519ecc",
+      "/site/setup/yes-preview.js": "/site/setup/yes-preview.js?v=9e49071be5",
       "/site/setup/zip.js": "/site/setup/zip.js?v=9649a2b7e5",
       "/site/shared/extra-polite.js": "/site/shared/extra-polite.js?v=7cbc5ccb0e",
       "/site/shared/release.js": "/site/shared/release.js?v=bfa5c9027f",
@@ -91,7 +91,7 @@
         <form class="cfg-steps" data-form autocomplete="off" novalidate>
           <section class="step" id="step-who" aria-labelledby="step-who-title">
             <h2 id="step-who-title"><span class="step-number" aria-hidden="true">1</span>Who asks</h2>
-            <p class="help">Pick an illustrated character that reacts, the subtle waving hand, or nobody for a plain card.</p>
+            <p class="help">Pick an illustrated character that reacts, the subtle waving hand, or none for a plain card.</p>
             <fieldset class="picks">
               <legend class="sr-only">Notice character</legend>
               <div class="pick-list" data-characters><p class="help">Loading the characters.</p></div>
@@ -168,7 +168,7 @@
 
           <section class="step" id="step-when" aria-labelledby="step-when-title">
             <h2 id="step-when-title"><span class="step-number" aria-hidden="true">3</span>When it asks</h2>
-            <p class="help">Polite Pop waits until your reader has read this long and this much of the post, then waits for a quiet pause. Higher numbers ask later.</p>
+            <p class="help">Polite Pop waits until your reader has read for this long, then waits for a quiet pause. Higher numbers ask later.</p>
             <p class="help" data-when-custom hidden>This setup uses its own rule in code, which the reading time field cannot show. Changing this field replaces that rule with its value.</p>
             <label class="control">
               <span>Reading time</span>
@@ -183,27 +183,29 @@
               </label>
             <details class="advanced">
               <summary>More settings</summary>
-              <label class="field">
-                <span class="field-name">Where the article is</span>
-                <input type="text" data-field="content" spellcheck="false" placeholder="For example article">
-              </label>
-              <p class="help">Enter a CSS selector for your post text, or leave it empty so Polite Pop finds it automatically.</p>
-              <label class="field">
-                <span class="field-name">Wait until this element comes into view <span class="tag" data-tag="reached">Extra polite</span></span>
-                <input type="text" data-field="reached" spellcheck="false" placeholder="For example #comments">
-              </label>
-              <p class="help">Give a CSS selector near the end of the post so Polite Pop waits until your reader reaches it.</p>
-              <div class="pair">
+              <div data-wp-placement>
                 <label class="field">
-                  <span class="field-name">Ask on these pages</span>
-                  <textarea data-field="include" rows="3" spellcheck="false"></textarea>
+                  <span class="field-name">Where the article is</span>
+                  <input type="text" data-field="content" spellcheck="false" placeholder="For example article">
                 </label>
+                <p class="help">Enter a CSS selector for your post text, or leave it empty so Polite Pop finds it automatically.</p>
                 <label class="field">
-                  <span class="field-name">Never on these pages</span>
-                  <textarea data-field="exclude" rows="3" spellcheck="false"></textarea>
+                  <span class="field-name">Wait until this element comes into view <span class="tag" data-tag="reached">Extra polite</span></span>
+                  <input type="text" data-field="reached" spellcheck="false" placeholder="For example #comments">
                 </label>
+                <p class="help">Give a CSS selector near the end of the post so Polite Pop waits until your reader reaches it.</p>
+                <div class="pair">
+                  <label class="field">
+                    <span class="field-name">Ask on these pages</span>
+                    <textarea data-field="include" rows="3" spellcheck="false"></textarea>
+                  </label>
+                  <label class="field">
+                    <span class="field-name">Never on these pages</span>
+                    <textarea data-field="exclude" rows="3" spellcheck="false"></textarea>
+                  </label>
+                </div>
+                <p class="help">Write one page address per line. A single * matches one part and ** matches any number, so /blog/** covers every post under /blog/.</p>
               </div>
-              <p class="help">Write one page address per line. A single * matches one part and ** matches any number, so /blog/** covers every post under /blog/.</p>
               <div class="pair">
                 <label class="field">
                   <span class="field-name">Wait after showing the ask <span class="tag" data-tag="shownDays">Extra polite</span></span>
@@ -255,10 +257,11 @@
               <div class="paste-code">
                 <div class="paste-input" data-when-opens="signup" data-when-form="ours embed">
                   <label class="field">
-                    <span class="field-name" data-when-form="ours">Signup form or newsletter address</span>
+                    <span class="field-name" data-when-form="ours">Embed code from your newsletter service</span>
                     <span class="field-name" data-when-form="embed">Your platform's embed code</span>
                     <textarea data-field="paste" rows="3" spellcheck="false" placeholder="<form action=&quot;https://...&quot;>"></textarea>
                   </label>
+                  <p class="help">Polite Pop uses this code to show your signup form when your reader says yes.</p>
                   <p class="found" data-found role="status"></p>
                 </div>
                 <fieldset class="segmented" data-when-opens="signup" data-when-form="ours">
@@ -297,6 +300,7 @@
               <div class="yes-preview">
                 <span class="field-name" aria-hidden="true" data-yes-preview-name></span>
                 <iframe data-yes-preview sandbox="allow-scripts"></iframe>
+                <div class="yes-preview-host" data-yes-preview-host hidden></div>
               </div>
             </div>
             <div class="own-code" data-when-opens="signup" data-when-form="code">
@@ -412,6 +416,42 @@
       </nav>
     </footer>
   </div>
+  <template id="wp-step-where">
+    <section class="step" id="step-where" aria-labelledby="step-where-title">
+      <h2 id="step-where-title"><span class="step-number" aria-hidden="true">0</span>Where it goes</h2>
+      <label class="switch">
+        <input type="checkbox" role="switch" data-placement="off">
+        <span class="switch-track" aria-hidden="true"></span>
+        <span>Turn Polite Pop off</span>
+      </label>
+      <p class="help">Turns Polite Pop off across your whole site while keeping your settings below.</p>
+      <fieldset class="where-controls" data-where-fieldset>
+        <legend class="sr-only">Where Polite Pop appears</legend>
+        <label class="switch">
+          <input type="checkbox" role="switch" data-placement="posts" checked>
+          <span class="switch-track" aria-hidden="true"></span>
+          <span>Show on all posts</span>
+        </label>
+        <label class="switch">
+          <input type="checkbox" role="switch" data-placement="pages">
+          <span class="switch-track" aria-hidden="true"></span>
+          <span>Show on all pages</span>
+        </label>
+        <div class="field">
+          <span class="field-name">Or place this shortcode on individual posts and pages</span>
+          <div class="shortcode-row">
+            <code class="shortcode-code" data-shortcode>[polite_pop]</code>
+            <button type="button" class="plain-button" data-action="copy-shortcode">Copy shortcode</button>
+            <span class="shortcode-copied" data-shortcode-result role="status"></span>
+          </div>
+        </div>
+        <p class="help">Works on any post or page that contains it, even with both switches above turned off.</p>
+        <details class="advanced" data-where-more>
+          <summary>More settings</summary>
+        </details>
+      </fieldset>
+    </section>
+  </template>
   <template id="setup-copy">
     <p data-copy="found.provider">Found your {name} form, and signups go straight to it.</p>
     <p data-copy="found.kitScript">Kit's JavaScript embed hides the form's address, so Polite Pop cannot use it. Copy from the "HTML" tab in the same Kit embed dialog instead.</p>
@@ -429,7 +469,7 @@
     <p data-copy="found.unknown">Polite Pop could not find a signup form or address here. The provider guides show what to paste for each service.</p>
     <p data-copy="consent.default">Yes, send me new posts by email.</p>
     <p data-copy="who.wave">Wave</p>
-    <p data-copy="who.nobody">Nobody</p>
+    <p data-copy="who.nobody">None</p>
     <p data-copy="who.failed">The characters could not load. Reload the page to try again.</p>
     <p data-copy="test.needEmail">Type an email address for the test signup.</p>
     <p data-copy="test.sending">Sending.</p>

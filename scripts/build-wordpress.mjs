@@ -118,9 +118,31 @@ export function extractSetupMarkup(html) {
   const { document: doc } = dom.window;
   const setup = doc.getElementById('setup');
   const copy = doc.getElementById('setup-copy');
-  if (!setup || !copy) throw new Error('setup/index.html is missing #setup or #setup-copy');
-  for (const node of [...setup.querySelectorAll('[data-chrome], #step-get')]) node.remove();
+  const whereTpl = doc.getElementById('wp-step-where');
+  if (!setup || !copy || !whereTpl) throw new Error('setup/index.html is missing #setup, #setup-copy, or #wp-step-where');
+  for (const node of [...setup.querySelectorAll('[data-chrome], #step-get, [data-sheet], #cfg-preview')]) node.remove();
   for (const node of [...setup.querySelectorAll('[data-own-only]')]) node.setAttribute('hidden', '');
+
+  const form = setup.querySelector('[data-form]');
+  const stepWhere = whereTpl.content.firstElementChild.cloneNode(true);
+  const placementGroup = setup.querySelector('[data-wp-placement]');
+  const whereMore = stepWhere.querySelector('[data-where-more]');
+  if (placementGroup && whereMore) {
+    whereMore.append(...placementGroup.childNodes);
+    placementGroup.remove();
+  }
+  if (form) {
+    const existingSteps = [...form.querySelectorAll(':scope > .step')];
+    const stepsFieldset = doc.createElement('fieldset');
+    stepsFieldset.className = 'steps-controls';
+    stepsFieldset.setAttribute('data-steps-fieldset', '');
+    const legend = doc.createElement('legend');
+    legend.className = 'sr-only';
+    legend.textContent = 'Notice settings';
+    stepsFieldset.append(legend, ...existingSteps);
+    form.prepend(stepWhere, stepsFieldset);
+  }
+
   const wrapper = doc.createElement('div');
   wrapper.className = setup.className;
   wrapper.innerHTML = setup.innerHTML.trim();

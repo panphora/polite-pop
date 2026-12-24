@@ -626,6 +626,12 @@ test('the newsletter choices sit inside what yes opens, so setup has five steps'
   assert.deepEqual(order, ['1 step-who', '2 step-say', '3 step-when', '4 step-opens', '5 step-get']);
   assert.match(doc.querySelector('.lede').textContent, /five short steps/);
   assert.ok(field('paste').closest('#step-opens'), 'the paste box sits inside what yes opens');
+  assert.equal(doc.querySelector('#step-opens [data-when-form="ours"].field-name').textContent.trim(), 'Embed code from your newsletter service');
+  assert.match(doc.querySelector('#step-opens .paste-input .help').textContent, /show your signup form when your reader says yes/);
+  assert.doesNotMatch(doc.querySelector('#step-when > .help').textContent, /this much of the post/);
+  for (const stay of ['content', 'reached', 'include', 'exclude']) {
+    assert.ok(doc.querySelector(`#step-when [data-field="${stay}"]`), `${stay} stays inside step 3 on the website`);
+  }
   assert.equal(field('paste').closest('[hidden]'), null);
   click('[name="yesOpens"][value="embed"]');
   assert.deepEqual([view().opens, view().form], ['signup', 'embed']);
@@ -717,4 +723,26 @@ test('every choice in step 4 shows a small preview beside its input: a sample un
   assert.equal(box.style.height, '312px', 'only the preview frame can size itself');
   size(inner, 99999);
   assert.equal(box.style.height, '640px', 'a runaway embed cannot stretch the page');
+});
+
+test('the character picker names the plain-card choice None and lays out 4 columns on desktop and 3 on phones', async () => {
+  const chars = ['cat', 'dog', 'hedgehog', 'robin', 'slug'].map(id => ({
+    id,
+    name: id[0].toUpperCase() + id.slice(1),
+    api: 1,
+    seat: 'walk',
+    still: () => `<svg data-still="${id}"></svg>`,
+  }));
+  const integrity = {
+    'polite-pop.min.js': 'sha384-core',
+    ...Object.fromEntries(chars.map(c => [`characters/${c.id}.min.js`, `sha384-${c.id}`])),
+  };
+  const { win, doc } = await open({ characters: chars, integrity });
+  const names = [...doc.querySelectorAll('.pick .pick-name')].map(node => node.textContent.trim());
+  assert.deepEqual(names, ['Cat', 'Dog', 'Hedgehog', 'Robin', 'Slug', 'Wave', 'None']);
+  assert.equal(names.includes('Nobody'), false);
+  const css = read('site/setup/setup.css');
+  assert.match(css, /\.pick-list\s*\{[^}]*grid-template-columns:\s*repeat\(4,\s*minmax\(0,\s*1fr\)\)/);
+  assert.match(css, /@media\s*\(max-width:\s*519px\)\s*\{\s*\.pick-list\s*\{\s*grid-template-columns:\s*repeat\(3,\s*minmax\(0,\s*1fr\)\)/);
+  win.close();
 });

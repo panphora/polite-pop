@@ -2,6 +2,8 @@
   var document = window.document;
   var params = new URLSearchParams(window.location.search);
   var folder = params.get('folder') || '';
+  var stage = params.get('stage') === '1';
+  if (stage) document.documentElement.setAttribute('data-stage', '');
   var parent = window.parent;
   var post = function (message) { parent.postMessage(message, '*'); };
   var copy = {};
@@ -84,13 +86,19 @@
     else if (open === 'move' || open === 'reveal' || open === 'click') next.open = standIn(copy.element || '');
     delete next.asks;
     delete next.pages;
+    if (stage) next.notice = Object.assign({}, next.notice, { leaveAfter: 0 });
     return next;
+  }
+
+  function clearNotices() {
+    Array.from(document.querySelectorAll('polite-pop')).forEach(function (node) { node.remove(); });
   }
 
   function restart() {
     if (!PolitePop || !latest) return;
     carried = seconds;
     if (PolitePop.destroy) PolitePop.destroy();
+    if (stage) clearNotices();
     placeEmbed(latest.embed);
     PolitePop(prepare(latest.config));
     post({ type: 'politepop:restarted' });
@@ -110,6 +118,10 @@
       restart();
     }
     if (data.action === 'show' && PolitePop) PolitePop.show();
+    if (data.action === 'replay' && PolitePop && latest) {
+      if (!data.config) restart();
+      PolitePop.show();
+    }
     if (data.action === 'open' && PolitePop) {
       openWhenShown = true;
       PolitePop.show();

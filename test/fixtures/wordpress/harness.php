@@ -1,21 +1,26 @@
 <?php
 define( 'ABSPATH', __DIR__ . '/' );
 
-$calls     = array();
-$options   = array();
-$multisite = false;
+$calls            = array();
+$options          = array();
+$multisite        = false;
+$enqueued_scripts = array();
+$view             = 'post';
+$queried_object   = null;
+$post             = null;
 
 function wp_json_encode( $data, $flags = 0, $depth = 512 ) {
 	return json_encode( $data, $flags, $depth );
 }
 function add_action() {}
 function add_filter() {}
+function add_shortcode() {}
 function is_admin() {
 	return true;
 }
 function get_option( $name, $fallback = false ) {
 	global $options;
-	return isset( $options[ $name ] ) ? $options[ $name ] : $fallback;
+	return array_key_exists( $name, $options ) ? $options[ $name ] : $fallback;
 }
 function plugins_url( $path, $file ) {
 	return 'https://example.com/wp-content/plugins/polite-pop/' . $path;
@@ -54,17 +59,44 @@ function delete_option( $name ) {
 	global $calls;
 	$calls[] = array( 'delete_option', $name );
 }
+function register_setting() {
+	global $calls;
+	$calls[] = array( 'register_setting', func_get_args() );
+}
 function wp_enqueue_style() {
 	global $calls;
 	$calls[] = array( 'style', func_get_args() );
 }
-function wp_enqueue_script() {
-	global $calls;
-	$calls[] = array( 'enqueue', func_get_args() );
+function wp_enqueue_script( $handle ) {
+	global $calls, $enqueued_scripts;
+	$enqueued_scripts[] = $handle;
+	$calls[]            = array( 'enqueue', func_get_args() );
+}
+function wp_script_is( $handle, $status = 'enqueued' ) {
+	global $enqueued_scripts;
+	return 'enqueued' === $status && in_array( $handle, $enqueued_scripts, true );
 }
 function wp_add_inline_script() {
 	global $calls;
 	$calls[] = array( 'inline', func_get_args() );
+}
+function is_singular( $post_types = '' ) {
+	global $view;
+	if ( '' === $post_types ) {
+		return in_array( $view, array( 'post', 'page', 'custom' ), true );
+	}
+	return $post_types === $view;
+}
+function is_page() {
+	global $view;
+	return 'page' === $view;
+}
+function get_queried_object() {
+	global $queried_object;
+	return $queried_object;
+}
+function has_shortcode( $content, $tag ) {
+	return is_string( $content ) && 1 === preg_match( '/(?<!\[)\[' . preg_quote( $tag, '/' ) . '(?=[\s\]\/])/', $content );
 }
 function add_settings_error() {
 	global $calls;
@@ -112,22 +144,46 @@ require $input['plugin'] . '/polite-pop.php';
 
 $out = array();
 foreach ( $input['cases'] as $case ) {
-	$calls     = array();
-	$options   = array( 'polite_pop_config' => isset( $case['option'] ) ? $case['option'] : '' );
+	$calls            = array();
+	$enqueued_scripts = array();
+	$options          = array( 'polite_pop_config' => isset( $case['option'] ) ? $case['option'] : '' );
+	if ( array_key_exists( 'placement', $case ) ) {
+		$options['polite_pop_placement'] = $case['placement'];
+	}
 	$multisite = ! empty( $case['multisite'] );
+	$view      = isset( $case['view'] ) ? $case['view'] : 'post';
+	$content   = isset( $case['content'] ) ? $case['content'] : '';
+	if ( 'archive' === $view ) {
+		$queried_object = null;
+		$post           = '' !== $content ? (object) array( 'post_content' => $content ) : null;
+	} else {
+		$queried_object = (object) array( 'post_content' => $content );
+		$post           = $queried_object;
+	}
+
 	if ( 'parse' === $case['kind'] ) {
 		$out[] = polite_pop_parse_config( $case['input'] );
 	} elseif ( 'setup' === $case['kind'] ) {
 		$out[] = polite_pop_page_setup( $case['input'], $case['bundles'], isset( $case['key'] ) ? $case['key'] : '' );
 	} elseif ( 'enqueue' === $case['kind'] ) {
 		polite_pop_enqueue();
-		$out[] = $calls;
+		if ( ! empty( $case['run_shortcode'] ) ) {
+			$shortcode_html = polite_pop_shortcode();
+			$out[]          = array(
+				'calls'     => $calls,
+				'shortcode' => $shortcode_html,
+			);
+		} else {
+			$out[] = $calls;
+		}
 	} elseif ( 'sanitize' === $case['kind'] ) {
 		$returned = polite_pop_sanitize_option( $case['input'] );
 		$out[]    = array(
 			'returned' => $returned,
 			'calls'    => $calls,
 		);
+	} elseif ( 'sanitize_placement' === $case['kind'] ) {
+		$out[] = polite_pop_sanitize_placement( $case['input'] );
 	} elseif ( 'render' === $case['kind'] ) {
 		ob_start();
 		polite_pop_render_page();

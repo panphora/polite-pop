@@ -253,6 +253,29 @@ function parts(doc, path, values, colors, view) {
   return [card(doc, values, colors), standIn(doc, selector), then(doc, words.scrolls)];
 }
 
+const HOST_BOX_CSS = `
+:host {
+  all: initial;
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  padding: 16px;
+  font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color: #272C38;
+  background: #F6F7F9;
+  border: 1px solid #B9C2D0;
+  border-radius: 4px;
+}
+`;
+
+export function yesPreviewShadow(doc, path, view) {
+  const colors = readColors(SAMPLE_PAGE, view.colors || 'auto');
+  const picture = el(doc, 'div', { class: 'picture', inert: true }, ...parts(doc, path, view.values, colors, view));
+  const baseCss = (path === 'ours' && view.values.signupIn === 'dialog' ? SHEET_CSS : NOTICE_CSS).replace(/^:host\s*\{[\s\S]*?\}/m, HOST_BOX_CSS);
+  const style = el(doc, 'style', {}, baseCss + SIGNUP_CSS + PICTURE_CSS);
+  return { style, picture };
+}
+
 export function yesPreviewDoc(doc, path, view) {
   if (path === 'embed') return frameDoc(view.embed || SAMPLE_EMBED);
   const colors = readColors(SAMPLE_PAGE, view.colors || 'auto');

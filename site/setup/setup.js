@@ -1,7 +1,7 @@
 import { fieldsOf, edit, setSignup, optionsOf, readPaste, addressOf, missingFor, politeTags, previewConfig, configFromHash, hashFor, signupObject, copyOf, exportConfig, writeWhen, isEmbedCode } from './state.js';
 import { scriptTags, selfHostFiles, yesListener } from './snippet.js';
 import { highlight } from '../pages/highlight.js';
-import { PREVIEW_SIZE, yesPreviewDoc } from './yes-preview.js';
+import { PREVIEW_SIZE, yesPreviewDoc, yesPreviewShadow } from './yes-preview.js';
 import { loadCatalog } from './catalog.js';
 import { setupUrls } from '../shared/release.js';
 import { verdict, dialOffset } from '../home/meter.js';
@@ -104,6 +104,7 @@ export function startSetup(win, deps = {}) {
   const form = root.querySelector('[data-form]');
   const frame = root.querySelector('[data-preview]');
   const yesPreview = root.querySelector('[data-yes-preview]');
+  const yesPreviewHost = root.querySelector('[data-yes-preview-host]');
   const find = selector => root.querySelector(selector);
   const all = selector => [...root.querySelectorAll(selector)];
   const control = name => form.querySelector(`[data-field="${name}"]`);
@@ -259,6 +260,7 @@ export function startSetup(win, deps = {}) {
   };
 
   function renderMeter() {
+    if (!find('[data-meter]')) return;
     const values = read();
     const p = state.progress;
     const time = p?.parts?.find(part => part.id === 'time') || { value: 0, required: values.seconds };
@@ -270,7 +272,7 @@ export function startSetup(win, deps = {}) {
   }
 
   function postPreview(extra = {}) {
-    if (!state.frameReady) return;
+    if (!frame || !state.frameReady) return;
     const values = read();
     const opening = state.openNext ? { action: 'open' } : {};
     state.openNext = false;
@@ -278,7 +280,10 @@ export function startSetup(win, deps = {}) {
   }
 
   function syncPreview() {
-    find('[data-preview-off]').hidden = !(state.view === 'phone' && config.phones === false);
+    if (typeof host?.onPreview === 'function') host.onPreview(previewConfig(config, { phone: false }));
+    if (!frame) return;
+    const previewOff = find('[data-preview-off]');
+    if (previewOff) previewOff.hidden = !(state.view === 'phone' && config.phones === false);
     win.clearTimeout(state.timer);
     state.timer = win.setTimeout(() => postPreview(), 200);
   }
@@ -318,7 +323,7 @@ export function startSetup(win, deps = {}) {
   function showPreview(values) {
     const path = values.opens === 'signup' ? values.form : values.opens;
     const signup = describeSignup(config.signup);
-    const html = yesPreviewDoc(doc, path, {
+    const viewInput = {
       values,
       colors: config.colors,
       embed: isEmbedCode(own.embed) ? own.embed : '',
@@ -333,9 +338,25 @@ export function startSetup(win, deps = {}) {
         scrolls: copy['yesPreview.scrolls'],
       },
       frame: signup.kind === 'frame',
-    });
+    };
     const name = copy[`yesPreview.name.${path}`];
     find('[data-yes-preview-name]').textContent = name;
+    if (host && yesPreviewHost && path !== 'embed') {
+      if (yesPreview) yesPreview.hidden = true;
+      yesPreviewHost.hidden = false;
+      yesPreviewHost.setAttribute('role', 'img');
+      yesPreviewHost.setAttribute('aria-label', name);
+      const key = JSON.stringify([path, viewInput]);
+      if (key === state.previewShown) return;
+      state.previewShown = key;
+      const shadow = yesPreviewHost.shadowRoot || yesPreviewHost.attachShadow({ mode: 'open' });
+      const { style, picture } = yesPreviewShadow(doc, path, viewInput);
+      shadow.replaceChildren(style, picture);
+      return;
+    }
+    if (yesPreviewHost) yesPreviewHost.hidden = true;
+    if (yesPreview) yesPreview.hidden = false;
+    const html = yesPreviewDoc(doc, path, viewInput);
     yesPreview.title = name;
     if (html === state.previewShown) return;
     state.previewShown = html;
@@ -349,7 +370,8 @@ export function startSetup(win, deps = {}) {
     });
     const signup = values.opens === 'signup';
     find('[data-compare-hint]').hidden = !(signup && values.form !== 'code' && own.embed);
-    find('[data-preview-live]').hidden = !(signup && values.form === 'embed' && own.embed);
+    const previewLive = find('[data-preview-live]');
+    if (previewLive) previewLive.hidden = !(signup && values.form === 'embed' && own.embed);
     showPreview(values);
     if (values.form === 'code') find('[data-code]').innerHTML = highlight(yesListener(values.event, own.call), 'html');
   }
@@ -477,14 +499,14 @@ export function startSetup(win, deps = {}) {
   const sheet = find('[data-sheet]');
   function setSheet(open) {
     root.toggleAttribute('data-sheet-open', open);
-    sheet.setAttribute('aria-expanded', String(open));
-    if (open) find('#preview-title').focus();
+    sheet?.setAttribute('aria-expanded', String(open));
+    if (open) find('#preview-title')?.focus();
   }
   root.addEventListener('keydown', event => {
     if (event.key !== 'Escape' || !root.hasAttribute('data-sheet-open')) return;
     event.preventDefault();
     setSheet(false);
-    sheet.focus();
+    sheet?.focus();
   });
 
   const onField = event => {
@@ -548,11 +570,11 @@ export function startSetup(win, deps = {}) {
   });
 
   win.addEventListener('message', event => {
-    if (event.source && event.source === yesPreview.contentWindow) {
+    if (yesPreview && event.source && event.source === yesPreview.contentWindow) {
       if (event.data?.type === PREVIEW_SIZE) yesPreview.style.height = `${Math.min(Math.max(Math.ceil(Number(event.data.height)) || 0, 80), 640)}px`;
       return;
     }
-    if (event.source !== frame.contentWindow || !event.data || typeof event.data !== 'object') return;
+    if (!frame || event.source !== frame.contentWindow || !event.data || typeof event.data !== 'object') return;
     const data = event.data;
     if (data.type === 'politepop:preview-ready') {
       state.frameReady = true;
@@ -583,7 +605,7 @@ export function startSetup(win, deps = {}) {
     });
   }
 
-  frame.src = `${urls.preview}?folder=${encodeURIComponent(urls.library)}`;
+  if (frame) frame.src = `${urls.preview}?folder=${encodeURIComponent(urls.library)}`;
   fill();
   update();
   renderMeter();

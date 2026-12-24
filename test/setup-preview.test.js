@@ -199,3 +199,16 @@ test('pasted embed code runs only inside the preview, which moves it into the ca
   ran.open({ slot, onHide() {} });
   assert.match(slot.textContent, /step 4/);
 });
+
+test('stage mode marks html[data-stage], turns off auto-leave, and replays the entrance cleanly', async () => {
+  const { win, fromPage } = await openFrame('?stage=1&folder=%2Fdist%2Fv2%2F');
+  const P = win.PolitePop;
+  assert.equal(win.document.documentElement.hasAttribute('data-stage'), true);
+  fromPage({ type: 'politepop:preview', config: previewConfig({ character: 'cat', text: 'Stage demo' }), action: 'replay' });
+  assert.equal(P.calls.length, 1);
+  assert.equal(P.calls[0].notice?.leaveAfter, 0);
+  assert.equal(P.shown, 1);
+  fromPage({ type: 'politepop:preview', action: 'replay' });
+  assert.equal(P.calls.length, 2, 'replay without a new config restarts the session');
+  assert.equal(P.shown, 2, 'and shows the notice again');
+});

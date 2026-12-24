@@ -25,7 +25,7 @@ Most popups block the screen the moment a page opens. Polite Pop waits until you
 * It skips exit intent on phones, because scrolling up on a small screen is normal reading.
 * It uses no cookies and sends Polite Pop nothing, because signup scripts should not track your readers.
 
-In WordPress, Polite Pop adds one screen under Settings, then Polite Pop. Design your notice right on that screen with a live preview, or open Advanced to edit the JSON or paste a script tag from politepop.com. Nothing runs on your site until you click Save Changes. The plugin then adds its local script and your setup to the footer of every page.
+In WordPress, Polite Pop adds one screen under Settings, then Polite Pop. Design your notice right on that screen with a live preview, or open Advanced to edit the JSON or paste a script tag from politepop.com. Nothing runs on your site until you click Save Changes. The plugin then adds its local script and your setup to the footer of the posts and pages you choose.
 
 Polite Pop works with Kit, Substack, beehiiv, Mailchimp, Ghost, Buttondown, MailerLite, Brevo, EmailOctopus, SendFox, Loops, HubSpot, Formspree, and any HTML form or webhook. Signups go straight from your reader's browser to your email provider, with no Polite Pop server or account in between.
 
@@ -71,7 +71,7 @@ Polite Pop sets no cookies and uses no server. Your reader's browser remembers l
 
 = How do I turn it off on some pages, or for a while? =
 
-Use the page rules in step 3 of Setup to choose which pages show an ask. To turn Polite Pop off for a while, open Advanced, empty the Setup JSON box, and click Save Changes. You can leave the plugin active.
+In section 0 (Where it goes) on the Polite Pop settings screen, toggle Show on all posts or Show on all pages separately, or turn both off and place the `[polite_pop]` shortcode on only the posts or pages you want. To turn Polite Pop off across your whole site while keeping your settings, turn on Turn Polite Pop off and click Save Changes.
 
 == Screenshots ==
 

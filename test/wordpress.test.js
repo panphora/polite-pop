@@ -149,6 +149,8 @@ test('the settings screen renders Setup inline, tucks Setup JSON under Advanced,
   assert.ok(root.querySelector('form[data-form]'), 'Setup keeps its own form element');
   assert.equal(root.querySelector('#step-get'), null, 'the install step is omitted');
   assert.equal(root.querySelector('[data-chrome]'), null, 'site chrome is omitted');
+  assert.equal(root.querySelector('[data-preview]'), null, 'the old right-column preview is omitted in WordPress');
+  assert.equal(root.querySelector('[data-sheet]'), null, 'the mobile preview sheet button is omitted in WordPress');
 
   const headings = [...doc.querySelectorAll('h1, h2, h3, summary, label')].map(n => n.textContent.trim());
   assert.equal(headings.filter(t => t === 'Setup').length, 0, 'no duplicate Setup headings');
@@ -161,12 +163,17 @@ test('the settings screen renders Setup inline, tucks Setup JSON under Advanced,
   assert.deepEqual(JSON.parse(field.value), saved);
   assert.equal(settingsForm.querySelector('input[name="option_page"]').value, 'polite_pop');
 
-  const previewFrame = root.querySelector('[data-preview]');
+  const previewFrame = doc.querySelector('[data-top-preview-frame]');
   Object.defineProperty(previewFrame, 'contentWindow', { value: { postMessage: () => {} } });
 
   const stubCharacter = id => ({ id, name: id[0].toUpperCase() + id.slice(1), api: 1, seat: 'on-top', still: () => `<svg data-still="${id}"></svg>` });
   const app = bootSettings(win, { load: async id => stubCharacter(id) });
   await app.ready;
+
+  const yesHost = root.querySelector('[data-yes-preview-host]');
+  assert.equal(yesHost.hidden, false, 'step 4 preview renders in a shadow host in WordPress');
+  assert.equal(root.querySelector('[data-yes-preview]').hidden, true, 'step 4 srcdoc iframe stays hidden in WordPress');
+  assert.ok(yesHost.shadowRoot?.querySelector('.notice .send'), 'step 4 preview form renders inside the shadow root');
 
   const unsaved = doc.querySelector('[data-unsaved]');
   assert.equal(unsaved.hidden, true, 'opening the page does not claim unsaved changes');
@@ -208,23 +215,246 @@ test('admin assets enqueue only on the Polite Pop settings screen and print the 
   assert.equal(own.tag, '<script type="module" src="https://example.com/wp-content/plugins/polite-pop/admin/settings.js?ver=2.0.0" id="polite-pop-admin-js"></script>\n');
 });
 
-test('uninstalling deletes polite_pop_config on a single site and across every site on a multisite network', { skip: noPhp }, () => {
+test('uninstalling deletes polite_pop_config and polite_pop_placement on a single site and across every site on a multisite network', { skip: noPhp }, () => {
   const [single, network] = runPhp([
     { kind: 'uninstall', multisite: false },
     { kind: 'uninstall', multisite: true },
   ]);
-  assert.deepEqual(single, [['delete_option', 'polite_pop_config']]);
+  assert.deepEqual(single, [
+    ['delete_option', 'polite_pop_config'],
+    ['delete_option', 'polite_pop_placement'],
+  ]);
   assert.deepEqual(network, [
     ['switch_blog', 1],
     ['delete_option', 'polite_pop_config'],
+    ['delete_option', 'polite_pop_placement'],
     ['restore_blog'],
     ['switch_blog', 2],
     ['delete_option', 'polite_pop_config'],
+    ['delete_option', 'polite_pop_placement'],
     ['restore_blog'],
     ['switch_blog', 5],
     ['delete_option', 'polite_pop_config'],
+    ['delete_option', 'polite_pop_placement'],
     ['restore_blog'],
   ]);
+});
+
+test('placement option sanitizing defaults posts on and pages off, normalizes booleans and strings, and drops unknown keys', { skip: noPhp }, () => {
+  const results = runPhp([
+    { kind: 'sanitize_placement', input: null },
+    { kind: 'sanitize_placement', input: 'broken' },
+    { kind: 'sanitize_placement', input: {} },
+    { kind: 'sanitize_placement', input: { enabled: '0', posts: '1', pages: '1', extra: 'drop' } },
+    { kind: 'sanitize_placement', input: { enabled: 'true', posts: '0', pages: 'false' } },
+    { kind: 'sanitize_placement', input: { off: '1', posts: true, pages: false } },
+    { kind: 'sanitize_placement', input: { off: '0', posts: false, pages: true } },
+  ]);
+  assert.deepEqual(results, [
+    { enabled: true, posts: true, pages: false },
+    { enabled: true, posts: true, pages: false },
+    { enabled: true, posts: true, pages: false },
+    { enabled: false, posts: true, pages: true },
+    { enabled: true, posts: false, pages: false },
+    { enabled: false, posts: true, pages: false },
+    { enabled: true, posts: false, pages: true },
+  ]);
+});
+
+test('front.php prints nothing when off, matches posts and pages switches separately, prints for [polite_pop] even with both switches off, and never prints twice', { skip: noPhp }, () => {
+  const option = '{"character":"cat"}';
+  const results = runPhp([
+    // 0: turned off on a post containing [polite_pop] -> nothing, shortcode returns empty string
+    { kind: 'enqueue', option, placement: { enabled: false, posts: true, pages: true }, view: 'post', content: 'Hello [polite_pop] world', run_shortcode: true },
+    // 1: default (posts on, pages off) on a post -> enqueued once
+    { kind: 'enqueue', option, view: 'post' },
+    // 2: default (posts on, pages off) on a page without shortcode -> nothing
+    { kind: 'enqueue', option, view: 'page', content: '<p>About us</p>' },
+    // 3: default (posts on, pages off) on a page WITH [polite_pop] -> enqueued once, shortcode prints empty string
+    { kind: 'enqueue', option, view: 'page', content: '<p>About us</p>[polite_pop]', run_shortcode: true },
+    // 4: posts off, pages on -> nothing on post without shortcode
+    { kind: 'enqueue', option, placement: { enabled: true, posts: false, pages: true }, view: 'post', content: '<p>Post</p>' },
+    // 5: posts off, pages on -> enqueued on page
+    { kind: 'enqueue', option, placement: { enabled: true, posts: false, pages: true }, view: 'page', content: '<p>Page</p>' },
+    // 6: both posts and pages off -> nothing on post without shortcode
+    { kind: 'enqueue', option, placement: { enabled: true, posts: false, pages: false }, view: 'post', content: '<p>Post</p>' },
+    // 7: both posts and pages off -> enqueued once on post with [polite_pop]
+    { kind: 'enqueue', option, placement: { enabled: true, posts: false, pages: false }, view: 'post', content: '<p>Post [polite_pop]</p>', run_shortcode: true },
+    // 8: archive loop whose first post contains [polite_pop] -> nothing on archive
+    { kind: 'enqueue', option, placement: { enabled: true, posts: true, pages: true }, view: 'archive', content: '<p>Loop post [polite_pop]</p>' },
+    // 9: post with posts switch on AND [polite_pop] shortcode -> still enqueued and inlined only once
+    { kind: 'enqueue', option, placement: { enabled: true, posts: true, pages: false }, view: 'post', content: '[polite_pop]', run_shortcode: true },
+  ]);
+
+  assert.deepEqual(results[0], { calls: [], shortcode: '' });
+  assert.deepEqual(results[1].map(([k]) => k), ['enqueue', 'inline']);
+  assert.deepEqual(results[2], []);
+  assert.deepEqual(results[3].calls.map(([k]) => k), ['enqueue', 'inline']);
+  assert.equal(results[3].shortcode, '');
+  assert.deepEqual(results[4], []);
+  assert.deepEqual(results[5].map(([k]) => k), ['enqueue', 'inline']);
+  assert.deepEqual(results[6], []);
+  assert.deepEqual(results[7].calls.map(([k]) => k), ['enqueue', 'inline']);
+  assert.equal(results[7].shortcode, '');
+  assert.deepEqual(results[8], []);
+  assert.deepEqual(results[9].calls.map(([k]) => k), ['enqueue', 'inline'], 'never prints config or script twice');
+  assert.equal(results[9].shortcode, '');
+});
+
+test('section 0 leads with placement switches, shortcode copy and moved placement fields, picker ends in None on a 4-column grid, and Turn Polite Pop off disables the rest of the page', { skip: noPhp }, async () => {
+  const [html] = runPhp([{ kind: 'render', option: '{"character":false}' }]);
+  const dom = new JSDOM(`<!doctype html><body>${html}</body>`, { url: 'https://example.com/wp-admin/options-general.php?page=polite-pop' });
+  const { window: win } = dom;
+  const doc = win.document;
+  let copied = '';
+  Object.defineProperty(win.navigator, 'clipboard', {
+    configurable: true,
+    value: { writeText: async text => { copied = text; } },
+  });
+
+  const root = doc.getElementById(SETUP_ID);
+  const steps = [...root.querySelectorAll('.step')].map(step => `${step.querySelector('.step-number').textContent} ${step.id}`);
+  assert.deepEqual(steps, ['0 step-where', '1 step-who', '2 step-say', '3 step-when', '4 step-opens']);
+
+  const stepWhere = root.querySelector('#step-where');
+  const stepWhen = root.querySelector('#step-when');
+  for (const moved of ['content', 'reached', 'include', 'exclude']) {
+    assert.ok(stepWhere.querySelector(`[data-field="${moved}"]`), `${moved} moved into section 0`);
+    assert.equal(stepWhen.querySelector(`[data-field="${moved}"]`), null, `${moved} removed from step 3 in WordPress`);
+  }
+  for (const stayed of ['shownDays', 'dismissedDays', 'phones']) {
+    assert.ok(stepWhen.querySelector(`[data-field="${stayed}"]`), `${stayed} stays in step 3`);
+  }
+
+  const catalogIds = ['cat', 'dog', 'hedgehog', 'robin', 'slug'];
+  const stubCharacter = id => ({ id, name: id[0].toUpperCase() + id.slice(1), api: 1, seat: 'walk', still: () => `<svg data-still="${id}"></svg>` });
+  const app = bootSettings(win, { load: async id => stubCharacter(id) });
+  await app.ready;
+
+  const pickNames = [...root.querySelectorAll('.pick .pick-name')].map(n => n.textContent.trim());
+  assert.deepEqual(pickNames, ['Cat', 'Dog', 'Hedgehog', 'Robin', 'Slug', 'Wave', 'None']);
+  assert.equal(catalogIds.length, 5);
+  const setupCss = readFileSync(join(PLUGIN, 'setup/setup.css'), 'utf8');
+  assert.match(setupCss, /#polite-pop-setup \.pick-list\{[^}]*grid-template-columns:repeat\(4,minmax\(0,1fr\)\)/);
+
+  root.querySelector('[data-action="copy-shortcode"]').click();
+  await new Promise(resolve => setTimeout(resolve, 10));
+  assert.equal(copied, '[polite_pop]');
+  assert.equal(root.querySelector('[data-shortcode-result]').textContent, 'Copied [polite_pop].');
+
+  // Select "None" character so peek is individually disabled before testing the global off switch
+  const noneRadio = root.querySelector('[data-field="character"][value="none"]');
+  noneRadio.checked = true;
+  noneRadio.dispatchEvent(new win.Event('change', { bubbles: true }));
+  assert.equal(root.querySelector('[data-field="peek"]').disabled, true);
+
+  const offSwitch = root.querySelector('[data-placement="off"]');
+  const postsSwitch = root.querySelector('[data-placement="posts"]');
+  const pagesSwitch = root.querySelector('[data-placement="pages"]');
+  const enabledHidden = doc.querySelector('[data-placement-input="enabled"]');
+  const postsHidden = doc.querySelector('[data-placement-input="posts"]');
+  const pagesHidden = doc.querySelector('[data-placement-input="pages"]');
+  assert.equal(offSwitch.checked, false);
+  assert.equal(postsSwitch.checked, true);
+  assert.equal(pagesSwitch.checked, false);
+  assert.equal(enabledHidden.value, '1');
+  assert.equal(postsHidden.value, '1');
+  assert.equal(pagesHidden.value, '0');
+
+  offSwitch.checked = true;
+  offSwitch.dispatchEvent(new win.Event('change', { bubbles: true }));
+  assert.equal(enabledHidden.value, '0');
+  assert.equal(doc.querySelector('.polite-pop-settings').hasAttribute('data-turned-off'), true);
+  assert.equal(postsSwitch.matches(':disabled'), true, 'posts switch is disabled when turned off');
+  assert.equal(pagesSwitch.matches(':disabled'), true, 'pages switch is disabled when turned off');
+  assert.equal(root.querySelector('[data-field="text"]').matches(':disabled'), true, 'setup fields are disabled when turned off');
+  assert.equal(doc.querySelector('[data-run-demo]').disabled, true, 'Run demo button is disabled when turned off');
+  assert.equal(doc.querySelector('textarea[name="polite_pop_config"]').readOnly, true, 'JSON box is readOnly so it still submits cleanly');
+  assert.equal(offSwitch.matches(':disabled'), false, 'the off switch itself stays enabled');
+  assert.equal(doc.querySelector('button[form="polite-pop-form"]').disabled, false, 'Save Changes stays enabled');
+
+  offSwitch.checked = false;
+  offSwitch.dispatchEvent(new win.Event('change', { bubbles: true }));
+  assert.equal(enabledHidden.value, '1');
+  assert.equal(doc.querySelector('.polite-pop-settings').hasAttribute('data-turned-off'), false);
+  assert.equal(postsSwitch.matches(':disabled'), false);
+  assert.equal(root.querySelector('[data-field="text"]').matches(':disabled'), false);
+  assert.equal(root.querySelector('[data-field="peek"]').disabled, true, 'individual peek disabled state for None character was preserved');
+  win.close();
+});
+
+test('the WordPress top preview plays on load, updates on edits, replays on IntersectionObserver re-entry, and replays on Run demo', { skip: noPhp }, async () => {
+  const [html] = runPhp([{ kind: 'render', option: '{"character":"cat","text":"Hello readers"}' }]);
+  const dom = new JSDOM(`<!doctype html><body>${html}</body>`, { url: 'https://example.com/wp-admin/options-general.php?page=polite-pop' });
+  const { window: win } = dom;
+  const doc = win.document;
+
+  const observed = [];
+  let ioCallback = null;
+  win.IntersectionObserver = class IntersectionObserver {
+    constructor(cb) {
+      ioCallback = cb;
+    }
+    observe(target) {
+      observed.push(target);
+    }
+    disconnect() {}
+  };
+
+  const stageMessages = [];
+  const topFrame = doc.querySelector('[data-top-preview-frame]');
+  const frameWin = { postMessage: msg => stageMessages.push(JSON.parse(JSON.stringify(msg))) };
+  Object.defineProperty(topFrame, 'contentWindow', { value: frameWin });
+
+  const stubCharacter = id => ({ id, name: id, api: 1, seat: 'walk', still: () => `<svg></svg>` });
+  const app = bootSettings(win, { load: async id => stubCharacter(id) });
+  await app.ready;
+
+  assert.equal(observed.length, 1);
+  assert.equal(observed[0], doc.querySelector('[data-top-preview]'));
+  assert.match(topFrame.src, /\/setup\/preview\.html\?stage=1&folder=%2Fwp-content%2Fplugins%2Fpolite-pop%2Fjs%2F$/);
+
+  const readyEvent = new win.MessageEvent('message', { data: { type: 'politepop:preview-ready' } });
+  Object.defineProperty(readyEvent, 'source', { value: frameWin });
+  win.dispatchEvent(readyEvent);
+
+  assert.equal(stageMessages.length, 1, 'initial preview plays once ready');
+  assert.equal(stageMessages[0].action, 'replay');
+  assert.equal(stageMessages[0].config.character, 'cat');
+  assert.equal(stageMessages[0].config.text, 'Hello readers');
+
+  // Initial IntersectionObserver entry while already in view does not double-fire
+  ioCallback([{ isIntersecting: true }]);
+  assert.equal(stageMessages.length, 1);
+
+  // Scrolling out of view and back into view replays the animation
+  ioCallback([{ isIntersecting: false }]);
+  assert.equal(stageMessages.length, 1);
+  ioCallback([{ isIntersecting: true }]);
+  assert.equal(stageMessages.length, 2, 're-entering the viewport replays the preview');
+  assert.equal(stageMessages[1].action, 'replay');
+
+  // Clicking Run demo replays the animation immediately
+  doc.querySelector('[data-run-demo]').click();
+  assert.equal(stageMessages.length, 3, 'clicking Run demo replays the preview');
+  assert.equal(stageMessages[2].action, 'replay');
+
+  // Editing a setting updates the preview after the 200ms debounce
+  const textField = doc.querySelector('#polite-pop-setup [data-field="text"]');
+  textField.value = 'Updated question?';
+  textField.dispatchEvent(new win.Event('input', { bubbles: true }));
+  await new Promise(resolve => setTimeout(resolve, 240));
+  assert.equal(stageMessages.length, 4);
+  assert.equal(stageMessages[3].config.text, 'Updated question?');
+
+  // Turning Polite Pop off suppresses replay on scroll re-entry
+  const offSwitch = doc.querySelector('#polite-pop-setup [data-placement="off"]');
+  offSwitch.checked = true;
+  offSwitch.dispatchEvent(new win.Event('change', { bubbles: true }));
+  ioCallback([{ isIntersecting: false }]);
+  ioCallback([{ isIntersecting: true }]);
+  assert.equal(stageMessages.length, 4, 'while turned off, re-entering does not replay');
+  win.close();
 });
 
 test('a fresh build into a temp dir equals the committed wordpress/polite-pop/setup/ byte for byte', async () => {
