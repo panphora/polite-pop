@@ -132,8 +132,8 @@ test('how it works runs the homepage meter on its own text', () => {
   assert.match(html, /href="\/website-assets\/css\/home\.css"/);
 });
 
-test('a page left out of the homepage partials fails loudly instead of building without a header', () => {
-  assert.throws(() => build({ home: '<html></html>' }), /index\.html has no site header/);
+test('a page left out of the shared chrome fails loudly instead of building without a header', () => {
+  assert.throws(() => build({ chrome: '<html></html>' }), /chrome\.html has no site header/);
 });
 
 test('the social card holds the escaped title in the site colours and no CSS variables', () => {

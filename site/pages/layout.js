@@ -6,7 +6,7 @@ export const SUFFIX = ` | ${NAME}`;
 
 function grab(html, pattern, what) {
   const match = pattern.exec(html);
-  if (!match) throw new Error(`index.html has no ${what}: the docs pages take it from the homepage`);
+  if (!match) throw new Error(`site/pages/chrome.html has no ${what}: the docs pages take it from there`);
   return match[0];
 }
 

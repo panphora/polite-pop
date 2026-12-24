@@ -1,0 +1,129 @@
+<a class="skip-link" href="#ways">Skip to content</a>
+<header class="site-header">
+      <a class="brand" href="/"><img src="/website-assets/images/logo.png" alt="Polite Pop" width="1115" height="270"></a>
+      <nav class="site-nav">
+        <a href="/how-it-works/">How it works</a>
+        <a href="/docs/">Docs</a>
+        <a class="button button--small" href="/setup/">Set it up</a>
+      </nav>
+    </header>
+<footer class="site-footer">
+      <p>Polite Pop by @panphora. Free under the MIT license.</p>
+      <nav>
+        <a href="/license/">License</a>
+        <a href="/changelog/">Changelog</a>
+        <a href="/privacy/">Privacy</a>
+        <a href="https://github.com/panphora/polite-pop" data-clay-goal="github">GitHub</a>
+      </nav>
+    </footer>
+<aside class="instrument demo-only" id="instrument" aria-labelledby="meter-title">
+          <button class="bar" type="button" aria-expanded="false" aria-controls="meter-panel">
+            <svg class="dial" viewBox="0 0 40 40" aria-hidden="true"><circle class="track" cx="20" cy="20" r="16"/><circle class="fill" data-dial cx="20" cy="20" r="16" transform="rotate(-90 20 20)" stroke-dasharray="100.53" stroke-dashoffset="100.53"/></svg>
+            <span class="slices" data-slices aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+            <span class="states" data-verdict data-state="waiting">
+              <span data-state="waiting">Not polite yet.</span>
+              <span data-state="earned">Read enough. Waiting for a pause.</span>
+              <span data-state="polite">Polite to ask.</span>
+              <span data-state="asked">Asked, once.</span>
+            </span>
+            <span class="bar-open">Meter</span>
+          </button>
+          <div class="panel" id="meter-panel">
+            <h2 id="meter-title">Live politeness meter</h2>
+            <div class="row">
+              <svg class="dial" viewBox="0 0 40 40" aria-hidden="true"><circle class="track" cx="20" cy="20" r="16"/><circle class="fill" data-dial cx="20" cy="20" r="16" transform="rotate(-90 20 20)" stroke-dasharray="100.53" stroke-dashoffset="100.53"/></svg>
+              <div>
+                <div class="row-name">Reading time</div>
+                <div class="row-note states" data-time-note data-state="counting">
+                  <span data-state="counting">Only active, visible tab time counts.</span>
+                  <span data-state="away">You stepped away. The clock stopped.</span>
+                </div>
+              </div>
+              <div class="num"><b data-out="time">0</b> of <b data-out="time-required">12</b> s</div>
+            </div>
+            <div class="row">
+              <span class="slices" data-slices aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+              <div>
+                <div class="row-name">Article read</div>
+                <div class="row-note">Ten parts, counted after time on screen.</div>
+              </div>
+              <div class="num"><b data-out="read">0</b> of <b data-out="read-required">40</b>%</div>
+            </div>
+            <div class="row">
+              <span class="lamp" data-lamp="pause"></span>
+              <div>
+                <div class="row-name">Paused</div>
+                <div class="row-note">You stopped scrolling and moving.</div>
+              </div>
+              <div class="num states" data-pause data-state="no">
+                <span data-state="yes">Yes</span>
+                <span data-state="no">No</span>
+              </div>
+            </div>
+            <div class="row">
+              <span class="lamp" data-lamp="recent" data-on></span>
+              <div>
+                <div class="row-name">Not asked lately</div>
+                <div class="row-note">Real sites wait 3 days. This demo forgets.</div>
+              </div>
+              <div class="num states" data-recent data-state="yes">
+                <span data-state="yes">Yes</span>
+                <span data-state="no">No</span>
+              </div>
+            </div>
+            <p class="verdict" data-verdict data-state="waiting">
+              <span class="lamp"></span>
+              <span class="states" data-verdict data-state="waiting">
+                <span data-state="waiting">Not polite yet.</span>
+                <span data-state="earned">Read enough. Waiting for a pause.</span>
+                <span data-state="polite">Polite to ask.</span>
+                <span data-state="asked">Asked, once.</span>
+              </span>
+            </p>
+            <div class="controls">
+              <label class="control">
+                <span>Reading time</span>
+                <span class="tag" data-tag="seconds">Extra polite</span>
+                <span class="control-value"><b data-out="time-required">12</b> s</span>
+                <input type="range" data-control="seconds" min="5" max="60" step="1" value="12">
+              </label>
+              <label class="control">
+                <span>Article read</span>
+                <span class="tag" data-tag="read">Extra polite</span>
+                <span class="control-value"><b data-out="read-required">40</b>%</span>
+                <input type="range" data-control="read" min="10" max="100" step="10" value="40">
+              </label>
+              <label class="switch">
+                <input type="checkbox" role="switch" data-control="peek">
+                <span class="switch-track" aria-hidden="true"></span>
+                <span>Peek first</span>
+                <span class="tag" data-tag="peek">Extra polite</span>
+              </label>
+              <div class="control-buttons">
+                <button class="plain-button" type="button" data-action="again">Ask me again</button>
+                <button class="link-button" type="button" data-action="now">Show it now</button>
+              </div>
+              <p class="control-note">Show it now skips ahead. Your site waits for reading and a pause.</p>
+            </div>
+            <p class="failed-note">The live demo could not load. The article still reads. Reload to try again.</p>
+          </div>
+          <p class="sr-only" aria-live="polite" data-verdict-live></p>
+        </aside>
+<template id="demo-copy">
+    <p data-copy="text">This is the real Polite Pop notice. Want to try the demo signup? It sends nothing.</p>
+    <p data-copy="yes">Yes, try it</p>
+    <p data-copy="no">No thanks</p>
+    <p data-copy="label">Polite Pop demo notice</p>
+  </template>
+<template id="stand-in">
+    <form class="stand-in" method="dialog">
+      <label for="stand-in-email">Your email</label>
+      <input id="stand-in-email" name="email" type="email" required autocomplete="email" inputmode="email" enterkeyhint="send">
+      <button class="stand-in-submit" type="submit">Subscribe</button>
+      <p class="stand-in-note">This is a demo form. It sends nothing and saves nothing.</p>
+    </form>
+    <div class="stand-in-sent" data-sent hidden>
+      <p tabindex="-1">This demo sent nothing. On your site, signups go straight to your email provider.</p>
+      <button class="stand-in-done" type="button" data-done>Done</button>
+    </div>
+  </template>

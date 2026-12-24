@@ -10,11 +10,15 @@ export const NOTICE = {
   label: 'A note from this site',
   side: 'left',
   peek: false,
+  peekText: 'Hello',
+  phonePeek: true,
   restAfter: 9,
   leaveAfter: 45,
-  characterHeight: 80,
+  characterHeight: 54,
   style: 'card',
 };
+
+export const PHONE_HEIGHT = 40;
 
 const sheets = new WeakMap();
 function sheetFor(win) {
@@ -49,6 +53,7 @@ export function notice(options = {}, ctx) {
   const style = o.style === 'storybook' ? 'storybook' : 'card';
   const { doc, win } = ctx;
   const phone = ctx.isPhone();
+  const peeks = Boolean(ctx.character) && Boolean(o.peek || (phone && o.phonePeek));
   const reduced = ctx.reducedMotion;
   const handlers = { yes: [], no: [], rest: [] };
   const timers = new Set();
@@ -79,7 +84,7 @@ export function notice(options = {}, ctx) {
   let held = false;
 
   const colors = ctx.colors;
-  const host = make(doc, 'polite-pop', { 'data-side': o.side === 'right' ? 'right' : 'left', 'data-phone': phone, 'data-peek': o.peek && Boolean(ctx.character), 'data-seat': ctx.character?.seat, 'data-style': style, 'data-scheme': colors.scheme });
+  const host = make(doc, 'polite-pop', { 'data-side': o.side === 'right' ? 'right' : 'left', 'data-phone': phone, 'data-peek': peeks, 'data-seat': ctx.character?.seat, 'data-style': style, 'data-scheme': colors.scheme });
   const root = host.attachShadow({ mode: 'open' });
   root.adoptedStyleSheets = [sheetFor(win)];
   applyColors(host, colors);
@@ -99,11 +104,13 @@ export function notice(options = {}, ctx) {
   const slot = make(doc, 'div', { class: 'slot' });
   const live = make(doc, 'p', { class: 'sr', 'aria-live': 'polite' });
   const figure = make(doc, 'div', { class: 'figure', 'aria-hidden': 'true' });
-  const close = make(doc, 'button', { class: 'close', type: 'button', 'aria-label': 'Close' }, '×');
-  const peek = make(doc, 'button', { class: 'peek', type: 'button', 'aria-label': `Open: ${o.label}` });
-  const walks = ctx.character?.seat === 'walk' && !phone && !o.peek;
-  const shelf = style === 'storybook' || walks ? makeStage(doc) : null;
-  const card = make(doc, 'div', { class: 'notice', role: 'dialog', 'aria-modal': 'false', 'aria-label': o.label },
+  const close = phone && o.no ? null : make(doc, 'button', { class: 'close', type: 'button', 'aria-label': 'Close' }, '×');
+  const hello = String(o.peekText ?? '');
+  const peek = make(doc, 'button', { class: 'peek', type: 'button', 'aria-label': hello ? `${hello}: ${o.label}` : `Open: ${o.label}` }, hello);
+  const walks = ctx.character?.seat === 'walk';
+  let walking = walks && !peeks;
+  let shelf = style === 'storybook' || walking ? makeStage(doc) : null;
+  const card = make(doc, 'div', { class: close ? 'notice' : 'notice bare', role: 'dialog', 'aria-modal': 'false', 'aria-label': o.label },
     shelf, figure, peek, make(doc, 'div', { class: 'body' }, text, actions, slot), close, live);
   root.append(card);
 
@@ -139,7 +146,25 @@ export function notice(options = {}, ctx) {
     }
   };
 
+  const open = () => {
+    if (!host.hasAttribute('data-peek')) return;
+    host.removeAttribute('data-peek');
+    live.textContent = text.textContent;
+    destroyCharacter();
+    walking = walks;
+    if (walking && !shelf) {
+      shelf = makeStage(doc);
+      card.prepend(shelf);
+    }
+    mountCharacter();
+    Promise.resolve(play('enter')).then(() => play('greet'));
+  };
+
   card.addEventListener('click', event => {
+    if (host.hasAttribute('data-peek') && figure.contains(event.target)) {
+      open();
+      return;
+    }
     const button = event.target.closest('button, a');
     if (!button) return;
     if (button.classList.contains('yes')) {
@@ -149,12 +174,10 @@ export function notice(options = {}, ctx) {
       handlers.yes.forEach(fn => fn(event));
     } else if (button.classList.contains('no')) {
       handlers.no.forEach(fn => fn('no'));
-    } else if (button === close) {
+    } else if (close && button === close) {
       handlers.no.forEach(fn => fn('close'));
     } else if (button === peek) {
-      host.removeAttribute('data-peek');
-      live.textContent = text.textContent;
-      play('greet');
+      open();
     }
   });
   card.addEventListener('pointerenter', () => attend(true));
@@ -173,10 +196,12 @@ export function notice(options = {}, ctx) {
   let resize = null;
   const drawShelf = box => {
     const right = host.dataset.side === 'right';
-    stage = drawStage(shelf, { width: box.width || 300, shelf: style === 'storybook', walk: walks, right, screen: right ? doc.documentElement.clientWidth - box.right : box.left, dpr: win.devicePixelRatio || 1 });
+    const screen = phone ? 0 : right ? doc.documentElement.clientWidth - box.right : box.left;
+    stage = drawStage(shelf, { width: box.width || 300, shelf: style === 'storybook', walk: walking, right, screen, dpr: win.devicePixelRatio || 1 });
   };
   const followWidth = from => {
     if (typeof win.ResizeObserver !== 'function') return;
+    resize?.disconnect();
     let width = from;
     resize = new win.ResizeObserver(() => {
       const box = card.getBoundingClientRect();
@@ -199,7 +224,7 @@ export function notice(options = {}, ctx) {
     }
     const module = ctx.character;
     if (!module || typeof module.mount !== 'function') return;
-    const height = phone ? 56 : o.characterHeight;
+    const height = phone && !host.hasAttribute('data-peek') ? PHONE_HEIGHT : o.characterHeight;
     try {
       character = module.mount(figure, { height, width: Math.round(box.width) || 300, side: host.dataset.side, phone, reducedMotion: reduced, colors, ...(stage && { stage }) });
     } catch (error) {
@@ -221,7 +246,7 @@ export function notice(options = {}, ctx) {
       await new Promise(resolve => win.requestAnimationFrame(resolve));
       host.setAttribute('data-in', '');
       shown = true;
-      if (!o.peek) live.textContent = text.textContent;
+      if (!peeks) live.textContent = text.textContent;
       await wait(win, reduced ? 0 : 240);
       await settle(win, play('enter'), 800);
       armRest();

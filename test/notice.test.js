@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createPolitePop } from '../src/index.js';
-import { notice } from '../src/targets/notice.js';
+import { notice, PHONE_HEIGHT } from '../src/targets/notice.js';
 import { element } from '../src/targets/element.js';
 import * as actions from '../src/actions/index.js';
 import wave from '../src/characters/wave-line.js';
@@ -93,13 +93,62 @@ test('a link action makes yes a real link; no action means no yes button', async
   assert.equal(b.root.querySelector('.yes'), null);
 });
 
-test('peek shows only the character until it is clicked', async () => {
-  const win = makeWindow();
-  const n = notice({ peek: true }, ctxFor(win));
+test('peek shows the character with a small "Hello" under it, and clicking either one opens the notice', async () => {
+  for (const target of ['.peek', '.figure > *']) {
+    const win = makeWindow();
+    const n = notice({ peek: true }, ctxFor(win));
+    await n.show();
+    assert.equal(n.host.hasAttribute('data-peek'), true);
+    const label = n.root.querySelector('.peek');
+    assert.equal(label.textContent, 'Hello');
+    assert.equal(label.getAttribute('aria-label'), 'Hello: A note from this site');
+    assert.equal(n.root.querySelector('.sr').textContent, '', 'the notice text waits until it opens');
+    n.root.querySelector(target).dispatchEvent(new win.MouseEvent('click', { bubbles: true }));
+    assert.equal(n.host.hasAttribute('data-peek'), false, `clicking ${target} opens it`);
+    assert.match(n.root.querySelector('.sr').textContent, /Enjoying this/);
+    await n.hide();
+  }
+  const n = notice({ peek: true, peekText: 'Psst' }, ctxFor(makeWindow()));
   await n.show();
-  assert.equal(n.host.hasAttribute('data-peek'), true);
-  n.root.querySelector('.peek').click();
-  assert.equal(n.host.hasAttribute('data-peek'), false);
+  assert.equal(n.root.querySelector('.peek').textContent, 'Psst');
+  await n.hide();
+});
+
+test('on a phone the notice peeks first by default, phonePeek: false shows it in full, and desktop and character-free notices never peek by themselves', async () => {
+  const peeks = async (options, extra) => {
+    const n = notice(options, ctxFor(makeWindow(), extra));
+    await n.show();
+    const on = n.host.hasAttribute('data-peek');
+    await n.hide();
+    return on;
+  };
+  const phone = { isPhone: () => true };
+  assert.equal(await peeks({}, phone), true, 'phones peek by default');
+  assert.equal(await peeks({ phonePeek: false }, phone), false);
+  assert.equal(await peeks({ phonePeek: false, peek: true }, phone), true, 'peek still asks for a peek everywhere');
+  assert.equal(await peeks({}, {}), false, 'desktop shows in full');
+  assert.equal(await peeks({}, { ...phone, character: null }), false, 'no character, nothing to peek');
+});
+
+test('on a phone the notice has no close button while it has a No button; No and Escape still close it', async () => {
+  const win = makeWindow();
+  const n = notice({ phonePeek: false }, ctxFor(win, { isPhone: () => true }));
+  const got = [];
+  n.onNo(how => got.push(how));
+  await n.show();
+  assert.equal(n.root.querySelector('.close'), null);
+  n.root.querySelector('.no').click();
+  win.document.body.dispatchEvent(new win.KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+  assert.deepEqual(got, ['no', 'escape']);
+  await n.hide();
+  const bare = notice({ phonePeek: false, no: false }, ctxFor(makeWindow(), { isPhone: () => true }));
+  await bare.show();
+  assert.ok(bare.root.querySelector('.close'), 'with no No button the close button stays');
+  await bare.hide();
+  const desk = notice({}, ctxFor(makeWindow()));
+  await desk.show();
+  assert.ok(desk.root.querySelector('.close'), 'desktop keeps its close button');
+  await desk.hide();
 });
 
 test('with Popover support the notice goes to the top layer', async () => {
@@ -242,8 +291,39 @@ test('today\'s card on the right: a walking character gets a 1 px stage with no 
   await n.hide();
 });
 
-test('no stage for a character that does not walk, on a phone, or while the notice peeks', async () => {
-  for (const [label, seat, options, extra] of [['corner seat', 'corner', {}, {}], ['phone', 'walk', {}, { isPhone: () => true }], ['peek', 'walk', { peek: true }, {}]]) {
+test('on a phone a walking character gets a stage that starts at the card edge and is drawn smaller than on desktop', async () => {
+  const { module, mounts } = recorder();
+  const n = notice({ phonePeek: false }, ctxFor(makeWindow(), { character: module, isPhone: () => true }));
+  await n.show();
+  assert.ok(mounts[0].stage, 'phones walk too');
+  assert.equal(mounts[0].stage.screen, 0, 'the walk starts at the card, not at the screen edge');
+  assert.equal(mounts[0].height, PHONE_HEIGHT);
+  await n.hide();
+  const desk = recorder();
+  const d = notice({}, ctxFor(makeWindow(), { character: desk.module }));
+  await d.show();
+  assert.equal(desk.mounts[0].height, 54, 'desktop characters are 54 px by default');
+  assert.ok(PHONE_HEIGHT < 54);
+  await d.hide();
+});
+
+test('opening a peek mounts the walking character again on its stage, and it walks in', async () => {
+  const { module, mounts, played } = recorder();
+  const n = notice({ peek: true }, ctxFor(makeWindow(), { character: module }));
+  await n.show();
+  assert.equal('stage' in mounts[0], false);
+  n.root.querySelector('.peek').click();
+  assert.equal(mounts.length, 2);
+  assert.ok(mounts[1].stage, 'the opened notice gives it a stage');
+  assert.ok(shelfOf(n));
+  assert.ok(played.includes('destroyed'), 'the peeking still goes away');
+  await tick(0);
+  assert.equal(played.filter(m => m === 'enter').length, 2, 'it enters again once opened');
+  await n.hide();
+});
+
+test('no stage for a character that does not walk, or while the notice peeks', async () => {
+  for (const [label, seat, options, extra] of [['corner seat', 'corner', {}, {}], ['peek', 'walk', { peek: true }, {}]]) {
     const win = makeWindow();
     const { module, mounts } = recorder(seat);
     const n = notice(options, ctxFor(win, { character: module, ...extra }));

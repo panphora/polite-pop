@@ -85,6 +85,8 @@ export interface NoticeOptions {
   label?: string;
   side?: 'left' | 'right';
   peek?: boolean;
+  peekText?: string;
+  phonePeek?: boolean;
   restAfter?: number;
   leaveAfter?: number;
   characterHeight?: number;

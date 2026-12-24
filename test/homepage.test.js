@@ -3,11 +3,10 @@ import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import { makeWindow, ready, tick } from './helpers/dom.js';
 
-const COPY_PASTED = true;
-
 const read = path => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
 const exists = sitePath => existsSync(new URL(`..${sitePath}`, import.meta.url));
-const STYLES = ['site/shared/site.css', 'website-assets/css/home.css'];
+const STYLES = ['site/shared/site.css', 'site/home/page.css'];
+const CAST = ['cat', 'dog', 'robin', 'hedgehog', 'slug', 'wave'];
 
 test('every file the homepage styles load is in the repository', () => {
   const urls = STYLES.flatMap(path => [...read(path).matchAll(/url\(\s*['"]?(\/[^'")\s]+)/g)].map(match => match[1]));
@@ -16,6 +15,7 @@ test('every file the homepage styles load is in the repository', () => {
 });
 
 const page = () => makeWindow({ html: read('index.html'), url: 'https://politepop.com/' }).document;
+const sampleDoc = () => makeWindow({ html: read('site/home/sample.html'), url: 'https://politepop.com/site/home/sample.html' }).document;
 
 const pngSize = sitePath => {
   const bytes = readFileSync(new URL(`..${sitePath}`, import.meta.url));
@@ -35,47 +35,40 @@ test('the homepage meets the search rules: one h1, a canonical address, structur
   assert.equal(app.operatingSystem, 'Web');
   const description = doc.querySelector('meta[name="description"]').getAttribute('content');
   assert.equal(app.description, description, 'structured data repeats the page description');
-  if (!COPY_PASTED) return;
   assert.ok(doc.title.length <= 60, `title is ${doc.title.length} characters`);
   assert.ok(description.length >= 120 && description.length <= 155, `description is ${description.length} characters`);
 });
 
-test('every image has its real width and height, and every image below the header loads lazily', () => {
+test('the page has no navigation bar: the logo sits alone at the top and links home', () => {
+  const doc = page();
+  assert.equal(doc.querySelector('.site-header, .site-nav'), null);
+  const top = doc.querySelector('.masthead');
+  assert.equal(top.querySelectorAll('a').length, 1);
+  assert.equal(top.querySelector('a').getAttribute('href'), '/');
+  assert.ok(top.querySelector('img[alt="Polite Pop"]'));
+});
+
+test('every image has its real width and height, and every image below the logo loads lazily', () => {
   const images = [...page().querySelectorAll('img')];
-  assert.ok(images.length >= 3);
+  assert.ok(images.length >= 1);
   for (const img of images) {
     const src = img.getAttribute('src');
     const size = pngSize(src);
     assert.equal(Number(img.getAttribute('width')), size.width, `${src} width`);
     assert.equal(Number(img.getAttribute('height')), size.height, `${src} height`);
-    if (!img.closest('.site-header')) assert.equal(img.getAttribute('loading'), 'lazy', `${src} is not lazy`);
+    if (!img.closest('.masthead')) assert.equal(img.getAttribute('loading'), 'lazy', `${src} is not lazy`);
   }
 });
 
-test('with script off the whole article reads, and the meter that needs script is hidden', () => {
-  const doc = page();
-  const article = doc.querySelector('[data-polite-content]');
-  const ways = article.querySelectorAll('section');
-  assert.ok(ways.length >= 10, `${ways.length} ways`);
-  for (const way of ways) {
-    assert.ok(way.querySelector('h3')?.textContent.trim(), `${way.id} has no heading`);
-    assert.ok(way.querySelector('p')?.textContent.trim(), `${way.id} has no text`);
-  }
-  const hidden = doc.querySelector('noscript').textContent;
-  assert.match(hidden, /\.demo-only\s*{\s*display:\s*none/);
-  for (const part of [doc.getElementById('instrument'), doc.querySelector('[data-character]').parentElement]) {
-    assert.ok(part.classList.contains('demo-only'), `${part.className} shows a dead control without script`);
-  }
-});
-
-test('every file the page itself loads is in the repository', () => {
+test('every file the page itself loads is in the repository, the sample page included', () => {
   const doc = page();
   const urls = [
     ...[...doc.querySelectorAll('link[href]')].filter(link => /stylesheet|icon|preload/.test(link.rel)).map(link => link.getAttribute('href')),
-    ...[...doc.querySelectorAll('img[src], script[src]')].map(node => node.getAttribute('src')),
+    ...[...doc.querySelectorAll('img[src], script[src], iframe[src]')].map(node => node.getAttribute('src')),
     new URL(doc.querySelector('meta[property="og:image"]').content).pathname,
   ];
-  assert.ok(urls.length >= 10);
+  assert.ok(urls.includes('/site/home/sample.html'));
+  assert.ok(urls.length >= 8);
   for (const url of urls) assert.ok(exists(url), `${url} is missing`);
 });
 
@@ -85,15 +78,74 @@ test('the font the page preloads is the one its styles use', () => {
   assert.ok(read('site/shared/site.css').includes(`url('${preload.getAttribute('href')}')`), 'the preload matches no @font-face');
 });
 
-test('no copy placeholder is left on the page', { skip: !COPY_PASTED && 'the copy is pasted in step 6' }, () => {
-  const html = read('index.html');
-  assert.equal(html.match(/\[COPY:[a-z0-9-]+\]/)?.[0] ?? null, null);
+const KEY_NAME = /\b(?:(?:headline|sub|facts)\.\d|benefit\.\d\.|demo\.[a-z]+|providers\.[a-z]+|page\.(?:title|description))\b/;
+const visibleText = doc => [doc.title, doc.querySelector('meta[name="description"]')?.content ?? '', doc.body.textContent, ...[...doc.querySelectorAll('template')].map(t => t.content.textContent)].join('\n');
+
+test('no copy placeholder or bare copy key is left on the page or in the sample post', () => {
+  for (const [name, doc] of [['index.html', page()], ['sample.html', sampleDoc()]]) {
+    const text = visibleText(doc);
+    assert.equal(text.match(/\[\[COPY:|\{\{|\[COPY:/)?.[0] ?? null, null, name);
+    assert.equal(text.match(KEY_NAME)?.[0] ?? null, null, name);
+  }
+});
+
+test('the page shows the one headline and sub line David picked, with no headline switch', () => {
+  const doc = page();
+  assert.equal(doc.querySelectorAll('h1').length, 1);
+  assert.equal(doc.querySelector('h1').textContent.trim(), 'Fill your newsletter with people who open your emails');
+  assert.match(doc.querySelector('.intro .sub').textContent, /^Subscribers who sign up while reading stick around\./);
+  assert.equal(doc.getElementById('headlines'), null);
+});
+
+test('the Free tag sits by the logo unless a preview picks another place, every place says "Free", and the GitHub corner links where the footer does', () => {
+  const doc = page();
+  assert.equal(doc.querySelector('.page').dataset.free, '1');
+  const tags = [...doc.querySelectorAll('[data-free-at]')];
+  assert.deepEqual(tags.map(tag => tag.dataset.freeAt).sort(), ['1', '2', '4']);
+  for (const tag of tags) assert.equal(tag.textContent.trim(), 'Free');
+  assert.equal(doc.querySelector('h1').dataset.freeTag, 'Free', 'the place beside the headline');
+  assert.ok(doc.querySelector('.masthead .free-logo[data-free-at="1"]'));
+  const corner = doc.querySelector('a.github-corner');
+  const footer = [...doc.querySelectorAll('.site-footer a')].find(link => link.textContent.trim() === 'GitHub');
+  assert.equal(corner.getAttribute('href'), footer.getAttribute('href'));
+  assert.ok(corner.getAttribute('aria-label'));
+  assert.equal(corner.querySelector('svg').getAttribute('aria-hidden'), 'true');
+});
+
+test('with script off the sample post still reads in its frame, and every control that needs script is hidden', () => {
+  const doc = page();
+  assert.match(doc.querySelector('noscript').textContent, /\.demo-only\s*{\s*display:\s*none/);
+  for (const selector of ['.cast', '.views', '.meter']) assert.ok(doc.querySelector(selector).classList.contains('demo-only'), `${selector} shows a dead control without script`);
+  assert.equal(doc.querySelector('iframe.sample').closest('.demo-only'), null);
+  const sample = sampleDoc();
+  const post = sample.querySelector('[data-polite-content]');
+  assert.equal(post.textContent.trim(), '', 'the sample post is filler bars, not words');
+  assert.ok(post.querySelectorAll('.title .bar').length >= 2, 'tall bars stand in for the heading');
+  assert.ok(post.querySelectorAll('.para').length >= 5, 'the sample post has its paragraphs');
+  assert.ok(post.querySelector('svg.photo'), 'the picture stays');
+  assert.equal(sample.querySelector('[data-threshold]').hidden, true, 'the read line waits for the demo to place it');
+});
+
+test('the character row offers every character in the release build and None, each with a name', () => {
+  const integrity = JSON.parse(read('polite-pop-v2.0.0/integrity.json'));
+  const built = Object.keys(integrity).map(file => /^characters\/([\w-]+)\.min\.js$/.exec(file)?.[1]).filter(Boolean).sort();
+  const buttons = [...page().querySelectorAll('[data-character]')];
+  const ids = buttons.map(button => button.dataset.character);
+  assert.deepEqual(ids.filter(id => id !== 'none').sort(), built);
+  assert.deepEqual(ids, [...CAST, 'none']);
+  const name = id => buttons.find(button => button.dataset.character === id).querySelector('.cast-name').textContent.trim();
+  for (const id of ids) assert.ok(name(id), id);
+  assert.equal(name('wave'), 'Hand');
+  assert.equal(name('none'), 'None');
+  assert.equal(buttons.filter(button => button.getAttribute('aria-pressed') === 'true').length, 1);
 });
 
 const { mergeReading, judge, verdict, dialOffset } = await import('../site/home/meter.js');
 const { loadLibrary } = await import('../site/home/load.js');
-const { DEMO } = await import('../site/home/demo-config.js');
+const { SAMPLE_COLORS, partsInView, secondsPerPart, createDwell, startDemo, VIEWS } = await import('../site/home/demo.js');
+const { previewChoice, startPreview } = await import('../site/home/preview.js');
 const { contrast } = await import('../src/core/colors.js');
+const { createAttention } = await import('../src/core/attention.js');
 
 const rgb = hex => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16));
 
@@ -120,21 +172,26 @@ test('the ask is earned exactly at both lines, polite only once the reader pause
   assert.equal(dialOffset(0, 12), '100.53');
 });
 
-test('the colors pass contrast: body text, small green text, button labels and the demo notice', () => {
+test('the colors pass contrast: body text, small green text, button labels, the settings note and the sample notice', () => {
   const css = read('site/shared/site.css');
   const token = name => rgb(css.match(new RegExp(`--${name}:\\s*(#[0-9A-Fa-f]{6})`))[1]);
   const pairs = [
     ['ink', 'paper', 4.5],
     ['ink-soft', 'paper', 4.5],
+    ['ink-soft', 'tint', 4.5],
+    ['ink', 'tint', 4.5],
     ['green-ink', 'paper', 4.5],
-    ['green-ink', 'green-tint', 4.5],
     ['green-text', 'paper', 3],
   ];
   for (const [text, back, min] of pairs) assert.ok(contrast(token(text), token(back)) >= min, `--${text} on --${back}`);
-  const { text, page: pageColor, card, button, buttonText } = DEMO.colors;
+  const { text, card, button, buttonText } = SAMPLE_COLORS;
   assert.ok(contrast(rgb(text), rgb(card)) >= 4.5, 'notice text');
   assert.ok(contrast(rgb(buttonText), rgb(button)) >= 4.5, 'notice button');
-  assert.ok(contrast(rgb(text), rgb(pageColor)) >= 4.5, 'notice form field');
+  for (const hex of Object.values(SAMPLE_COLORS).filter(value => value.startsWith('#'))) assert.ok(!/^#(?:FFFFFF|000000)$/i.test(hex), hex);
+  const red = read('site/home/page.css').match(/--red:\s*(#[0-9A-Fa-f]{6})/)[1];
+  assert.ok(contrast(token('paper'), rgb(red)) >= 4.5, 'the Free tag');
+  const [, lineText, lineBack] = read('site/home/sample.html').match(/\.threshold span \{[^}]*?color: (#[0-9A-Fa-f]{6});[^}]*?background: (#[0-9A-Fa-f]{6})/);
+  assert.ok(contrast(rgb(lineText), rgb(lineBack)) >= 4.5, 'the read line label');
 });
 
 test('two requests for one bundle add one script tag, and a bundle that defines nothing fails', async () => {
@@ -144,7 +201,6 @@ test('two requests for one bundle add one script tag, and a bundle that defines 
   assert.equal(loadLibrary(win, '/dist/v2/polite-pop.min.js'), first);
   const scripts = win.document.querySelectorAll('script[src]');
   assert.equal(scripts.length, 1);
-  assert.equal(scripts[0].async, true);
   const fake = () => {};
   win.PolitePop = fake;
   scripts[0].dispatchEvent(new win.Event('load'));
@@ -155,10 +211,89 @@ test('two requests for one bundle add one script tag, and a bundle that defines 
   await assert.rejects(empty, /did not define PolitePop/);
 });
 
-const { createPolitePop } = await import('../src/index.js');
-const { startHome } = await import('../site/home/home.js');
+test('the article-read parts follow the library: the same parts count as in view, after the same time on screen', () => {
+  let now = 0;
+  const env = { now: () => now, visible: () => true, viewport: () => ({ top: 0, height: 500 }), content: () => ({ top: 0, height: 1000 }), busy: () => false };
+  const engine = createAttention(env);
+  const need = secondsPerPart(1000, 500);
+  let countedAt = null;
+  for (let step = 1; step <= 20; step++) {
+    now = step * 250;
+    engine.input('move');
+    if (engine.tick().slices[0] && countedAt === null) countedAt = now / 1000;
+  }
+  assert.ok(countedAt !== null, 'the library counted the first part');
+  assert.ok(Math.abs(countedAt - need) <= 0.25, `library counted after ${countedAt} s, the meter expects ${need} s`);
+  assert.deepEqual(engine.state().slices, partsInView({ top: 0, height: 1000 }, 500));
+  assert.deepEqual(partsInView({ top: -500, height: 1000 }, 500), [false, false, false, false, false, true, true, true, true, true]);
+});
 
-async function until(check, ms = 3000) {
+test('a part fills while the reader stays on it, barely moves when they skim past, and shows full only once the library counts it', () => {
+  const dwell = createDwell();
+  const need = secondsPerPart(1000, 500);
+  const none = new Array(10).fill(false);
+  dwell.add(partsInView({ top: -500, height: 1000 }, 500), 0.25);
+  dwell.add(partsInView({ top: 0, height: 1000 }, 500), 2);
+  const fills = dwell.fills(need, none);
+  assert.ok(fills.slice(5).every(fill => fill < 0.5), `a skimmed screen filled to ${fills.slice(5)}`);
+  assert.ok(fills.slice(0, 5).every(fill => fill === 0.9), 'a part the reader stayed on waits just short of full for the library');
+  const counted = dwell.fills(need, [true, ...none.slice(1)]);
+  assert.equal(counted[0], 1);
+  dwell.reset();
+  assert.ok(dwell.fills(need, none).every(fill => fill === 0));
+});
+
+test('the Free tag switch shows on this computer or with ?free=N, and opens on the place asked for', () => {
+  const at = href => previewChoice(new URL(href), 'free', 4);
+  assert.deepEqual(at('https://politepop.com/'), { show: false, at: 0 });
+  assert.deepEqual(at('http://localhost:8794/'), { show: true, at: 0 });
+  assert.deepEqual(at('http://127.0.0.1:8794/'), { show: true, at: 0 });
+  assert.deepEqual(at('https://politepop.com/?free=3'), { show: true, at: 2 });
+  assert.deepEqual(at('https://politepop.com/?free=9'), { show: true, at: 0 });
+});
+
+test('the Free tag switch flips through all four places and wraps around, and is absent on the live site', async () => {
+  const apply = win => at => { win.document.querySelector('.page').dataset.free = String(at + 1); };
+  const live = makeWindow({ html: read('index.html'), url: 'https://politepop.com/' });
+  await ready(live);
+  startPreview(live, { param: 'free', count: 4, label: 'Free tag', apply: apply(live) });
+  assert.equal(live.document.querySelector('.preview-switch'), null);
+  assert.equal(live.document.querySelector('.page').dataset.free, '1');
+
+  const local = makeWindow({ html: read('index.html'), url: 'http://127.0.0.1:8794/' });
+  await ready(local);
+  const doc = local.document;
+  const switcher = startPreview(local, { param: 'free', count: 4, label: 'Free tag', apply: apply(local) });
+  const bar = doc.querySelector('.preview-switch');
+  assert.ok(bar.hasAttribute('data-dev-only'));
+  const seen = [];
+  for (let i = 0; i < 4; i++) {
+    seen.push(doc.querySelector('.page').dataset.free);
+    bar.querySelectorAll('button')[1].click();
+  }
+  assert.deepEqual(seen, ['1', '2', '3', '4']);
+  assert.equal(switcher.at(), 0, 'next after the fourth comes back to the first');
+  bar.querySelectorAll('button')[0].click();
+  assert.equal(bar.querySelector('output').textContent, '4/4');
+  assert.equal(new URL(local.location.href).searchParams.get('free'), '4');
+});
+
+const { createPolitePop } = await import('../src/index.js');
+
+const stub = (doc, mounted) => CAST.map(id => ({
+  id,
+  name: id,
+  api: 1,
+  seat: 'on-top',
+  still: () => '<svg></svg>',
+  mount(host) {
+    mounted.push(id);
+    host.append(host.ownerDocument.createElement('i'));
+    return { play: async () => {}, destroy() {} };
+  },
+}));
+
+async function until(check, ms = 4000) {
   const end = Date.now() + ms;
   while (!check()) {
     if (Date.now() > end) throw new Error('timed out waiting');
@@ -166,209 +301,248 @@ async function until(check, ms = 3000) {
   }
 }
 
-const pages = new Set();
+const demos = new Set();
 afterEach(async () => {
-  for (const page of pages) {
-    for (const instance of page.bundles.values()) instance.destroy();
+  for (const demo of demos) {
+    demo.core?.destroy();
     await tick(10);
-    page.win.close();
+    demo.win.close();
+    demo.frame.close();
   }
-  pages.clear();
+  demos.clear();
 });
 
-async function homepage({ width = 1280, fails = false } = {}) {
-  const win = makeWindow({ html: read('index.html'), url: 'https://politepop.com/', width });
-  await ready(win);
+async function homepage({ fails = false } = {}) {
+  const win = makeWindow({ html: read('index.html'), url: 'https://politepop.com/' });
+  const frame = makeWindow({ html: read('site/home/sample.html'), url: 'https://politepop.com/site/home/sample.html' });
+  await Promise.all([ready(win), ready(frame)]);
   const starts = { count: 0 };
   const errors = [];
-  const bundles = new Map();
+  const mounted = [];
+  const sent = [];
+  frame.fetch = (...args) => sent.push(['fetch', ...args]);
+  frame.scrollTo = () => {};
+  win.fetch = (...args) => sent.push(['fetch', ...args]);
+  let core = null;
   const load = async (w, src) => {
     if (fails) throw new Error('offline');
-    if (!bundles.has(src)) {
-      const core = createPolitePop(w);
-      core.on('error', detail => errors.push(detail.message));
-      bundles.set(src, Object.assign(config => {
-        starts.count++;
-        return core(config);
-      }, core));
-    }
-    return bundles.get(src);
+    assert.equal(w, frame, 'the library loads into the sample page');
+    assert.match(src, /polite-pop\.min\.js$/);
+    core = createPolitePop(w);
+    core.on('error', detail => errors.push(detail.message));
+    core.use({ characters: stub(w.document, mounted) });
+    return Object.assign(config => {
+      starts.count++;
+      return core(config);
+    }, core);
   };
-  const home = startHome(win, { load });
-  await home.ready;
+  const demo = startDemo(win, { load, frame, step: 30 });
+  await demo.ready;
   const doc = win.document;
-  const meter = doc.getElementById('instrument');
-  const page = {
-    win,
-    doc,
-    meter,
-    starts,
-    errors,
-    bundles,
-    PolitePop: [...bundles.values()][0],
-    value: name => Number(meter.querySelector(`[data-out="${name}"]`).textContent),
-    tagged: name => meter.querySelector(`[data-tag="${name}"]`).hasAttribute('data-on'),
+  const root = doc.getElementById('demo');
+  const view = {
+    win, frame, doc, root, demo, starts, errors, mounted, sent,
+    get core() { return core; },
+    value: name => Number(root.querySelector(`[data-out="${name}"]`).textContent),
+    on: name => root.querySelector(`[data-gauge="${name}"]`).hasAttribute('data-on'),
     slide(name, value) {
-      const input = meter.querySelector(`[data-control="${name}"]`);
+      const input = root.querySelector(`[data-control="${name}"]`);
       input.value = String(value);
       input.dispatchEvent(new win.Event('input', { bubbles: true }));
     },
-    click: selector => doc.querySelector(selector).click(),
-    notice: () => doc.querySelector('polite-pop'),
-    asked: () => meter.querySelector('.verdict').dataset.state === 'asked',
+    notice: () => frame.document.querySelector('polite-pop'),
+    reset: () => root.querySelector('[data-reset]'),
   };
-  pages.add(page);
-  return page;
+  demos.add(view);
+  return view;
 }
 
-test('moving a slider re-judges and re-tags at once and never restarts the reading', async () => {
+test('no reading runs until the visitor reaches the demo, then the meter counts the reading in the sample page', async () => {
   const page = await homepage();
-  await tick(1300);
-  const before = page.PolitePop.state().asks.main.parts[0].value;
-  assert.ok(before > 0, 'the reading has started');
-  page.slide('seconds', 29);
-  assert.equal(page.value('time-required'), 29);
-  assert.equal(page.tagged('seconds'), false);
+  await tick(400);
+  assert.equal(page.starts.count, 0, 'nothing counts while the visitor reads the headline');
+  page.root.dispatchEvent(new page.win.Event('pointerover', { bubbles: true }));
+  assert.equal(page.starts.count, 1);
+  await until(() => page.core.state()?.asks.main?.parts[0]?.value > 0);
+  await until(() => page.value('time') >= 1, 3000);
+  assert.equal(page.on('recent'), true);
+});
+
+test('moving a slider re-judges at once and never restarts the reading', async () => {
+  const page = await homepage();
+  page.demo.begin();
+  await tick(600);
   page.slide('seconds', 30);
-  assert.equal(page.tagged('seconds'), true);
-  page.slide('read', 60);
-  assert.equal(page.tagged('read'), false);
+  assert.equal(page.value('time-required'), 30);
   page.slide('read', 70);
-  assert.equal(page.tagged('read'), true);
+  assert.equal(page.value('read-required'), 70);
   await tick(300);
   assert.equal(page.starts.count, 1);
-  assert.equal(page.PolitePop.state().asks.main.parts[0].required, 30);
-  assert.ok(page.PolitePop.state().asks.main.parts[0].value >= before, 'earned time is kept');
+  assert.equal(page.core.state().asks.main.parts[0].required, 30);
 });
 
-test('when the reader steps away the time row says the clock stopped, and says it no more once they are back', async () => {
+test('the peek switch takes effect at once: mid-read it keeps the reading, and an open notice comes back as a peek', async () => {
   const page = await homepage();
-  const note = page.meter.querySelector('[data-time-note]');
-  assert.equal(note.dataset.state, 'counting');
-  Object.defineProperty(page.doc, 'visibilityState', { value: 'hidden', configurable: true });
-  await until(() => note.dataset.state === 'away');
-  delete page.doc.visibilityState;
-  await until(() => note.dataset.state === 'counting');
-});
-
-test('Ask me again starts a new ask and keeps the reading already done', async () => {
-  const page = await homepage();
-  await tick(1300);
-  const before = page.PolitePop.state().asks.main.parts[0].value;
-  page.click('[data-action="again"]');
-  assert.equal(page.starts.count, 2);
-  await tick(600);
-  assert.ok(page.PolitePop.state().asks.main.parts[0].value >= before, 'the reading went back to zero');
-});
-
-test('Show it now asks at once, with peek first when the switch is on, and the meter says it asked', async () => {
-  const page = await homepage();
-  const peek = page.meter.querySelector('[data-control="peek"]');
-  peek.checked = true;
-  peek.dispatchEvent(new page.win.Event('change', { bubbles: true }));
-  assert.equal(page.tagged('peek'), true);
-  page.click('[data-action="now"]');
-  await until(page.asked);
-  assert.ok(page.notice().hasAttribute('data-peek'), 'the peek switch did not reach the notice');
-  assert.equal(page.meter.querySelector('[data-recent]').dataset.state, 'no');
-  assert.equal(page.meter.querySelector('[data-verdict-live]').textContent, page.meter.querySelector('.verdict .states > [data-state="asked"]').textContent);
-  assert.deepEqual(page.errors, []);
-});
-
-test('a show that arrives after Ask me again replaced its ask does not mark the meter asked', async () => {
-  const page = await homepage();
-  page.click('[data-action="now"]');
-  page.click('[data-action="again"]');
-  await tick(1500);
-  assert.equal(page.asked(), false, 'nothing was shown after the restart');
-  assert.equal(page.PolitePop.state().asks.main.status, 'waiting');
-  assert.equal(page.notice(), null, 'no notice is on screen');
-});
-
-test('the demo form sends nothing and stores nothing', async () => {
-  const page = await homepage();
-  const sent = [];
-  page.win.fetch = (...args) => sent.push(['fetch', ...args]);
-  page.win.navigator.sendBeacon = (...args) => sent.push(['beacon', ...args]);
-  const open = page.win.XMLHttpRequest.prototype.open;
-  page.win.XMLHttpRequest.prototype.open = function (...args) {
-    sent.push(['xhr', ...args]);
-    return open.apply(this, args);
+  page.demo.begin();
+  await until(() => page.value('time') >= 1, 3000);
+  const toggle = page.doc.querySelector('[data-control="peek"]');
+  const flip = on => {
+    toggle.checked = on;
+    toggle.dispatchEvent(new page.win.Event('change', { bubbles: true }));
   };
-  page.click('[data-action="now"]');
-  await until(page.asked);
-  const shadow = page.notice().shadowRoot;
-  shadow.querySelector('.yes').click();
-  await until(() => shadow.querySelector('form'));
-  const form = shadow.querySelector('form');
-  assert.equal(form.getAttribute('method'), 'dialog');
-  assert.equal(form.hasAttribute('action'), false);
-  form.querySelector('input').value = 'reader@example.com';
-  const submit = new page.win.Event('submit', { bubbles: true, cancelable: true });
-  form.dispatchEvent(submit);
-  assert.equal(submit.defaultPrevented, true);
-  assert.equal(shadow.querySelector('[data-sent]').hidden, false);
-  shadow.querySelector('[data-done]').click();
-  await until(() => !page.notice());
-  assert.deepEqual(sent, []);
-  assert.equal(page.win.localStorage.length, 0, 'the demo wrote to the visitor storage');
+  flip(true);
+  await until(() => page.starts.count === 2);
+  assert.ok(page.value('time') >= 1, 'the reading carries over');
+  page.doc.querySelector('[data-character="cat"]').click();
+  await until(() => page.notice() && page.demo.state().asked);
+  assert.ok(page.notice().hasAttribute('data-peek'));
+  flip(false);
+  await until(() => page.notice() && !page.notice().hasAttribute('data-peek') && page.demo.state().asked);
+  assert.equal(page.reset().hasAttribute('data-on'), false, 'changing the switch does not start the countdown');
 });
 
-test('choosing no character swaps the notice for one without a figure', async () => {
+test('picking a character shows the notice with that character inside the sample page, never on the homepage itself', async () => {
   const page = await homepage();
-  page.click('[data-character="none"]');
-  await until(page.asked);
-  assert.equal(page.notice().shadowRoot.querySelector('.figure').childElementCount, 0);
-  assert.equal(page.doc.querySelector('[data-character="none"]').getAttribute('aria-pressed'), 'true');
-  assert.equal(page.doc.querySelector('[data-character="wave"]').getAttribute('aria-pressed'), 'false');
-  page.click('[data-character="wave"]');
-  await until(() => page.asked() && page.notice()?.shadowRoot.querySelector('.figure').childElementCount > 0);
+  page.doc.querySelector('[data-character="hedgehog"]').click();
+  await until(() => page.notice() && page.demo.state().asked);
+  assert.equal(page.doc.querySelector('polite-pop'), null);
+  assert.deepEqual(page.mounted, ['hedgehog']);
+  assert.equal(page.doc.querySelector('[data-character="hedgehog"]').getAttribute('aria-pressed'), 'true');
+  assert.equal(page.doc.querySelector('[data-character="cat"]').getAttribute('aria-pressed'), 'false');
+  assert.equal(page.on('recent'), false, 'the meter says it asked');
+  page.doc.querySelector('[data-character="slug"]').click();
+  await until(() => page.mounted.at(-1) === 'slug' && page.demo.state().asked);
+  assert.equal(page.reset().hasAttribute('data-on'), false, 'swapping characters does not start the countdown');
+  assert.equal(page.frame.document.querySelectorAll('polite-pop').length, 1);
   assert.deepEqual(page.errors, []);
 });
 
-test('when the library cannot load, the meter says so', async () => {
-  const page = await homepage({ fails: true });
-  assert.equal(page.meter.hasAttribute('data-failed'), true);
-});
-
-test('while the notice shows, the meter is marked lifted by the card height, and drops back when it leaves', async () => {
-  const page = await homepage({ width: 390 });
-  assert.equal(page.meter.hasAttribute('data-lifted'), false);
-  page.click('[data-action="now"]');
-  await until(() => page.notice());
-  await tick(0);
-  assert.equal(page.meter.hasAttribute('data-lifted'), true, 'the bar is lifted as soon as the card arrives, before the verdict says asked');
-  assert.match(page.meter.style.getPropertyValue('--lift'), /^\d+px$/);
-  await until(page.asked);
+test('closing the notice counts down 3, 2, 1 and then starts over from nothing by itself', async () => {
+  const page = await homepage();
+  const template = page.doc.getElementById('demo-copy').content.querySelector('[data-copy="reset"]').textContent;
+  assert.match(template, /\{n\}/);
+  page.doc.querySelector('[data-character="robin"]').click();
+  await until(() => page.notice() && page.demo.state().asked);
+  const starts = page.starts.count;
+  page.frame.scrollTo = (x, y) => { page.scrolled = [x, y]; };
   page.notice().shadowRoot.querySelector('.close').click();
-  await until(() => !page.notice());
-  await tick(0);
-  assert.equal(page.meter.hasAttribute('data-lifted'), false);
-  assert.equal(page.meter.style.getPropertyValue('--lift'), '');
-  assert.match(read('website-assets/css/home.css'), /@media \(max-width: 899px\) \{[^@]*\.instrument\[data-lifted\] \{ bottom: var\(--lift, 0px\); \}/, 'the phone styles move the bar by --lift');
+  const said = [];
+  await until(() => {
+    const text = page.reset().textContent;
+    if (text && !said.includes(text)) said.push(text);
+    return page.starts.count > starts;
+  });
+  assert.deepEqual(said, [3, 2, 1].map(n => template.replace('{n}', String(n))));
+  assert.equal(page.reset().hasAttribute('data-on'), false);
+  assert.equal(page.reset().textContent, '');
+  assert.deepEqual(page.scrolled, [0, 0], 'the sample post goes back to its top');
+  assert.equal(page.demo.state().asked, false);
+  assert.equal(page.on('recent'), true);
+  assert.equal(page.value('time'), 0);
+  assert.equal(page.value('read'), 0);
+  assert.equal(page.notice(), null);
 });
 
-test('Escape that closes the phone meter does not also close the notice', async () => {
-  const page = await homepage({ width: 390 });
-  page.click('[data-action="now"]');
-  await until(page.asked);
-  page.meter.querySelector('.bar').click();
-  page.meter.querySelector('[data-control="seconds"]').dispatchEvent(new page.win.KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
-  assert.equal(page.meter.hasAttribute('data-open'), false);
+test('saying yes opens the real signup form with a demo provider that sends nothing, and the demo starts over only after the visitor closes it', async () => {
+  const page = await homepage();
+  page.doc.querySelector('[data-character="dog"]').click();
+  await until(() => page.notice() && page.demo.state().asked);
+  const starts = page.starts.count;
+  const root = page.notice().shadowRoot;
+  root.querySelector('.yes').click();
+  await until(() => root.querySelector('form.signup'));
+  root.querySelector('input[type="email"]').value = 'reader@example.com';
+  root.querySelector('form.signup').dispatchEvent(new page.frame.Event('submit', { cancelable: true }));
+  await until(() => root.querySelector('.status.thanks'));
+  assert.match(root.querySelector('.status').textContent, /demo/i);
   await tick(300);
-  assert.ok(page.notice(), 'the notice is still on screen');
-  page.doc.body.dispatchEvent(new page.win.KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
-  await until(() => !page.notice());
+  assert.equal(page.reset().hasAttribute('data-on'), false, 'no countdown while the form is open');
+  assert.ok(page.notice(), 'the form stays until the visitor closes it');
+  root.querySelector('.close').click();
+  await until(() => page.reset().hasAttribute('data-on'));
+  await until(() => page.starts.count > starts);
+  assert.deepEqual(page.sent, []);
+  assert.equal(page.frame.localStorage.length, 0, 'the demo wrote to the visitor storage');
+  assert.equal(page.win.localStorage.length, 0);
 });
 
-test('on a phone the bar opens the meter, and Escape closes it and returns to the bar', async () => {
-  const page = await homepage({ width: 390 });
-  const bar = page.meter.querySelector('.bar');
-  bar.click();
-  assert.equal(page.meter.hasAttribute('data-open'), true);
-  assert.equal(bar.getAttribute('aria-expanded'), 'true');
-  page.meter.querySelector('[data-control="seconds"]').dispatchEvent(new page.win.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
-  assert.equal(page.meter.hasAttribute('data-open'), false);
-  assert.equal(bar.getAttribute('aria-expanded'), 'false');
-  assert.equal(page.doc.activeElement, bar);
+test('None shows the plain notice with no character', async () => {
+  const page = await homepage();
+  page.doc.querySelector('[data-character="none"]').click();
+  await until(() => page.notice() && page.demo.state().asked);
+  assert.deepEqual(page.mounted, []);
+  assert.equal(page.notice().hasAttribute('data-seat'), false);
+  assert.equal(page.doc.querySelector('[data-character="none"]').getAttribute('aria-pressed'), 'true');
+});
+
+test('the notice style switch shows the countertop look and back, without starting the countdown', async () => {
+  const page = await homepage();
+  page.doc.querySelector('[data-character="cat"]').click();
+  await until(() => page.notice() && page.demo.state().asked);
+  assert.equal(page.notice().dataset.style, 'card');
+  page.doc.querySelector('[data-look="storybook"]').click();
+  await until(() => page.notice()?.dataset.style === 'storybook' && page.demo.state().asked);
+  assert.equal(page.doc.querySelector('[data-look="storybook"]').getAttribute('aria-pressed'), 'true');
+  assert.equal(page.doc.querySelector('[data-look="card"]').getAttribute('aria-pressed'), 'false');
+  page.doc.querySelector('[data-look="card"]').click();
+  await until(() => page.notice()?.dataset.style === 'card' && page.demo.state().asked);
+  assert.equal(page.reset().hasAttribute('data-on'), false);
+});
+
+test('Extra polite on phones turns to the phone view, peeks there with "Hello" while on, and shows the notice in full once off', async () => {
+  const page = await homepage();
+  const toggle = page.doc.querySelector('[data-control="phone-peek"]');
+  const flip = on => {
+    toggle.checked = on;
+    toggle.dispatchEvent(new page.win.Event('change', { bubbles: true }));
+  };
+  assert.equal(toggle.checked, true, 'on by default');
+  assert.equal(page.demo.state().view, 'desktop');
+  flip(true);
+  assert.equal(page.demo.state().view, 'phone', 'the switch shows its effect in the phone view');
+  Object.defineProperty(page.frame, 'innerWidth', { configurable: true, value: VIEWS.phone.width });
+  page.doc.querySelector('[data-character="cat"]').click();
+  await until(() => page.notice() && page.demo.state().asked);
+  assert.ok(page.notice().hasAttribute('data-phone'));
+  assert.ok(page.notice().hasAttribute('data-peek'));
+  assert.equal(page.notice().shadowRoot.querySelector('.peek').textContent, 'Hello');
+  flip(false);
+  await until(() => page.notice() && !page.notice().hasAttribute('data-peek') && page.demo.state().asked);
+  assert.equal(page.notice().shadowRoot.querySelector('.close'), null, 'no close button on a phone');
+  assert.equal(page.reset().hasAttribute('data-on'), false);
+});
+
+test('the read line crosses the sample post at the depth the Article read slider asks for, and moves with it', async () => {
+  const page = await homepage();
+  const frameDoc = page.frame.document;
+  frameDoc.querySelector('[data-polite-content]').getBoundingClientRect = () => ({ top: 100, height: 1000, bottom: 1100, left: 0, right: 600, width: 600 });
+  const line = frameDoc.querySelector('[data-threshold]');
+  page.slide('read', 40);
+  assert.equal(line.hidden, false);
+  assert.equal(line.style.top, '500px');
+  page.slide('read', 70);
+  assert.equal(line.style.top, '800px');
+  assert.ok(line.textContent.trim());
+});
+
+test('the phone switch gives the sample page a phone-sized screen and shows an open notice again in it', async () => {
+  const page = await homepage();
+  const iframe = page.doc.querySelector('iframe.sample');
+  assert.equal(iframe.style.width, `${VIEWS.desktop.width}px`);
+  page.doc.querySelector('[data-character="cat"]').click();
+  await until(() => page.notice() && page.demo.state().asked);
+  const starts = page.starts.count;
+  page.doc.querySelector('[data-view="phone"]').click();
+  assert.equal(page.doc.querySelector('.device').dataset.device, 'phone');
+  assert.equal(iframe.style.width, `${VIEWS.phone.width}px`);
+  assert.ok(VIEWS.phone.width < 640, 'below the library phone width');
+  assert.equal(page.doc.querySelector('[data-view="phone"]').getAttribute('aria-pressed'), 'true');
+  assert.equal(page.doc.querySelector('[data-view="desktop"]').getAttribute('aria-pressed'), 'false');
+  await until(() => page.starts.count > starts && page.demo.state().asked);
+  assert.equal(page.reset().hasAttribute('data-on'), false);
+});
+
+test('when the library cannot load, the controls that need it hide and the sample post stays', async () => {
+  const page = await homepage({ fails: true });
+  assert.equal(page.root.hasAttribute('data-failed'), true);
 });

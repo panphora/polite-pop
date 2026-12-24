@@ -1,7 +1,7 @@
 /*! Polite Pop v2.0.0 | MIT | https://politepop.com */
 (() => {
   // <define:__POLITE_POP_CHARACTERS__>
-  var define_POLITE_POP_CHARACTERS_default = { cat: "sha384-cleLTLscskihIUUSgfDkUB6+Dg3AwLZQgtjpV0hBGsTFOwNQZad1ysh8DoJv5BDx", dog: "sha384-HK0MlxRqRcWQ+l+qrUgIMmRbWgIqsmROoIN0abtODi/6Moh13k+777IXOF7uvBbe", hedgehog: "sha384-zNle19054DeIvbLWE5Xmr3IbaKWXhpV+NeUVCbAG3UO0Ud+QF1AqXZCVPjzd1ch+", robin: "sha384-myITfap+/LVLy0gbEqEAUFwAXTQdieyx4Inl94bT9DBaAD3SJUcuw/javyPTP76a", slug: "sha384-vTrUq6YOjxAxzTGqet670mcRfZMES9w+xUl4SAgjKbijZnNsgk0F+GVCMbLgBZtA", wave: "sha384-VnlJMdPOzLZNe2owguVD9gMRmY0GgC43JrRLBBCRUDCkTTRR+SmLhwKNKmEIqlFv" };
+  var define_POLITE_POP_CHARACTERS_default = { cat: "sha384-Qwz+FVNu456au2fqQNWqE7DQ3BNL+NKXT3Lvy87LlHV9IaILAbiDTzh5OYVyzPAa", dog: "sha384-8P/S00m5MKLQAZX+48hYHXAMP7muWcC5feR7S+vX684+jHX8SmsuDDBG8PhHsWvy", hedgehog: "sha384-d5gSKPy5Ns4igUgFoR7zKG0NioPe/tyLhZGZgA2GZofAAf0Bf1cL9vwECOlkj5Jh", robin: "sha384-L9LzCu19oAcJx9eAOGCATQa+Df6+yHBfEAq5WXYpAiK28lMs+ub+Byu2sHaKtiI8", slug: "sha384-RGfq5gbwXnfkhfGze/fAvyLrvExHFh5Wgu0W/NTXGOfYiaZ9me7+UtWImesLDG4b", wave: "sha384-PS+grbHcLowEePfvHRSS9VOzK73FHt2fhmKSSStZGdluCCbHRIPNes3Lbrh2WI97" };
 
   // src/core/attention.js
   var ATTENTION = {
@@ -664,7 +664,8 @@
   text-align: left !important;
 }
 :host([data-side="right"]) { inset: auto 16px 16px auto !important; }
-:host([data-phone]) { inset: auto 8px 8px 8px !important; max-width: none !important; }
+:host([data-phone]) { inset: auto auto 8px 8px !important; max-width: calc(100vw - 16px) !important; }
+:host([data-phone][data-side="right"]) { inset: auto 8px 8px auto !important; }
 @media print { :host { display: none !important; } }
 * { box-sizing: border-box; }
 .notice {
@@ -681,9 +682,12 @@
   transition: transform 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 :host([data-in]) .notice { transform: none; }
-:host([data-phone]) .notice { width: auto; padding-left: 76px; min-height: 76px; }
+.notice.bare { padding-right: 16px; }
+:host([data-phone]) .notice { width: 280px; padding: 12px 34px 12px 14px; }
+:host([data-phone]) .notice.bare { padding-right: 14px; }
 @media (prefers-reduced-motion: reduce) { .notice { transition: none; } }
 .text { font-size: 15px; }
+:host([data-phone]) .text { font-size: 14px; }
 .text p { margin: 0 0 10px; }
 .text a { color: inherit; }
 .text img { max-width: 100%; height: auto; }
@@ -718,8 +722,8 @@
   font: 18px/1 system-ui, sans-serif;
   cursor: pointer;
 }
-:host([data-phone]) .close { top: 0; right: 0; width: 44px; height: 44px; }
-:host([data-phone]) .yes, :host([data-phone]) .no { min-height: 44px; }
+:host([data-phone]) .close { top: 2px; right: 2px; width: 32px; height: 32px; }
+:host([data-phone]) .yes, :host([data-phone]) .no { min-height: 36px; padding: 0 10px; font-size: 13px; }
 .yes:focus-visible, .no:focus-visible, .close:focus-visible, .peek:focus-visible { outline: 2px solid var(--pp-text); outline-offset: 2px; }
 .figure { position: absolute; z-index: 1; left: 12px; bottom: 100%; line-height: 0; pointer-events: none; }
 :host([data-side="right"]) .figure { left: auto; right: 12px; }
@@ -727,24 +731,36 @@
 :host([data-seat="beside"][data-side="right"]:not([data-phone])) .figure { left: auto; right: calc(100% + 8px); }
 :host([data-seat="corner"]:not([data-phone])) .figure { left: auto; right: 44px; bottom: calc(100% - 4px); }
 :host([data-seat="corner"][data-side="right"]:not([data-phone])) .figure { left: 16px; right: auto; }
-:host([data-phone]) .figure { left: 10px; right: auto; bottom: 10px; max-width: 60px; }
-:host([data-phone]) .figure > * { max-width: 100%; height: auto; }
 .slot { margin-top: 10px; }
 .slot:empty { display: none; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .peek { display: none; }
+:host([data-peek]) { inset: auto auto 16px 0 !important; }
+:host([data-peek][data-side="right"]) { inset: auto 0 16px auto !important; }
+:host([data-peek][data-phone]) { inset: auto auto 8px 0 !important; }
+:host([data-peek][data-phone][data-side="right"]) { inset: auto 0 8px auto !important; }
 :host([data-peek]) .notice { width: auto; min-height: 0; padding: 0; background: transparent; border: 0; box-shadow: none; }
 :host([data-peek]) .body { display: none; }
-:host([data-peek]) .figure { position: static; }
+:host([data-peek]) .figure { position: static; pointer-events: auto; cursor: pointer; transform: translateX(-38%); }
+:host([data-peek][data-side="right"]) .figure { transform: translateX(38%) scaleX(-1); }
 :host([data-peek]) .peek {
   display: block;
-  position: absolute;
-  inset: 0;
-  padding: 0;
-  background: transparent;
-  border: 0;
+  width: max-content;
+  margin: 6px 0 0 8px;
+  padding: 3px 9px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--pp-text);
+  background: var(--pp-card);
+  border: 1px solid var(--pp-border);
+  border-radius: 4px;
+  box-shadow: 0 2px 10px rgb(11 12 19 / 0.12);
   cursor: pointer;
 }
+:host([data-peek][data-side="right"]) .peek { margin: 6px 8px 0 auto; }
+:host([data-peek]) .peek:empty { display: none; }
 :host([data-peek]) .close { top: auto; bottom: 100%; right: -14px; width: 24px; height: 24px; font-size: 14px; }
 svg.shelf{position:absolute;left:-1px;bottom:100%;display:block;overflow:visible;pointer-events:none}
 canvas.walk{position:absolute;left:-1px;bottom:100%;display:block;pointer-events:none}
@@ -758,7 +774,7 @@ canvas.walk{position:absolute;left:-1px;bottom:100%;display:block;pointer-events
 :host([data-style="storybook"]) .yes, :host([data-style="storybook"]) .no{border:1.5px solid #3B2F2A;border-radius:6px}
 :host([data-style="storybook"][data-scheme="dark"]:not([data-peek])) .notice{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .3 0 0 0 0 .25 0 0 0 0.2 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E"),#36261B;color:#EAE2D6;border-color:#4A3426}
 :host([data-style="storybook"][data-scheme="dark"]) .yes, :host([data-style="storybook"][data-scheme="dark"]) .no{border-color:#7D6550}
-:host([data-style="storybook"]:not([data-phone]):not([data-seat="beside"])) .figure{bottom:calc(100% + 20px)}
+:host([data-style="storybook"]:not([data-seat="beside"])) .figure,:host([data-style="storybook"][data-phone]) .figure{bottom:calc(100% + 20px)}
 :host([data-peek]) svg.shelf{display:none}
 `;
 
@@ -875,11 +891,14 @@ canvas.walk{position:absolute;left:-1px;bottom:100%;display:block;pointer-events
     label: "A note from this site",
     side: "left",
     peek: false,
+    peekText: "Hello",
+    phonePeek: true,
     restAfter: 9,
     leaveAfter: 45,
-    characterHeight: 80,
+    characterHeight: 54,
     style: "card"
   };
+  var PHONE_HEIGHT = 40;
   var sheets = /* @__PURE__ */ new WeakMap();
   function sheetFor(win) {
     if (!sheets.has(win)) {
@@ -910,6 +929,7 @@ canvas.walk{position:absolute;left:-1px;bottom:100%;display:block;pointer-events
     const style = o.style === "storybook" ? "storybook" : "card";
     const { doc, win } = ctx;
     const phone = ctx.isPhone();
+    const peeks = Boolean(ctx.character) && Boolean(o.peek || phone && o.phonePeek);
     const reduced = ctx.reducedMotion;
     const handlers = { yes: [], no: [], rest: [] };
     const timers = /* @__PURE__ */ new Set();
@@ -939,7 +959,7 @@ canvas.walk{position:absolute;left:-1px;bottom:100%;display:block;pointer-events
     let shown = false;
     let held = false;
     const colors = ctx.colors;
-    const host = make(doc, "polite-pop", { "data-side": o.side === "right" ? "right" : "left", "data-phone": phone, "data-peek": o.peek && Boolean(ctx.character), "data-seat": ctx.character?.seat, "data-style": style, "data-scheme": colors.scheme });
+    const host = make(doc, "polite-pop", { "data-side": o.side === "right" ? "right" : "left", "data-phone": phone, "data-peek": peeks, "data-seat": ctx.character?.seat, "data-style": style, "data-scheme": colors.scheme });
     const root = host.attachShadow({ mode: "open" });
     root.adoptedStyleSheets = [sheetFor(win)];
     applyColors(host, colors);
@@ -954,14 +974,16 @@ canvas.walk{position:absolute;left:-1px;bottom:100%;display:block;pointer-events
     const slot = make(doc, "div", { class: "slot" });
     const live = make(doc, "p", { class: "sr", "aria-live": "polite" });
     const figure = make(doc, "div", { class: "figure", "aria-hidden": "true" });
-    const close = make(doc, "button", { class: "close", type: "button", "aria-label": "Close" }, "\xD7");
-    const peek = make(doc, "button", { class: "peek", type: "button", "aria-label": `Open: ${o.label}` });
-    const walks = ctx.character?.seat === "walk" && !phone && !o.peek;
-    const shelf = style === "storybook" || walks ? makeStage(doc) : null;
+    const close = phone && o.no ? null : make(doc, "button", { class: "close", type: "button", "aria-label": "Close" }, "\xD7");
+    const hello = String(o.peekText ?? "");
+    const peek = make(doc, "button", { class: "peek", type: "button", "aria-label": hello ? `${hello}: ${o.label}` : `Open: ${o.label}` }, hello);
+    const walks = ctx.character?.seat === "walk";
+    let walking = walks && !peeks;
+    let shelf = style === "storybook" || walking ? makeStage(doc) : null;
     const card = make(
       doc,
       "div",
-      { class: "notice", role: "dialog", "aria-modal": "false", "aria-label": o.label },
+      { class: close ? "notice" : "notice bare", role: "dialog", "aria-modal": "false", "aria-label": o.label },
       shelf,
       figure,
       peek,
@@ -1001,7 +1023,24 @@ canvas.walk{position:absolute;left:-1px;bottom:100%;display:block;pointer-events
         armRest();
       }
     };
+    const open = () => {
+      if (!host.hasAttribute("data-peek")) return;
+      host.removeAttribute("data-peek");
+      live.textContent = text.textContent;
+      destroyCharacter();
+      walking = walks;
+      if (walking && !shelf) {
+        shelf = makeStage(doc);
+        card.prepend(shelf);
+      }
+      mountCharacter();
+      Promise.resolve(play("enter")).then(() => play("greet"));
+    };
     card.addEventListener("click", (event4) => {
+      if (host.hasAttribute("data-peek") && figure.contains(event4.target)) {
+        open();
+        return;
+      }
       const button = event4.target.closest("button, a");
       if (!button) return;
       if (button.classList.contains("yes")) {
@@ -1011,12 +1050,10 @@ canvas.walk{position:absolute;left:-1px;bottom:100%;display:block;pointer-events
         handlers.yes.forEach((fn) => fn(event4));
       } else if (button.classList.contains("no")) {
         handlers.no.forEach((fn) => fn("no"));
-      } else if (button === close) {
+      } else if (close && button === close) {
         handlers.no.forEach((fn) => fn("close"));
       } else if (button === peek) {
-        host.removeAttribute("data-peek");
-        live.textContent = text.textContent;
-        play("greet");
+        open();
       }
     });
     card.addEventListener("pointerenter", () => attend(true));
@@ -1033,10 +1070,12 @@ canvas.walk{position:absolute;left:-1px;bottom:100%;display:block;pointer-events
     let resize = null;
     const drawShelf = (box) => {
       const right = host.dataset.side === "right";
-      stage = drawStage(shelf, { width: box.width || 300, shelf: style === "storybook", walk: walks, right, screen: right ? doc.documentElement.clientWidth - box.right : box.left, dpr: win.devicePixelRatio || 1 });
+      const screen = phone ? 0 : right ? doc.documentElement.clientWidth - box.right : box.left;
+      stage = drawStage(shelf, { width: box.width || 300, shelf: style === "storybook", walk: walking, right, screen, dpr: win.devicePixelRatio || 1 });
     };
     const followWidth = (from) => {
       if (typeof win.ResizeObserver !== "function") return;
+      resize?.disconnect();
       let width = from;
       resize = new win.ResizeObserver(() => {
         const box = card.getBoundingClientRect();
@@ -1058,7 +1097,7 @@ canvas.walk{position:absolute;left:-1px;bottom:100%;display:block;pointer-events
       }
       const module = ctx.character;
       if (!module || typeof module.mount !== "function") return;
-      const height = phone ? 56 : o.characterHeight;
+      const height = phone && !host.hasAttribute("data-peek") ? PHONE_HEIGHT : o.characterHeight;
       try {
         character = module.mount(figure, { height, width: Math.round(box.width) || 300, side: host.dataset.side, phone, reducedMotion: reduced, colors, ...stage && { stage } });
       } catch (error) {
@@ -1079,7 +1118,7 @@ canvas.walk{position:absolute;left:-1px;bottom:100%;display:block;pointer-events
         await new Promise((resolve) => win.requestAnimationFrame(resolve));
         host.setAttribute("data-in", "");
         shown = true;
-        if (!o.peek) live.textContent = text.textContent;
+        if (!peeks) live.textContent = text.textContent;
         await wait(win, reduced ? 0 : 240);
         await settle(win, play("enter"), 800);
         armRest();
@@ -1905,8 +1944,8 @@ canvas.walk{position:absolute;left:-1px;bottom:100%;display:block;pointer-events
   // src/signup/css.js
   var SIGNUP_CSS = `
 :host([data-signup]) .actions { display: none; }
-.pp-signup { display: grid; gap: 8px; }
-.signup { display: grid; gap: 8px; margin: 0; }
+.pp-signup { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+.signup { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; margin: 0; }
 .row { display: flex; gap: 6px; }
 .signup input[type="email"], .signup input[type="text"] {
   flex: 1;

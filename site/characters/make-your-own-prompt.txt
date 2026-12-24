@@ -31,7 +31,7 @@ export default {
 ctx is { height, width, side, phone, reducedMotion, colors }:
 - height: the height in CSS pixels to draw at, from 56 to 120. Look right at 56 and at 120.
   Set the width and height attributes of your <svg> yourself from ctx.height and ctx.width. The notice does not size it for you.
-  On phones, the character is drawn 56 px tall and at most 60 px wide.
+  On phones, the character is drawn 40 px tall.
 - width: the card's width in pixels.
 - side: 'left' or 'right', the side of the screen the notice is on.
 - phone: true when the notice is on a phone.

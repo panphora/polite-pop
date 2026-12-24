@@ -12,7 +12,7 @@
   </style>
 </head>
 <body>
-  <p>Loads the homepage, reads it like a visitor until the notice arrives, and adds up every layout shift. Chrome only. Add <code>?w=390&amp;h=844</code> for a phone.</p>
+  <p>Loads the homepage, reads its sample post like a visitor until the notice arrives there, and adds up every layout shift on the homepage. Chrome only. Add <code>?w=390&amp;h=844</code> for a phone.</p>
   <iframe id="page" title="Homepage under test"></iframe>
   <pre id="result">running</pre>
   <script type="module">
@@ -47,15 +47,17 @@
       }).observe({ type: 'layout-shift', buffered: true });
       const started = performance.now();
       let shownAt = null;
+      const sample = doc.querySelector('iframe.sample').contentWindow;
+      doc.getElementById('demo').dispatchEvent(new win.PointerEvent('pointerover', { bubbles: true }));
       while (performance.now() - started < TIMEOUT) {
-        doc.dispatchEvent(new win.PointerEvent('pointermove', { bubbles: true }));
-        if (doc.querySelector('polite-pop')) {
+        sample.document.dispatchEvent(new sample.PointerEvent('pointermove', { bubbles: true }));
+        if (sample.document.querySelector('polite-pop')) {
           shownAt ??= performance.now();
           if (performance.now() - shownAt > 2000) break;
           await sleep(250);
           continue;
         }
-        win.scrollBy(0, Math.round(height * 0.5));
+        sample.scrollBy(0, Math.round(sample.innerHeight * 0.3));
         await sleep(1500);
       }
       const cls = shifts.reduce((sum, shift) => sum + shift.value, 0);

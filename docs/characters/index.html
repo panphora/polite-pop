@@ -128,7 +128,7 @@ export default {
 ctx is { height, width, side, phone, reducedMotion, colors }:
 - height: the height in CSS pixels to draw at, from 56 to 120. Look right at 56 and at 120.
   Set the width and height attributes of your &lt;svg&gt; yourself from ctx.height and ctx.width. The notice does not size it for you.
-  On phones, the character is drawn 56 px tall and at most 60 px wide.
+  On phones, the character is drawn 40 px tall.
 - width: the card's width in pixels.
 - side: 'left' or 'right', the side of the screen the notice is on.
 - phone: true when the notice is on a phone.
@@ -180,13 +180,13 @@ On a real site, drop waitDays: false and PolitePop.show(), so Polite Pop waits f
 <section id="rules">
 <h2>Rules every character follows</h2>
 <p>A character sits beside your writing, so it has to stay calm and safe on every site. Every character draws pure SVG in code with no canvas, no image files, no fonts, and no network requests. It avoids inline <code>style</code> attributes and <code>id</code> attributes so strict security policies never block it and multiple copies never clash.</p>
-<p>It must read clearly at 56 pixels tall on phones, adapt to light and dark page colors without pure black or pure white, greet only once, settle into rest after 9 seconds when ignored, and honor reduced motion preferences.</p>
+<p>It must read clearly at 40 pixels tall on phones, adapt to light and dark page colors without pure black or pure white, greet only once, settle into rest after 9 seconds when ignored, and honor reduced motion preferences.</p>
 </section>
 <section id="contract">
 <h2>The character module contract</h2>
 <p>If you prefer to write a character by hand, export a default ES module with no imports that matches the contract below. The <code>still</code> method returns a complete <code>&lt;svg&gt;</code> string for the <code>idle</code> and <code>rest</code> poses, used for static previews and reduced motion.</p>
 <p>When the notice opens, <code>mount(host, ctx)</code> builds your SVG inside <code>host</code> within Polite Pop's shadow root and returns lifecycle methods for arriving, greeting, resting, reacting to clicks, updating colors, and stopping every timer and animation frame on <code>destroy()</code>.</p>
-<p>Only a character with <code>seat: 'walk'</code> receives <code>ctx.stage</code>. Polite Pop passes it on desktop, except while the notice peeks. The character draws inside <code>stage.layer</code>, is clipped to <code>stage.edge</code>, stands on <code>stage.floor</code>, and enters at <code>stage.enter</code>. Without a stage, the character draws a still picture in <code>host</code>.</p>
+<p>Only a character with <code>seat: 'walk'</code> receives <code>ctx.stage</code>. Polite Pop passes it on desktop and on phones, except while the notice peeks. The character draws inside <code>stage.layer</code>, is clipped to <code>stage.edge</code>, stands on <code>stage.floor</code>, and enters at <code>stage.enter</code>. Without a stage, the character draws a still picture in <code>host</code>.</p>
 <p>A sprite character is <code>&lt;id&gt;.js</code> plus three files. <code>scripts/pack-frames.mjs</code> writes the frame list <code>&lt;id&gt;.sheet.json</code> from a video; never edit it by hand. Edit <code>&lt;id&gt;.motion.json</code> by hand to set the walk: which frames play in which order, and how far each one moves. <code>&lt;id&gt;.avif</code> holds every frame in one picture under 250 KB.</p>
 <pre><code>interface CharacterModule {
   id: string, name: string, api: 1,

@@ -1,7 +1,7 @@
 export const SIGNUP_CSS = `
 :host([data-signup]) .actions { display: none; }
-.pp-signup { display: grid; gap: 8px; }
-.signup { display: grid; gap: 8px; margin: 0; }
+.pp-signup { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+.signup { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; margin: 0; }
 .row { display: flex; gap: 6px; }
 .signup input[type="email"], .signup input[type="text"] {
   flex: 1;

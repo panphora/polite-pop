@@ -233,7 +233,7 @@ Rules every character follows
 ## docs.characters.rules.text
 A character sits beside your writing, so it has to stay calm and safe on every site. Every character draws pure SVG in code with no canvas, no image files, no fonts, and no network requests. It avoids inline `style` attributes and `id` attributes so strict security policies never block it and multiple copies never clash.
 
-It must read clearly at 56 pixels tall on phones, adapt to light and dark page colors without pure black or pure white, greet only once, settle into rest after 9 seconds when ignored, and honor reduced motion preferences.
+It must read clearly at 40 pixels tall on phones, adapt to light and dark page colors without pure black or pure white, greet only once, settle into rest after 9 seconds when ignored, and honor reduced motion preferences.
 
 ## docs.characters.contract.heading
 The character module contract
@@ -243,7 +243,7 @@ If you prefer to write a character by hand, export a default ES module with no i
 
 When the notice opens, `mount(host, ctx)` builds your SVG inside `host` within Polite Pop's shadow root and returns lifecycle methods for arriving, greeting, resting, reacting to clicks, updating colors, and stopping every timer and animation frame on `destroy()`.
 
-Only a character with `seat: 'walk'` receives `ctx.stage`. Polite Pop passes it on desktop, except while the notice peeks. The character draws inside `stage.layer`, is clipped to `stage.edge`, stands on `stage.floor`, and enters at `stage.enter`. Without a stage, the character draws a still picture in `host`.
+Only a character with `seat: 'walk'` receives `ctx.stage`. Polite Pop passes it on desktop and on phones, except while the notice peeks. The character draws inside `stage.layer`, is clipped to `stage.edge`, stands on `stage.floor`, and enters at `stage.enter`. Without a stage, the character draws a still picture in `host`.
 
 A sprite character is `<id>.js` plus three files. `scripts/pack-frames.mjs` writes the frame list `<id>.sheet.json` from a video; never edit it by hand. Edit `<id>.motion.json` by hand to set the walk: which frames play in which order, and how far each one moves. `<id>.avif` holds every frame in one picture under 250 KB.
 

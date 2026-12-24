@@ -20,7 +20,7 @@ const readIf = (root, path) => (existsSync(join(root, path)) ? read(root, path) 
 
 export function loadInputs(root = '.') {
   return {
-    home: read(root, 'index.html'),
+    chrome: read(root, 'site/pages/chrome.html'),
     copy: parseCopy(readIf(root, 'site/pages/copy.md') || ''),
     facts: JSON.parse(read(root, 'src/providers/provider-facts.json')),
     prompt: read(root, 'site/characters/make-your-own-prompt.txt'),
@@ -36,7 +36,7 @@ export function renderSite(inputs, { standIn = false, today = new Date().toISOSt
   const waiting = Object.entries(inputs.compare).filter(([, text]) => !text).map(([slug]) => slug);
   if (waiting.length && !standIn) throw new Error(`no competitor page yet for ${waiting.join(', ')}: the competitor seat writes site/pages/compare/<name>.html`);
   const copy = createCopy(inputs.copy, { standIn });
-  const parts = partials(inputs.home);
+  const parts = partials(inputs.chrome);
   const pages = buildPages({ copy, facts: inputs.facts, providers: PROVIDERS, release: RELEASE, prompt: inputs.prompt, characters: inputs.characters, changelog: inputs.changelog, license: inputs.license, compare: inputs.compare, today, parts });
   if (copy.missing.size) throw new Error(`copy is missing for ${copy.missing.size} keys: add them to site/pages/copy.md, or build with --stand-in\n${[...copy.missing].join('\n')}`);
   const paths = pages.map(page => page.path);

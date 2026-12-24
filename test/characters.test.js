@@ -205,8 +205,7 @@ test('the notice carries the character seat, and seat rules never override the p
   assert.match(n.root.querySelector('.figure').innerHTML, /aria-label="Probe"/);
   await n.hide();
   for (const seat of ['beside', 'corner']) assert.match(NOTICE_CSS, new RegExp(`:host\\(\\[data-seat="${seat}"\\]:not\\(\\[data-phone\\]\\)\\) \\.figure`), `${seat} rule exists and skips phones`);
-  assert.match(NOTICE_CSS, /:host\(\[data-phone\]\) \.figure \{ left: 10px; right: auto; bottom: 10px; max-width: 60px; \}/, 'on phones the character sits inside the card at its left, whatever the side, and never wider than the space beside the text');
-  assert.match(NOTICE_CSS, /:host\(\[data-phone\]\) \.figure > \* \{ max-width: 100%; height: auto; \}/);
+  assert.doesNotMatch(NOTICE_CSS, /:host\(\[data-phone\]\) \.figure/, 'on phones the character stands on the card, as on desktop');
 });
 
 test('a character builds to characters/dot.min.js under its budget with a true integrity hash', async () => {

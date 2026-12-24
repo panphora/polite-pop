@@ -71,7 +71,7 @@ test('plan: a nudge moves only its own frames', () => {
   assert.deepEqual(nudged.map((p, n) => [p.x - plain[n].x, p.y - plain[n].y]), [[0, 0], [0, 0], [6, -8], [0, 0]]);
 });
 
-function world({ reducedMotion = false, phone = false, picture = 'ok', fps = 240, height = 80, art = { sheet, motion }, shelf = true } = {}) {
+function world({ reducedMotion = false, phone = false, picture = 'ok', fps = 240, height = 54, art = { sheet, motion }, shelf = true } = {}) {
   const win = makeWindow({ reducedMotion });
   const live = { frames: new Set(), asked: 0 };
   const raf = win.requestAnimationFrame.bind(win);
@@ -133,8 +133,9 @@ test('player: the walk is one group in the stage layer, clipped at the entrance,
   assert.equal(group.getAttribute('clip-path'), stage.edge);
   const drawn = draws();
   await c.play('enter');
-  const plan = buildPlan(sheet, motion, stage, 80);
-  const want = plan.map(p => [crop(p.i), p.x, stage.floor + p.y, sheet.frames[p.i][2] * 2, sheet.frames[p.i][3] * 2].join(' '));
+  const plan = buildPlan(sheet, motion, stage, 54);
+  const k = 54 / sheet.height;
+  const want = plan.map(p => [crop(p.i), p.x, stage.floor + p.y, sheet.frames[p.i][2] * k, sheet.frames[p.i][3] * k].join(' '));
   assert.ok(drawn.length > 5, `drew ${drawn.length} frames`);
   for (const d of drawn) assert.ok(want.includes(d), `a frame off the plan: ${d}`);
   assert.equal(drawn.at(-1), want.at(-1), 'ends on the last plan step, asleep');
@@ -165,7 +166,7 @@ test('player: a picture that fails to load draws nothing and every moment settle
 test('player: reduced motion stands the idle pose at the walk\'s final spot at once, and rest and wake swap poses without animating', async () => {
   const { c, frame, live, stage } = world({ reducedMotion: true });
   await c.play('enter');
-  const plan = buildPlan(sheet, motion, stage, 80);
+  const plan = buildPlan(sheet, motion, stage, 54);
   assert.equal(frame().getAttribute('viewBox'), crop(motion.ref));
   assert.equal(Number(frame().getAttribute('x')), plan.at(-1).x);
   assert.notEqual(plan.at(-1).x, plan[0].x);
@@ -179,7 +180,7 @@ test('player: reduced motion stands the idle pose at the walk\'s final spot at o
 });
 
 test('player: with reduced motion the standing cat is never drawn left of where it sleeps, so the reveal edge cannot cut it', async () => {
-  for (const shelf of [true, false]) for (const height of [72, 80, 88]) {
+  for (const shelf of [true, false]) for (const height of [40, 54, TALLEST_WALK]) {
     const { c, frame, stage } = world({ reducedMotion: true, art: { sheet: catSheet, motion: catMotion }, shelf, height });
     await c.play('enter');
     const plan = buildPlan(catSheet, catMotion, stage, Math.min(height, TALLEST_WALK));
@@ -207,14 +208,16 @@ test('player: after the walk it lies asleep; wake plays the sleep frames backwar
   c.destroy();
 });
 
-test('player: on a phone it draws a still in the card, and nothing on the stage', async () => {
-  const { c, host, stage } = world({ phone: true });
-  assert.equal(stage.layer.childElementCount, 0);
-  assert.match(host.innerHTML, new RegExp(`^<svg[^>]*viewBox="${crop(motion.ref)}"`));
-  await c.play('rest');
-  assert.match(host.innerHTML, new RegExp(`viewBox="${crop(15)}"`));
+test('player: on a phone it walks out from the card edge, clipped there even when it enters from the screen edge on desktop', async () => {
+  const screen = { sheet, motion: { ...motion, enter: 'screen' } };
+  const desk = world({ art: screen });
+  assert.equal(desk.stage.layer.firstElementChild.hasAttribute('clip-path'), false, 'desktop walks in from the screen edge unclipped');
+  desk.c.destroy();
+  const { c, stage, frame } = world({ phone: true, art: screen });
+  assert.equal(stage.layer.firstElementChild.getAttribute('clip-path'), stage.edge);
+  await c.play('enter');
+  assert.equal(frame().getAttribute('visibility'), 'visible');
   c.destroy();
-  assert.equal(host.innerHTML, '');
 });
 
 test('player: destroy() mid-walk removes the animal, settles the walk and leaves no animation frame', async () => {
@@ -287,7 +290,7 @@ function videoWorld({ answer = 'frames', side = 'left', reducedMotion = false, a
   const host = win.document.createElement('div');
   win.document.body.append(host);
   const character = spriteCharacter({ sheet: { ...art.sheet, fps: 240 }, motion: art.motion, atlas: 'walker.avif', video: { codec: 'avc1.42C01E', sizes: used.map(() => 1) }, videoUrl: 'walker.avc' });
-  const mount = () => character.mount(host, { height: 80, width: 300, side, phone: false, reducedMotion, colors: {}, stage });
+  const mount = () => character.mount(host, { height: 54, width: 300, side, phone: false, reducedMotion, colors: {}, stage });
   return { win, svg, stage, host, character, mount, workers, pictures, pen, bitmaps };
 }
 
@@ -298,8 +301,8 @@ test('player: with decoded video it paints every plan step\'s own frame on a can
     await c.play('enter');
     const canvas = svg.nextElementSibling;
     assert.equal(canvas?.className, 'walk', 'the canvas sits right after the stage');
-    const k = 80 / sheet.height;
-    const want = buildPlan(sheet, motion, stage, 80).map(p => [p.i, p.x, stage.floor + p.y, sheet.frames[p.i][2] * k, sheet.frames[p.i][3] * k].join(' '));
+    const k = 54 / sheet.height;
+    const want = buildPlan(sheet, motion, stage, 54).map(p => [p.i, p.x, stage.floor + p.y, sheet.frames[p.i][2] * k, sheet.frames[p.i][3] * k].join(' '));
     assert.ok(pen.draws.length > 5, `drew ${pen.draws.length} frames`);
     for (const d of pen.draws) assert.ok(want.includes(d), `a frame off the plan: ${d}`);
     assert.equal(pen.draws.at(-1), want.at(-1), 'ends on the last plan step');

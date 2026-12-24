@@ -5,7 +5,7 @@ const esc = s => String(s).replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`);
 const span = (a, b) => (a <= b ? Array.from({ length: b - a + 1 }, (_, i) => a + i) : Array.from({ length: a - b + 1 }, (_, i) => a - i));
 const tail = (n, ease = []) => [...Array(Math.max(0, n - ease.length)).fill(1), ...ease.slice(-n)];
 
-export const TALLEST_WALK = 88;
+export const TALLEST_WALK = 59;
 
 export function buildPlan(sheet, motion, stage, height) {
   const F = sheet.frames;
@@ -81,7 +81,7 @@ export function spriteCharacter({ sheet, motion, atlas, video = null, videoUrl =
   function mount(host, ctx) {
     const doc = host.ownerDocument;
     const win = doc.defaultView;
-    const stage = ctx.phone ? null : ctx.stage;
+    const stage = ctx.stage || null;
     if (!stage) {
       host.innerHTML = still('idle', ctx);
       return {
@@ -95,7 +95,7 @@ export function spriteCharacter({ sheet, motion, atlas, video = null, videoUrl =
     }
     const tall = Math.min(ctx.height, motion.tallest || TALLEST_WALK);
     const rises = motion.enter === 'below';
-    const clipped = motion.enter !== 'screen' && !rises;
+    const clipped = (motion.enter !== 'screen' || Boolean(ctx.phone)) && !rises;
     const base = rises ? stage.back : stage.floor;
     const k = tall / sheet.height;
     const plan = buildPlan(sheet, motion, stage, tall);
@@ -125,7 +125,7 @@ export function spriteCharacter({ sheet, motion, atlas, video = null, videoUrl =
     let canvas = null;
     let paint = null;
     const waiting = new Set();
-    const held = job && !ctx.reducedMotion ? holdVideo(win, job) : null;
+    const held = job && !ctx.reducedMotion && !ctx.phone ? holdVideo(win, job) : null;
     const posed = p => {
       const i = pose(p);
       return { i, x: Math.max(inside, end.x + (F[i][4] - F[end.i][4]) * k), y: (F[i][5] + motion.ground) * k };
