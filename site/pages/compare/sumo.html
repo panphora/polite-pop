@@ -4,7 +4,10 @@ description: Compare Polite Pop and Sumo, now called BDOW: how each asks for sig
 h1: Polite Pop and Sumo (now BDOW) compared
 checked: 2026-12-14
 ---
-<p>If you are looking for a Sumo or SumoMe alternative, note first that Showit acquired Sumo in 2024 and rebuilt the product under the name BDOW. Pick BDOW when you want hosted forms, social proof alerts, email sending, and store offers managed from one account. Pick Polite Pop when you want a zero cost script that stays silent until a guest truly reads your work.</p>
+
+<p>The first thing to know if you're after a Sumo or SumoMe replacement is that Sumo was bought by Showit in 2024 and rebuilt as BDOW.</p>
+<p>BDOW is what you'd use if you needed hosted forms, email, social proof notifications, and promotions for your store, all in one place.</p>
+<p>Polite Pop is what you'd use if you wanted a free, non-intrusive popup that only shows after someone's actually read your content.</p>
 
 <h2>Key differences</h2>
 <table>
@@ -22,42 +25,47 @@ checked: 2026-12-14
 </tbody>
 </table>
 
-<h2>Catching leaving traffic versus hosting a reader</h2>
-<p>BDOW frames the problem around traffic loss: most visitors leave without converting, so its tools aim to catch them before they go. It pairs modal popups, fullscreen welcome mats, and sticky smart bars with resetting countdown timers and live social proof alerts. On Pro, as its pricing page states on December 14, 2026, it also stores contacts and sends email broadcasts.</p>
-<p>Polite Pop treats your site like your home rather than a conversion funnel. When you invite a reader in, interrupting them early or making them hunt for a close button feels out of place. Polite Pop checks that the tab is visible and active, verifies that half of the article stayed in view long enough to read, and waits for a natural scroll pause.</p>
-<p>When Polite Pop then speaks up, it shows a small corner card on desktop or a bottom card on phones without taking focus or blocking scrolling. If ignored, silence counts as an answer: the card leaves by itself after 54 seconds and waits 3 days before asking again.</p>
+<h2>How they differ</h2>
+<p>BDOW approaches things as a way to intercept people leaving your site. The thinking is that most people don't convert, so BDOW's suite of fullscreen welcome mats, modal popups, and smart sticky bars are all about catching those people.</p>
+<p>They come with live social proof notifications and resettable timers. On Pro, as of December 14, 2026, you can also store and email these people.</p>
+<p>Polite Pop instead views your site as a place, not a funnel. Why would you barge into someone's house? Or open a door for them, only to make them search for a way to close it right away?</p>
+<p>Polite Pop fires only when someone's actually on your page. It makes sure the tab is active, that they've read at least half of your content, and that they've paused while scrolling.</p>
+<p>When it does fire, it pops up as a modest notification in the corner (on desktop) or at the bottom (on mobile). It doesn't steal focus or get in the way of scrolling.</p>
+<p>If nobody clicks it, that's fine. The notification closes on its own. It won't try again for 3 days.</p>
 
-<h2>When BDOW is the better pick</h2>
+<h2>When BDOW makes sense</h2>
+<p>Use BDOW if:</p>
 <ul>
-<li>You build your website on Showit and want native integration from the same company, with visual drag and drop templates.</li>
-<li>You want one hosted subscription that both captures leads and sends welcome emails or broadcasts without a separate email platform.</li>
-<li>You sell products through WooCommerce and want unique discount codes, cart abandonment offers, evergreen deadline timers, or live social proof popups.</li>
-<li>You rely on A/B split testing with two years of stored form statistics to compare variations from a web dashboard.</li>
+<li>You're on Showit and want the benefits of having an integrated, drag and drop builder with the popups.</li>
+<li>You want a single hosted service for both popups and email, whether it's welcome sequences or email newsletters.</li>
+<li>You're running a WooCommerce store and want things like live social proof popups, evergreen timers, cart abandonment promos, or unique discount codes.</li>
+<li>You do A/B split testing, and want to compare forms based on two years of saved form data, all in a dashboard.</li>
 </ul>
 
-<h2>When Polite Pop is the better pick</h2>
+<h2>When Polite Pop makes sense</h2>
+<p>Use Polite Pop if:</p>
 <ul>
-<li>You want Polite Pop to connect to the email provider you already use, such as Kit, Mailchimp, beehiiv, Substack, and others, with no middleman account and each <a href="/docs/#providers">provider guide</a> published once a real test signup has passed.</li>
-<li>You want a 25 KB gzipped open source script that costs nothing at any list size instead of paying more as stored contacts grow.</li>
-<li>You want a notice that sits in a corner on desktop or at the bottom on phones (where tapping yes opens a dialog over a light dimmed backdrop), never takes focus or blocks scrolling, never fires exit intent on phones, and offers an Extra polite mode where only a small character appears until clicked.</li>
-<li>You prefer not to drop visitor ID cookies or send your readers' browsing history to an outside conversion service.</li>
+<li>You want it to plug straight into your own email service, like Kit, Mailchimp, etc. These integrations, each <a href="/docs/#providers">documented</a> once a real test signup has passed, don't go through an intermediary service.</li>
+<li>You want a free, 25 KB gzipped, open source popup that doesn't scale in price with your subscriber count.</li>
+<li>You want a popup that appears in the corner (desktop) or bottom (mobile), where it opens a popup dialog in front of a faded background when someone clicks. It's unobtrusive, doesn't interrupt or block the page, doesn't do exit intent on mobile, and has an Extra polite option that just shows a character until you click it.</li>
+<li>You don't want to set cookies with visitor IDs or otherwise share browsing data with a third party popup/intent service.</li>
 </ul>
 
-<h2>Moving from Sumo or BDOW to Polite Pop</h2>
+<h2>How to switch from Sumo/BDOW to Polite Pop</h2>
 <ol>
-<li>Remove the Sumo or BDOW embed snippet from your site header, or deactivate the Sumo plugin in WordPress, so old forms stop loading.</li>
-<li>Visit <a href="/setup/">Setup</a>, enter the form address from your newsletter service (see <a href="/docs/#providers">the provider guides</a> if you need help finding it), and pick your colors and corner.</li>
-<li>Add the generated script tag to your site layout by following <a href="/docs/#platforms">the platform installation steps</a>, or download the bundle to host on your own domain.</li>
-<li>Open a post on your live site, read for 20 seconds down to the middle of the page, pause, and confirm that the signup reaches your email list.</li>
+<li>Delete the Sumo/BDOW embed from your header, or disable the Sumo plugin if you're on WordPress. That'll stop your old popups from loading.</li>
+<li>Then go to <a href="/setup/">Setup</a>, plug in your email service's form URL (refer to <a href="/docs/#providers">the guides</a> if you're not sure where to find it), and choose the corner and colors.</li>
+<li>Finally, either install it as directed on <a href="/docs/#platforms">your platform</a>, or grab the package and host it yourself.</li>
 </ol>
+<p>That's it. Open an article, read for 20 seconds to about halfway, and pause. If you see the form, try it out and make sure it makes it into your email service.</p>
 
 <h2>Sources</h2>
 <ul>
-<li><a href="https://bdow.com/">BDOW (formerly Sumo) homepage</a>, read <time datetime="2026-12-14">December 14, 2026</time></li>
-<li><a href="https://bdow.com/pricing">BDOW pricing</a>, read <time datetime="2026-12-14">December 14, 2026</time></li>
-<li><a href="https://bdow.com/features">BDOW features</a>, read <time datetime="2026-12-14">December 14, 2026</time></li>
-<li><a href="https://bdow.com/how-it-works">BDOW how it works</a>, read <time datetime="2026-12-14">December 14, 2026</time></li>
-<li><a href="https://bdow.com/popup-display-rules-targeting">BDOW display rules and targeting</a>, read <time datetime="2026-12-14">December 14, 2026</time></li>
-<li><a href="https://bdow.com/plugins">BDOW WordPress plugin guide</a>, read <time datetime="2026-12-14">December 14, 2026</time></li>
-<li><a href="https://bdow.com/privacy">BDOW privacy policy</a>, read <time datetime="2026-12-14">December 14, 2026</time></li>
+<li><a href="https://bdow.com/">BDOW (previously Sumo) site</a> as of <time datetime="2026-12-14">December 14, 2026</time></li>
+<li><a href="https://bdow.com/pricing">BDOW pricing</a> as of <time datetime="2026-12-14">December 14, 2026</time></li>
+<li><a href="https://bdow.com/features">BDOW features</a> as of <time datetime="2026-12-14">December 14, 2026</time></li>
+<li><a href="https://bdow.com/how-it-works">BDOW how it works</a> as of <time datetime="2026-12-14">December 14, 2026</time></li>
+<li><a href="https://bdow.com/popup-display-rules-targeting">BDOW targeting and display rules</a> as of <time datetime="2026-12-14">December 14, 2026</time></li>
+<li><a href="https://bdow.com/plugins">BDOW WordPress plugin instructions</a> as of <time datetime="2026-12-14">December 14, 2026</time></li>
+<li><a href="https://bdow.com/privacy">BDOW privacy policy</a> as of <time datetime="2026-12-14">December 14, 2026</time></li>
 </ul>
