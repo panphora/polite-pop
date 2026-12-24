@@ -7,7 +7,7 @@
  * Requires at least: 6.0
  * Requires PHP:      7.4
  * Author:            David Miranda
- * Author URI:        https://politepop.com/
+ * Author URI:        https://panphora.com/
  * License:           MIT
  * License URI:       https://opensource.org/licenses/MIT
  * Text Domain:       polite-pop

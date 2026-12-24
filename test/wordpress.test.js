@@ -582,6 +582,10 @@ test('the plugin version agrees in its header, its constant and the readme Stabl
   const versions = pluginVersions();
   assert.ok(versions.header);
   assert.deepEqual(versions, { header: versions.header, constant: versions.header, stable: versions.header });
+  const header = readFileSync(join(PLUGIN, 'polite-pop.php'), 'utf8');
+  const uri = name => new RegExp(`^ \\* ${name} URI:\\s*(\\S+)`, 'm').exec(header)?.[1];
+  assert.ok(uri('Plugin') && uri('Author'));
+  assert.notEqual(uri('Plugin'), uri('Author'), 'WordPress.org refuses an upload whose two addresses match');
 });
 
 test('the plugin build ships the classic scripts and Setup, and the zip refuses copy placeholders and pre-release versions', async () => {
