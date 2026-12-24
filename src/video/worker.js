@@ -54,7 +54,7 @@ export async function decodeVideo({ url, video, frames, fps }, env) {
     const [w, h] = frames[k];
     const colour = ctx.getImageData(0, video.inset, w, h);
     const alpha = ctx.getImageData(0, video.half + video.inset, w, h).data;
-    if (k === 0 && video.check && (blockMean(alpha, w, video.check.solid) < 245 || blockMean(alpha, w, video.check.clear) > 10)) throw fail('check', 'the decoded transparency does not match the packed frame');
+    if (video.check && k === (video.check.frame || 0) && (blockMean(alpha, w, video.check.solid) < 245 || blockMean(alpha, w, video.check.clear) > 10)) throw fail('check', 'the decoded transparency does not match the packed frame');
     unblend(colour.data, alpha, matte);
     made[k] = env.createImageBitmap(colour).then(bitmap => {
       bitmaps[k] = bitmap;

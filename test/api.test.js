@@ -186,3 +186,20 @@ test('state() reports status per named ask', async () => {
   assert.equal(PolitePop.state().asks.exit.status, 'waiting');
   PolitePop.destroy();
 });
+
+test('the default waving hand falls back to the line drawing when there is no release folder, or its file cannot load', async () => {
+  for (const base of [null, 'https://cdn.example/v2/']) {
+    const win = makeWindow();
+    await ready(win);
+    win.console.warn = () => {};
+    const PolitePop = createPolitePop(win, { base });
+    const errors = [];
+    PolitePop.on('error', d => errors.push(d.where));
+    PolitePop({ text: 'Hi' });
+    await PolitePop.show();
+    const host = win.document.querySelector('polite-pop');
+    assert.match(host.shadowRoot.innerHTML, /aria-label="A waving hand"/, `base ${base}`);
+    assert.deepEqual(errors, base ? ['character'] : [], 'only a file that failed to load is reported');
+    PolitePop.destroy();
+  }
+});

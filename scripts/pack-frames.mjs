@@ -125,7 +125,7 @@ export function checkBlocks(alpha, w, h) {
       }
     }
   }
-  if (!solid || !clear) throw new Error('the first frame needs a fully opaque and a fully clear 4x4 block for the decode check');
+  if (!solid || !clear) throw new Error('no frame has a fully opaque and a fully clear 4x4 block for the decode check');
   return { solid, clear };
 }
 
@@ -139,9 +139,17 @@ export function packVideo({ atlas, master, motion = null, density = 0.75, out, i
   try {
     const cell = n => join(work, `c${String(n).padStart(4, '0')}.png`);
     run('magick', [atlas, '-write', 'mpr:a', '+delete', ...crops.flatMap((c, n) => ['(', 'mpr:a', '-crop', `${c.from[2]}x${c.from[3]}+${c.from[0]}+${c.from[1]}`, '+repage', '-filter', 'Lanczos', '-resize', `${c.size[0]}x${c.size[1]}!`, '-background', 'none', '-gravity', 'NorthWest', '-splice', `0x${margin}`, '-extent', `${width}x${half}`, '-write', cell(n), '+delete', ')']), 'null:']);
-    const [w0, h0] = crops[0].size;
-    const rgba = execFileSync('magick', [cell(0), '-crop', `${w0}x${h0}+0+${margin}`, '+repage', '-depth', '8', 'RGBA:-'], { maxBuffer: 64 << 20 });
-    const check = checkBlocks(Uint8Array.from({ length: w0 * h0 }, (_, p) => rgba[p * 4 + 3]), w0, h0);
+    const check = crops.reduce((found, c, n) => {
+      if (found) return found;
+      const [w0, h0] = c.size;
+      const rgba = execFileSync('magick', [cell(n), '-crop', `${w0}x${h0}+0+${margin}`, '+repage', '-depth', '8', 'RGBA:-'], { maxBuffer: 64 << 20 });
+      try {
+        return { ...checkBlocks(Uint8Array.from({ length: w0 * h0 }, (_, p) => rgba[p * 4 + 3]), w0, h0), ...(n && { frame: n }) };
+      } catch (error) {
+        if (n === crops.length - 1) throw error;
+        return null;
+      }
+    }, null);
     const graph = [
       '[0:v]format=rgba,split=2[c][a]',
       `color=c=0x${matte}:s=${width}x${half}:r=${sheet.fps},format=rgba[bg]`,
@@ -194,7 +202,7 @@ export function packFrames({ video, out, id, fps = 12, height = 160, key = '0x00
   const work = mkdtempSync(join(tmpdir(), 'pp-frames-'));
   try {
     const range = [...(from != null ? ['-ss', String(from)] : []), ...(to != null ? ['-to', String(to)] : [])];
-    run('ffmpeg', ['-loglevel', 'error', ...range, '-i', video, '-vf', `fps=${fps},chromakey=${key}:${similarity}:${blend},despill=type=green`, '-pix_fmt', 'rgba', join(work, 'f%04d.png')]);
+    run('ffmpeg', ['-loglevel', 'error', ...range, '-i', video, '-vf', `fps=${fps},chromakey=${key}:${similarity}:${blend},despill=type=${/^0x0000FF$/i.test(key) ? 'blue' : 'green'}`, '-pix_fmt', 'rgba', join(work, 'f%04d.png')]);
     const names = readdirSync(work).filter(n => /^f\d+\.png$/.test(n)).sort();
     const boxes = names.map(n => {
       const m = /^(\d+)x(\d+)\+(\d+)\+(\d+)$/.exec(run('magick', [join(work, n), '-alpha', 'extract', '-threshold', '12%', '-format', '%@', 'info:'], true));
@@ -241,11 +249,11 @@ if (import.meta.url === pathToFileURL(process.argv[1]).href) {
     }
     const name = args[i].slice(2);
     const value = args[(i += 1)];
-    opts[name] = name === 'glide' ? value.split(/[-:]/).map(Number) : name === 'motion' ? JSON.parse(readFileSync(value, 'utf8')) : Number(value);
+    opts[name] = name === 'glide' ? value.split(/[-:]/).map(Number) : name === 'motion' ? JSON.parse(readFileSync(value, 'utf8')) : name === 'key' ? value : Number(value);
   }
   if (words.length !== (repacking ? 4 : 3)) {
     console.error([
-      'usage: node scripts/pack-frames.mjs <green-screen video> <out folder> <id> [--fps 12] [--height 160] [--density 0.75] [--motion <id>.motion.json] [--from s] [--to s] [--similarity 0.16] [--glide first-last:px]',
+      'usage: node scripts/pack-frames.mjs <green-screen video> <out folder> <id> [--fps 12] [--height 160] [--density 0.75] [--motion <id>.motion.json] [--from s] [--to s] [--similarity 0.16] [--key 0x00FF00] [--glide first-last:px]',
       '       node scripts/pack-frames.mjs --repack <master png> <master json> <out folder> <id> [--density 0.75] [--motion <id>.motion.json]',
       '       node scripts/pack-frames.mjs --video <master png> <master json> <out folder> <id> [--density 0.75] [--motion <id>.motion.json]',
       'A video pack writes <id>-master.png and <id>-master.json (every frame at full size, numbered as on <id>-contact.png), then <id>.png, <id>.avif and <id>.sheet.json at the density, holding only the frames the motion uses.',

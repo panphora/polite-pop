@@ -128,6 +128,15 @@ test('video worker: the fetch carries the integrity hash and no cookies, and eac
   assert.equal(await stage({ alpha: (k, x, y) => (x >= 4 && y >= 4 ? 16 : 235) }), 'check', 'limited-range alpha read as full range must fail the check');
 });
 
+test('video worker: the decode check reads the frame the index names', async () => {
+  const job = { ...JOB, video: { ...VIDEO, check: { ...VIDEO.check, frame: 1 } } };
+  const good = (x, y) => (x >= 4 && y >= 4 ? 0 : 255);
+  const { env } = fakeEnv({ alpha: (k, x, y) => (k === 0 ? 0 : good(x, y)) });
+  await decodeVideo(job, env);
+  const { env: broken } = fakeEnv({ alpha: (k, x, y) => (k === 1 ? 0 : good(x, y)) });
+  assert.equal(await decodeVideo(job, broken).then(() => 'none', error => error.stage), 'check');
+});
+
 test('video worker: the generated source runs as a classic worker script and answers a job', async () => {
   const posted = [];
   const { env } = fakeEnv();

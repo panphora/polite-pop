@@ -52,7 +52,7 @@ export function drawStage(svg, { width, shelf, walk, right, screen, dpr }) {
   layer.setAttribute('class', 'layer');
   if (right) layer.setAttribute('transform', 'translate(' + n3(width) + ' 0) scale(-1 1)');
   svg.append(layer);
-  return { layer, edge: 'url(#e)', cut, floor, width, enter: g ? g.a + g.l + SHELF.lead : EDGE.x + EDGE.lead, screen };
+  return { layer, edge: 'url(#e)', cut, floor, back: g ? 0 : floor, width, enter: g ? g.a + g.l + SHELF.lead : EDGE.x + EDGE.lead, screen };
 }
 
 export const makeStage = doc => {

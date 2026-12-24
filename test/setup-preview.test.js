@@ -141,19 +141,18 @@ test('the real library runs the preview setup in a frame with no storage, and sh
   const dir = mkdtempSync(join(tmpdir(), 'pp-preview-'));
   try {
     await buildLibrary(dir);
-    const { win, posts, fromPage } = await openFrame('?folder=%2Fdist%2Fv2%2F', { '/dist/v2/polite-pop.min.js': readFileSync(join(dir, 'polite-pop.min.js')) }, { opaque: true });
+    const { win, posts, fromPage } = await openFrame('?folder=%2Fdist%2Fv2%2F', { '/dist/v2/polite-pop.min.js': readFileSync(join(dir, 'polite-pop.min.js')), '/dist/v2/characters/wave.min.js': readFileSync(join(dir, 'characters', 'wave.min.js')) }, { opaque: true });
     assert.throws(() => win.localStorage, /no origin/);
     assert.equal(typeof win.PolitePop, 'function');
     const shown = () => posts.filter(p => p.type === 'politepop:shown').length;
     const notices = () => [...win.document.querySelectorAll('polite-pop')].map(n => n.shadowRoot?.innerHTML ?? n.innerHTML);
     const showAndWait = async count => {
       fromPage({ type: 'politepop:preview', action: 'show' });
-      for (let i = 0; i < 50 && shown() < count; i++) await tick(10);
+      for (let i = 0; i < 200 && shown() < count; i++) await tick(10);
     };
     fromPage({ type: 'politepop:preview', config: previewConfig({ ...KIT, character: 'wave', text: 'Preview words' }), want: { seconds: 20, read: 50 } });
     await tick(20);
-    await showAndWait(1);
-    assert.equal(shown(), 1);
+    await showAndWait(1);    assert.equal(shown(), 1);
     assert.equal(notices().length, 1);
     assert.match(notices()[0], /Preview words/);
     fromPage({ type: 'politepop:preview', config: previewConfig({ ...KIT, character: 'wave', text: 'Second words' }) });

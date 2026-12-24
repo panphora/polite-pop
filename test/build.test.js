@@ -39,7 +39,7 @@ test('each walking character ships its video beside its picture, under the video
     const result = await buildLibrary(outdir);
     const integrity = JSON.parse(readFileSync(join(outdir, 'integrity.json'), 'utf8'));
     const walkers = result.characters.filter(c => c.kind === 'sprite');
-    assert.deepEqual(walkers.map(c => c.id), ['cat', 'dog', 'hedgehog', 'robin', 'slug']);
+    assert.deepEqual(walkers.map(c => c.id), ['cat', 'dog', 'hedgehog', 'robin', 'slug', 'wave']);
     for (const c of walkers) {
       const bytes = readFileSync(join(outdir, 'characters', `${c.id}.avc`));
       assert.ok(bytes.length <= VIDEO_BUDGET, `characters/${c.id}.avc is ${bytes.length} bytes (budget ${VIDEO_BUDGET})`);

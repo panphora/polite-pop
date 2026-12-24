@@ -4,7 +4,7 @@ import { createPolitePop } from '../src/index.js';
 import { notice } from '../src/targets/notice.js';
 import { element } from '../src/targets/element.js';
 import * as actions from '../src/actions/index.js';
-import wave from '../src/characters/wave.js';
+import wave from '../src/characters/wave-line.js';
 import { readColors, contrast } from '../src/core/colors.js';
 import { makeWindow, addPopover, ready, tick } from './helpers/dom.js';
 

@@ -1,7 +1,7 @@
 /*! Polite Pop v2.0.0 | MIT | https://politepop.com */
 (() => {
   // <define:__POLITE_POP_CHARACTERS__>
-  var define_POLITE_POP_CHARACTERS_default = { cat: "sha384-8JdkIEaCt/S2ShRZcUOxw9jVL3ebYIkZ6m48QbQESDi0Kq2XS7JFt6fdi6tnLWxC", dog: "sha384-ehc2s5VgN12uvBgmpdxcyyoLPyFC2qThNO0sN284QfoZVAxsAgKvuPCvmsDP/nNu", hedgehog: "sha384-o6dZayAIY2QxRVVwa9L0wsfHX+iJ3dTe/5S7RTa3yMWmqh1cijejJETfoQ84hfyA", robin: "sha384-AD6ZkrfnoHAVVEoyVZWOL6HhkmbyiwotUl/c+c8QFs3FRH2wBq/KjO1t5bqTCb9M", slug: "sha384-LCN5HtgLHQ7k7I7zdfhJcz6QqECZidyj1HswwFdsemTMJbr9b+LMuzx0SlRJQSLe" };
+  var define_POLITE_POP_CHARACTERS_default = { cat: "sha384-cleLTLscskihIUUSgfDkUB6+Dg3AwLZQgtjpV0hBGsTFOwNQZad1ysh8DoJv5BDx", dog: "sha384-HK0MlxRqRcWQ+l+qrUgIMmRbWgIqsmROoIN0abtODi/6Moh13k+777IXOF7uvBbe", hedgehog: "sha384-zNle19054DeIvbLWE5Xmr3IbaKWXhpV+NeUVCbAG3UO0Ud+QF1AqXZCVPjzd1ch+", robin: "sha384-myITfap+/LVLy0gbEqEAUFwAXTQdieyx4Inl94bT9DBaAD3SJUcuw/javyPTP76a", slug: "sha384-vTrUq6YOjxAxzTGqet670mcRfZMES9w+xUl4SAgjKbijZnNsgk0F+GVCMbLgBZtA", wave: "sha384-dZVz13IuIWk2boJgrgCr3FjLV2AbNIlQpIhYNAlyS/HIpk5Abfp6A+LCzR01n8WS" };
 
   // src/core/attention.js
   var ATTENTION = {
@@ -858,7 +858,7 @@ canvas.walk{position:absolute;left:-1px;bottom:100%;display:block;pointer-events
     layer.setAttribute("class", "layer");
     if (right) layer.setAttribute("transform", "translate(" + n3(width) + " 0) scale(-1 1)");
     svg.append(layer);
-    return { layer, edge: "url(#e)", cut, floor, width, enter: g ? g.a + g.l + SHELF.lead : EDGE.x + EDGE.lead, screen };
+    return { layer, edge: "url(#e)", cut, floor, back: g ? 0 : floor, width, enter: g ? g.a + g.l + SHELF.lead : EDGE.x + EDGE.lead, screen };
   }
   var makeStage = (doc) => {
     const svg = doc.createElementNS(NS, "svg");
@@ -2155,7 +2155,7 @@ dialog::backdrop { background: rgb(11 12 19 / 0.4); }
     };
   }
 
-  // src/characters/wave.js
+  // src/characters/wave-line.js
   var DURATION = 2;
   function waveTilt(seconds) {
     const envelope = seconds > 0 && seconds < DURATION ? Math.sin(Math.PI * seconds / DURATION) ** 2 : 0;
@@ -2170,7 +2170,7 @@ dialog::backdrop { background: rgb(11 12 19 / 0.4); }
   </g>
 </svg>`;
   }
-  var wave_default = {
+  var wave_line_default = {
     id: "wave",
     name: "Wave",
     api: 1,
@@ -2291,13 +2291,14 @@ dialog::backdrop { background: rgb(11 12 19 / 0.4); }
       if (typeof wanted === "object") return wanted;
       const known = registry.get("character", wanted);
       if (known) return known;
+      if (wanted === wave_line_default.id && !base) return wave_line_default;
       try {
         const module = await Promise.race([loadCharacter(win, base, wanted), new Promise((_, reject) => win.setTimeout(() => reject(new Error(`characters/${wanted}.min.js took too long to load`)), 4e3))]);
         registry.add("character", wanted, module);
         return module;
       } catch (error) {
         events.emit("error", { where: "character", message: error.message });
-        return null;
+        return wanted === wave_line_default.id ? wave_line_default : null;
       }
     })());
     const quiet = (reason, makeRunner2 = () => null) => {
@@ -2419,7 +2420,6 @@ dialog::backdrop { background: rgb(11 12 19 / 0.4); }
       triggers: { reading, leaving, reached, event, all, any },
       targets: { notice, element, event: event2 },
       actions: { link, move, reveal: revealAction, click, callback, event: event3 },
-      characters: [wave_default],
       providers: PROVIDERS
     });
     registry.add("action", "signup", createSignupAction(() => registry.list("provider")));

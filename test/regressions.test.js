@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { notice } from '../src/targets/notice.js';
 import { element } from '../src/targets/element.js';
-import wave from '../src/characters/wave.js';
+import wave from '../src/characters/wave-line.js';
 import { readColors } from '../src/core/colors.js';
 import { normalize } from '../src/core/config.js';
 import { createPolitePop } from '../src/index.js';

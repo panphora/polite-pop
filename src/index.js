@@ -13,7 +13,7 @@ import { element as elementTarget, event as eventTarget } from './targets/elemen
 import { link, move, revealAction, click, callback, event as eventAction } from './actions/index.js';
 import { PROVIDERS } from './providers/index.js';
 import { createSignupAction } from './signup/action.js';
-import wave from './characters/wave.js';
+import lineWave from './characters/wave-line.js';
 
 export const VERSION = '2.0.0';
 /* global __POLITE_POP_CHARACTERS__ */
@@ -92,13 +92,14 @@ function start(win, config, { registry, events, base, mistakes }) {
     if (typeof wanted === 'object') return wanted;
     const known = registry.get('character', wanted);
     if (known) return known;
+    if (wanted === lineWave.id && !base) return lineWave;
     try {
       const module = await Promise.race([loadCharacter(win, base, wanted), new Promise((_, reject) => win.setTimeout(() => reject(new Error(`characters/${wanted}.min.js took too long to load`)), 4000))]);
       registry.add('character', wanted, module);
       return module;
     } catch (error) {
       events.emit('error', { where: 'character', message: error.message });
-      return null;
+      return wanted === lineWave.id ? lineWave : null;
     }
   })());
 
@@ -228,7 +229,6 @@ export function createPolitePop(win, { base = null } = {}) {
     triggers: { reading: triggers.reading, leaving: triggers.leaving, reached: triggers.reached, event: triggers.event, all: triggers.all, any: triggers.any },
     targets: { notice, element: elementTarget, event: eventTarget },
     actions: { link, move, reveal: revealAction, click, callback, event: eventAction },
-    characters: [wave],
     providers: PROVIDERS,
   });
   registry.add('action', 'signup', createSignupAction(() => registry.list('provider')));

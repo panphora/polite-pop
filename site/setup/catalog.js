@@ -16,7 +16,7 @@ const order = (a, b) => (a.id === FIRST ? -1 : b.id === FIRST ? 1 : a.id.localeC
 export async function loadCatalog({ folder = RELEASE.folder, getJson, load }) {
   const integrity = await getJson(`${folder}integrity.json`);
   const ids = Object.keys(integrity).map(file => BUNDLE.exec(file)?.[1]).filter(Boolean);
-  const loaded = await Promise.all(['wave', ...ids].map(id => Promise.resolve().then(() => load(id, integrity)).then(module => (module?.id === id && module.api === 1 && typeof module.still === 'function' ? module : null), () => null)));
+  const loaded = await Promise.all([...new Set(['wave', ...ids])].map(id => Promise.resolve().then(() => load(id, integrity)).then(module => (module?.id === id && module.api === 1 && typeof module.still === 'function' ? module : null), () => null)));
   const usable = loaded.filter(Boolean);
   const wave = usable.find(module => module.id === 'wave');
   return {

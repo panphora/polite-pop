@@ -1,0 +1,23 @@
+{
+  "id": "wave",
+  "name": "Wave",
+  "ref": 45,
+  "ground": 0,
+  "speed": 0,
+  "enter": "below",
+  "at": "corner",
+  "tallest": 40,
+  "leave": true,
+  "stops": {
+    "corner": { "at": 1, "inset": 36, "side": 1
+    }
+  },
+  "steps": [
+    { "part": "rise", "frames": [   2,   12 ]
+    },
+    { "part": "wave", "frames": [   13,   39 ]
+    },
+    { "part": "hold", "frames": [   40,   46 ]
+    }
+  ]
+}

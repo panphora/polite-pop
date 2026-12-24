@@ -8,6 +8,8 @@ import { layout, shelfPack, densitySheet, mp4Box, codecOf, samplesOf, checkBlock
 import { makeWindow, tick } from './helpers/dom.js';
 import catSheet from '../src/characters/cat.sheet.json' with { type: 'json' };
 import catMotion from '../src/characters/cat.motion.json' with { type: 'json' };
+import waveSheet from '../src/characters/wave.sheet.json' with { type: 'json' };
+import waveMotion from '../src/characters/wave.motion.json' with { type: 'json' };
 
 const strip = n => Array.from({ length: n }, (_, i) => [i * 30, 0, 20, 40, 0, -40]);
 const unit = { id: 'unit', fps: 12, height: 40, atlas: [900, 40], frames: strip(30) };
@@ -413,6 +415,28 @@ test('pack-frames: the video must hold one key frame, first, and every frame in 
   assert.throws(() => samplesOf([packet(0, 'K_'), packet(1), packet(2, 'K_')]), /one key frame/);
   assert.throws(() => samplesOf([packet(0), packet(1, 'K_')]), /one key frame/);
   assert.throws(() => samplesOf([packet(0, 'K_'), packet(2), packet(1)]), /out of order/);
+});
+
+test('player: the waving hand rises from behind the back of the stage at its corner, unclipped and at most its own height, then fades out by itself and stays gone', async () => {
+  const { svg, stage, mount, pen } = videoWorld({ art: { sheet: waveSheet, motion: waveMotion } });
+  const c = mount();
+  await c.play('enter');
+  const canvas = svg.nextElementSibling;
+  const draws = pen.draws.map(d => d.split(' ').map(Number));
+  assert.ok(draws.length > 5, `drew ${draws.length} frames`);
+  assert.equal(pen.clips.length, 0, 'the hand is not clipped by the slanted edge');
+  for (const [i, , y, , h] of draws) assert.ok(Math.abs(y + h - stage.back) < 1e-9, `frame ${i} stands at ${y + h}, not on the back of the stage at ${stage.back}`);
+  assert.ok(Math.max(...draws.map(d => d[4])) <= waveMotion.tallest, 'taller than its own cap');
+  const [, x, , w] = draws.at(-1);
+  const stop = waveMotion.stops[waveMotion.at];
+  assert.ok(Math.abs(x + w - (stop.at * 300 - stop.inset)) < 1, `ends with its right side at ${x + w}`);
+  assert.equal(canvas.style.opacity, '0', 'faded out after the wave');
+  await c.play('rest');
+  await c.play('wake');
+  assert.equal(pen.draws.length, draws.length, 'rest and wake draw nothing once the hand has gone');
+  assert.ok(await settles(c.play('exit'), 5), 'exit after the hand has gone does not fade it in again');
+  assert.equal(canvas.style.opacity, '0');
+  c.destroy();
 });
 
 test('pack-frames: the decode check picks a fully opaque block nearest the middle and a fully clear block', () => {

@@ -25,7 +25,7 @@ export function buildPlan(sheet, motion, stage, height) {
     return out.map((m, j) => m * (s.easeIn?.[j] ?? 1));
   };
   const plan = [];
-  let x = (motion.enter === 'screen' ? -stage.screen : stage.enter) - w0 + (motion.start || 0) * k;
+  let x = motion.at ? stop(motion.at) : (motion.enter === 'screen' ? -stage.screen : stage.enter) - w0 + (motion.start || 0) * k;
   let fit = null;
   motion.steps.forEach((s, n) => {
     const list = ids(s);
@@ -93,7 +93,10 @@ export function spriteCharacter({ sheet, motion, atlas, video = null, videoUrl =
         },
       };
     }
-    const tall = Math.min(ctx.height, TALLEST_WALK);
+    const tall = Math.min(ctx.height, motion.tallest || TALLEST_WALK);
+    const rises = motion.enter === 'below';
+    const clipped = motion.enter !== 'screen' && !rises;
+    const base = rises ? stage.back : stage.floor;
     const k = tall / sheet.height;
     const plan = buildPlan(sheet, motion, stage, tall);
     const end = plan[plan.length - 1];
@@ -102,7 +105,7 @@ export function spriteCharacter({ sheet, motion, atlas, video = null, videoUrl =
     const group = doc.createElementNS(NS, 'g');
     const frame = doc.createElementNS(NS, 'svg');
     const image = doc.createElementNS(NS, 'image');
-    if (motion.enter !== 'screen') group.setAttribute('clip-path', stage.edge);
+    if (clipped) group.setAttribute('clip-path', stage.edge);
     frame.setAttribute('preserveAspectRatio', 'none');
     frame.setAttribute('visibility', 'hidden');
     image.setAttribute('width', sheet.atlas[0]);
@@ -149,8 +152,8 @@ export function spriteCharacter({ sheet, motion, atlas, video = null, videoUrl =
       const spots = [...plan, posed('idle'), posed('rest')];
       const x0 = Math.min(...spots.map(p => p.x));
       const x1 = Math.max(...spots.map(p => p.x + F[p.i][2] * k));
-      const y0 = Math.min(...spots.map(p => stage.floor + p.y));
-      const y1 = Math.max(...spots.map(p => stage.floor + p.y + F[p.i][3] * k));
+      const y0 = Math.min(...spots.map(p => base + p.y));
+      const y1 = Math.max(...spots.map(p => base + p.y + F[p.i][3] * k));
       const left = Math.floor(right ? stage.width - x1 : x0) - 1;
       const top = Math.floor(y0) - 1;
       const wide = Math.ceil(x1 - x0) + 3;
@@ -169,7 +172,7 @@ export function spriteCharacter({ sheet, motion, atlas, video = null, videoUrl =
       canvas.style.transform = `translate(${left}px, ${top + high - Number(svg.getAttribute('height'))}px)`;
       svg.after(canvas);
       pen.imageSmoothingQuality = 'high';
-      const cut = motion.enter === 'screen' ? null : new win.Path2D(stage.cut);
+      const cut = clipped ? new win.Path2D(stage.cut) : null;
       paint = ({ i, x, y }) => {
         pen.setTransform(1, 0, 0, 1, 0, 0);
         pen.clearRect(0, 0, canvas.width, canvas.height);
@@ -177,7 +180,7 @@ export function spriteCharacter({ sheet, motion, atlas, video = null, videoUrl =
         pen.setTransform(dpr, 0, 0, dpr, -left * dpr, -top * dpr);
         if (right) pen.transform(-1, 0, 0, 1, stage.width, 0);
         if (cut) pen.clip(cut);
-        pen.drawImage(bitmaps[slot.get(i)], x, stage.floor + y, F[i][2] * k, F[i][3] * k);
+        pen.drawImage(bitmaps[slot.get(i)], x, base + y, F[i][2] * k, F[i][3] * k);
         pen.restore();
       };
       return true;
@@ -202,7 +205,7 @@ export function spriteCharacter({ sheet, motion, atlas, video = null, videoUrl =
         return;
       }
       const { i, x, y } = step;
-      const attrs = { viewBox: crop(i), x, y: stage.floor + y, width: F[i][2] * k, height: F[i][3] * k, visibility: 'visible' };
+      const attrs = { viewBox: crop(i), x, y: base + y, width: F[i][2] * k, height: F[i][3] * k, visibility: 'visible' };
       for (const key in attrs) frame.setAttribute(key, attrs[key]);
     };
     const tick = ms => {
@@ -239,13 +242,34 @@ export function spriteCharacter({ sheet, motion, atlas, video = null, videoUrl =
       await loaded;
       if (alive) draw(posed(p));
     };
+    const fadeOut = () => new Promise(resolve => {
+      waiting.add(resolve);
+      let start = -1;
+      const out = ms => {
+        fade = 0;
+        if (!alive) return;
+        if (start < 0) start = ms;
+        const p = Math.min(1, (ms - start) / 400);
+        (canvas || group).style.opacity = String(1 - p);
+        if (p < 1) fade = win.requestAnimationFrame(out);
+        else {
+          waiting.delete(resolve);
+          resolve();
+        }
+      };
+      fade = win.requestAnimationFrame(out);
+    });
     let entering = null;
     const enter = () => (entering ||= loaded.then(async () => {
       if (!alive) return;
       state = 'entering';
       if (ctx.reducedMotion) draw(posed('idle'));
       else await run(plan);
-      if (state === 'entering') state = ctx.reducedMotion ? 'awake' : 'resting';
+      if (state !== 'entering') return;
+      if (motion.leave && !ctx.reducedMotion) {
+        state = 'gone';
+        await fadeOut();
+      } else state = ctx.reducedMotion ? 'awake' : 'resting';
     }));
     const settle = async (list, after) => {
       state = 'busy';
@@ -267,25 +291,9 @@ export function spriteCharacter({ sheet, motion, atlas, video = null, videoUrl =
       yes: wake,
       success: wake,
       exit() {
+        const was = state;
         state = 'out';
-        if (ctx.reducedMotion) return Promise.resolve();
-        return new Promise(resolve => {
-          waiting.add(resolve);
-          let start = -1;
-          const out = ms => {
-            fade = 0;
-            if (!alive) return;
-            if (start < 0) start = ms;
-            const p = Math.min(1, (ms - start) / 400);
-            (canvas || group).style.opacity = String(1 - p);
-            if (p < 1) fade = win.requestAnimationFrame(out);
-            else {
-              waiting.delete(resolve);
-              resolve();
-            }
-          };
-          fade = win.requestAnimationFrame(out);
-        });
+        return ctx.reducedMotion || was === 'gone' ? Promise.resolve() : fadeOut();
       },
     };
 

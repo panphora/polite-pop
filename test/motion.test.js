@@ -47,14 +47,16 @@ function problems(sheet, motion, widths) {
       if (end.x < 0 || right(end) > width) out.push(`${where}: it ends from ${end.x.toFixed(1)} to ${right(end).toFixed(1)}, not inside the card`);
       if (plan.length / sheet.fps > 20) out.push(`${where}: the walk takes ${(plan.length / sheet.fps).toFixed(1)} s`);
       const first = right(plan[0]);
-      if (motion.enter === 'screen' ? first > -SCREEN + 0.01 : first > stage.enter + 0.01) out.push(`${where}: the first frame is already in view`);
+      if (motion.enter === 'below') {
+        if (sheet.frames[plan[0].i][3] > sheet.frames[motion.ref][3] / 4) out.push(`${where}: the first frame already shows more than a quarter of the character`);
+      } else if (motion.enter === 'screen' ? first > -SCREEN + 0.01 : first > stage.enter + 0.01) out.push(`${where}: the first frame is already in view`);
     }
   }
   return out;
 }
 
 test('every character with a motion file ships its sheet and picture beside it', () => {
-  assert.deepEqual(ids, ['cat', 'dog', 'hedgehog', 'robin', 'slug']);
+  assert.deepEqual(ids, ['cat', 'dog', 'hedgehog', 'robin', 'slug', 'wave']);
   for (const id of ids) {
     const sheet = load(id, 'sheet');
     assert.equal(sheet.id, id);

@@ -65,8 +65,9 @@ export function embedPage(setup) {
 }
 
 export async function stillFor(id) {
+  const line = new URL('../src/characters/wave-line.js', import.meta.url);
   const file = new URL(`../src/characters/${id}.js`, import.meta.url);
-  const module = await import(existsSync(fileURLToPath(file)) ? file : new URL('../src/characters/wave.js', import.meta.url));
+  const module = await import(id !== 'wave' && existsSync(fileURLToPath(file)) ? file : line);
   return module.default.still('idle');
 }
 

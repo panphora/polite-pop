@@ -213,6 +213,7 @@ export interface Stage {
   edge: string;
   cut: string;
   floor: number;
+  back: number;
   width: number;
   enter: number;
   screen: number;
@@ -238,7 +239,7 @@ export interface SpriteVideo {
   inset: number;
   matte: string;
   sizes: number[];
-  check?: { solid: [x: number, y: number]; clear: [x: number, y: number] };
+  check?: { solid: [x: number, y: number]; clear: [x: number, y: number]; frame?: number };
 }
 
 export interface SpriteStop {
@@ -267,7 +268,10 @@ export interface SpriteMotion {
   ref: number;
   ground: number;
   speed: number;
-  enter: 'edge' | 'screen';
+  enter: 'edge' | 'screen' | 'below';
+  at?: string;
+  tallest?: number;
+  leave?: boolean;
   start?: number;
   stops: Record<string, SpriteStop>;
   steps: SpriteStep[];

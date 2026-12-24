@@ -78,7 +78,7 @@ export function startSetup(win, deps = {}) {
   const root = doc.getElementById('setup');
   if (!root) return null;
   const {
-    load = (id, integrity = {}) => (id === 'wave' ? import('../../src/characters/wave.js').then(module => module.default) : loadCharacter(win, new URL(libraryFolder(win), win.location.href).href, id, { [id]: integrity[`characters/${id}.min.js`] })),
+    load = (id, integrity = {}) => (id === 'wave' && !integrity['characters/wave.min.js'] ? import('../../src/characters/wave-line.js').then(module => module.default) : loadCharacter(win, new URL(libraryFolder(win), win.location.href).href, id, { [id]: integrity[`characters/${id}.min.js`] })),
     capture = code => captureV1(win, code),
     sendSignup = send,
     confirm = text => win.confirm(text),
