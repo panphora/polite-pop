@@ -20,6 +20,8 @@ test('the Hyperclay folder holds the website only, sends every old library addre
     assert.match(redirects, /^\/configurator\/ \/setup\/ 301$/m, 'the site redirects are kept');
     for (const folder of ['polite-pop-v1.4.17', 'polite-pop-v1.5.0', 'polite-pop-v2.0.0', 'v1.0.0-beta', 'v1.2.4-beta', 'v2', 'secret']) assert.ok(redirects.includes(`/${folder}/* ${CDN}${folder}/:splat 301`), folder);
     assert.ok(redirects.includes(`/demo/demo.js ${CDN}demo/demo.js 301`));
+    assert.ok(redirects.includes(`/member/downloads/* ${CDN}member/downloads/:splat 301`), 'v1 buyers keep their self-host download link');
+    assert.match(redirects, /^\/screencast\/ \/ 301$/m, 'the old demo page goes to the home page demo');
     assert.deepEqual(missingReferences(out), []);
     rmSync(join(out, 'website-assets'), { recursive: true });
     assert.ok(missingReferences(out).some(line => line.includes('/website-assets/')), 'a page linking to a file left out is caught');

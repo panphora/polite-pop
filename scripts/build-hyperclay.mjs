@@ -9,6 +9,11 @@ export const CODE = ['site', 'src', 'website-assets'];
 const LEFT_OUT = /\.(avif|avc)$/;
 const LIBRARY = /^(polite-pop-v\d[\w.-]*|v\d[\w.-]*|secret)$/;
 const OLD_DEMO = ['demo/demo.js', 'demo/circular-progress.css'];
+export const HOSTED_REDIRECTS = [
+  `/member/downloads/* ${CDN}member/downloads/:splat 301`,
+  '/screencast/ / 301',
+  '/screencast / 301',
+];
 
 const FOLDER = /^[a-z0-9_-]+$/;
 const PAGE = /^[a-z0-9_-]+\.(html|htmlclay)$/;
@@ -78,7 +83,7 @@ export function buildHyperclay({ root = '.', out = 'out/hyperclay', to = 'polite
       copied.push(path);
     }
   }
-  const redirects = `${readFileSync(join(root, '_redirects'), 'utf8').trimEnd()}\n${libraryRedirects(root).join('\n')}\n`;
+  const redirects = `${readFileSync(join(root, '_redirects'), 'utf8').trimEnd()}\n${[...libraryRedirects(root), ...HOSTED_REDIRECTS].join('\n')}\n`;
   writeFileSync(join(out, '_redirects'), redirects);
   copied.push('_redirects');
   const refused = copied.map(path => [path, refusalFor(path, to)]).filter(([, why]) => why);
