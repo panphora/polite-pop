@@ -121,10 +121,6 @@ test('the privacy page is built like the other pages, and the footer links it ev
   for (const page of site.pages) assert.match(page.html, /<a href="\/privacy\/">/, page.path);
 });
 
-test('every built page loads the cookie-free analytics script once', () => {
-  for (const page of build().pages) assert.equal((page.html.match(/<script type="module" src="\/site\/shared\/analytics\.js"><\/script>/g) || []).length, 1, page.path);
-});
-
 test('how it works runs the homepage meter on its own text', () => {
   const html = pageAt(build(), '/how-it-works/').html;
   assert.match(html, /<article class="ways" id="rules" data-polite-content>/);

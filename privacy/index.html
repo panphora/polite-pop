@@ -57,7 +57,6 @@
   ]
 }
   </script>
-  <script type="module" src="/site/shared/analytics.js"></script>
 </head>
 <body>
   <a class="skip-link" href="#content">Skip to content</a>
@@ -82,14 +81,14 @@
 </section>
 <section id="site">
 <h2>Visits to politepop.com</h2>
-<p>On politepop.com, we count visits with PostHog without cookies and without storing anything in your browser. Counting lives in memory and ends when the tab closes. It records page views, when a page is left, and clicks on links and buttons, with no session recordings, surveys, or profiles of people. PostHog's US servers receive this data and are set to discard visitor IP addresses.</p>
-<p>Counting does not run when your browser sends Global Privacy Control or Do Not Track, when a page is inside a frame such as the WordPress plugin, or on any address other than politepop.com.</p>
+<p>Hyperclay hosts politepop.com and www.politepop.com and counts visits on its own servers, with no other analytics company. Counting uses no cookies, surveys, session recordings, or profiles of people, and saves nothing in your browser unless you opt out. It records page views, referring base addresses, and utm or ref tags, never other address parts or # (including Setup share links). It also records device type, browser, operating system, country from time zone (not IP), scroll depth, visible tab time, sections reached, page speed, marked button clicks (copy, download, GitHub), unresponsive or repeated clicks (element position, no text), and grouped JavaScript errors without quoted text. Visitor codes combine IP address, browser name, and a daily secret deleted after 48 hours. IPs are discarded at once, so days cannot be linked. Data is deleted within a year.</p>
+<p>Counting waits for interaction and skips automated browsers and Global Privacy Control. Visit <a href="https://politepop.com/#clay-analytics-off">https://politepop.com/#clay-analytics-off</a> once and this browser is never counted again. <a href="https://politepop.com/#clay-analytics-on">https://politepop.com/#clay-analytics-on</a> turns it back on.</p>
 <p>This site sells nothing now. Orders made before Polite Pop went free were handled by LemonSqueezy, which keeps its own order records under its own privacy policy.</p>
 </section>
 <section id="setup">
 <h2>Setup</h2>
 <p><a href="/setup/">Setup</a> saves your setup in this browser's localStorage under <code>politepop-setup</code>. Share links carry the setup after <code>#c=</code> in the address, and browsers never send that part to any server. The live preview uses a demo form and never sends a signup anywhere.</p>
-<p>When you paste an old snippet into the &quot;Coming from v1&quot; box, it runs in a sealed frame on the page and only its settings come out. In embed mode inside the WordPress plugin, it saves nothing in the browser and is not counted.</p>
+<p>When you paste an old snippet into the &quot;Coming from v1&quot; box, it runs in a sealed frame on the page and only its settings come out. In embed mode inside the WordPress plugin, it saves nothing in the browser, and the visit is counted like any other page.</p>
 </section>
 <section id="wordpress">
 <h2>The WordPress plugin</h2>
@@ -109,7 +108,7 @@
         <a href="/license/">License</a>
         <a href="/changelog/">Changelog</a>
         <a href="/privacy/">Privacy</a>
-        <a href="https://github.com/panphora/polite-pop">GitHub</a>
+        <a href="https://github.com/panphora/polite-pop" data-clay-goal="github">GitHub</a>
       </nav>
     </footer>
   </div>

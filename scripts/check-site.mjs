@@ -7,7 +7,7 @@ export const ORIGIN = 'https://politepop.com';
 export const PENDING = {};
 export const NOT_FOUND = '404.html';
 export const LEGACY = ['/screencast/'];
-const SKIP_DIRS = new Set(['.git', 'node_modules', 'dist', 'site', 'test', 'examples', 'scripts', 'src', 'polite-pop-v1.4.17', 'polite-pop-v1.5.0', 'v1.0.0-beta', 'v1.2.4-beta', 'secret']);
+const SKIP_DIRS = new Set(['.git', 'node_modules', 'dist', 'out', 'site', 'test', 'examples', 'scripts', 'src', 'polite-pop-v1.4.17', 'polite-pop-v1.5.0', 'v1.0.0-beta', 'v1.2.4-beta', 'secret']);
 const ENTITIES = { '&amp;': '&', '&lt;': '<', '&gt;': '>', '&quot;': '"', '&#39;': "'" };
 
 const decode = text => text.replace(/&(?:amp|lt|gt|quot|#39);/g, entity => ENTITIES[entity]);

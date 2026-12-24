@@ -22,7 +22,6 @@
   <link rel="stylesheet" href="/site/shared/site.css">
   <link rel="stylesheet" href="/site/setup/setup.css">
   <script type="module" src="/site/setup/main.js"></script>
-  <script type="module" src="/site/shared/analytics.js"></script>
 </head>
 <body>
   <a class="skip-link" href="#setup" data-chrome>Skip to content</a>
@@ -274,9 +273,9 @@
               <textarea data-snippet rows="6" readonly spellcheck="false"></textarea>
             </label>
             <div class="get-actions">
-              <button type="button" class="button button--small" data-action="copy" disabled>Copy the script tag</button>
-              <button type="button" class="plain-button" data-action="copy-latest" disabled>Copy the self-updating tag</button>
-              <button type="button" class="plain-button" data-action="download" disabled>Download the files</button>
+              <button type="button" class="button button--small" data-action="copy" data-clay-goal="copy-script-tag" disabled>Copy the script tag</button>
+              <button type="button" class="plain-button" data-action="copy-latest" data-clay-goal="copy-self-updating-tag" disabled>Copy the self-updating tag</button>
+              <button type="button" class="plain-button" data-action="download" data-clay-goal="download-files" disabled>Download the files</button>
             </div>
             <p class="help">The main tag pins one exact version with an integrity hash. The self-updating tag gets fixes by itself, with no integrity hash.</p>
             <p class="help">The zip holds the script, your setup, an example page that opens from disk, and a README with a link to reopen this setup.</p>
@@ -355,7 +354,7 @@
         <a href="/license/">License</a>
         <a href="/changelog/">Changelog</a>
         <a href="/privacy/">Privacy</a>
-        <a href="https://github.com/panphora/polite-pop">GitHub</a>
+        <a href="https://github.com/panphora/polite-pop" data-clay-goal="github">GitHub</a>
       </nav>
     </footer>
   </div>

@@ -86,7 +86,7 @@
     post({ type: 'politepop:preview-ready' });
   }
 
-  if (!/^\/(?!\/)[\w.\/-]*\/$/.test(folder)) {
+  if (!/^\/(?!\/)[\w.\/-]*\/$/.test(folder) && !/^https:\/\/cdn\.politepop\.com\/polite-pop-v\d+\.\d+\.\d+\/$/.test(folder)) {
     post({ type: 'politepop:preview-failed' });
     return;
   }

@@ -7,7 +7,7 @@ import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { buildLibrary } from '../scripts/build.mjs';
 import { checkVersion, pointSiteAt, release, promote, releasedOn, readyToPublish, folderFor } from '../scripts/release.mjs';
-import { RELEASE } from '../site/shared/release.js';
+import { RELEASE, libraryFolder } from '../site/shared/release.js';
 
 const root = new URL('..', import.meta.url).pathname;
 const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
@@ -125,4 +125,10 @@ test('the self-updating folder is a byte copy of one release folder', () => {
   const releases = readdirSync(root).filter(name => /^polite-pop-v2\.\d+\.\d+$/.test(name));
   assert.ok(releases.length >= 1);
   assert.ok(releases.some(name => sameFiles(join(root, name), join(root, 'v2'))), 'v2/ matches no release folder');
+});
+
+test('the site loads its library from cdn.politepop.com on the real hosts, which cannot hold dotted folders, and from its own folder everywhere else', () => {
+  const at = hostname => libraryFolder({ location: { hostname } });
+  for (const host of ['politepop.com', 'www.politepop.com', 'politepop.hyperclay.com']) assert.equal(at(host), RELEASE.pinned, host);
+  for (const host of ['127.0.0.1', 'localhost', 'polite-pop.pages.dev', 'notpolitepop.com', 'politepop.com.evil.example']) assert.equal(at(host), RELEASE.folder, host);
 });

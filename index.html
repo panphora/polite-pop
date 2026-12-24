@@ -57,7 +57,6 @@
   }
   </script>
   <script type="module" src="/site/home/main.js"></script>
-  <script type="module" src="/site/shared/analytics.js"></script>
 </head>
 <body>
   <a class="skip-link" href="#ways">Skip to content</a>
@@ -71,47 +70,47 @@
       </nav>
     </header>
     <main>
-      <section class="hero" aria-labelledby="hero-title">
+      <section class="hero" data-clay-section="hero" aria-labelledby="hero-title">
         <h1 id="hero-title">Your website is your home</h1>
         <p class="lede">Polite Pop is a free script that asks your readers to subscribe only after they have really read and paused.</p>
         <p class="hero-actions">
           <a class="button" href="/setup/">Set up your own, free</a>
-          <a class="quiet-link" href="https://github.com/panphora/polite-pop">See it on GitHub</a>
+          <a class="quiet-link" href="https://github.com/panphora/polite-pop" data-clay-goal="github">See it on GitHub</a>
         </p>
       </section>
       <div class="stage" id="demo">
         <article class="ways" id="ways" data-polite-content aria-labelledby="ways-title">
           <h2 id="ways-title">Every way Polite Pop is polite</h2>
           <p class="intro">If you're inviting someone into your home, you should be polite, especially before making an ask. Each rule below has a clear reason. The meter watches you read this very text, beside the article or in the bottom bar on phones.</p>
-          <section class="way" id="way-reading" aria-labelledby="way-reading-title">
+          <section class="way" id="way-reading" data-clay-section="way-reading" aria-labelledby="way-reading-title">
             <h3 id="way-reading-title">It waits for real reading</h3>
             <p>Asking before someone reads your writing makes no sense. Plain timers count hidden tabs. Scroll depth counts quick skims. Polite Pop counts time only while the tab is visible. It splits the article into ten parts, counting each once it stays on screen long enough. The library default is 20 seconds and half the article. This demo uses 12 seconds and 40 percent.</p>
           </section>
-          <section class="way" id="way-pause" aria-labelledby="way-pause-title">
+          <section class="way" id="way-pause" data-clay-section="way-pause" aria-labelledby="way-pause-title">
             <h3 id="way-pause-title">It waits for a pause</h3>
             <p>Even after enough reading, interrupting someone in the middle of a thought breaks their focus. A good host waits for a quiet moment before speaking. Polite Pop holds back while a reader is scrolling or moving on the page. It asks only after they stop and pause.</p>
           </section>
-          <section class="way" id="way-once" aria-labelledby="way-once-title">
+          <section class="way" id="way-once" data-clay-section="way-once" aria-labelledby="way-once-title">
             <h3 id="way-once-title">It asks once, then stays away</h3>
             <p>Asking on every page wears out your welcome fast. Polite Pop asks once and respects the response. After a shown ask, it stays away for 3 days. After a dismissed ask, it stays away for 14 days. After a signup, it never asks again.</p>
           </section>
-          <section class="way" id="way-subscribers" aria-labelledby="way-subscribers-title">
+          <section class="way" id="way-subscribers" data-clay-section="way-subscribers" aria-labelledby="way-subscribers-title">
             <h3 id="way-subscribers-title">It never asks people who already subscribe</h3>
             <p>Nothing feels more careless than asking a loyal subscriber to join a list they already read. Polite Pop remembers anyone who signs up on your site. It also recognizes readers who click through from your newsletter. People who already subscribe read your work in peace.</p>
           </section>
-          <section class="way" id="way-out-of-the-way" aria-labelledby="way-out-of-the-way-title">
+          <section class="way" id="way-out-of-the-way" data-clay-section="way-out-of-the-way" aria-labelledby="way-out-of-the-way-title">
             <h3 id="way-out-of-the-way-title">It stays out of the way</h3>
             <p>Blocking the screen hides the very writing your guest came to read. Polite Pop sits in a corner on desktop. Your reader can keep reading while the card is open. It never steals keyboard focus. Pressing Escape anywhere on the page closes the card while it shows, unless one of your site's own dialogs is open.</p>
           </section>
-          <section class="way" id="way-leaves" aria-labelledby="way-leaves-title">
+          <section class="way" id="way-leaves" data-clay-section="way-leaves" aria-labelledby="way-leaves-title">
             <h3 id="way-leaves-title">It leaves by itself when ignored</h3>
             <p>Most popups force every visitor to do work. Even saying no means hunting for a tiny close button. Silence is already a clear answer. When a reader ignores Polite Pop, it rests quietly and then leaves by itself. Nobody has to click anything just to keep reading.</p>
           </section>
-          <section class="way" id="way-phones" aria-labelledby="way-phones-title">
+          <section class="way" id="way-phones" data-clay-section="way-phones" aria-labelledby="way-phones-title">
             <h3 id="way-phones-title">It is quiet on phones</h3>
             <p>Phone screens have little room to spare. Exit triggers on mobile often fire by mistake when someone scrolls up to reread a line. Polite Pop does not use exit intent on phones. It shows a small card at the bottom only after real reading and a pause.</p>
           </section>
-          <section class="way" id="way-who" aria-labelledby="way-who-title">
+          <section class="way" id="way-who" data-clay-section="way-who" aria-labelledby="way-who-title">
             <h3 id="way-who-title">You choose who makes the ask</h3>
             <p>How you ask matters as much as when you ask. A small waving hand on the card adds a warm greeting without noise. Plain text with no character keeps a minimal site quiet. You choose the style that fits your home. Use the buttons below to swap the live notice on this page.</p>
             <div class="characters demo-only" role="group" aria-label="Choose notice character">
@@ -119,11 +118,11 @@
               <button type="button" data-character="none" aria-pressed="false">No character</button>
             </div>
           </section>
-          <section class="way" id="way-nothing-sent" aria-labelledby="way-nothing-sent-title">
+          <section class="way" id="way-nothing-sent" data-clay-section="way-nothing-sent" aria-labelledby="way-nothing-sent-title">
             <h3 id="way-nothing-sent-title">It sends nothing to us</h3>
             <p>A signup script on your site has no business tracking your guests. Polite Pop uses no cookies, no server, and no account. Your reader's browser remembers locally when an ask last appeared. Signups go straight to your email provider. This page's demo sends and stores nothing.</p>
           </section>
-          <section class="way" id="way-free" aria-labelledby="way-free-title">
+          <section class="way" id="way-free" data-clay-section="way-free" aria-labelledby="way-free-title">
             <h3 id="way-free-title">It is free and open source</h3>
             <p>Polite software works best when anyone can use and inspect it. Polite Pop is free under the MIT license, with its source on GitHub. You need no account, no login, and no payment. Anyone can set it up in Setup. Load the script tag or host the files on your own site.</p>
           </section>
@@ -222,7 +221,7 @@
           <p class="sr-only" aria-live="polite" data-verdict-live></p>
         </aside>
       </div>
-      <section class="guests" aria-labelledby="guests-title">
+      <section class="guests" data-clay-section="guests" aria-labelledby="guests-title">
         <h2 id="guests-title">Why writers stay polite</h2>
         <figure class="guest">
           <blockquote><p>If someone is a guest on my website, I want to give them a positive experience in order to create long-term trust.</p></blockquote>
@@ -233,7 +232,7 @@
           <figcaption><img src="/website-assets/images/home/david.png" alt="" width="112" height="112" loading="lazy" decoding="async"><span><a href="https://twitter.com/davidonbits">David Filip</a>, <a href="https://eredom.com/">EREDOM</a></span></figcaption>
         </figure>
       </section>
-      <section class="providers" id="providers" aria-labelledby="providers-title">
+      <section class="providers" id="providers" data-clay-section="providers" aria-labelledby="providers-title">
         <h2 id="providers-title">Works with your email provider</h2>
         <p>Polite Pop works with the email provider you already use. Signups go straight from your reader's browser to your provider, with no Polite Pop server or account in between. Set it up in Setup with no login.</p>
         <ul class="provider-list">
@@ -252,7 +251,7 @@
           <li>Any form or webhook</li>
         </ul>
       </section>
-      <section class="faq" id="questions" aria-labelledby="questions-title">
+      <section class="faq" id="questions" data-clay-section="questions" aria-labelledby="questions-title">
         <h2 id="questions-title">Questions and answers</h2>
         <div class="faq-list">
           <details>
@@ -288,7 +287,7 @@
         <a href="/license/">License</a>
         <a href="/changelog/">Changelog</a>
         <a href="/privacy/">Privacy</a>
-        <a href="https://github.com/panphora/polite-pop">GitHub</a>
+        <a href="https://github.com/panphora/polite-pop" data-clay-goal="github">GitHub</a>
       </nav>
     </footer>
   </div>

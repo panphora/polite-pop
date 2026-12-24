@@ -3,7 +3,6 @@ import { escape } from './copy.js';
 export const ORIGIN = 'https://politepop.com';
 export const NAME = 'Polite Pop';
 export const SUFFIX = ` | ${NAME}`;
-export const ANALYTICS = '/site/shared/analytics.js';
 
 function grab(html, pattern, what) {
   const match = pattern.exec(html);
@@ -91,7 +90,6 @@ export function layout(page, parts) {
     '<link rel="stylesheet" href="/site/docs/docs.css">',
     listed ? `<script type="application/ld+json">\n${structuredData(page)}\n  </script>` : '',
     ...(page.scripts || []).map(src => `<script type="module" src="${src}"></script>`),
-    `<script type="module" src="${ANALYTICS}"></script>`,
   ].filter(Boolean);
   const skip = page.stage ? parts.skip.replace(/href="[^"]*"/, 'href="#rules"') : parts.skip.replace(/href="[^"]*"/, 'href="#content"');
   return `<!doctype html>

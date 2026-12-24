@@ -997,9 +997,9 @@ Cloudflare Pages serves cdn.politepop.com like any web host. Host the file yours
 Visits to politepop.com
 
 ## docs.privacy.site.text
-On politepop.com, we count visits with PostHog without cookies and without storing anything in your browser. Counting lives in memory and ends when the tab closes. It records page views, when a page is left, and clicks on links and buttons, with no session recordings, surveys, or profiles of people. PostHog's US servers receive this data and are set to discard visitor IP addresses.
+Hyperclay hosts politepop.com and www.politepop.com and counts visits on its own servers, with no other analytics company. Counting uses no cookies, surveys, session recordings, or profiles of people, and saves nothing in your browser unless you opt out. It records page views, referring base addresses, and utm or ref tags, never other address parts or # (including Setup share links). It also records device type, browser, operating system, country from time zone (not IP), scroll depth, visible tab time, sections reached, page speed, marked button clicks (copy, download, GitHub), unresponsive or repeated clicks (element position, no text), and grouped JavaScript errors without quoted text. Visitor codes combine IP address, browser name, and a daily secret deleted after 48 hours. IPs are discarded at once, so days cannot be linked. Data is deleted within a year.
 
-Counting does not run when your browser sends Global Privacy Control or Do Not Track, when a page is inside a frame such as the WordPress plugin, or on any address other than politepop.com.
+Counting waits for interaction and skips automated browsers and Global Privacy Control. Visit [https://politepop.com/#clay-analytics-off](https://politepop.com/#clay-analytics-off) once and this browser is never counted again. [https://politepop.com/#clay-analytics-on](https://politepop.com/#clay-analytics-on) turns it back on.
 
 This site sells nothing now. Orders made before Polite Pop went free were handled by LemonSqueezy, which keeps its own order records under its own privacy policy.
 
@@ -1009,7 +1009,7 @@ Setup
 ## docs.privacy.setup.text
 [Setup](/setup/) saves your setup in this browser's localStorage under `politepop-setup`. Share links carry the setup after `#c=` in the address, and browsers never send that part to any server. The live preview uses a demo form and never sends a signup anywhere.
 
-When you paste an old snippet into the "Coming from v1" box, it runs in a sealed frame on the page and only its settings come out. In embed mode inside the WordPress plugin, it saves nothing in the browser and is not counted.
+When you paste an old snippet into the "Coming from v1" box, it runs in a sealed frame on the page and only its settings come out. In embed mode inside the WordPress plugin, it saves nothing in the browser, and the visit is counted like any other page.
 
 ## docs.privacy.wordpress.heading
 The WordPress plugin

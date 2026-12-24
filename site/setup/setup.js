@@ -3,7 +3,7 @@ import { scriptTags, selfHostFiles } from './snippet.js';
 import { zip } from './zip.js';
 import { loadCatalog, pickCharacter } from './catalog.js';
 import { fromV1, readSavedV1, captureV1 } from './import-v1.js';
-import { RELEASE } from '../shared/release.js';
+import { libraryFolder } from '../shared/release.js';
 import { verdict, dialOffset } from '../home/meter.js';
 import { send } from '../../src/signup/send.js';
 import { resolveSignup } from '../../src/signup/detect.js';
@@ -78,7 +78,7 @@ export function startSetup(win, deps = {}) {
   const root = doc.getElementById('setup');
   if (!root) return null;
   const {
-    load = (id, integrity = {}) => (id === 'wave' ? import('../../src/characters/wave.js').then(module => module.default) : loadCharacter(win, new URL(RELEASE.folder, win.location.href).href, id, { [id]: integrity[`characters/${id}.min.js`] })),
+    load = (id, integrity = {}) => (id === 'wave' ? import('../../src/characters/wave.js').then(module => module.default) : loadCharacter(win, new URL(libraryFolder(win), win.location.href).href, id, { [id]: integrity[`characters/${id}.min.js`] })),
     capture = code => captureV1(win, code),
     sendSignup = send,
     confirm = text => win.confirm(text),
@@ -362,11 +362,11 @@ export function startSetup(win, deps = {}) {
     try {
       const id = read().character;
       const own = state.catalog.characters.some(c => c.id === id);
-      const art = own && state.catalog.integrity[`characters/${id}.min.js`] ? getBytes(`${RELEASE.folder}characters/${id}.avif`).catch(() => null) : null;
+      const art = own && state.catalog.integrity[`characters/${id}.min.js`] ? getBytes(`${libraryFolder(win)}characters/${id}.avif`).catch(() => null) : null;
       const [bundle, license, script, picture] = await Promise.all([
-        getBytes(`${RELEASE.folder}polite-pop.min.js`),
+        getBytes(`${libraryFolder(win)}polite-pop.min.js`),
         getText('/LICENSE.md'),
-        own ? getBytes(`${RELEASE.folder}characters/${id}.min.js`) : null,
+        own ? getBytes(`${libraryFolder(win)}characters/${id}.min.js`) : null,
         art,
       ]);
       const example = { ...copyOf(config), when: writeWhen({ ...read(), reached: '' }) ?? 'reading' };
@@ -505,14 +505,14 @@ export function startSetup(win, deps = {}) {
     update();
   });
 
-  frame.src = `preview.html?folder=${encodeURIComponent(RELEASE.folder)}`;
+  frame.src = `preview.html?folder=${encodeURIComponent(libraryFolder(win))}`;
   fill();
   find('[data-import-result]').textContent = startNote;
   if (startNote) find('[data-import-result]').closest('details').open = true;
   update();
   renderMeter();
 
-  const ready = loadCatalog({ getJson, load }).then(catalog => {
+  const ready = loadCatalog({ folder: libraryFolder(win), getJson, load }).then(catalog => {
     state.catalog = catalog;
     fixImportedCharacter();
     buildPicker();

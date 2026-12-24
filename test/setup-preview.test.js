@@ -56,8 +56,11 @@ after(() => opened.forEach(win => win.close()));
 
 const KIT = { signup: { provider: 'kit', formId: '1234567' }, open: 'signup' };
 
-test('the preview frame loads only a release file from this site', async () => {
+test('the preview frame loads only a release file from this site or the pinned release on cdn.politepop.com', async () => {
   const bad = [
+    '?folder=https%3A%2F%2Fcdn.politepop.com%2Fevil%2F',
+    '?folder=https%3A%2F%2Fcdn.politepop.com.evil.example%2Fpolite-pop-v2.0.0%2F',
+    '?folder=http%3A%2F%2Fcdn.politepop.com%2Fpolite-pop-v2.0.0%2F',
     '?folder=%2F%2Fevil.example%2F',
     '?folder=https%3A%2F%2Fevil.example%2F',
     '?folder=%2Fdist%5Cv2%2F',
@@ -77,6 +80,10 @@ test('the preview frame loads only a release file from this site', async () => {
   assert.deepEqual(posts.map(p => p.type), ['politepop:preview-ready']);
   assert.deepEqual(loader.asked, ['https://politepop.com/dist/v2/polite-pop.min.js']);
   win.close();
+  const pinned = await openFrame('?folder=https%3A%2F%2Fcdn.politepop.com%2Fpolite-pop-v2.0.0%2F', { '/polite-pop-v2.0.0/polite-pop.min.js': FAKE });
+  assert.deepEqual(pinned.posts.map(p => p.type), ['politepop:preview-ready']);
+  assert.deepEqual(pinned.loader.asked, ['https://cdn.politepop.com/polite-pop-v2.0.0/polite-pop.min.js']);
+  pinned.win.close();
 });
 
 test('the frame takes setups only from the page that holds it, and never runs the real provider', async () => {

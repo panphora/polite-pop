@@ -1,5 +1,6 @@
 import { homeTrigger, mergeReading, judge, verdict, dialOffset } from './meter.js';
 import { DEMO } from './demo-config.js';
+import { libraryFolder } from '../shared/release.js';
 import { loadLibrary } from './load.js';
 import { standIn } from './stand-in.js';
 import { extraPolite } from '../shared/extra-polite.js';
@@ -83,7 +84,7 @@ export function startHome(win, { load = loadLibrary } = {}) {
   }
 
   async function use(name) {
-    const instance = await load(win, `${DEMO.library}polite-pop.min.js`);
+    const instance = await load(win, `${libraryFolder(win)}polite-pop.min.js`);
     if (instance !== PolitePop) attach(instance);
     character = name;
   }
