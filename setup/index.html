@@ -3,15 +3,15 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Free newsletter signup configurator, no login: Polite Pop</title>
+  <title>Set up a free newsletter signup, no login: Polite Pop</title>
   <meta name="description" content="Set up Polite Pop in your browser: connect your email provider, pick who asks, set when it is polite, copy one tag or download the files. Free, no account.">
   <link rel="canonical" href="https://politepop.com/setup/">
   <meta name="theme-color" content="#3755BD">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://politepop.com/setup/">
-  <meta property="og:title" content="Free newsletter signup configurator, no login: Polite Pop">
+  <meta property="og:title" content="Set up a free newsletter signup, no login: Polite Pop">
   <meta property="og:description" content="Set up Polite Pop in your browser: connect your email provider, pick who asks, set when it is polite, copy one tag or download the files. Free, no account.">
-  <meta property="og:image" content="https://politepop.com/website-assets/social/configurator.png">
+  <meta property="og:image" content="https://politepop.com/website-assets/social/setup.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
@@ -40,7 +40,7 @@
         <h1 id="cfg-title">Set up your polite ask</h1>
         <p class="lede">Answer six short steps, watch the live preview, then copy one script tag. No account and nothing to install first.</p>
       </section>
-      <noscript><p class="cfg-noscript">The configurator needs JavaScript to run in this browser.</p></noscript>
+      <noscript><p class="cfg-noscript">Setup needs JavaScript to run in this browser.</p></noscript>
       <div class="cfg-layout">
         <form class="cfg-steps" data-form autocomplete="off" novalidate>
           <section class="step" id="step-newsletter" aria-labelledby="step-newsletter-title">
@@ -87,9 +87,9 @@
               <label><input type="radio" name="side" value="right" data-field="side"><span>Right</span></label>
             </fieldset>
             <fieldset class="segmented">
-              <legend class="field-name">COPY-TODO(setup.style.legend): names the card style choice</legend>
-              <label><input type="radio" name="style" value="card" data-field="style"><span>COPY-TODO(setup.style.card): today's plain card</span></label>
-              <label><input type="radio" name="style" value="storybook" data-field="style"><span>COPY-TODO(setup.style.storybook): the card with a wooden shelf on top</span></label>
+              <legend class="field-name">Notice style</legend>
+              <label><input type="radio" name="style" value="card" data-field="style"><span>Plain card</span></label>
+              <label><input type="radio" name="style" value="storybook" data-field="style"><span>Wooden shelf</span></label>
             </fieldset>
             <label class="switch">
                 <input type="checkbox" role="switch" data-field="peek">
@@ -154,7 +154,7 @@
           <section class="step" id="step-when" aria-labelledby="step-when-title">
             <h2 id="step-when-title"><span class="step-number" aria-hidden="true">4</span>When it asks</h2>
             <p class="help">Polite Pop waits until your reader has read this long and this much of the post, then waits for a quiet pause. Higher numbers ask later.</p>
-            <p class="help" data-when-custom hidden>COPY-TODO(setup.when.custom): says this setup waits in a way Setup cannot show here, and that changing these fields replaces it</p>
+            <p class="help" data-when-custom hidden>This setup uses its own rule in code, which the reading time and depth fields cannot show. Changing these fields replaces that rule with their values.</p>
             <label class="control">
               <span>Reading time</span>
               <span class="tag" data-tag="seconds">Extra polite</span>
@@ -389,7 +389,7 @@
     <p data-copy="import.done">Your old settings are now loaded into the steps below.</p>
     <p data-copy="import.saved">Found your saved v1 setup in this browser and loaded its settings into the steps.</p>
     <p data-copy="import.dropped">Left out because v2 does not include them: {list}.</p>
-    <p data-copy="import.cannotShow">The configurator has no controls for these settings, so they will be left out of the setup it writes: {list}. Keep your own copy, or add them back by hand after copying.</p>
+    <p data-copy="import.cannotShow">Setup has no controls for {list}, so it leaves them out of the setup it writes. Keep your own copy, or add them back by hand after copying.</p>
     <p data-copy="import.group.exit">the leaving popup</p>
     <p data-copy="import.group.box">the signup box text</p>
     <p data-copy="import.group.look">custom colors</p>

@@ -7,6 +7,8 @@ const COLORS = { light: STILL_COLORS, dark: DARK };
 const rank = id => (ORDER.includes(id) ? ORDER.indexOf(id) : ORDER.length);
 const escape = text => String(text).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 
+export const characterIds = integrity => Object.keys(integrity).map(file => /^characters\/([\w-]+)\.min\.js$/.exec(file)?.[1]).filter(Boolean);
+
 export const sortCharacters = list => [...list].sort((a, b) => rank(a.id) - rank(b.id) || a.id.localeCompare(b.id));
 
 export function readCopy(doc) {

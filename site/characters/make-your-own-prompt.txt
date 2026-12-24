@@ -17,9 +17,9 @@ export default {
   name: 'My character',
   api: 1,
   seat: 'on-top',           // 'on-top' of the card, 'beside' it, or 'corner' (its top right)
-                            // COPY-TODO(characters-1): one sentence: walking characters (seat 'walk') are made from a video with the sprite tools, not with this prompt, with a link to where that is explained
+                            // Walking characters (seat: 'walk') are made from a video with the sprite tools, not with this prompt. See https://politepop.com/docs/characters/ under "The character module contract".
   still(pose, { colors, height }) {},  // pose is 'idle' or 'rest'. Return one complete <svg> string.
-                                       // COPY-TODO(characters-contract-1): { colors, height } are optional; without colors use a light page, and height is the height in CSS pixels to draw at
+                                       // { colors, height } are optional: without colors, draw for a light page, and height is the height to draw at in CSS pixels.
   mount(host, ctx) {        // host is an empty element. Draw only inside it.
     return {
       play(moment) {},      // 'enter' | 'greet' | 'rest' | 'wake' | 'yes' | 'success' | 'error' | 'exit'
@@ -30,11 +30,11 @@ export default {
 
 ctx is { height, width, side, phone, reducedMotion, colors }:
 - height: the height in CSS pixels to draw at, from 56 to 120. Look right at 56 and at 120.
-  COPY-TODO(characters-contract-2): set the width and height attributes of your <svg> yourself from ctx.height and ctx.width; the notice does not size it for you
-  COPY-TODO(characters-contract-3): on phones the character is drawn 56 px tall and at most 60 px wide
-- width: COPY-TODO(characters-contract-4): the card width in pixels
+  Set the width and height attributes of your <svg> yourself from ctx.height and ctx.width. The notice does not size it for you.
+  On phones, the character is drawn 56 px tall and at most 60 px wide.
+- width: the card's width in pixels.
 - side: 'left' or 'right', the side of the screen the notice is on.
-- phone: COPY-TODO(characters-contract-6): true when the notice is on a phone
+- phone: true when the notice is on a phone.
 - reducedMotion: true means draw still('idle') at once and never animate. Every moment must
   still work and its Promise must resolve at once; play('rest') may swap to the rest pose.
 - colors: { text, page, card, border, button, buttonText, scheme }. text is the page's text colour,

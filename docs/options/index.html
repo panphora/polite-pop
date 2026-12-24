@@ -87,20 +87,20 @@
 <thead><tr><th scope="col">Option</th><th scope="col">Default</th><th scope="col">Type</th><th scope="col">Meaning</th></tr></thead>
 <tbody>
 <tr><td><code>content</code></td><td><code>&quot;auto&quot;</code></td><td>'auto' | 'page' | selector | element</td><td>Where the writing is. <code>auto</code> looks for <code>[data-polite-content]</code>, then <code>article</code>, <code>main</code>, <code>[role=main]</code>, then the page. Reading is measured on it.</td></tr>
-<tr><td><code>character</code></td><td><code>&quot;wave&quot;</code></td><td>name | module | false</td><td>COPY-TODO(docs.options.character): who sits on the notice: wave (built in), a character id such as cat that Polite Pop loads by itself from the same folder, an imported character module, or false for none</td></tr>
+<tr><td><code>character</code></td><td><code>&quot;wave&quot;</code></td><td>name | module | false</td><td>Who sits on the notice: <code>&quot;wave&quot;</code> (the waving hand, built in), a character id such as <code>&quot;cat&quot;</code> that Polite Pop loads by itself from the same folder as the script, an imported character module, or <code>false</code> for none.</td></tr>
 <tr><td><code>colors</code></td><td><code>&quot;auto&quot;</code></td><td>'auto' | { text, page, card, border, button, buttonText }</td><td><code>auto</code> reads the colours of your page. An object sets them.</td></tr>
 <tr><td><code>quietWhile</code></td><td><code>&quot;&quot;</code></td><td>selector</td><td>Every ask waits while an element that matches is on screen, such as a cookie banner.</td></tr>
 <tr><td><code>pages</code></td><td><code>{&quot;include&quot;:[&quot;/**&quot;],&quot;exclude&quot;:[]}</code></td><td>{ include, exclude }</td><td>Path patterns for the pages it runs on. <code>*</code> matches inside one folder, <code>**</code> across folders. A trailing slash never matters.</td></tr>
-<tr><td><code>phones</code></td><td><code>true</code></td><td>boolean</td><td>COPY-TODO(docs.options.phones): false turns Polite Pop off on phones</td></tr>
-<tr><td><code>phoneWidth</code></td><td><code>640</code></td><td>pixels</td><td>COPY-TODO(docs.options.phoneWidth): screens narrower than this count as phones</td></tr>
+<tr><td><code>phones</code></td><td><code>true</code></td><td>boolean</td><td><code>false</code> turns Polite Pop off on phones.</td></tr>
+<tr><td><code>phoneWidth</code></td><td><code>640</code></td><td>pixels</td><td>Screens narrower than this width in pixels count as phones.</td></tr>
 <tr><td><code>waitDays</code></td><td><code>{&quot;shown&quot;:3,&quot;dismissed&quot;:14,&quot;opened&quot;:60,&quot;signedUp&quot;:&quot;never&quot;}</code></td><td>object | false</td><td>How long it stays away after each outcome (below). <code>false</code> remembers nothing, for demos.</td></tr>
 <tr><td><code>storageKey</code></td><td><code>&quot;politepop&quot;</code></td><td>string</td><td>The <code>localStorage</code> key. Platforms whose writers share one site set one key per writer.</td></tr>
 <tr><td><code>subscriberMarks</code></td><td><code>[&quot;ck_subscriber_id&quot;,&quot;mc_eid&quot;]</code></td><td>array</td><td>Marks in the page address that mean the reader came from your newsletter, so they count as subscribed. <code>name</code> matches the parameter, <code>name=value</code> its value.</td></tr>
 <tr><td><code>signup</code></td><td><code>null</code></td><td>string | object</td><td>Your newsletter: a pasted form address or embed code, or <code>{ provider, ...ids }</code> (below).</td></tr>
 <tr><td><code>credit</code></td><td><code>true</code></td><td>boolean</td><td>A small Polite Pop link in the signup step, never on the first notice. <code>false</code> hides it.</td></tr>
 <tr><td><code>debug</code></td><td><code>false</code></td><td>boolean</td><td>Logs why it is not asking. <code>?politepop=debug</code> in the page address does the same.</td></tr>
-<tr><td><code>text, html, yes, no, notice, when, show, open</code></td><td></td><td>ask</td><td>COPY-TODO(docs.options.ask): these top-level settings make the main ask; see the ask settings below</td></tr>
-<tr><td><code>asks</code></td><td><code>{}</code></td><td>object</td><td>COPY-TODO(docs.options.asks): more asks by name, each with the ask settings below; each inherits the top-level settings it does not set; asks.main: false turns the main ask off</td></tr>
+<tr><td><code>text, html, yes, no, notice, when, show, open</code></td><td></td><td>ask</td><td>Set at the top level, these settings make the main ask. See the ask settings below.</td></tr>
+<tr><td><code>asks</code></td><td><code>{}</code></td><td>object</td><td>More asks by name, each using the ask settings below and inheriting every setting from the top level that it does not set. <code>asks.main: false</code> turns the main ask off.</td></tr>
 </tbody>
 </table></div>
 </section>
@@ -138,14 +138,14 @@
 <tr><td><code>text</code></td><td><code>&quot;Enjoying this? Want the next piece by email?&quot;</code></td><td>string</td><td>The notice text, shown as plain text.</td></tr>
 <tr><td><code>html</code></td><td></td><td>string</td><td>The notice text as HTML: <code>p br b strong i em a ul ol li span small img h2 h3</code>. Links keep http, https, mailto and relative addresses.</td></tr>
 <tr><td><code>yes</code></td><td><code>&quot;Yes, please&quot;</code></td><td>string</td><td>The yes button. It shows only when the ask opens something.</td></tr>
-<tr><td><code>no</code></td><td><code>&quot;No thanks&quot;</code></td><td>string | false</td><td>COPY-TODO(docs.options.no): the no button; false hides it</td></tr>
+<tr><td><code>no</code></td><td><code>&quot;No thanks&quot;</code></td><td>string | false</td><td>The no button text. <code>false</code> hides the button.</td></tr>
 <tr><td><code>notice.label</code></td><td><code>&quot;A note from this site&quot;</code></td><td>string</td><td>The name screen readers hear for the notice.</td></tr>
 <tr><td><code>notice.side</code></td><td><code>&quot;left&quot;</code></td><td>'left' | 'right'</td><td>The corner it sits in.</td></tr>
 <tr><td><code>notice.peek</code></td><td><code>false</code></td><td>boolean</td><td>Start with the character alone. The notice opens when the reader clicks it. Needs a character.</td></tr>
 <tr><td><code>notice.restAfter</code></td><td><code>9</code></td><td>seconds</td><td>Seconds with no pointer or focus on the notice before the character rests.</td></tr>
 <tr><td><code>notice.leaveAfter</code></td><td><code>45</code></td><td>seconds</td><td>Seconds after resting before the notice leaves by itself. <code>0</code> keeps it.</td></tr>
 <tr><td><code>notice.characterHeight</code></td><td><code>80</code></td><td>pixels</td><td>Character height on desktop. Phones use 56.</td></tr>
-<tr><td><code>notice.style</code></td><td><code>&quot;card&quot;</code></td><td>'card' | 'storybook'</td><td>COPY-TODO(docs.options.style): card is the plain card; storybook stands the card on a shelf the character can walk along</td></tr>
+<tr><td><code>notice.style</code></td><td><code>&quot;card&quot;</code></td><td>'card' | 'storybook'</td><td><code>&quot;card&quot;</code> is the plain card. <code>&quot;storybook&quot;</code> puts a wooden shelf along the card's top edge that a walking character can walk along.</td></tr>
 <tr><td><code>element.selector</code></td><td></td><td>selector</td><td>An element of your page. Buttons inside it marked <code>data-polite-yes</code> or <code>data-polite-no</code> report the answer.</td></tr>
 <tr><td><code>element.how</code></td><td><code>&quot;auto&quot;</code></td><td>'auto' | 'dialog' | 'popover' | 'hidden'</td><td><code>auto</code> opens a <code>&lt;dialog&gt;</code>, shows a <code>[popover]</code> element, or removes <code>hidden</code> from anything else.</td></tr>
 <tr><td><code>element.modal</code></td><td><code>true</code></td><td>boolean</td><td>Open a <code>&lt;dialog&gt;</code> as a modal.</td></tr>
@@ -160,9 +160,9 @@
 <tbody>
 <tr><td><code>signup</code></td><td></td><td>'signup'</td><td>The signup form for your <code>signup</code> setting. The default when <code>signup</code> is set.</td></tr>
 <tr><td><code>link</code></td><td></td><td>address | { url, newTab }</td><td>Opens this address. The yes button becomes a real link.</td></tr>
-<tr><td><code>move</code></td><td></td><td>selector</td><td>COPY-TODO(docs.options.move): puts the element in the notice until it closes; a form submit inside counts as a signup</td></tr>
-<tr><td><code>reveal</code></td><td></td><td>selector | { selector, how, modal }</td><td>COPY-TODO(docs.options.reveal): shows an element of the page, the way show: element does</td></tr>
-<tr><td><code>click</code></td><td></td><td>selector</td><td>COPY-TODO(docs.options.click): clicks an element of the page, such as a button that opens your own form</td></tr>
+<tr><td><code>move</code></td><td></td><td>selector</td><td>A CSS selector for a page element to move into the notice until the notice closes. Submitting a form inside it counts as a signup.</td></tr>
+<tr><td><code>reveal</code></td><td></td><td>selector | { selector, how, modal }</td><td>A CSS selector, or <code>{ selector, how, modal }</code>, to show a page element the same way <code>show: &quot;element&quot;</code> does.</td></tr>
+<tr><td><code>click</code></td><td></td><td>selector</td><td>A CSS selector for a page element to click, such as a button that opens your own signup form.</td></tr>
 <tr><td><code>a function</code></td><td></td><td>function</td><td>Runs your function with <code>{ slot, askId, onHide }</code>. Return <code>'signedUp'</code>, <code>'opened'</code>, <code>'dismissed'</code> or <code>'done'</code>, or a promise of one.</td></tr>
 <tr><td><code>event</code></td><td></td><td>name</td><td>Dispatches the DOM event <code>name</code> on <code>document</code>.</td></tr>
 </tbody>
@@ -176,7 +176,7 @@
 <tr><td><code>form</code></td><td></td><td>string</td><td>A pasted form address or embed code. The provider is found from it. A plain string for <code>signup</code> means this.</td></tr>
 <tr><td><code>provider</code></td><td></td><td>id</td><td>A provider id such as <code>kit</code>, with the ids it needs, for example <code>formId</code>.</td></tr>
 <tr><td><code>in</code></td><td><code>&quot;auto&quot;</code></td><td>'auto' | 'notice' | 'dialog'</td><td><code>auto</code> puts the form inside the notice on desktop and in a dialog on phones.</td></tr>
-<tr><td><code>askName</code></td><td><code>false</code></td><td>boolean</td><td>COPY-TODO(docs.options.askName): true adds a first-name field</td></tr>
+<tr><td><code>askName</code></td><td><code>false</code></td><td>boolean</td><td><code>true</code> adds a first name field.</td></tr>
 <tr><td><code>button</code></td><td><code>&quot;Subscribe&quot;</code></td><td>string</td><td>The send button.</td></tr>
 <tr><td><code>success</code></td><td></td><td>string</td><td>Your own thanks message.</td></tr>
 <tr><td><code>error</code></td><td></td><td>string</td><td>Your own error message.</td></tr>
@@ -197,9 +197,9 @@
 <tr><td><code>polite</code></td><td><code>{ askId }</code></td><td>Once, the first moment an ask is allowed.</td></tr>
 <tr><td><code>shown</code></td><td><code>{ askId, show }</code></td><td>An ask showed.</td></tr>
 <tr><td><code>yes</code></td><td><code>{ askId, open }</code></td><td>The reader said yes.</td></tr>
-<tr><td><code>dismissed</code></td><td><code>{ askId, how: 'no' | 'close' | 'escape' | 'ignored' | 'cancelled' }</code></td><td>COPY-TODO(docs.options.dismissed): ignored means it was left alone until it went away by itself</td></tr>
+<tr><td><code>dismissed</code></td><td><code>{ askId, how: 'no' | 'close' | 'escape' | 'ignored' | 'cancelled' }</code></td><td>Fires when a reader says no to an ask, with <code>how</code> set to <code>'no' | 'close' | 'escape' | 'ignored' | 'cancelled'</code>. <code>ignored</code> means the reader left the notice alone until it went away by itself, and <code>cancelled</code> means the reader backed out of a signup dialog.</td></tr>
 <tr><td><code>hidden</code></td><td><code>{ askId, how }</code></td><td>An ask went away.</td></tr>
-<tr><td><code>revealed</code></td><td><code>{ askId, element }</code></td><td>COPY-TODO(docs.options.revealed): an element of the page was shown by show: element or open: reveal</td></tr>
+<tr><td><code>revealed</code></td><td><code>{ askId, element }</code></td><td>Fires when a page element is shown by <code>show: &quot;element&quot;</code> or <code>open: &quot;reveal&quot;</code>.</td></tr>
 <tr><td><code>signup</code></td><td><code>{ ok, email, name, provider, confirmed, message }</code></td><td>A signup finished. The email goes only to listeners and the provider, never to storage.</td></tr>
 <tr><td><code>error</code></td><td><code>{ where, message }</code></td><td>Something failed. Nothing is ever thrown into your page after start.</td></tr>
 </tbody>
@@ -218,7 +218,7 @@
 <tr><td><code>PolitePop.record(what)</code></td><td>Record <code>'shown'</code>, <code>'dismissed'</code>, <code>'opened'</code> or <code>'signedUp'</code> from your own flow.</td></tr>
 <tr><td><code>PolitePop.reset()</code></td><td>Forget this reader and start again, with no reload.</td></tr>
 <tr><td><code>PolitePop.destroy()</code></td><td>Stop and remove everything.</td></tr>
-<tr><td><code>PolitePop.use({ triggers, targets, actions, characters, providers })</code></td><td>COPY-TODO(docs.options.use): adds your own triggers, targets and actions by name, and characters and providers as lists</td></tr>
+<tr><td><code>PolitePop.use({ triggers, targets, actions, characters, providers })</code></td><td>Adds your own triggers, targets and actions by name, and your own characters and email providers as lists.</td></tr>
 <tr><td><code>PolitePop.version</code></td><td>The version string.</td></tr>
 </tbody>
 </table></div>

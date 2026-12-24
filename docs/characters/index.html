@@ -83,7 +83,7 @@
         <p class="lede">A small character on the notice greets your reader once, waits quietly, and rests if ignored. Pick one from the <a href="/characters/">gallery</a>, use plain text with none, or build your own.</p>
 <section id="use">
 <h2>Choose a character or turn characters off</h2>
-<p>COPY-TODO(docs.characters.use.text): the default is the waving hand; pick another in Setup or set character to a name from the gallery; Polite Pop loads the character file by itself from the same folder as polite-pop.min.js, with an integrity check</p>
+<p>The waving hand is the default character. Pick another character in Setup, or set <code>character</code> to a name from <a href="/characters/">the gallery</a>. Polite Pop waits until the notice is about to show, then loads the character file by itself from the same folder as <code>polite-pop.min.js</code> with integrity checked. Set <code>character: false</code> to show no character.</p>
 <p>If your site prefers a quiet text card with no illustration at all, set <code>character: false</code>. When you use a character, you can also turn on the <strong>Peek first</strong> switch in <a href="/setup/">Setup</a> or set <code>notice: { peek: true }</code> so only the character appears at first and the notice opens when your reader clicks it.</p>
 <pre><code>&lt;script&gt;
 window.politePopConfig = {
@@ -95,7 +95,7 @@ window.politePopConfig = {
 <section id="make">
 <h2>Make your own character with an AI prompt</h2>
 <p>Anyone can create a custom character that matches their publication. Copy the prompt below into an AI coding assistant, describe your character on the <code>MY CHARACTER</code> line, and ask it to write both the module file and the <code>check.mjs</code> test script.</p>
-<p>COPY-TODO(docs.characters.make.load): once node check.mjs passes, load polite-pop.min.js, call PolitePop.use({ characters: [character] }) and set character to its id; serve the test page over local HTTP</p>
+<p>Once <code>node check.mjs</code> passes, load <code>polite-pop.min.js</code>, call <code>PolitePop.use({ characters: [character] })</code>, and set <code>character</code> to its id. Serve the test page over local HTTP, because opening the file directly does not work.</p>
 <pre><code>Make a character for Polite Pop, the small free library that asks website visitors
 to subscribe only once they have really read the page (https://politepop.com).
 
@@ -115,9 +115,9 @@ export default {
   name: 'My character',
   api: 1,
   seat: 'on-top',           // 'on-top' of the card, 'beside' it, or 'corner' (its top right)
-                            // COPY-TODO(characters-1): one sentence: walking characters (seat 'walk') are made from a video with the sprite tools, not with this prompt, with a link to where that is explained
+                            // Walking characters (seat: 'walk') are made from a video with the sprite tools, not with this prompt. See https://politepop.com/docs/characters/ under &quot;The character module contract&quot;.
   still(pose, { colors, height }) {},  // pose is 'idle' or 'rest'. Return one complete &lt;svg&gt; string.
-                                       // COPY-TODO(characters-contract-1): { colors, height } are optional; without colors use a light page, and height is the height in CSS pixels to draw at
+                                       // { colors, height } are optional: without colors, draw for a light page, and height is the height to draw at in CSS pixels.
   mount(host, ctx) {        // host is an empty element. Draw only inside it.
     return {
       play(moment) {},      // 'enter' | 'greet' | 'rest' | 'wake' | 'yes' | 'success' | 'error' | 'exit'
@@ -128,11 +128,11 @@ export default {
 
 ctx is { height, width, side, phone, reducedMotion, colors }:
 - height: the height in CSS pixels to draw at, from 56 to 120. Look right at 56 and at 120.
-  COPY-TODO(characters-contract-2): set the width and height attributes of your &lt;svg&gt; yourself from ctx.height and ctx.width; the notice does not size it for you
-  COPY-TODO(characters-contract-3): on phones the character is drawn 56 px tall and at most 60 px wide
-- width: COPY-TODO(characters-contract-4): the card width in pixels
+  Set the width and height attributes of your &lt;svg&gt; yourself from ctx.height and ctx.width. The notice does not size it for you.
+  On phones, the character is drawn 56 px tall and at most 60 px wide.
+- width: the card's width in pixels.
 - side: 'left' or 'right', the side of the screen the notice is on.
-- phone: COPY-TODO(characters-contract-6): true when the notice is on a phone
+- phone: true when the notice is on a phone.
 - reducedMotion: true means draw still('idle') at once and never animate. Every moment must
   still work and its Promise must resolve at once; play('rest') may swap to the rest pose.
 - colors: { text, page, card, border, button, buttonText, scheme }. text is the page's text colour,
@@ -187,8 +187,8 @@ On a real site, drop waitDays: false and PolitePop.show(), so Polite Pop waits f
 <h2>The character module contract</h2>
 <p>If you prefer to write a character by hand, export a default ES module with no imports that matches the contract below. The <code>still</code> method returns a complete <code>&lt;svg&gt;</code> string for the <code>idle</code> and <code>rest</code> poses, used for static previews and reduced motion.</p>
 <p>When the notice opens, <code>mount(host, ctx)</code> builds your SVG inside <code>host</code> within Polite Pop's shadow root and returns lifecycle methods for arriving, greeting, resting, reacting to clicks, updating colors, and stopping every timer and animation frame on <code>destroy()</code>.</p>
-<p>COPY-TODO(characters-2): what <code>ctx.stage</code> is: only a character with seat 'walk' gets it, on desktop and not while the notice peeks; it draws inside <code>stage.layer</code>, clips to <code>stage.edge</code>, stands on <code>stage.floor</code>, and enters at <code>stage.enter</code>; without a stage it draws a still in <code>host</code></p>
-<p>COPY-TODO(characters-3): a short part on sprite characters: one is <code>&lt;id&gt;.js</code> plus <code>&lt;id&gt;.sheet.json</code> (written by <code>scripts/pack-frames.mjs</code>, never edited by hand), <code>&lt;id&gt;.motion.json</code> (the walk, edited by hand) and the picture <code>&lt;id&gt;.avif</code></p>
+<p>Only a character with <code>seat: 'walk'</code> receives <code>ctx.stage</code>. Polite Pop passes it on desktop, except while the notice peeks. The character draws inside <code>stage.layer</code>, is clipped to <code>stage.edge</code>, stands on <code>stage.floor</code>, and enters at <code>stage.enter</code>. Without a stage, the character draws a still picture in <code>host</code>.</p>
+<p>A sprite character is <code>&lt;id&gt;.js</code> plus three files. <code>scripts/pack-frames.mjs</code> writes the frame list <code>&lt;id&gt;.sheet.json</code> from a video; never edit it by hand. Edit <code>&lt;id&gt;.motion.json</code> by hand to set the walk: which frames play in which order, and how far each one moves. <code>&lt;id&gt;.avif</code> holds every frame in one picture under 200 KB.</p>
 <pre><code>interface CharacterModule {
   id: string, name: string, api: 1,
   seat: 'on-top' | 'beside' | 'corner' | 'walk',

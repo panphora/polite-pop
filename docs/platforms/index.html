@@ -99,8 +99,8 @@ PolitePop.show();</code></pre>
 </section>
 <section id="embed">
 <h2>Embed Setup in your settings screen</h2>
-<p>COPY-TODO(docs.platforms.embed.text): load /setup/?embed=1 in an iframe with the dashboard origin in the origin query parameter; pass the saved setup after #c= as base64url of its JSON so Setup opens with it</p>
-<p>COPY-TODO(docs.platforms.embed.messages): Setup posts { type: 'politepop:ready', version: 2, config } once when it opens and { type: 'politepop:changed', version: 2, config } after each edit, only to that origin; it accepts no instructions; check event.origin and save config on politepop:changed; settings Setup does not know are kept as they were</p>
+<p>Load <code>/setup/?embed=1</code> in an iframe and pass your dashboard's origin in the <code>origin</code> query parameter. To open Setup with a saved setup, encode its JSON as base64url and add it after <code>#c=</code>.</p>
+<p>Setup posts <code>{ type: 'politepop:ready', version: 2, config }</code> once when it opens, and <code>{ type: 'politepop:changed', version: 2, config }</code> after each edit, only to the origin you gave it. It accepts no instructions back from the page around it. Check <code>event.origin</code> before you trust a message. Save <code>config</code> on <code>politepop:changed</code> and pass it to <code>PolitePop(config)</code> on the writer's site. Setup keeps settings it does not know about as they were.</p>
 <pre><code>&lt;iframe id='polite-pop-settings' title='Polite Pop settings'&gt;&lt;/iframe&gt;
 &lt;script&gt;
 const frame = document.getElementById('polite-pop-settings');
@@ -117,7 +117,7 @@ window.addEventListener('message', event =&gt; {
 <section id="self-host">
 <h2>Serve the bundles from your own infrastructure</h2>
 <p>Platforms often prefer to serve every script from their own domain or content delivery network rather than loading files from <code>cdn.politepop.com</code>. Polite Pop is free for commercial and platform use under the <a href="/license/">MIT license</a>, with no account, telemetry, or usage limits.</p>
-<p>COPY-TODO(docs.platforms.selfhost.text): download the zip from Setup or build from source; serve polite-pop.min.js and the characters/ folder next to it from one path; pass each saved setup to PolitePop(config)</p>
+<p>Download the zip from Setup, or build from source. Serve <code>polite-pop.min.js</code> and the <code>characters/</code> folder beside it from one path, and pass each saved setup to <code>PolitePop(config)</code>.</p>
 </section>
 <nav class="doc-nav" aria-label="Documentation navigation"><a href="/docs/">All docs</a></nav>
       </article>

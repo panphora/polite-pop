@@ -2,11 +2,13 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://politepop.com/</loc><lastmod>2026-12-14</lastmod></url>
   <url><loc>https://politepop.com/changelog/</loc><lastmod>2026-12-14</lastmod></url>
+  <url><loc>https://politepop.com/characters/</loc><lastmod>2026-12-16</lastmod></url>
   <url><loc>https://politepop.com/compare/</loc><lastmod>2026-12-14</lastmod></url>
   <url><loc>https://politepop.com/compare/optinmonster/</loc><lastmod>2026-12-14</lastmod></url>
   <url><loc>https://politepop.com/compare/popup-maker/</loc><lastmod>2026-12-14</lastmod></url>
   <url><loc>https://politepop.com/compare/sumo/</loc><lastmod>2026-12-14</lastmod></url>
   <url><loc>https://politepop.com/docs/</loc><lastmod>2026-12-14</lastmod></url>
+  <url><loc>https://politepop.com/docs/characters/</loc><lastmod>2026-12-16</lastmod></url>
   <url><loc>https://politepop.com/docs/connect/</loc><lastmod>2026-12-14</lastmod></url>
   <url><loc>https://politepop.com/docs/connect/any-form/</loc><lastmod>2026-12-14</lastmod></url>
   <url><loc>https://politepop.com/docs/connect/buttondown/</loc><lastmod>2026-12-14</lastmod></url>
@@ -26,7 +28,11 @@
   <url><loc>https://politepop.com/docs/install/substack/</loc><lastmod>2026-12-14</lastmod></url>
   <url><loc>https://politepop.com/docs/install/webflow/</loc><lastmod>2026-12-14</lastmod></url>
   <url><loc>https://politepop.com/docs/install/wordpress/</loc><lastmod>2026-12-14</lastmod></url>
+  <url><loc>https://politepop.com/docs/options/</loc><lastmod>2026-12-16</lastmod></url>
+  <url><loc>https://politepop.com/docs/platforms/</loc><lastmod>2026-12-16</lastmod></url>
   <url><loc>https://politepop.com/docs/popups-and-seo/</loc><lastmod>2026-12-14</lastmod></url>
   <url><loc>https://politepop.com/how-it-works/</loc><lastmod>2026-12-14</lastmod></url>
   <url><loc>https://politepop.com/license/</loc><lastmod>2026-12-14</lastmod></url>
+  <url><loc>https://politepop.com/privacy/</loc><lastmod>2026-12-16</lastmod></url>
+  <url><loc>https://politepop.com/setup/</loc><lastmod>2026-12-16</lastmod></url>
 </urlset>

@@ -169,9 +169,9 @@ The notice redraws immediately with the writer's latest copy, colors, corner pla
 Embed Setup in your settings screen
 
 ## docs.platforms.embed.text
-COPY-TODO(docs.platforms.embed.text): load /setup/?embed=1 in an iframe with the dashboard origin in the origin query parameter; pass the saved setup after #c= as base64url of its JSON so Setup opens with it
+Load `/setup/?embed=1` in an iframe and pass your dashboard's origin in the `origin` query parameter. To open Setup with a saved setup, encode its JSON as base64url and add it after `#c=`.
 
-COPY-TODO(docs.platforms.embed.messages): Setup posts { type: 'politepop:ready', version: 2, config } once when it opens and { type: 'politepop:changed', version: 2, config } after each edit, only to that origin; it accepts no instructions; check event.origin and save config on politepop:changed; settings Setup does not know are kept as they were
+Setup posts `{ type: 'politepop:ready', version: 2, config }` once when it opens, and `{ type: 'politepop:changed', version: 2, config }` after each edit, only to the origin you gave it. It accepts no instructions back from the page around it. Check `event.origin` before you trust a message. Save `config` on `politepop:changed` and pass it to `PolitePop(config)` on the writer's site. Setup keeps settings it does not know about as they were.
 
 ## docs.platforms.self-host.heading
 Serve the bundles from your own infrastructure
@@ -179,19 +179,19 @@ Serve the bundles from your own infrastructure
 ## docs.platforms.self-host.text
 Platforms often prefer to serve every script from their own domain or content delivery network rather than loading files from `cdn.politepop.com`. Polite Pop is free for commercial and platform use under the [MIT license](/license/), with no account, telemetry, or usage limits.
 
-COPY-TODO(docs.platforms.selfhost.text): download the zip from Setup or build from source; serve polite-pop.min.js and the characters/ folder next to it from one path; pass each saved setup to PolitePop(config)
+Download the zip from Setup, or build from source. Serve `polite-pop.min.js` and the `characters/` folder beside it from one path, and pass each saved setup to `PolitePop(config)`.
 
 ## docs.platforms-demo.title
 Embedded Setup live message demo
 
 ## docs.platforms-demo.description
-COPY-TODO(docs.platforms-demo.description): test the embedded Setup frame and see the messages it posts to a host settings page
+See Polite Pop Setup embedded in a frame, and watch the exact messages a platform's settings page receives when Setup opens and settings change.
 
 ## docs.platforms-demo.h1
 Embedded Setup demo
 
 ## docs.platforms-demo.lede
-COPY-TODO(docs.platforms-demo.text): change a setting in the embedded Setup frame below to see the exact message a platform settings page receives
+Change any setting in the Setup frame below to see the exact message your settings page receives.
 
 ## docs.platforms-demo.frame
 Embedded Polite Pop Setup demo
@@ -215,7 +215,7 @@ A small character on the notice greets your reader once, waits quietly, and rest
 Choose a character or turn characters off
 
 ## docs.characters.use.text
-COPY-TODO(docs.characters.use.text): the default is the waving hand; pick another in Setup or set character to a name from the gallery; Polite Pop loads the character file by itself from the same folder as polite-pop.min.js, with an integrity check
+The waving hand is the default character. Pick another character in Setup, or set `character` to a name from [the gallery](/characters/). Polite Pop waits until the notice is about to show, then loads the character file by itself from the same folder as `polite-pop.min.js` with integrity checked. Set `character: false` to show no character.
 
 If your site prefers a quiet text card with no illustration at all, set `character: false`. When you use a character, you can also turn on the **Peek first** switch in [Setup](/setup/) or set `notice: { peek: true }` so only the character appears at first and the notice opens when your reader clicks it.
 
@@ -225,7 +225,7 @@ Make your own character with an AI prompt
 ## docs.characters.make.text
 Anyone can create a custom character that matches their publication. Copy the prompt below into an AI coding assistant, describe your character on the `MY CHARACTER` line, and ask it to write both the module file and the `check.mjs` test script.
 
-COPY-TODO(docs.characters.make.load): once node check.mjs passes, load polite-pop.min.js, call PolitePop.use({ characters: [character] }) and set character to its id; serve the test page over local HTTP
+Once `node check.mjs` passes, load `polite-pop.min.js`, call `PolitePop.use({ characters: [character] })`, and set `character` to its id. Serve the test page over local HTTP, because opening the file directly does not work.
 
 ## docs.characters.rules.heading
 Rules every character follows
@@ -243,9 +243,9 @@ If you prefer to write a character by hand, export a default ES module with no i
 
 When the notice opens, `mount(host, ctx)` builds your SVG inside `host` within Polite Pop's shadow root and returns lifecycle methods for arriving, greeting, resting, reacting to clicks, updating colors, and stopping every timer and animation frame on `destroy()`.
 
-COPY-TODO(characters-2): what `ctx.stage` is: only a character with seat 'walk' gets it, on desktop and not while the notice peeks; it draws inside `stage.layer`, clips to `stage.edge`, stands on `stage.floor`, and enters at `stage.enter`; without a stage it draws a still in `host`
+Only a character with `seat: 'walk'` receives `ctx.stage`. Polite Pop passes it on desktop, except while the notice peeks. The character draws inside `stage.layer`, is clipped to `stage.edge`, stands on `stage.floor`, and enters at `stage.enter`. Without a stage, the character draws a still picture in `host`.
 
-COPY-TODO(characters-3): a short part on sprite characters: one is `<id>.js` plus `<id>.sheet.json` (written by `scripts/pack-frames.mjs`, never edited by hand), `<id>.motion.json` (the walk, edited by hand) and the picture `<id>.avif`
+A sprite character is `<id>.js` plus three files. `scripts/pack-frames.mjs` writes the frame list `<id>.sheet.json` from a video; never edit it by hand. Edit `<id>.motion.json` by hand to set the walk: which frames play in which order, and how far each one moves. `<id>.avif` holds every frame in one picture under 200 KB.
 
 ## docs.connect.h1
 Connect your newsletter provider
@@ -1007,7 +1007,7 @@ This site sells nothing now. Orders made before Polite Pop went free were handle
 Setup
 
 ## docs.privacy.setup.text
-COPY-TODO(docs.privacy.setup.text): [Setup](/setup/) saves your setup in localStorage under politepop-setup; share links carry it after #c=, which browsers never send to the server; the live preview uses a demo form and never sends a signup
+[Setup](/setup/) saves your setup in this browser's localStorage under `politepop-setup`. Share links carry the setup after `#c=` in the address, and browsers never send that part to any server. The live preview uses a demo form and never sends a signup anywhere.
 
 When you paste an old snippet into the "Coming from v1" box, it runs in a sealed frame on the page and only its settings come out. In embed mode inside the WordPress plugin, it saves nothing in the browser and is not counted.
 

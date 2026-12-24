@@ -1,15 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, readdirSync, writeFileSync, mkdtempSync, rmSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
-import { cardsHTML, sortCharacters, startGallery, DARK } from '../site/characters/gallery.js';
-import { buildGallery } from '../scripts/build-gallery.mjs';
+import { readFileSync, readdirSync } from 'node:fs';
+import { cardsHTML, sortCharacters, startGallery, characterIds, DARK } from '../site/characters/gallery.js';
 import { character, STILL_COLORS } from '../src/characters/rig.js';
 import dot from './fixtures/characters/dot.js';
 import { makeWindow, tick } from './helpers/dom.js';
 
 const PAGE = readFileSync(new URL('../characters/index.html', import.meta.url), 'utf8');
+const NOTICE_TEXT = /<template id="notice-text">([^<]+)<\/template>/.exec(PAGE)[1];
 const COPY = { idle: 'Waiting', rest: 'Resting', try: 'Show it' };
 const blob = character({
   id: 'cat',
@@ -28,22 +26,11 @@ test('cards list the cat first, show idle and rest stills, and escape names', ()
   assert.deepEqual(shipped.map(c => c.id), ['cat', 'dog', 'robin', 'hedgehog', 'slug', 'aardvark'], 'the five shipped animals lead, in their set order');
 });
 
-test('buildGallery writes stills between the markers, the same way every time, and refuses a page without markers', async () => {
-  const dir = mkdtempSync(join(tmpdir(), 'pp-gallery-'));
-  try {
-    const page = join(dir, 'index.html');
-    writeFileSync(page, PAGE);
-    assert.deepEqual(await buildGallery(page, 'test/fixtures/characters'), ['dot']);
-    const once = readFileSync(page, 'utf8');
-    assert.match(once, /<!-- characters:start -->\n<article class="character" data-id="dot">[\s\S]*<\/article>\n<!-- characters:end -->/);
-    assert.match(once, /<figcaption>\[COPY:still-idle\]<\/figcaption>/, 'captions come from the page copy, not the script');
-    await buildGallery(page, 'test/fixtures/characters');
-    assert.equal(readFileSync(page, 'utf8'), once, 'running it again changes nothing');
-    writeFileSync(page, '<html><body></body></html>');
-    await assert.rejects(buildGallery(page, 'test/fixtures/characters'), /markers/);
-  } finally {
-    rmSync(dir, { recursive: true, force: true });
-  }
+test('the gallery takes its animals from the release folder list, since the page itself ships with no cards', () => {
+  const release = JSON.parse(readFileSync(new URL('../polite-pop-v2.0.0/integrity.json', import.meta.url), 'utf8'));
+  assert.deepEqual(sortCharacters(characterIds(release).map(id => ({ id }))).map(c => c.id), ['cat', 'dog', 'robin', 'hedgehog', 'slug']);
+  assert.deepEqual(characterIds({ 'polite-pop.min.js': 'x', 'characters/cat.avif': 'x', 'characters/cat.min.js': 'x' }), ['cat'], 'pictures and the main script are not characters');
+  assert.doesNotMatch(PAGE, /class="character"/, 'the page has no cards of its own');
 });
 
 test('the gallery shows each character on the real notice, one at a time, and the dark switch redraws the stills', async () => {
@@ -55,7 +42,7 @@ test('the gallery shows each character on the real notice, one at a time, and th
   await tick(30);
   assert.equal(doc.querySelectorAll('polite-pop').length, 1);
   assert.match(doc.querySelector('polite-pop').shadowRoot.querySelector('.figure').innerHTML, /aria-label="Dot"/);
-  assert.match(doc.querySelector('polite-pop').shadowRoot.textContent, /\[COPY:demo-notice-text\]/);
+  assert.ok(doc.querySelector('polite-pop').shadowRoot.textContent.includes(NOTICE_TEXT), 'the notice text comes from the page copy');
   doc.querySelector('.try[data-id="cat"]').click();
   await tick(60);
   assert.equal(doc.querySelectorAll('polite-pop').length, 1, 'a second try replaces the first notice');
