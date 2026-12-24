@@ -138,7 +138,7 @@ test('with script off the sample post still reads in its frame, and every contro
   assert.ok(post.querySelectorAll('.para').length >= 12, 'the sample post is long enough to take several scrolls to read');
   assert.ok(post.querySelector('svg.photo'), 'the picture stays');
   const sides = [...post.querySelectorAll('svg.photo.side-right, svg.photo.side-left')];
-  assert.deepEqual(sides.map(svg => sample.defaultView.getComputedStyle(svg).float), ['right', 'left'], 'one smaller picture floats right and one left');
+  assert.deepEqual(sides.map(svg => sample.defaultView.getComputedStyle(svg).float), ['right', 'left', 'right'], 'the smaller pictures float right, left, right');
   for (const svg of sides) assert.equal(svg.nextElementSibling.className, 'para', 'each sits beside a paragraph');
 });
 
@@ -351,14 +351,14 @@ test('no reading runs until the visitor reaches the demo, then the meter counts 
   assert.equal(page.on('recent'), true);
   await until(() => page.demo.state().reading.engagedSeconds % 1 >= 0.5, 3000);
   const seconds = page.demo.state().reading.engagedSeconds;
-  assert.ok(Math.abs(page.fill('time') - seconds / 20) < 0.005, `the time bar is ${page.fill('time')} full after ${seconds} s: it should rise with every tick, not jump each whole second`);
+  assert.ok(Math.abs(page.fill('time') - seconds / 14) < 0.005, `the time bar is ${page.fill('time')} full after ${seconds} s: it should rise with every tick, not jump each whole second`);
 });
 
-test('the meter shows the seconds read out of what the slider asks for, as "0 / 20 s", with a bar under it that fills as the visitor reads', async () => {
+test('the meter shows the seconds read out of what the slider asks for, as "0 / 14 s", with a bar under it that fills as the visitor reads', async () => {
   const page = await homepage();
   const bar = page.root.querySelector('[data-progress="time"]');
   const num = () => bar.previousElementSibling.textContent.replace(/\s+/g, ' ').trim();
-  assert.equal(num(), '0 / 20 s');
+  assert.equal(num(), '0 / 14 s');
   assert.equal(page.fill('time'), 0);
   page.slide('seconds', 45);
   assert.equal(num(), '0 / 45 s');
