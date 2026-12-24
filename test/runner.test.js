@@ -27,7 +27,7 @@ function fakeTarget(log, hold) {
   };
 }
 
-function setup(config, { busy = false, storage = memoryStorage(), outcome = 'done' } = {}) {
+function setup(config, { busy = false, storage = memoryStorage(), outcome = 'done', onWarm } = {}) {
   const win = makeWindow();
   const log = [];
   const hold = {};
@@ -41,7 +41,7 @@ function setup(config, { busy = false, storage = memoryStorage(), outcome = 'don
   const frequency = createFrequency({ storage, waitDays: WAIT_DAYS });
   const state = { busy };
   const ctx = { win, doc: win.document, now: () => 0, busy: () => state.busy, isPhone: () => false };
-  const runner = createRunner({ config: normalize(config), registry, frequency, events, ctx });
+  const runner = createRunner({ config: normalize(config), registry, frequency, events, ctx, onWarm });
   return { runner, log, hold, seen, storage, state, frequency };
 }
 
@@ -114,6 +114,24 @@ test('a visitor the store rules out is never shown, even when polite', async () 
   s.runner.tick(reader());
   await tick();
   assert.deepEqual(s.log, []);
+});
+
+test('the character warms up once, when an ask has met half its reading time, so the walk is ready before the notice and never costs readers who leave early', () => {
+  let warmed = 0;
+  const s = setup({ asks: { main: false, a: { open: 'thing' } } }, { onWarm: () => { warmed += 1; } });
+  s.runner.tick(reader({ engagedSeconds: 9, paused: false }));
+  assert.equal(warmed, 0, 'warmed before half of the 20 s reading time');
+  s.runner.tick(reader({ engagedSeconds: 10, paused: false }));
+  assert.equal(warmed, 1);
+  s.runner.tick(reader({ engagedSeconds: 25 }));
+  assert.equal(warmed, 1, 'warmed more than once');
+});
+
+test('an ask with no time part warms the character on the first tick', () => {
+  let warmed = 0;
+  const s = setup({ asks: { main: false, a: { open: 'thing', when: { event: 'pp-go' } } } }, { onWarm: () => { warmed += 1; } });
+  s.runner.tick(reader({ engagedSeconds: 0 }));
+  assert.equal(warmed, 1);
 });
 
 test('an unknown action is an error event, not a thrown error on the host page', async () => {

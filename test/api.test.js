@@ -136,6 +136,20 @@ test('use() registers every plug kind in one object and refuses an unknown key',
   PolitePop.destroy();
 });
 
+test('the core prepares the character once, in idle time after load, as soon as an ask is half way to showing', async () => {
+  const win = makeWindow({ reducedMotion: false });
+  await ready(win);
+  const PolitePop = createPolitePop(win);
+  const prepared = [];
+  const cat = { id: 'cat', name: 'Cat', api: 1, seat: 'walk', still: () => '', mount: () => ({ play: async () => {}, destroy() {} }), prepare: options => prepared.push(options) };
+  PolitePop.use({ triggers: { soon: () => ({ evaluate: () => ({ parts: [], earned: false, polite: false }) }) } });
+  PolitePop({ character: cat, when: 'soon', text: 'Hi' });
+  await tick(1000);
+  assert.equal(prepared.length, 1);
+  assert.deepEqual(prepared[0], { win, reducedMotion: false, phone: false });
+  PolitePop.destroy();
+});
+
 test('a character module can be passed straight in the config', async () => {
   const win = makeWindow();
   await ready(win);

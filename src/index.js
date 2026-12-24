@@ -144,7 +144,24 @@ function start(win, config, { registry, events, base, mistakes }) {
       return readColors(win, config.colors);
     },
   };
-  const makeRunner = () => createRunner({ config, registry, frequency, events, ctx, onShown: () => stopSensors() });
+  let ended = false;
+  const warm = () => {
+    const go = () => {
+      if (ended || doc.visibilityState === 'hidden') return;
+      character().then(module => {
+        if (ended || typeof module?.prepare !== 'function') return;
+        try {
+          module.prepare({ win, reducedMotion: ctx.reducedMotion, phone: ctx.isPhone() });
+        } catch (error) {
+          events.emit('error', { where: 'character', message: error.message });
+        }
+      });
+    };
+    const idle = () => (typeof win.requestIdleCallback === 'function' ? win.requestIdleCallback(go, { timeout: 2000 }) : win.setTimeout(go, 200));
+    if (doc.readyState === 'complete') idle();
+    else win.addEventListener('load', idle, { once: true });
+  };
+  const makeRunner = () => createRunner({ config, registry, frequency, events, ctx, onShown: () => stopSensors(), onWarm: warm });
   const allowed = frequency.check();
   if (!allowed.ok) return quiet(allowed.reason, makeRunner);
 
@@ -158,6 +175,7 @@ function start(win, config, { registry, events, base, mistakes }) {
     runner,
     state: () => ({ asks: runner.state(), attention: engine.state() }),
     destroy() {
+      ended = true;
       offError();
       stopSensors();
       runner.destroy();

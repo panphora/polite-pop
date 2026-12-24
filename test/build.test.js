@@ -5,7 +5,7 @@ import { createHash } from 'node:crypto';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { JSDOM, requestInterceptor } from 'jsdom';
-import { buildLibrary } from '../scripts/build.mjs';
+import { buildLibrary, VIDEO_BUDGET, WORKER_SOURCE, workerModule } from '../scripts/build.mjs';
 import { ready } from './helpers/dom.js';
 
 test('the build makes a classic script under the size budget that starts from window.politePopConfig, with true integrity hashes', async () => {
@@ -32,6 +32,28 @@ test('the build makes a classic script under the size budget that starts from wi
 });
 
 const sri = bytes => `sha384-${createHash('sha384').update(bytes).digest('base64')}`;
+
+test('each walking character ships its video beside its picture, under the video budget, with the integrity hash of the copied file', async () => {
+  const outdir = mkdtempSync(join(tmpdir(), 'pp-build-'));
+  try {
+    const result = await buildLibrary(outdir);
+    const integrity = JSON.parse(readFileSync(join(outdir, 'integrity.json'), 'utf8'));
+    const walkers = result.characters.filter(c => c.kind === 'sprite');
+    assert.deepEqual(walkers.map(c => c.id), ['cat', 'dog', 'hedgehog', 'robin', 'slug']);
+    for (const c of walkers) {
+      const bytes = readFileSync(join(outdir, 'characters', `${c.id}.avc`));
+      assert.ok(bytes.length <= VIDEO_BUDGET, `characters/${c.id}.avc is ${bytes.length} bytes (budget ${VIDEO_BUDGET})`);
+      assert.equal(integrity[`characters/${c.id}.avc`], sri(bytes));
+      assert.ok(c.gzip <= c.budget, `${c.file} is ${c.gzip} bytes gzipped (sprite budget ${c.budget})`);
+    }
+  } finally {
+    rmSync(outdir, { recursive: true, force: true });
+  }
+});
+
+test('the worker source inlined in src/video/worker-source.js is the current build of src/video/worker.js (run node scripts/build.mjs after editing the worker)', async () => {
+  assert.equal(readFileSync(WORKER_SOURCE, 'utf8'), await workerModule());
+});
 
 async function page(outdir, { swap = {} } = {}) {
   const asked = [];

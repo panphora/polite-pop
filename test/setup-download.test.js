@@ -114,6 +114,15 @@ test('the zip holds the core, the character and the helper files, byte for byte'
   assert.equal(text('polite-pop/LICENSE.txt'), 'MIT License');
 });
 
+test('the zip carries a walking character\'s picture and video beside its script, so a self-hosted site plays the lighter video', () => {
+  const art = new Uint8Array([1, 2, 3]);
+  const video = new Uint8Array([4, 5, 6, 7]);
+  const files = selfHostFiles({ config: { character: 'cat' }, character: { id: 'cat', script: new Uint8Array([9]), art, video }, bundle: new Uint8Array([0]), license: 'MIT License', reopen: 'https://politepop.com/setup/#c=abc', copy: COPY });
+  const out = unzip(zip(files, new Date(2026, 11, 14, 9, 30, 0)));
+  assert.deepEqual([...out['polite-pop/characters/cat.avif']], [...art]);
+  assert.deepEqual([...out['polite-pop/characters/cat.avc']], [...video]);
+});
+
 test('the zip opens with the system unzip tool', { skip: !existsSync('/usr/bin/unzip') && 'no unzip on this machine' }, () => {
   const dir = mkdtempSync(join(tmpdir(), 'pp-zip-'));
   try {

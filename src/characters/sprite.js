@@ -1,3 +1,5 @@
+import { holdVideo, prepareVideo } from '../video/frames.js';
+
 const NS = 'http://www.w3.org/2000/svg';
 const esc = s => String(s).replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`);
 const span = (a, b) => (a <= b ? Array.from({ length: b - a + 1 }, (_, i) => a + i) : Array.from({ length: a - b + 1 }, (_, i) => a - i));
@@ -56,7 +58,7 @@ export function buildPlan(sheet, motion, stage, height) {
   return plan;
 }
 
-export function spriteCharacter({ sheet, motion, atlas }) {
+export function spriteCharacter({ sheet, motion, atlas, video = null, videoUrl = '' }) {
   const { id, name } = motion;
   const F = sheet.frames;
   const density = sheet.density || 1;
@@ -65,6 +67,9 @@ export function spriteCharacter({ sheet, motion, atlas }) {
   const poses = { idle: motion.idle ?? motion.ref, rest: motion.rest ?? (lastStep.list || span(...lastStep.frames)).at(-1) };
   const crop = i => `${F[i][0]} ${F[i][1]} ${Math.round(F[i][2] * density)} ${Math.round(F[i][3] * density)}`;
   const pose = p => poses[p === 'rest' ? 'rest' : 'idle'];
+  const used = F.flatMap((f, i) => (f ? [i] : []));
+  const slot = new Map(used.map((i, n) => [i, n]));
+  const job = video && videoUrl ? { url: videoUrl, video, fps: sheet.fps, frames: used.map(i => [Math.round(F[i][2] * density), Math.round(F[i][3] * density)]) } : null;
 
   function still(p = 'idle', { height: tall = 80 } = {}) {
     const i = pose(p);
@@ -113,10 +118,18 @@ export function spriteCharacter({ sheet, motion, atlas }) {
     let shown = null;
     let state = 'out';
     let broken = false;
+    let img = null;
+    let canvas = null;
+    let paint = null;
     const waiting = new Set();
-    const img = new win.Image();
-    const loaded = new Promise(resolve => {
+    const held = job && !ctx.reducedMotion ? holdVideo(win, job) : null;
+    const posed = p => {
+      const i = pose(p);
+      return { i, x: Math.max(inside, end.x + (F[i][4] - F[end.i][4]) * k), y: (F[i][5] + motion.ground) * k };
+    };
+    const loadAtlas = () => new Promise(resolve => {
       waiting.add(resolve);
+      img = new win.Image();
       const done = () => {
         waiting.delete(resolve);
         if (alive && !broken) image.setAttribute('href', atlas);
@@ -127,19 +140,70 @@ export function spriteCharacter({ sheet, motion, atlas }) {
         broken = true;
         done();
       };
+      img.src = atlas;
     });
-    img.src = atlas;
+    const useFrames = bitmaps => {
+      const right = ctx.side === 'right';
+      const svg = stage.layer.closest('svg');
+      const dpr = win.devicePixelRatio || 1;
+      const spots = [...plan, posed('idle'), posed('rest')];
+      const x0 = Math.min(...spots.map(p => p.x));
+      const x1 = Math.max(...spots.map(p => p.x + F[p.i][2] * k));
+      const y0 = Math.min(...spots.map(p => stage.floor + p.y));
+      const y1 = Math.max(...spots.map(p => stage.floor + p.y + F[p.i][3] * k));
+      const left = Math.floor(right ? stage.width - x1 : x0) - 1;
+      const top = Math.floor(y0) - 1;
+      const wide = Math.ceil(x1 - x0) + 3;
+      const high = Math.ceil(y1) + 1 - top;
+      canvas = doc.createElement('canvas');
+      const pen = canvas.getContext('2d');
+      if (!pen) {
+        canvas = null;
+        return false;
+      }
+      canvas.className = 'walk';
+      canvas.width = Math.ceil(wide * dpr);
+      canvas.height = Math.ceil(high * dpr);
+      canvas.style.width = `${wide}px`;
+      canvas.style.height = `${high}px`;
+      canvas.style.transform = `translate(${left}px, ${top + high - Number(svg.getAttribute('height'))}px)`;
+      svg.after(canvas);
+      pen.imageSmoothingQuality = 'high';
+      const cut = motion.enter === 'screen' ? null : new win.Path2D(stage.cut);
+      paint = ({ i, x, y }) => {
+        pen.setTransform(1, 0, 0, 1, 0, 0);
+        pen.clearRect(0, 0, canvas.width, canvas.height);
+        pen.save();
+        pen.setTransform(dpr, 0, 0, dpr, -left * dpr, -top * dpr);
+        if (right) pen.transform(-1, 0, 0, 1, stage.width, 0);
+        if (cut) pen.clip(cut);
+        pen.drawImage(bitmaps[slot.get(i)], x, stage.floor + y, F[i][2] * k, F[i][3] * k);
+        pen.restore();
+      };
+      return true;
+    };
+    const loaded = held
+      ? new Promise(resolve => {
+        waiting.add(resolve);
+        held.ready.then(bitmaps => {
+          waiting.delete(resolve);
+          if (!alive) resolve();
+          else if (bitmaps && useFrames(bitmaps)) resolve();
+          else loadAtlas().then(resolve);
+        });
+      })
+      : loadAtlas();
 
     const draw = step => {
       if (step === shown || broken) return;
       shown = step;
+      if (paint) {
+        paint(step);
+        return;
+      }
       const { i, x, y } = step;
       const attrs = { viewBox: crop(i), x, y: stage.floor + y, width: F[i][2] * k, height: F[i][3] * k, visibility: 'visible' };
       for (const key in attrs) frame.setAttribute(key, attrs[key]);
-    };
-    const posed = p => {
-      const i = pose(p);
-      return { i, x: Math.max(inside, end.x + (F[i][4] - F[end.i][4]) * k), y: (F[i][5] + motion.ground) * k };
     };
     const tick = ms => {
       raf = 0;
@@ -213,7 +277,7 @@ export function spriteCharacter({ sheet, motion, atlas }) {
             if (!alive) return;
             if (start < 0) start = ms;
             const p = Math.min(1, (ms - start) / 400);
-            group.style.opacity = String(1 - p);
+            (canvas || group).style.opacity = String(1 - p);
             if (p < 1) fade = win.requestAnimationFrame(out);
             else {
               waiting.delete(resolve);
@@ -235,12 +299,18 @@ export function spriteCharacter({ sheet, motion, atlas }) {
         task = null;
         waiting.forEach(resolve => resolve());
         waiting.clear();
-        img.onload = img.onerror = null;
+        if (img) img.onload = img.onerror = null;
+        held?.release();
+        canvas?.remove();
         group.remove();
         host.textContent = '';
       },
     };
   }
 
-  return { id, name, api: 1, seat: 'walk', still, mount };
+  function prepare({ win, reducedMotion = false, phone = false } = {}) {
+    if (win && !reducedMotion && !phone) prepareVideo(win, job);
+  }
+
+  return { id, name, api: 1, seat: 'walk', still, mount, ...(job && { prepare }) };
 }

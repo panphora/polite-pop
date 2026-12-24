@@ -145,6 +145,12 @@ for (const module of modules) {
   });
 }
 
+test('every built-in walking character hands its video to the sprite player, so it can prepare the lighter decode', () => {
+  const walkers = builtIn.filter(module => module.seat === 'walk');
+  assert.deepEqual(walkers.map(module => module.id).sort(), ['cat', 'dog', 'hedgehog', 'robin', 'slug']);
+  for (const module of walkers) assert.equal(typeof module.prepare, 'function', `${module.id} has no prepare(): pass video and videoUrl to spriteCharacter`);
+});
+
 test('rig: the character starts below the card edge, rises on enter and sinks on exit', async () => {
   const win = makeWindow({ reducedMotion: false });
   const host = win.document.createElement('div');

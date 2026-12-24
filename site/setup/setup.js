@@ -363,14 +363,16 @@ export function startSetup(win, deps = {}) {
       const id = read().character;
       const own = state.catalog.characters.some(c => c.id === id);
       const art = own && state.catalog.integrity[`characters/${id}.min.js`] ? getBytes(`${libraryFolder(win)}characters/${id}.avif`).catch(() => null) : null;
-      const [bundle, license, script, picture] = await Promise.all([
+      const video = own && state.catalog.integrity[`characters/${id}.avc`] ? getBytes(`${libraryFolder(win)}characters/${id}.avc`).catch(() => null) : null;
+      const [bundle, license, script, picture, clip] = await Promise.all([
         getBytes(`${libraryFolder(win)}polite-pop.min.js`),
         getText('/LICENSE.md'),
         own ? getBytes(`${libraryFolder(win)}characters/${id}.min.js`) : null,
         art,
+        video,
       ]);
       const example = { ...copyOf(config), when: writeWhen({ ...read(), reached: '' }) ?? 'reading' };
-      const files = selfHostFiles({ config, bundle, character: script ? { id, script, art: picture } : null, license, reopen: `${win.location.origin}${win.location.pathname}${hashFor(config)}`, example, copy: Object.fromEntries(ZIP_COPY.map(key => [key, copy[key]])) });
+      const files = selfHostFiles({ config, bundle, character: script ? { id, script, art: picture, video: clip } : null, license, reopen: `${win.location.origin}${win.location.pathname}${hashFor(config)}`, example, copy: Object.fromEntries(ZIP_COPY.map(key => [key, copy[key]])) });
       const url = win.URL.createObjectURL(new win.Blob([zip(files)], { type: 'application/zip' }));
       const link = doc.createElement('a');
       Object.assign(link, { href: url, download: 'polite-pop.zip' });

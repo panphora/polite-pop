@@ -15,6 +15,7 @@ test('the Hyperclay folder holds the website only, sends every old library addre
     for (const must of ['index.html', '404.html', 'setup', 'characters', 'docs', 'site', 'src', 'website-assets', 'sitemap.xml', 'robots.txt', '_redirects']) assert.ok(top.includes(must), must);
     for (const never of ['polite-pop-v1.4.17', 'polite-pop-v2.0.0', 'v2', 'secret', 'member', 'test', 'scripts', 'dist', 'wordpress', '_headers', 'package.json', 'screencast']) assert.ok(!top.includes(never), never);
     assert.ok(!existsSync(join(out, 'src/characters/cat.avif')), 'pictures load from the cdn, not the site');
+    assert.ok(!existsSync(join(out, 'src/characters/cat.avc')), 'videos load from the cdn, not the site');
     const redirects = readFileSync(join(out, '_redirects'), 'utf8');
     assert.match(redirects, /^\/configurator\/ \/setup\/ 301$/m, 'the site redirects are kept');
     for (const folder of ['polite-pop-v1.4.17', 'polite-pop-v1.5.0', 'polite-pop-v2.0.0', 'v1.0.0-beta', 'v1.2.4-beta', 'v2', 'secret']) assert.ok(redirects.includes(`/${folder}/* ${CDN}${folder}/:splat 301`), folder);

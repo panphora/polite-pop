@@ -6,7 +6,7 @@ export const CDN = 'https://cdn.politepop.com/';
 export const PAGES = ['index.html', '404.html', 'how-it-works', 'docs', 'compare', 'characters', 'setup', 'privacy', 'license', 'changelog'];
 export const FILES = ['robots.txt', 'sitemap.xml', 'favicon.ico', 'LICENSE.md'];
 export const CODE = ['site', 'src', 'website-assets'];
-const LEFT_OUT = /\.avif$/;
+const LEFT_OUT = /\.(avif|avc)$/;
 const LIBRARY = /^(polite-pop-v\d[\w.-]*|v\d[\w.-]*|secret)$/;
 const OLD_DEMO = ['demo/demo.js', 'demo/circular-progress.css'];
 

@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { buildPlan, TALLEST_WALK } from '../src/characters/sprite.js';
 import { makeStage, drawStage } from '../src/targets/shelf.js';
 import { makeWindow } from './helpers/dom.js';
@@ -62,6 +63,19 @@ test('every character with a motion file ships its sheet and picture beside it',
 });
 
 for (const id of ids) {
+  test(`${id}: the video holds one frame per packed frame of the sheet, in a file its sizes and integrity hash describe`, () => {
+    const sheet = load(id, 'sheet');
+    const video = load(id, 'video');
+    const bytes = readFileSync(new URL(`${id}.avc`, dir));
+    const crops = sheet.frames.filter(Boolean).map(f => [Math.round(f[2] * sheet.density), Math.round(f[3] * sheet.density)]);
+    assert.equal(video.codec, 'avc1.42C01E');
+    assert.equal(video.sizes.length, crops.length, 'one video frame per packed frame: pack the video again with --video');
+    assert.equal(video.sizes.reduce((a, b) => a + b, 0), bytes.length);
+    assert.equal(video.integrity, `sha384-${createHash('sha384').update(bytes).digest('base64')}`);
+    assert.equal(video.size[1], 2 * video.half);
+    assert.ok(crops.every(([w, h]) => w <= video.size[0] && h + 2 * video.inset <= video.half), 'every frame fits its half of the picture with the margin');
+  });
+
   test(`${id}: the walk uses only packed frames and stays on the card on every width, height and card style`, () => {
     assert.deepEqual(problems(load(id, 'sheet'), load(id, 'motion'), WIDTHS[id] || WIDTHS.default), []);
   });

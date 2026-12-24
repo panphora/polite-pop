@@ -211,6 +211,7 @@ export interface MountContext {
 export interface Stage {
   layer: SVGGElement;
   edge: string;
+  cut: string;
   floor: number;
   width: number;
   enter: number;
@@ -226,6 +227,18 @@ export interface SpriteSheet {
   density?: number;
   atlas: [number, number];
   frames: SpriteFrame[];
+}
+
+export interface SpriteVideo {
+  codec: string;
+  description: string;
+  integrity: string;
+  size: [number, number];
+  half: number;
+  inset: number;
+  matte: string;
+  sizes: number[];
+  check?: { solid: [x: number, y: number]; clear: [x: number, y: number] };
 }
 
 export interface SpriteStop {
@@ -275,6 +288,7 @@ export interface CharacterModule {
   seat: 'on-top' | 'beside' | 'corner' | 'walk';
   still(pose?: 'idle' | 'rest', options?: { colors?: CharacterColors; height?: number }): string;
   mount(host: HTMLElement, ctx: MountContext): MountedCharacter;
+  prepare?(context: { win: Window; reducedMotion: boolean; phone: boolean }): void;
 }
 
 export interface ProviderAdapter {

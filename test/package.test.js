@@ -6,13 +6,16 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { transform } from 'esbuild';
 import { JSDOM } from 'jsdom';
-import { buildLibrary, ART_BUDGET } from '../scripts/build.mjs';
+import { buildLibrary, ART_BUDGET, VIDEO_BUDGET } from '../scripts/build.mjs';
 import { createPolitePop } from '../src/index.js';
 import { DEFAULTS, WAIT_DAYS } from '../src/core/config.js';
 import { NOTICE } from '../src/targets/notice.js';
 import { READING, LEAVING, REACHED } from '../src/triggers/index.js';
 import { PROVIDERS } from '../src/providers/index.js';
 import wave from '../src/characters/wave.js';
+import cat from '../src/characters/cat.js';
+import catVideo from '../src/characters/cat.video.json' with { type: 'json' };
+import { makeStage, drawStage } from '../src/targets/shelf.js';
 import { RELEASE } from '../site/shared/release.js';
 
 const pkg = JSON.parse(readFileSync('package.json', 'utf8'));
@@ -45,8 +48,11 @@ test('npm pack ships only the library, its types, the readme and the licence, an
     const found = path.includes('*') ? files.some(file => new RegExp(`^${path.replace(/[.]/g, '\\.').replace('*', '.+')}$`).test(file)) : files.includes(path);
     assert.ok(found, `${target} is named in package.json but not packed`);
   }
-  const pictures = report.files.filter(f => f.path.endsWith('.avif'));
-  for (const picture of pictures) assert.ok(picture.size <= ART_BUDGET, `${picture.path} is ${picture.size} bytes (budget ${ART_BUDGET})`);
+  const pictures = report.files.filter(f => /\.(avif|avc)$/.test(f.path));
+  for (const picture of pictures) {
+    const budget = picture.path.endsWith('.avc') ? VIDEO_BUDGET : ART_BUDGET;
+    assert.ok(picture.size <= budget, `${picture.path} is ${picture.size} bytes (budget ${budget})`);
+  }
   const rest = report.unpackedSize - pictures.reduce((sum, f) => sum + f.size, 0);
   assert.ok(rest < 512 * 1024, `the package unpacks to ${rest} bytes besides the character pictures`);
 });
@@ -153,5 +159,9 @@ test('index.d.ts parses and names exactly the options and methods the library ha
   const adapters = members(source, 'ProviderAdapter');
   for (const provider of PROVIDERS) for (const key of Object.keys(provider)) assert.ok(adapters.includes(key), `ProviderAdapter has no ${key} (provider ${provider.id})`);
   const character = members(source, 'CharacterModule');
-  for (const key of Object.keys(wave)) assert.ok(character.includes(key), `CharacterModule has no ${key}`);
+  for (const key of [...Object.keys(wave), ...Object.keys(cat)]) assert.ok(character.includes(key), `CharacterModule has no ${key}`);
+  const page = new JSDOM('<!doctype html><p>x</p>', { url: 'https://example.com/' }).window;
+  assert.deepEqual(members(source, 'Stage'), sorted(Object.keys(drawStage(makeStage(page.document), { width: 300, shelf: false, walk: true, right: false, screen: 16, dpr: 1 }))));
+  page.close();
+  assert.deepEqual(members(source, 'SpriteVideo'), sorted(Object.keys(catVideo)));
 });

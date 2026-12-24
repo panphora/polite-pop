@@ -1,7 +1,7 @@
 /*! Polite Pop v2.0.0 | MIT | https://politepop.com */
 (() => {
   // <define:__POLITE_POP_CHARACTERS__>
-  var define_POLITE_POP_CHARACTERS_default = { cat: "sha384-e5PyT/GJJlJuzTFe+Y8nltzr9PkRu94HAZZNRTqIE1lxbjXlUCTwcBigSZ82+gDo", dog: "sha384-zHSaBR5RwjTsMShMpCMXo6Plfjt+fH+OG3LRgetw5zAZ3cyTmdJUDQGkQgrdnB4l", hedgehog: "sha384-VpAS5vXk0fZ4PwPLd+xjDMIj9hgBBs0pSA1xYr9gL6V8AkBww7Qsk66ohzjazHJj", robin: "sha384-canR4VlAttQEMJGxL+jM115Bcb5JVqHaeHElMpBGrbEkJ/RFvZ+2vEtCKWxa0G2e", slug: "sha384-gaqRRH18UpjkUaDvggEqEieAq8jzM7liL8Buhkkv5pvQWxrdpH8xwAzvsq9GTN2k" };
+  var define_POLITE_POP_CHARACTERS_default = { cat: "sha384-8JdkIEaCt/S2ShRZcUOxw9jVL3ebYIkZ6m48QbQESDi0Kq2XS7JFt6fdi6tnLWxC", dog: "sha384-ehc2s5VgN12uvBgmpdxcyyoLPyFC2qThNO0sN284QfoZVAxsAgKvuPCvmsDP/nNu", hedgehog: "sha384-o6dZayAIY2QxRVVwa9L0wsfHX+iJ3dTe/5S7RTa3yMWmqh1cijejJETfoQ84hfyA", robin: "sha384-AD6ZkrfnoHAVVEoyVZWOL6HhkmbyiwotUl/c+c8QFs3FRH2wBq/KjO1t5bqTCb9M", slug: "sha384-LCN5HtgLHQ7k7I7zdfhJcz6QqECZidyj1HswwFdsemTMJbr9b+LMuzx0SlRJQSLe" };
 
   // src/core/attention.js
   var ATTENTION = {
@@ -410,10 +410,12 @@
   // src/core/runner.js
   var RECORDED = ["signedUp", "opened", "dismissed"];
   function createRunner({ config, registry, frequency, events, ctx, onShown = () => {
+  }, onWarm = () => {
   } }) {
     let current = null;
     let destroyed = false;
     let shownHere = false;
+    let warmed = false;
     const fail = (where, error) => events.emit("error", { where, message: error.message });
     const build = (kind, spec, extra) => {
       const { name, options } = parsePlug(spec);
@@ -442,6 +444,10 @@
           continue;
         }
         ask.result = result;
+        if (!warmed && result.parts.every((p) => p.id !== "time" || p.value >= p.required / 2)) {
+          warmed = true;
+          onWarm();
+        }
         events.emit("progress", { askId: ask.id, parts: result.parts, earned: result.earned, polite: result.polite, attention });
         if (result.polite && !ask.politeSent) {
           ask.politeSent = true;
@@ -741,11 +747,12 @@
 }
 :host([data-peek]) .close { top: auto; bottom: 100%; right: -14px; width: 24px; height: 24px; font-size: 14px; }
 svg.shelf{position:absolute;left:-1px;bottom:100%;display:block;overflow:visible;pointer-events:none}
+canvas.walk{position:absolute;left:-1px;bottom:100%;display:block;pointer-events:none}
 .w0{stop-color:#E7CCA2}.w1{stop-color:#D8B585}.f0{stop-color:#C29360}.f1{stop-color:#B2834F}
 .seam{fill:none;stroke:rgba(59,47,42,.35);stroke-width:1}.rim{fill:#3B2F2A}
 :host([data-scheme="dark"]) .w0{stop-color:#6B5139}:host([data-scheme="dark"]) .w1{stop-color:#4A3828}:host([data-scheme="dark"]) .f0{stop-color:#33271D}:host([data-scheme="dark"]) .f1{stop-color:#2A2018}
 :host([data-scheme="dark"]) .seam{stroke:rgba(20,12,6,.35)}:host([data-scheme="dark"]) .rim{fill:rgba(255,226,190,.16)}:host([data-scheme="dark"]) .front-rim{fill:none}
-:host([data-style="storybook"]) svg.shelf{left:-1.5px}
+:host([data-style="storybook"]) svg.shelf,:host([data-style="storybook"]) canvas.walk{left:-1.5px}
 :host([data-style="storybook"][data-scheme="dark"]) svg.shelf{box-shadow:0 7px 10px -6px rgba(5,4,3,.7)}
 :host([data-style="storybook"]:not([data-peek])) .notice{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .3 0 0 0 0 .25 0 0 0 0.12 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E"),#FBF5E9;border:1.5px solid #3B2F2A;border-top-width:0;border-radius:0 0 3px 3px;color:#3B2F2A;box-shadow:none}
 :host([data-style="storybook"]) .yes, :host([data-style="storybook"]) .no{border:1.5px solid #3B2F2A;border-radius:6px}
@@ -851,7 +858,7 @@ svg.shelf{position:absolute;left:-1px;bottom:100%;display:block;overflow:visible
     layer.setAttribute("class", "layer");
     if (right) layer.setAttribute("transform", "translate(" + n3(width) + " 0) scale(-1 1)");
     svg.append(layer);
-    return { layer, edge: "url(#e)", floor, width, enter: g ? g.a + g.l + SHELF.lead : EDGE.x + EDGE.lead, screen };
+    return { layer, edge: "url(#e)", cut, floor, width, enter: g ? g.a + g.l + SHELF.lead : EDGE.x + EDGE.lead, screen };
   }
   var makeStage = (doc) => {
     const svg = doc.createElementNS(NS, "svg");
@@ -2334,7 +2341,24 @@ dialog::backdrop { background: rgb(11 12 19 / 0.4); }
         return readColors(win, config.colors);
       }
     };
-    const makeRunner = () => createRunner({ config, registry, frequency, events, ctx, onShown: () => stopSensors() });
+    let ended = false;
+    const warm = () => {
+      const go = () => {
+        if (ended || doc.visibilityState === "hidden") return;
+        character().then((module) => {
+          if (ended || typeof module?.prepare !== "function") return;
+          try {
+            module.prepare({ win, reducedMotion: ctx.reducedMotion, phone: ctx.isPhone() });
+          } catch (error) {
+            events.emit("error", { where: "character", message: error.message });
+          }
+        });
+      };
+      const idle = () => typeof win.requestIdleCallback === "function" ? win.requestIdleCallback(go, { timeout: 2e3 }) : win.setTimeout(go, 200);
+      if (doc.readyState === "complete") idle();
+      else win.addEventListener("load", idle, { once: true });
+    };
+    const makeRunner = () => createRunner({ config, registry, frequency, events, ctx, onShown: () => stopSensors(), onWarm: warm });
     const allowed = frequency.check();
     if (!allowed.ok) return quiet(allowed.reason, makeRunner);
     character();
@@ -2346,6 +2370,7 @@ dialog::backdrop { background: rgb(11 12 19 / 0.4); }
       runner,
       state: () => ({ asks: runner.state(), attention: engine.state() }),
       destroy() {
+        ended = true;
         offError();
         stopSensors();
         runner.destroy();

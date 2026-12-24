@@ -4,7 +4,7 @@ import sheet from './fixtures/sprite/walker.sheet.json' with { type: 'json' };
 import motion from './fixtures/sprite/walker.motion.json' with { type: 'json' };
 import { spriteCharacter, buildPlan, TALLEST_WALK } from '../src/characters/sprite.js';
 import { makeStage, drawStage } from '../src/targets/shelf.js';
-import { layout, shelfPack, densitySheet } from '../scripts/pack-frames.mjs';
+import { layout, shelfPack, densitySheet, mp4Box, codecOf, samplesOf, checkBlocks } from '../scripts/pack-frames.mjs';
 import { makeWindow, tick } from './helpers/dom.js';
 import catSheet from '../src/characters/cat.sheet.json' with { type: 'json' };
 import catMotion from '../src/characters/cat.motion.json' with { type: 'json' };
@@ -116,6 +116,15 @@ const crop = i => `${sheet.frames[i][0]} ${sheet.frames[i][1]} ${Math.round(shee
 const frameOf = v => sheet.frames.findIndex((f, i) => f && crop(i) === v);
 const settles = (promise, ms) => Promise.race([Promise.resolve(promise).then(() => true), tick(ms).then(() => false)]);
 
+test('stage: cut is the path the walk is clipped to, so a canvas painter clips exactly where the SVG does', () => {
+  const win = makeWindow();
+  for (const shelf of [true, false]) {
+    const svg = makeStage(win.document);
+    const stage = drawStage(svg, { width: 300, shelf, walk: true, right: false, screen: 16, dpr: 2 });
+    assert.equal(stage.cut, svg.querySelector('clipPath#e path').getAttribute('d'));
+  }
+});
+
 test('player: the walk is one group in the stage layer, clipped at the entrance, and every frame it draws sits where the plan puts it, cropped at the picture density', async () => {
   const { c, stage, draws } = world();
   const group = stage.layer.firstElementChild;
@@ -219,6 +228,130 @@ test('player: destroy() mid-walk removes the animal, settles the walk and leaves
   assert.equal(await settles(walking, 50), true, 'the walk promise settles');
 });
 
+function videoWorld({ answer = 'frames', side = 'left', reducedMotion = false, art = { sheet, motion } } = {}) {
+  const win = makeWindow({ reducedMotion });
+  const used = art.sheet.frames.flatMap((f, i) => (f ? [i] : []));
+  const bitmaps = used.map(i => ({ i, closed: false, close() { this.closed = true; } }));
+  const workers = [];
+  const pictures = [];
+  const pen = { draws: [], clips: [], mirrored: 0 };
+  win.isSecureContext = true;
+  win.URL.createObjectURL = () => 'blob:worker';
+  win.URL.revokeObjectURL = () => {};
+  win.Path2D = class {
+    constructor(d) {
+      this.d = d;
+    }
+  };
+  win.Worker = class {
+    constructor() {
+      if (answer === 'throw') throw new win.DOMException('blocked', 'SecurityError');
+      workers.push(this);
+    }
+    postMessage() {
+      setTimeout(() => this.onmessage?.({ data: { type: 'frames', bitmaps } }), 1);
+    }
+    terminate() {}
+  };
+  win.Image = class {
+    constructor() {
+      pictures.push(this);
+    }
+    set src(url) {
+      setTimeout(() => this.onload?.(), 1);
+    }
+    decode() {
+      return Promise.resolve();
+    }
+  };
+  win.HTMLCanvasElement.prototype.getContext = () => ({
+    setTransform() {},
+    clearRect() {},
+    save() {},
+    restore() {},
+    transform(a, b, c, d, e) {
+      if (a === -1) pen.mirrored += 1;
+    },
+    clip(path) {
+      pen.clips.push(path.d);
+    },
+    drawImage(bitmap, x, y, w, h) {
+      pen.draws.push([bitmap.i, x, y, w, h].join(' '));
+    },
+  });
+  const svg = makeStage(win.document);
+  win.document.body.append(svg);
+  const stage = drawStage(svg, { width: 300, shelf: true, walk: true, right: side === 'right', screen: 16, dpr: 1 });
+  const host = win.document.createElement('div');
+  win.document.body.append(host);
+  const character = spriteCharacter({ sheet: { ...art.sheet, fps: 240 }, motion: art.motion, atlas: 'walker.avif', video: { codec: 'avc1.42C01E', sizes: used.map(() => 1) }, videoUrl: 'walker.avc' });
+  const mount = () => character.mount(host, { height: 80, width: 300, side, phone: false, reducedMotion, colors: {}, stage });
+  return { win, svg, stage, host, character, mount, workers, pictures, pen, bitmaps };
+}
+
+test('player: with decoded video it paints every plan step\'s own frame on a canvas after the stage, clipped and mirrored like the SVG walk, and never loads the picture', async () => {
+  for (const side of ['left', 'right']) {
+    const { svg, stage, mount, pictures, pen } = videoWorld({ side });
+    const c = mount();
+    await c.play('enter');
+    const canvas = svg.nextElementSibling;
+    assert.equal(canvas?.className, 'walk', 'the canvas sits right after the stage');
+    const k = 80 / sheet.height;
+    const want = buildPlan(sheet, motion, stage, 80).map(p => [p.i, p.x, stage.floor + p.y, sheet.frames[p.i][2] * k, sheet.frames[p.i][3] * k].join(' '));
+    assert.ok(pen.draws.length > 5, `drew ${pen.draws.length} frames`);
+    for (const d of pen.draws) assert.ok(want.includes(d), `a frame off the plan: ${d}`);
+    assert.equal(pen.draws.at(-1), want.at(-1), 'ends on the last plan step');
+    assert.deepEqual(new Set(pen.clips), new Set([stage.cut]), 'every frame is clipped to the stage edge');
+    assert.equal(pen.clips.length, pen.draws.length);
+    assert.equal(pen.mirrored, side === 'right' ? pen.draws.length : 0, `${side} side mirroring`);
+    assert.equal(pictures.length, 0, 'the picture was fetched although the video decoded');
+    assert.equal(stage.layer.querySelector('svg').getAttribute('visibility'), 'hidden');
+    c.destroy();
+    assert.equal(svg.parentNode.querySelector('canvas'), null, 'destroy() leaves the canvas behind');
+  }
+});
+
+test('player: a video that cannot be decoded falls back to the picture, and the walk draws as before', async () => {
+  const { stage, mount, pictures, svg } = videoWorld({ answer: 'throw' });
+  const c = mount();
+  await c.play('enter');
+  assert.equal(pictures.length, 1);
+  assert.equal(stage.layer.querySelector('image').getAttribute('href'), 'walker.avif');
+  assert.equal(stage.layer.querySelector('svg').getAttribute('visibility'), 'visible');
+  assert.equal(svg.parentNode.querySelector('canvas'), null);
+  c.destroy();
+});
+
+test('player: exit fades the canvas out with the card', async () => {
+  const { svg, mount } = videoWorld();
+  const c = mount();
+  await c.play('enter');
+  await c.play('exit');
+  assert.equal(svg.nextElementSibling.style.opacity, '0');
+  c.destroy();
+});
+
+test('player: prepare() starts the one decode the mount then reuses, and does nothing for reduced motion or phones', async () => {
+  const ready = videoWorld();
+  ready.character.prepare({ win: ready.win, reducedMotion: false, phone: false });
+  assert.equal(ready.workers.length, 1);
+  const c = ready.mount();
+  await c.play('enter');
+  assert.equal(ready.workers.length, 1, 'the mount decoded the video a second time');
+  c.destroy();
+  for (const options of [{ reducedMotion: true, phone: false }, { reducedMotion: false, phone: true }]) {
+    const quiet = videoWorld();
+    quiet.character.prepare({ win: quiet.win, ...options });
+    assert.equal(quiet.workers.length, 0, JSON.stringify(options));
+  }
+  const still = videoWorld({ reducedMotion: true });
+  const s = still.mount();
+  await s.play('enter');
+  assert.equal(still.workers.length, 0, 'reduced motion decoded a video it never plays');
+  assert.equal(still.pictures.length, 1);
+  s.destroy();
+});
+
 test('pack-frames: every frame stands on one floor line and the tallest frame gets the asked height', () => {
   const boxes = [{ x: 0, y: 50, w: 40, h: 50 }, null, { x: 30, y: 20, w: 30, h: 80 }, { x: 60, y: 70, w: 50, h: 28 }];
   const plan = layout(boxes, 160);
@@ -249,6 +382,46 @@ test('pack-frames: a density sheet keeps sheet units, packs the picture smaller,
   assert.deepEqual(crops.map(c => [c.i, c.from, c.size]), [[1, [100, 0, 80, 120], [40, 60]], [3, [240, 0, 101, 99], [51, 50]]], 'each crop is resized the way the player crops it: round(units x density)');
   for (const c of crops) assert.deepEqual(sheet.frames[c.i].slice(0, 2), c.at, 'the sheet points at where the crop was packed');
   assert.throws(() => densitySheet(master, { steps: [{ part: 'x', frames: [4, 4] }] }, 0.5), /frame 4/);
+});
+
+const box = (name, ...parts) => {
+  const body = Buffer.concat(parts);
+  const head = Buffer.alloc(8);
+  head.writeUInt32BE(8 + body.length);
+  head.write(name, 4, 'latin1');
+  return Buffer.concat([head, body]);
+};
+
+test('pack-frames: the decoder description is the avcC box under moov/trak/mdia/minf/stbl/stsd/avc1, not the first bytes that spell avcC', () => {
+  const avcC = Buffer.from([1, 0x42, 0xc0, 0x1e, 0xff, 0xe1, 0, 4, 9, 9, 9, 9]);
+  const decoy = Buffer.from('....avcC....');
+  const sample = box('avc1', Buffer.alloc(78), box('avcC', avcC), box('btrt', Buffer.alloc(12)));
+  const mp4 = Buffer.concat([
+    box('ftyp', Buffer.alloc(8)),
+    box('mdat', decoy),
+    box('moov', box('mvhd', decoy), box('trak', box('tkhd', Buffer.alloc(84)), box('mdia', box('mdhd', Buffer.alloc(24)), box('minf', box('stbl', box('stsd', Buffer.alloc(8), sample), box('stts', Buffer.alloc(16))))))),
+  ]);
+  assert.deepEqual([...mp4Box(mp4)], [...avcC]);
+  assert.equal(codecOf(mp4Box(mp4)), 'avc1.42C01E');
+  const hevc = box('moov', box('trak', box('mdia', box('minf', box('stbl', box('stsd', Buffer.alloc(8), box('hvc1', Buffer.alloc(78))))))));
+  assert.throws(() => mp4Box(hevc), /no moov\/trak\/mdia\/minf\/stbl\/stsd\/avc1 box/);
+});
+
+test('pack-frames: the video must hold one key frame, first, and every frame in display order', () => {
+  const packet = (pts, flags = '__') => ({ pts: String(pts), pos: String(100 + pts), size: '10', flags });
+  assert.deepEqual(samplesOf([packet(0, 'K_'), packet(1), packet(2)]).map(s => [s.pos, s.size, s.key]), [[100, 10, true], [101, 10, false], [102, 10, false]]);
+  assert.throws(() => samplesOf([packet(0, 'K_'), packet(1), packet(2, 'K_')]), /one key frame/);
+  assert.throws(() => samplesOf([packet(0), packet(1, 'K_')]), /one key frame/);
+  assert.throws(() => samplesOf([packet(0, 'K_'), packet(2), packet(1)]), /out of order/);
+});
+
+test('pack-frames: the decode check picks a fully opaque block nearest the middle and a fully clear block', () => {
+  const w = 16;
+  const alpha = Uint8Array.from({ length: w * 12 }, (_, p) => (p % w >= 6 && p % w <= 12 && Math.floor(p / w) >= 3 && Math.floor(p / w) <= 9 ? 255 : 0));
+  const { solid, clear } = checkBlocks(alpha, w, 12);
+  assert.deepEqual(clear, [0, 0]);
+  assert.deepEqual(solid, [6, 4]);
+  assert.throws(() => checkBlocks(new Uint8Array(w * 12).fill(255), w, 12), /fully clear/);
 });
 
 test('player: a walking animal is drawn at most TALLEST_WALK px tall, so a larger characterHeight cannot walk it off the card', async () => {

@@ -2,10 +2,11 @@ import { parsePlug } from './registry.js';
 
 const RECORDED = ['signedUp', 'opened', 'dismissed'];
 
-export function createRunner({ config, registry, frequency, events, ctx, onShown = () => {} }) {
+export function createRunner({ config, registry, frequency, events, ctx, onShown = () => {}, onWarm = () => {} }) {
   let current = null;
   let destroyed = false;
   let shownHere = false;
+  let warmed = false;
   const fail = (where, error) => events.emit('error', { where, message: error.message });
 
   const build = (kind, spec, extra) => {
@@ -37,6 +38,10 @@ export function createRunner({ config, registry, frequency, events, ctx, onShown
         continue;
       }
       ask.result = result;
+      if (!warmed && result.parts.every(p => p.id !== 'time' || p.value >= p.required / 2)) {
+        warmed = true;
+        onWarm();
+      }
       events.emit('progress', { askId: ask.id, parts: result.parts, earned: result.earned, polite: result.polite, attention });
       if (result.polite && !ask.politeSent) {
         ask.politeSent = true;
