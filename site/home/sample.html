@@ -9,7 +9,8 @@
     :root { color-scheme: light; }
     * { box-sizing: border-box; }
     body { position: relative; margin: 0; font: 18px/1.65 Charter, 'Iowan Old Style', Georgia, 'Times New Roman', serif; color: #2B2722; background: #FBF8F3; }
-    .top { display: flex; align-items: center; gap: 10px; max-width: 680px; margin: 0 auto; padding: 16px 24px; border-bottom: 1px solid #E6DED1; }
+    .top { position: relative; display: flex; align-items: center; gap: 10px; max-width: 680px; margin: 0 auto; padding: 16px 24px; border-bottom: 1px solid #E6DED1; }
+    .demo-tag { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); font: 800 15px/1 ui-rounded, "SF Pro Rounded", "Nunito", "Varela Round", system-ui, sans-serif; letter-spacing: 0.08em; color: #C7B497; pointer-events: none; }
     .avatar { flex: none; width: 30px; height: 30px; background: #C7B497; border-radius: 50%; }
     .bar { display: block; height: 10px; background: #E3DACB; border-radius: 5px; }
     .name { width: 112px; height: 12px; background: #CDBEA6; }
@@ -35,6 +36,8 @@
     .threshold span { position: absolute; right: 16px; bottom: 7px; padding: 3px 9px; font: 700 13px/1.3 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; color: #FBF8F3; white-space: nowrap; background: #3A332C; border-radius: 4px; }
     @media (max-width: 640px) {
       .top { padding: 14px 18px; }
+      .name { width: 72px; }
+      .demo-tag { font-size: 13px; }
       .links .bar { width: 28px; }
       article { padding: 24px 18px 160px; }
       .title .bar { height: 22px; }
@@ -48,7 +51,7 @@
   </style>
 </head>
 <body>
-  <header class="top" aria-hidden="true"><span class="avatar"></span><span class="bar name"></span><span class="links"><span class="bar"></span><span class="bar"></span><span class="bar"></span></span></header>
+  <header class="top" aria-hidden="true"><span class="avatar"></span><span class="bar name"></span><span class="demo-tag">DEMO</span><span class="links"><span class="bar"></span><span class="bar"></span><span class="bar"></span></span></header>
   <article data-polite-content aria-hidden="true">
     <div class="title"><span class="bar"></span><span class="bar"></span></div>
     <div class="byline"><span class="bar"></span><span class="bar"></span></div>
