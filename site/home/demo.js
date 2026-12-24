@@ -171,6 +171,20 @@ export function startDemo(win, { load = loadLibrary, frame = null, step = 1000 }
     restart({ fresh: true });
   }
 
+  const skip = () => swap(async () => {
+    if (!PolitePop) return;
+    started = true;
+    stopCountdown();
+    await PolitePop.hide();
+    Object.assign(carried, { seconds: Math.max(reading.engagedSeconds, controls.seconds), slices: Array.from({ length: SLICES }, () => true) });
+    asked = false;
+    reading = mergeReading(NOTHING_YET, carried);
+    fills = reading.slices.map(() => 1);
+    PolitePop(config());
+    render();
+    await PolitePop.show(ASK);
+  });
+
   const showNow = () => swap(async () => {
     if (!PolitePop) return;
     started = true;
@@ -246,6 +260,7 @@ export function startDemo(win, { load = loadLibrary, frame = null, step = 1000 }
     if (view !== 'phone') setView('phone');
     relaunch();
   });
+  find('[data-skip]').addEventListener('click', skip);
   all('[data-look]').forEach(button => button.addEventListener('click', () => setLook(button.dataset.look)));
   all('[data-character]').forEach(button => button.addEventListener('click', () => pick(button.dataset.character)));
   all('[data-view]').forEach(button => button.addEventListener('click', () => setView(button.dataset.view)));
@@ -262,7 +277,7 @@ export function startDemo(win, { load = loadLibrary, frame = null, step = 1000 }
     for (const name of ['scroll', 'pointerdown', 'touchstart', 'keydown']) frameWin.document.addEventListener(name, begin, { passive: true, capture: true });
     if (root.matches(':hover')) begin();
   })().catch(() => root.setAttribute('data-failed', ''));
-  return { ready, begin, pick, setView, setLook, state: () => ({ started, asked, character, look, view, counting: Boolean(countdown), reading, fills }) };
+  return { ready, begin, skip, pick, setView, setLook, state: () => ({ started, asked, character, look, view, counting: Boolean(countdown), reading, fills }) };
 }
 
 export async function dressCast(win, base = new URL(libraryFolder(win), win.location.href).href) {

@@ -371,6 +371,16 @@ test('the meter shows what the slider asks for as "≥ 20 s", with a bar under i
   assert.ok(page.fill('time') > 0 && page.fill('time') <= 1);
 });
 
+test('Skip fills the reading time to the slider goal, fills every page line, and shows the notice at once', async () => {
+  const page = await homepage();
+  page.slide('seconds', 45);
+  page.root.querySelector('[data-skip]').click();
+  await until(() => page.notice() && page.demo.state().asked, 5000);
+  assert.ok(page.demo.state().reading.engagedSeconds >= 45, 'reading time reaches the goal');
+  assert.equal(page.fill('time'), 1);
+  assert.ok(page.demo.state().fills.every(fill => fill === 1), 'every page line is full');
+});
+
 test('moving a slider re-judges at once and never restarts the reading', async () => {
   const page = await homepage();
   page.demo.begin();
