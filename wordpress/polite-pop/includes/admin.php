@@ -1,8 +1,8 @@
 <?php
 defined( 'ABSPATH' ) || exit;
 
-const POLITE_POP_SETUP = 'https://politepop.com/setup/embed/';
-const POLITE_POP_SERVICE      = 'https://politepop.com';
+defined( 'POLITE_POP_SERVICE' ) || define( 'POLITE_POP_SERVICE', 'https://politepop.com' );
+define( 'POLITE_POP_SETUP', POLITE_POP_SERVICE . '/setup/embed/' );
 const POLITE_POP_PAGE         = 'polite-pop';
 
 add_action( 'admin_init', 'polite_pop_register_setting' );
