@@ -13,7 +13,9 @@ function polite_pop_parse_config( $input ) {
 	if ( strlen( $text ) > POLITE_POP_MAX_BYTES ) {
 		return array( 'json' => '', 'error' => 'too_long' );
 	}
-	if ( preg_match( '/politePopConfig\s*=\s*(\{.*\})\s*;?\s*(?:<\/script>|$)/s', $text, $match ) ) {
+	if ( preg_match( '/politePopConfig\s*=\s*(\{.*?\})\s*;?\s*<\/script>/is', $text, $match ) ) {
+		$text = $match[1];
+	} elseif ( preg_match( '/politePopConfig\s*=\s*(\{.*\})\s*;?\s*$/s', $text, $match ) ) {
 		$text = $match[1];
 	}
 	$config = json_decode( $text, false, POLITE_POP_DEPTH );

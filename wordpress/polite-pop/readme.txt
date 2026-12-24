@@ -25,28 +25,34 @@ Most popups block the screen the moment a page opens. Polite Pop waits until you
 * It skips exit intent on phones, because scrolling up on a small screen is normal reading.
 * It uses no cookies and sends Polite Pop nothing, because signup scripts should not track your readers.
 
-In WordPress, Polite Pop adds one screen under Settings, then Polite Pop. Open Setup with a live preview inside that screen, or paste a script tag from politepop.com. Nothing runs on your site until you click Save Changes. The plugin then adds its local script and your setup to the footer of every page.
+In WordPress, Polite Pop adds one screen under Settings, then Polite Pop. Design your notice right on that screen with a live preview, or open Advanced to edit the JSON or paste a script tag from politepop.com. Nothing runs on your site until you click Save Changes. The plugin then adds its local script and your setup to the footer of every page.
 
-Polite Pop works with Kit, Substack, beehiiv, Mailchimp, Ghost, Buttondown, MailerLite, Brevo, EmailOctopus, SendFox, Loops, HubSpot, and any form or webhook. Signups go straight from your reader's browser to your email provider, with no Polite Pop server or account in between.
+Polite Pop works with Kit, Substack, beehiiv, Mailchimp, Ghost, Buttondown, MailerLite, Brevo, EmailOctopus, SendFox, Loops, HubSpot, Formspree, and any HTML form or webhook. Signups go straight from your reader's browser to your email provider, with no Polite Pop server or account in between.
 
-= Source code =
+= Source code and fonts =
 
-This plugin ships a readable copy of the script, and the full source and build tools are public: https://github.com/panphora/polite-pop
+This plugin ships readable copies of its scripts (`js/polite-pop.js` and `setup/`), and the full source and build tools are public: https://github.com/panphora/polite-pop
+
+The settings screen uses the DM Sans font bundled locally in `setup/fonts/` under the SIL Open Font License 1.1 (`setup/fonts/OFL.txt`).
 
 == External services ==
 
-Setup loads from politepop.com only when you click the button on the settings screen. Loading it sends your site's origin address, such as https://example.com, to politepop.com so Setup can hand your setup back to that page. Your saved setup travels in the part of the address after "#", which browsers do not send to the server. Your readers never contact politepop.com.
+Setup and the front-end script run from local files inside this plugin. Neither your WordPress admin screen nor your visitors contact politepop.com automatically. Plain documentation links on the settings screen open politepop.com only if you click them, and the optional credit link in the signup card is off by default on WordPress.
 
-When one of your readers signs up, their browser sends their email address, and their name if the form asks for it, straight to the email provider you chose in your setup. That provider's own terms and privacy policy apply.
+When a reader submits Polite Pop's signup form on your site, or when an administrator clicks Send a test signup on the settings screen, the browser sends the email address (plus first name or consent choice if enabled, and the page address for HubSpot, Formspree, or webhooks) straight to the email provider configured in your setup. If you configure Substack or beehiiv, clicking Yes on the notice loads that publication's hosted embed frame from substack.com or beehiiv.com inside the card or dialog. Each provider's own terms and privacy policy apply.
+
+If you configure a SendFox loader form, submitting the form fetches that form's public settings from sendfox.com. When that SendFox form has reCAPTCHA turned on at SendFox, the browser also loads Google reCAPTCHA from www.google.com/recaptcha/api.js to request a verification token, which sends browser and network signals such as the visitor's IP address to Google.
 
 * Polite Pop terms and license: https://politepop.com/license/
 * Polite Pop privacy policy: https://politepop.com/privacy/
+* SendFox terms and privacy policy: https://sendfox.com/terms and https://sendfox.com/privacy
+* Google reCAPTCHA terms and privacy policy: https://policies.google.com/terms and https://policies.google.com/privacy
 
 == Installation ==
 
 1. Install Polite Pop from your WordPress Plugins screen and activate it.
 2. Open Settings, then Polite Pop, in your WordPress admin menu.
-3. Click Open Setup to design your notice, or paste the script tag from politepop.com.
+3. Choose your character, question, timing, and newsletter form in Setup, or paste a script tag under Advanced.
 4. Click Save Changes to add Polite Pop to your site.
 
 == Frequently Asked Questions ==
@@ -57,7 +63,7 @@ Yes. Polite Pop is free under the MIT license. The source code is public. You ne
 
 = Does it slow my site down or load anything from other servers? =
 
-No. The script files ship inside the plugin. Nothing loads from a CDN. Polite Pop loads in the footer and starts after the page loads. Your readers never contact politepop.com.
+No. The script files ship inside the plugin. Nothing loads from a CDN. Polite Pop loads in the footer and starts after the page loads. Neither your admin screen nor your readers contact politepop.com.
 
 = What does it store about my readers? =
 
@@ -65,11 +71,11 @@ Polite Pop sets no cookies and uses no server. Your reader's browser remembers l
 
 = How do I turn it off on some pages, or for a while? =
 
-Use the page rules in Setup to choose which pages show an ask. To turn Polite Pop off for a while, empty the setup box and click Save Changes. You can leave the plugin active.
+Use the page rules in step 3 of Setup to choose which pages show an ask. To turn Polite Pop off for a while, open Advanced, empty the Setup JSON box, and click Save Changes. You can leave the plugin active.
 
 == Screenshots ==
 
-1. The Polite Pop settings screen with Setup and its live preview open.
+1. The Polite Pop settings screen with Setup and its live preview built in.
 2. The Polite Pop notice in the corner of a blog post after reading.
 
 == Changelog ==

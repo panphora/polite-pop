@@ -13,8 +13,7 @@ function polite_pop_enqueue() {
 }
 
 function polite_pop_bundles() {
-	$files = glob( plugin_dir_path( POLITE_POP_FILE ) . 'js/polite-pop.min.js' );
-	return array_map( 'basename', $files ? $files : array() );
+	return file_exists( plugin_dir_path( POLITE_POP_FILE ) . 'js/polite-pop.min.js' ) ? array( 'polite-pop.min.js' ) : array();
 }
 
 function polite_pop_shared_key() {

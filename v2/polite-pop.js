@@ -2373,8 +2373,11 @@ dialog::backdrop { background: rgb(11 12 19 / 0.4); }
       };
       doc.addEventListener("politepop:character", take);
       script.src = new URL(`characters/${id}.min.js`, base).href;
-      script.integrity = integrity;
-      script.crossOrigin = "anonymous";
+      const sameHostSandbox = win.origin === "null" && new URL(script.src).origin === new URL(win.location.href).origin;
+      if (!sameHostSandbox) {
+        script.integrity = integrity;
+        script.crossOrigin = "anonymous";
+      }
       doc.head.append(script);
     });
   }

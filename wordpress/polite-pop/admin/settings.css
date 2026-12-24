@@ -1,25 +1,150 @@
-.polite-pop-settings .polite-pop-setup {
+.polite-pop-settings {
   max-width: 1200px;
 }
 
-.polite-pop-settings .polite-pop-frame {
-  display: block;
-  width: 100%;
-  height: 80vh;
-  min-height: 640px;
+.polite-pop-settings h1 {
+  text-wrap: balance;
+}
+
+.polite-pop-settings .polite-pop-intro {
+  max-width: 68ch;
+  margin: 8px 0 16px;
+  font-size: 14px;
+  line-height: 1.55;
+  color: #3c434a;
+  text-wrap: pretty;
+}
+
+.polite-pop-settings .polite-pop-surface {
   border: 1px solid #c3c4c7;
-  border-radius: 2px;
+  border-radius: 4px;
   background: #F6F7F9;
 }
 
-.polite-pop-settings textarea.code {
-  max-width: 1200px;
+.polite-pop-settings .polite-pop-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  padding: 12px 32px;
+  border-bottom: 1px solid #D5DBE6;
+}
+
+.polite-pop-settings .polite-pop-bar-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+}
+
+.polite-pop-settings .polite-pop-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.45;
+  color: #272C38;
+  text-wrap: pretty;
 }
 
 .polite-pop-settings .polite-pop-status[data-on="true"] {
   font-weight: 600;
 }
 
+.polite-pop-settings .polite-pop-dot {
+  flex: none;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #8c8f94;
+}
+
+.polite-pop-settings .polite-pop-status[data-on="true"] .polite-pop-dot {
+  background: #007F3D;
+}
+
 .polite-pop-settings .polite-pop-unsaved {
+  margin: 0;
+  font-size: 13px;
   font-weight: 600;
+  line-height: 1.45;
+  color: #006A33;
+}
+
+.polite-pop-settings .polite-pop-unsaved[hidden] {
+  display: none;
+}
+
+.polite-pop-settings #polite-pop-setup {
+  box-sizing: border-box;
+  border-bottom-left-radius: 4px;
+  border-bottom-right-radius: 4px;
+}
+
+.polite-pop-settings .polite-pop-footer-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 16px;
+  margin: 16px 0 0;
+}
+
+.polite-pop-settings .polite-pop-advanced {
+  margin: 20px 0 0;
+  padding: 12px 0 0;
+  border-top: 1px solid #c3c4c7;
+}
+
+.polite-pop-settings .polite-pop-advanced summary {
+  width: fit-content;
+  padding: 4px 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: #272C38;
+  cursor: pointer;
+}
+
+.polite-pop-settings .polite-pop-advanced-body {
+  margin: 12px 0 0;
+}
+
+.polite-pop-settings .polite-pop-json-label {
+  display: block;
+  margin: 0 0 6px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #272C38;
+}
+
+.polite-pop-settings textarea.code {
+  max-width: 1200px;
+  background: #F6F7F9;
+  color: #272C38;
+}
+
+.polite-pop-settings #polite-pop-config-help {
+  max-width: 72ch;
+  text-wrap: pretty;
+}
+
+@media (min-width: 1000px) {
+  .polite-pop-settings #polite-pop-setup .cfg-preview {
+    top: var(--wp-admin--admin-bar--height, 32px);
+    max-height: calc(100vh - var(--wp-admin--admin-bar--height, 32px));
+  }
+}
+
+@media (max-width: 999px) {
+  .polite-pop-settings {
+    padding-bottom: 64px;
+  }
+}
+
+@media (max-width: 589px) {
+  .polite-pop-settings .polite-pop-bar {
+    padding-left: 20px;
+    padding-right: 20px;
+  }
 }

@@ -274,7 +274,7 @@ details.advanced summary { padding: 12px 0; font-size: 16px; font-weight: 700; c
 .states[data-state="waiting"] > [data-state="waiting"],
 .states[data-state="earned"] > [data-state="earned"],
 .states[data-state="polite"] > [data-state="polite"],
-.states[data-state="asked"] > [data-state="asked"] { visibility: visible; }
+.states[data-state="asked"] > [data-state="asked"] { visibility: inherit; }
 
 .verdict { margin: 0; padding: 10px 12px; font-size: 15px; font-weight: 700; border-top: 1px solid var(--line); }
 .verdict[data-state="polite"], .verdict[data-state="asked"] { background: var(--green-tint); }
@@ -337,12 +337,12 @@ details.advanced summary { padding: 12px 0; font-size: 16px; font-weight: 700; c
     transition: transform 220ms cubic-bezier(0.2, 0.8, 0.2, 1), visibility 0s linear 220ms;
   }
 
-  .cfg[data-sheet-open] .cfg-preview { visibility: visible; transform: none; transition: transform 220ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+  html[data-sheet-open] .cfg-preview, .cfg[data-sheet-open] .cfg-preview { visibility: visible; transform: none; transition: transform 220ms cubic-bezier(0.2, 0.8, 0.2, 1); }
   .preview-head h2:focus { outline: none; }
 }
 
 @media (max-width: 999px) and (prefers-reduced-motion: reduce) {
-  .cfg-preview, .cfg[data-sheet-open] .cfg-preview { transition: none; }
+  .cfg-preview, html[data-sheet-open] .cfg-preview, .cfg[data-sheet-open] .cfg-preview { transition: none; }
 }
 
 @media (max-width: 589px) {

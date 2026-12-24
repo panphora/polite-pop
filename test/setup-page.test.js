@@ -276,6 +276,69 @@ test('an embed with a bad origin posts nothing at all', async () => {
   }
 });
 
+test('in host mode Setup keeps off storage, hash, history and<html>, hides chrome and the install step, uses host URLs, and reports changes through host.onChange', async () => {
+  const win = makeWindow({ html: PAGE, url: 'https://blog.example/wp-admin/options-general.php?page=polite-pop#keep-me' });
+  win.localStorage.setItem(STORAGE_KEY, JSON.stringify({ character: 'wave', text: 'From storage' }));
+  let historyCalls = 0;
+  const origReplaceState = win.history.replaceState.bind(win.history);
+  win.history.replaceState = (...args) => {
+    historyCalls++;
+    return origReplaceState(...args);
+  };
+  const posts = [];
+  win.parent.postMessage = (message, origin) => posts.push({ message, origin });
+  const root = win.document.querySelector('.page');
+  const frame = root.querySelector('[data-preview]');
+  Object.defineProperty(frame, 'contentWindow', { value: { postMessage: () => {} } });
+  const changes = [];
+  const initial = { character: 'cat', text: 'Saved on WordPress', signup: KIT };
+  const app = startSetup(win, {
+    root,
+    host: {
+      config: initial,
+      onChange: next => changes.push(next),
+      links: 'https://politepop.com',
+      library: 'https://blog.example/wp-content/plugins/polite-pop/js/',
+      preview: 'https://blog.example/wp-content/plugins/polite-pop/setup/preview.html',
+      hashes: INTEGRITY,
+    },
+    load: async id => ({ wave: WAVE, cat: CAT })[id],
+    getJson: async () => {
+      throw new Error('hashes came from host');
+    },
+  });
+  await app.ready;
+  const doc = win.document;
+  assert.equal(doc.documentElement.hasAttribute('data-embed'), false, 'no attributes put on <html>');
+  assert.equal(doc.documentElement.hasAttribute('data-host'), false);
+  assert.equal(root.hasAttribute('data-embed'), true, 'attributes sit on root');
+  assert.equal(root.hasAttribute('data-host'), true);
+  assert.equal(doc.getElementById('step-get').hidden, true, 'the install step is hidden');
+  assert.ok([...root.querySelectorAll('[data-chrome], [data-own-only]')].every(node => node.hidden), 'site chrome and code-only choices are hidden');
+  assert.equal(root.querySelector('[data-guide]').href, 'https://politepop.com/docs/install/wordpress/');
+  assert.equal(frame.src, 'https://blog.example/wp-content/plugins/polite-pop/setup/preview.html?folder=%2Fwp-content%2Fplugins%2Fpolite-pop%2Fjs%2F');
+  assert.deepEqual(changes, [], 'loading an existing setup does not claim an edit');
+  assert.equal(doc.querySelector('[data-field="text"]').value, 'Saved on WordPress');
+  assert.equal(doc.querySelector('[data-field="credit"]').checked, false, 'the credit link starts off in host mode');
+
+  const input = doc.querySelector('[data-field="text"]');
+  input.value = 'Edited inline';
+  input.dispatchEvent(new win.Event('input', { bubbles: true }));
+  assert.equal(changes.length, 1);
+  assert.deepEqual(changes[0], { character: 'cat', text: 'Edited inline', signup: KIT });
+  assert.equal(historyCalls, 0, 'history.replaceState is never called');
+  assert.equal(win.location.hash, '#keep-me', 'the host page hash is untouched');
+  assert.equal(win.localStorage.getItem(STORAGE_KEY), JSON.stringify({ character: 'wave', text: 'From storage' }), 'localStorage is neither read nor written');
+  assert.deepEqual(posts, [], 'no postMessage is sent to parent');
+
+  app.setConfig({ character: 'wave', text: 'Pasted in Advanced', signup: KIT });
+  assert.equal(changes.length, 1, 'syncing from the host textarea does not echo back to onChange');
+  assert.equal(doc.querySelector('[data-field="text"]').value, 'Pasted in Advanced');
+  doc.querySelector('[data-sheet]').click();
+  assert.equal(root.hasAttribute('data-sheet-open'), true, 'sheet state sits on root too');
+  win.close();
+});
+
 test('a test signup is sent only when the writer presses the button, only to the address they typed', async () => {
   const { doc, sent, type, click, previews, fromFrame } = await open();
   type('paste', KIT);

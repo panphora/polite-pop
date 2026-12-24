@@ -47,7 +47,7 @@ test('F4 progress carries the attention state the meters draw', async () => {
   PolitePop.on('progress', d => { detail = d; });
   PolitePop({ open: { link: 'https://example.com' } });
   await tick(300);
-  assert.deepEqual(Object.keys(detail.attention ?? {}).sort(), ['depthPct', 'engagedSeconds', 'paused', 'present', 'readPct', 'slices']);
+  assert.deepEqual(Object.keys(detail.attention ?? {}).sort(), ['depthPct', 'engagedSeconds', 'paused', 'present', 'readPct', 'skimming', 'slices']);
   PolitePop.destroy();
 });
 

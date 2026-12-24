@@ -39,6 +39,25 @@ function is_subdomain_install() {
 function get_current_blog_id() {
 	return 3;
 }
+function get_sites() {
+	return array( 1, 2, 5 );
+}
+function switch_to_blog( $blog_id ) {
+	global $calls;
+	$calls[] = array( 'switch_blog', $blog_id );
+}
+function restore_current_blog() {
+	global $calls;
+	$calls[] = array( 'restore_blog' );
+}
+function delete_option( $name ) {
+	global $calls;
+	$calls[] = array( 'delete_option', $name );
+}
+function wp_enqueue_style() {
+	global $calls;
+	$calls[] = array( 'style', func_get_args() );
+}
 function wp_enqueue_script() {
 	global $calls;
 	$calls[] = array( 'enqueue', func_get_args() );
@@ -113,6 +132,19 @@ foreach ( $input['cases'] as $case ) {
 		ob_start();
 		polite_pop_render_page();
 		$out[] = ob_get_clean();
+	} elseif ( 'admin_assets' === $case['kind'] ) {
+		polite_pop_admin_assets( $case['hook'] );
+		$tag   = polite_pop_admin_script_tag( '<script src="x"></script>', $case['handle'], $case['src'] );
+		$out[] = array(
+			'calls' => $calls,
+			'tag'   => $tag,
+		);
+	} elseif ( 'uninstall' === $case['kind'] ) {
+		if ( ! defined( 'WP_UNINSTALL_PLUGIN' ) ) {
+			define( 'WP_UNINSTALL_PLUGIN', true );
+		}
+		include $input['plugin'] . '/uninstall.php';
+		$out[] = $calls;
 	}
 }
 echo json_encode( $out );

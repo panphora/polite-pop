@@ -2,9 +2,8 @@ import { fieldsOf, edit, setSignup, optionsOf, readPaste, addressOf, missingFor,
 import { scriptTags, selfHostFiles, yesListener } from './snippet.js';
 import { highlight } from '../pages/highlight.js';
 import { PREVIEW_SIZE, yesPreviewDoc } from './yes-preview.js';
-import { zip } from './zip.js';
 import { loadCatalog } from './catalog.js';
-import { libraryFolder } from '../shared/release.js';
+import { setupUrls } from '../shared/release.js';
 import { verdict, dialOffset } from '../home/meter.js';
 import { send } from '../../src/signup/send.js';
 import { resolveSignup } from '../../src/signup/detect.js';
@@ -87,14 +86,20 @@ const fetcher = win => ({
 
 export function startSetup(win, deps = {}) {
   const doc = win.document;
-  const root = doc.getElementById('setup');
-  if (!root) return null;
   const {
-    load = (id, integrity = {}) => (id === 'wave' && !integrity['characters/wave.min.js'] ? import('../../src/characters/wave-line.js').then(module => module.default) : loadCharacter(win, new URL(libraryFolder(win), win.location.href).href, id, { [id]: integrity[`characters/${id}.min.js`] })),
+    root: givenRoot,
+    host = null,
+    ...restDeps
+  } = deps;
+  const root = givenRoot || doc.getElementById('setup');
+  if (!root) return null;
+  const urls = setupUrls(win, host);
+  const {
+    load = (id, integrity = {}) => (id === 'wave' && !integrity['characters/wave.min.js'] ? import('../../src/characters/wave-line.js').then(module => module.default) : loadCharacter(win, new URL(urls.library, win.location.href).href, id, { [id]: integrity[`characters/${id}.min.js`] })),
     sendSignup = send,
     confirm = text => win.confirm(text),
     ...fetches
-  } = deps;
+  } = restDeps;
   const { getJson, getBytes, getText } = { ...fetcher(win), ...fetches };
   const form = root.querySelector('[data-form]');
   const frame = root.querySelector('[data-preview]');
@@ -103,13 +108,14 @@ export function startSetup(win, deps = {}) {
   const all = selector => [...root.querySelectorAll(selector)];
   const control = name => form.querySelector(`[data-field="${name}"]`);
   const radios = name => [...form.querySelectorAll(`input[type="radio"][name="${name}"]`)];
-  const copy = Object.fromEntries([...doc.getElementById('setup-copy').content.querySelectorAll('[data-copy]')].map(node => [node.dataset.copy, node.textContent.trim()]));
-  const embed = embedOrigin(win.location.search);
-  const storage = embed === null ? storageOf(win) : null;
+  const copyNode = root.querySelector('#setup-copy') || doc.getElementById('setup-copy');
+  const copy = Object.fromEntries([...copyNode.content.querySelectorAll('[data-copy]')].map(node => [node.dataset.copy, node.textContent.trim()]));
+  const embed = host ? null : embedOrigin(win.location.search);
+  const storage = embed === null && !host ? storageOf(win) : null;
   const state = { catalog: null, failed: false, frameReady: false, progress: null, asked: false, carry: null, view: 'computer', scheme: 'light', timer: 0, signupOptions: {}, openNext: false, found: { kind: 'empty' }, previewShown: null };
   const say = (key, values = {}) => Object.entries(values).reduce((text, [name, value]) => text.replaceAll(`{${name}}`, value), copy[key] || '');
   const own = savedOwn(storage);
-  const options = { embed: embed !== null };
+  const options = { embed: embed !== null || Boolean(host) };
   const read = () => fieldsOf(config, options);
   let signupLeftOut = false;
   let fresh = false;
@@ -117,7 +123,14 @@ export function startSetup(win, deps = {}) {
   let announced = false;
   let config = initialConfig();
 
-  if (embed !== null) doc.documentElement.setAttribute('data-embed', '');
+  if (host) {
+    root.setAttribute('data-embed', '');
+    root.setAttribute('data-host', '');
+    all('[data-chrome], #step-get, [data-own-only]').forEach(node => { node.hidden = true; });
+    if (urls.links) all('a[href^="/"]').forEach(a => { a.href = `${urls.links}${a.getAttribute('href')}`; });
+  } else if (embed !== null) {
+    doc.documentElement.setAttribute('data-embed', '');
+  }
 
   function fromLink(linked) {
     const { signup, ...rest } = linked;
@@ -127,10 +140,14 @@ export function startSetup(win, deps = {}) {
 
   function blank() {
     fresh = true;
-    return embed === null ? {} : { credit: false };
+    return embed === null && !host ? {} : { credit: false };
   }
 
   function initialConfig() {
+    if (host) {
+      const given = host.config;
+      return given && typeof given === 'object' && !Array.isArray(given) ? copyOf(given) : blank();
+    }
     const fromHash = configFromHash(win.location.hash);
     if (fromHash) return fromLink(fromHash);
     const saved = savedConfig(storage);
@@ -277,7 +294,9 @@ export function startSetup(win, deps = {}) {
   };
 
   function renderSnippet() {
+    if (host) return;
     const box = find('[data-snippet]');
+    if (!box) return;
     const ready = Boolean(state.catalog);
     const values = read();
     all('[data-action="copy"], [data-action="copy-latest"], [data-action="download"]').forEach(button => { button.disabled = !ready; });
@@ -346,13 +365,17 @@ export function startSetup(win, deps = {}) {
     const tags = politeTags(config);
     all('[data-tag]').forEach(tag => tag.toggleAttribute('data-on', Boolean(tags[tag.dataset.tag])));
     all('[data-out]').forEach(node => { node.textContent = String(values[node.dataset.out]); });
-    try {
-      storage?.setItem(STORAGE_KEY, JSON.stringify(config));
-    } catch {}
-    try {
-      win.history.replaceState(null, '', hashFor(config));
-    } catch {}
-    if (embed && (touched || !announced)) {
+    if (!host) {
+      try {
+        storage?.setItem(STORAGE_KEY, JSON.stringify(config));
+      } catch {}
+      try {
+        win.history.replaceState(null, '', hashFor(config));
+      } catch {}
+    }
+    if (host) {
+      if (touched && typeof host.onChange === 'function') host.onChange(copyOf(config));
+    } else if (embed && (touched || !announced)) {
       win.parent.postMessage({ type: touched ? 'politepop:changed' : 'politepop:ready', version: 2, config: copyOf(config) }, embed);
       announced = true;
     }
@@ -424,14 +447,15 @@ export function startSetup(win, deps = {}) {
     const out = find('[data-get-result]');
     out.textContent = copy['get.preparing'];
     try {
+      const { zip } = await import('./zip.js');
       const id = read().character;
       const own = state.catalog.characters.some(c => c.id === id);
-      const art = own && state.catalog.integrity[`characters/${id}.min.js`] ? getBytes(`${libraryFolder(win)}characters/${id}.avif`).catch(() => null) : null;
-      const video = own && state.catalog.integrity[`characters/${id}.avc`] ? getBytes(`${libraryFolder(win)}characters/${id}.avc`).catch(() => null) : null;
+      const art = own && state.catalog.integrity[`characters/${id}.min.js`] ? getBytes(`${urls.library}characters/${id}.avif`).catch(() => null) : null;
+      const video = own && state.catalog.integrity[`characters/${id}.avc`] ? getBytes(`${urls.library}characters/${id}.avc`).catch(() => null) : null;
       const [bundle, license, script, picture, clip] = await Promise.all([
-        getBytes(`${libraryFolder(win)}polite-pop.min.js`),
-        getText('/LICENSE.md'),
-        own ? getBytes(`${libraryFolder(win)}characters/${id}.min.js`) : null,
+        getBytes(`${urls.library}polite-pop.min.js`),
+        getText(`${urls.links}/LICENSE.md`),
+        own ? getBytes(`${urls.library}characters/${id}.min.js`) : null,
         art,
         video,
       ]);
@@ -519,7 +543,8 @@ export function startSetup(win, deps = {}) {
     }
   });
   find('[data-platform]')?.addEventListener('change', event => {
-    find('[data-guide]').href = ['ghost', 'substack'].includes(event.target.value) ? `/docs/${event.target.value}/` : `/docs/install/${event.target.value}/`;
+    const path = ['ghost', 'substack'].includes(event.target.value) ? `/docs/${event.target.value}/` : `/docs/install/${event.target.value}/`;
+    find('[data-guide]').href = `${urls.links}${path}`;
   });
 
   win.addEventListener('message', event => {
@@ -547,21 +572,23 @@ export function startSetup(win, deps = {}) {
       find('[data-preview-failed]').hidden = false;
     }
   });
-  win.addEventListener('hashchange', () => {
-    const linked = configFromHash(win.location.hash);
-    if (!linked) return;
-    fresh = false;
-    config = fromLink(linked);
-    fill();
-    update();
-  });
+  if (!host) {
+    win.addEventListener('hashchange', () => {
+      const linked = configFromHash(win.location.hash);
+      if (!linked) return;
+      fresh = false;
+      config = fromLink(linked);
+      fill();
+      update();
+    });
+  }
 
-  frame.src = `/setup/preview.html?folder=${encodeURIComponent(libraryFolder(win))}`;
+  frame.src = `${urls.preview}?folder=${encodeURIComponent(urls.library)}`;
   fill();
   update();
   renderMeter();
 
-  const ready = loadCatalog({ folder: libraryFolder(win), getJson, load }).then(catalog => {
+  const ready = loadCatalog({ folder: urls.library, hashes: host?.hashes, getJson, load }).then(catalog => {
     state.catalog = catalog;
     buildPicker();
     pickFirstCharacter();
@@ -574,5 +601,20 @@ export function startSetup(win, deps = {}) {
     update();
   });
 
-  return { ready, config: () => config, own: () => ({ ...own }) };
+  function setConfig(next) {
+    const wasTouched = touched;
+    touched = false;
+    if (next && typeof next === 'object' && !Array.isArray(next)) {
+      fresh = false;
+      config = copyOf(next);
+    } else {
+      config = blank();
+      pickFirstCharacter();
+    }
+    fill();
+    update();
+    touched = wasTouched;
+  }
+
+  return { ready, config: () => config, own: () => ({ ...own }), setConfig };
 }
