@@ -93,6 +93,7 @@ export function spriteCharacter({ sheet, motion, atlas }) {
     const plan = buildPlan(sheet, motion, stage, tall);
     const end = plan[plan.length - 1];
     const sleep = plan.filter(p => p.step === rest);
+    const inside = Math.min(...sleep.map(p => p.x));
     const group = doc.createElementNS(NS, 'g');
     const frame = doc.createElementNS(NS, 'svg');
     const image = doc.createElementNS(NS, 'image');
@@ -138,7 +139,7 @@ export function spriteCharacter({ sheet, motion, atlas }) {
     };
     const posed = p => {
       const i = pose(p);
-      return { i, x: end.x + (F[i][4] - F[end.i][4]) * k, y: (F[i][5] + motion.ground) * k };
+      return { i, x: Math.max(inside, end.x + (F[i][4] - F[end.i][4]) * k), y: (F[i][5] + motion.ground) * k };
     };
     const tick = ms => {
       raf = 0;

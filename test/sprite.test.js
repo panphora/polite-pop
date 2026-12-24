@@ -6,6 +6,8 @@ import { spriteCharacter, buildPlan, TALLEST_WALK } from '../src/characters/spri
 import { makeStage, drawStage } from '../src/targets/shelf.js';
 import { layout, shelfPack, densitySheet } from '../scripts/pack-frames.mjs';
 import { makeWindow, tick } from './helpers/dom.js';
+import catSheet from '../src/characters/cat.sheet.json' with { type: 'json' };
+import catMotion from '../src/characters/cat.motion.json' with { type: 'json' };
 
 const strip = n => Array.from({ length: n }, (_, i) => [i * 30, 0, 20, 40, 0, -40]);
 const unit = { id: 'unit', fps: 12, height: 40, atlas: [900, 40], frames: strip(30) };
@@ -67,7 +69,7 @@ test('plan: a nudge moves only its own frames', () => {
   assert.deepEqual(nudged.map((p, n) => [p.x - plain[n].x, p.y - plain[n].y]), [[0, 0], [0, 0], [6, -8], [0, 0]]);
 });
 
-function world({ reducedMotion = false, phone = false, picture = 'ok', fps = 240, height = 80 } = {}) {
+function world({ reducedMotion = false, phone = false, picture = 'ok', fps = 240, height = 80, art = { sheet, motion }, shelf = true } = {}) {
   const win = makeWindow({ reducedMotion });
   const live = { frames: new Set(), asked: 0 };
   const raf = win.requestAnimationFrame.bind(win);
@@ -97,10 +99,10 @@ function world({ reducedMotion = false, phone = false, picture = 'ok', fps = 240
   };
   const svg = makeStage(win.document);
   win.document.body.append(svg);
-  const stage = drawStage(svg, { width: 300, shelf: true, walk: true, right: false, screen: 16, dpr: 1 });
+  const stage = drawStage(svg, { width: 300, shelf, walk: true, right: false, screen: 16, dpr: 1 });
   const host = win.document.createElement('div');
   win.document.body.append(host);
-  const c = spriteCharacter({ sheet: { ...sheet, fps }, motion, atlas: 'walker.avif' }).mount(host, { height, width: 300, side: 'left', phone, reducedMotion, colors: {}, stage });
+  const c = spriteCharacter({ sheet: { ...art.sheet, fps }, motion: art.motion, atlas: 'walker.avif' }).mount(host, { height, width: 300, side: 'left', phone, reducedMotion, colors: {}, stage });
   const frame = () => stage.layer.querySelector('svg');
   const draws = (attributes = ['viewBox', 'x', 'y', 'width', 'height']) => {
     const seen = [];
@@ -163,6 +165,18 @@ test('player: reduced motion stands the idle pose at the walk\'s final spot at o
   assert.equal(frame().getAttribute('viewBox'), crop(motion.ref));
   assert.equal(live.asked, asked, 'no animation frame was asked for');
   c.destroy();
+});
+
+test('player: with reduced motion the standing cat is never drawn left of where it sleeps, so the reveal edge cannot cut it', async () => {
+  for (const shelf of [true, false]) for (const height of [72, 80, 88]) {
+    const { c, frame, stage } = world({ reducedMotion: true, art: { sheet: catSheet, motion: catMotion }, shelf, height });
+    await c.play('enter');
+    const plan = buildPlan(catSheet, catMotion, stage, Math.min(height, TALLEST_WALK));
+    const sleeping = Math.min(...plan.filter(p => p.step === catMotion.steps.length - 1).map(p => p.x));
+    const x = Number(frame().getAttribute('x'));
+    assert.ok(x >= sleeping - 1e-9, `${shelf ? 'shelf' : 'plain card'} at ${height} px: idle stands at ${x}, left of the sleeping cat at ${sleeping}`);
+    c.destroy();
+  }
 });
 
 test('player: after the walk it lies asleep; wake plays the sleep frames backwards and rest plays them forwards again', async () => {
