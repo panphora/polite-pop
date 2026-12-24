@@ -167,7 +167,7 @@
           <section class="step" id="step-when" aria-labelledby="step-when-title">
             <h2 id="step-when-title"><span class="step-number" aria-hidden="true">3</span>When it asks</h2>
             <p class="help">Polite Pop waits until your reader has read this long and this much of the post, then waits for a quiet pause. Higher numbers ask later.</p>
-            <p class="help" data-when-custom hidden>This setup uses its own rule in code, which the reading time and depth fields cannot show. Changing these fields replaces that rule with their values.</p>
+            <p class="help" data-when-custom hidden>This setup uses its own rule in code, which the reading time field cannot show. Changing this field replaces that rule with its value.</p>
             <label class="control">
               <span>Reading time</span>
               <span class="tag" data-tag="seconds">Extra polite</span>
@@ -255,7 +255,7 @@
                   <label class="field">
                     <span class="field-name" data-when-form="ours">Signup form or newsletter address</span>
                     <span class="field-name" data-when-form="embed">Your platform's embed code</span>
-                    <textarea data-field="paste" rows="3" spellcheck="false" placeholder="https://newsletter.example.com/subscribe"></textarea>
+                    <textarea data-field="paste" rows="3" spellcheck="false" placeholder="<form action="https://...">"></textarea>
                   </label>
                   <p class="found" data-found role="status"></p>
                 </div>
@@ -373,7 +373,7 @@
             <p class="preview-note" data-preview-off hidden>Phones are off in step 3, so phone readers never see it.</p>
             <p class="preview-note" data-preview-failed hidden>The preview could not load. Reload to try again.</p>
           </div>
-          <p class="help" data-preview-live hidden>Your platform's form runs for real in this preview, so test it only with your own address.</p>
+          <p class="help" data-preview-live hidden>Your platform's form runs for real in this preview, so test it only with your own email address.</p>
           <div class="meter" data-meter>
             <div class="meter-row">
               <svg class="dial" viewBox="0 0 40 40" aria-hidden="true"><circle class="track" cx="20" cy="20" r="16"/><circle class="fill" data-dial cx="20" cy="20" r="16" transform="rotate(-90 20 20)" stroke-dasharray="100.53" stroke-dashoffset="100.53"/></svg>
@@ -422,7 +422,7 @@
     <p data-copy="found.fields">This form requires more than an email and a name. Make the extra fields optional at your provider, or choose a link to the form above.</p>
     <p data-copy="found.tryEmbed">Or choose your platform's own signup form above, which shows this form as it is.</p>
     <p data-copy="found.embed">Your embed code is ready, and your readers see this form inside the card.</p>
-    <p data-copy="found.embedAddress">This is an address, not embed code. Copy the whole embed code from your platform and paste it here.</p>
+    <p data-copy="found.embedAddress">This is a web address. Copy the HTML embed code from your platform and paste it here.</p>
     <p data-copy="found.linkNoSignup">This setup link left out where signups go, for safety. Paste your signup form or address above.</p>
     <p data-copy="found.unknown">Polite Pop could not find a signup form or address here. The provider guides show what to paste for each service.</p>
     <p data-copy="consent.default">Yes, send me new posts by email.</p>
@@ -464,7 +464,7 @@
     <p data-copy="reset.confirm">Clear this setup and start over from the defaults?</p>
     <p data-copy="exampleTitle">Polite Pop example</p>
     <p data-copy="exampleHeading">Try your own Polite Pop setup</p>
-    <p data-copy="exampleBody">Read down this page and pause for a moment, just as a reader on your website would. Polite Pop watches active tab time and how much of this article stays on screen. Your notice will appear in the corner after the reading time and article progress you chose.
+    <p data-copy="exampleBody">Read down this page and pause for a moment, just as a reader on your website would. Polite Pop watches active tab time and reading pace as you scroll. Your notice will appear in the corner after the reading time you chose.
 
 This page loads your own polite-pop-config.js file rather than a demo form. Any signup you send from here is real and goes straight to your email provider.
 

@@ -16,7 +16,7 @@ checked: 2026-12-14
 <tr><td>Price</td><td>Free under the MIT license, with every feature included</td><td>Free core plugin; Pro is $99 yearly ($59.40 first year promo)</td></tr>
 <tr><td>Where it works</td><td>WordPress, Ghost, Webflow, Squarespace, static HTML, and others</td><td>WordPress websites only, installed as a WordPress plugin</td></tr>
 <tr><td>How you install</td><td>Paste one async script tag, no plugin required</td><td>Install and update through the WordPress plugin directory</td></tr>
-<tr><td>Included triggers</td><td>Visible reading time, ten slice article depth, pause, optional exit</td><td>Free auto delay, click, and form submit; Pro adds scroll and exit</td></tr>
+<tr><td>Included triggers</td><td>Visible reading time, reading pace check, pause, optional exit</td><td>Free auto delay, click, and form submit; Pro adds scroll and exit</td></tr>
 <tr><td>Popup shapes</td><td>Small bottom corner card on desktop, bottom card on phones</td><td>Centered overlays, slide ins, banners, and custom positioned modals</td></tr>
 <tr><td>Form handling</td><td>Shows Substack or beehiiv's own signup form in a frame inside the notice; Polite Pop's email field posts directly for other providers</td><td>Wraps WordPress form plugins or pasted HTML embed forms</td></tr>
 <tr><td>Repeat display</td><td>Browser localStorage dates: 3 days ignored, 14 dismissed, never subscribed</td><td>Browser cookies control repeat display after closures or submissions</td></tr>
@@ -30,7 +30,7 @@ checked: 2026-12-14
 <p>Then there's the Pro+ and Pro tiers. These unlock things like exit and scroll triggers, split testing, and WooCommerce, LifterLMS, and Easy Digital Downloads revenue metrics on your own server.</p>
 <p>Polite Pop, on the other hand, is a single purpose tool. It works on and off WordPress, but it's all about asking, politely, for your email.</p>
 <p>The idea behind it is simple: your site is your house. You don't ask visitors for their email the second they walk in.</p>
-<p>So rather than an auto open timer that counts hidden tabs, Polite Pop waits for active, visible time spent reading. It makes sure you've read at least half the post across ten slices, then holds until you pause scrolling.</p>
+<p>So rather than an auto open timer that counts hidden tabs, Polite Pop waits for active, visible time spent reading. It counts 30 seconds at reading pace while ignoring fast skims, then holds until you pause scrolling.</p>
 <p>The popup itself never blocks scrolling, shifts the layout, or steals focus. It's positioned with a CSS transform, floating outside of the post.</p>
 <p>On mobile, it tucks itself at the bottom of the screen, covering the last few lines until the reader answers, and leaves by itself if ignored.</p>
 <p>After a yes, it opens up a signup dialog on a faded background.</p>
@@ -48,7 +48,7 @@ checked: 2026-12-14
 <h2>Prefer Polite Pop if</h2>
 <ul>
 <li>You're adding a newsletter signup to a WordPress (or Ghost, HTML, Webflow, etc.) site and would rather drop in a script than add, maintain, and update another plugin on top of a database</li>
-<li>You want scroll pause detection and content depth built in. (Scroll and exit triggers are paid features in Popup Maker, available only with an annual license.)</li>
+<li>You want scroll pause detection and optional scroll depth built in. (Scroll and exit triggers are paid features in Popup Maker, available only with an annual license.)</li>
 <li>You want to use your own email provider. Polite Pop integrates with Substack, beehiiv, Mailchimp, Kit, and more, or even just <a href="/docs/connect/any-form/">a plain HTML form</a>. No extra form plugins needed. beehiiv and Substack embed their own forms in the notice, while Polite Pop submits its own field to all the rest. Each <a href="/docs/#providers">integration guide</a> here is published after a real test signup passed.</li>
 <li>You want a quiet corner notice that uses no cookies and doesn't steal focus. It even knows when a visitor arriving from your newsletter links is one of your existing subscribers.</li>
 </ul>
@@ -60,7 +60,7 @@ checked: 2026-12-14
 <p>Drop in your form URL from your email provider, choose your thresholds, character, and copy.</p>
 <p>From there, follow the instructions on <a href="/docs/install/wordpress/">the WordPress page</a> to drop your script into the footer or header.</p>
 <p>Then go to one of your live posts. Browse it as if you're not logged in, either in a private window or logged out.</p>
-<p>Scroll halfway, wait 20 seconds, pause, and try out the signup for real.</p>
+<p>Scroll and read for 30 seconds, pause, and try out the signup for real.</p>
 
 <h2>Sources</h2>
 <ul>

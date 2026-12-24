@@ -6,7 +6,7 @@ Every key below fills one {{docs.…}} placeholder in the docs pages. Write each
 Popup after reading: how Polite Pop decides
 
 ## docs.how-it-works.description
-See how Polite Pop measures active reading time, article depth, and a quiet pause before showing one corner newsletter notice, with a live meter.
+See how Polite Pop measures active reading time, scroll pace, and a quiet pause before showing one corner newsletter notice, with a live meter.
 
 ## docs.how-it-works.h1
 How Polite Pop knows it is polite to ask
@@ -15,39 +15,31 @@ How Polite Pop knows it is polite to ask
 Polite Pop waits until a reader spends real time with your writing and comes to a natural pause. Only then does one quiet card slide into the corner.
 
 ## docs.how-it-works.intro
-Plain timers count minutes while a tab sits hidden in the background. Simple scroll triggers fire when someone flings the page to the bottom to check its length. Polite Pop replaces both with a small reading engine. Every rule below runs live on this page, and the meter beside this text shows each step as you read.
+Plain timers count minutes while a tab sits hidden in the background. Simple scroll triggers fire when someone flings the page to the bottom to check its length. Polite Pop replaces both by waiting for 30 seconds of real reading time and a pause. Every rule below runs live on this page: watch the Reading time bar, page icon, and pause light beside this text, or drag the goal to try it yourself.
 
 ## docs.how-it-works.clock.heading
 A clock that counts only active reading
 
 ## docs.how-it-works.clock.text
-Counting seconds while a reader checks email in another window proves nothing about their interest in your writing. Polite Pop runs its clock only while your tab is visible on screen, and only while your reader has shown a sign of life within the last 30 seconds. Scrolling, wheel movement, pointer movement, touch, key presses, focus changes, and text selection all count.
-
-A fresh page earns up to 5 seconds before any input, so someone reading the opening paragraph hands free still gets credit. After 5 seconds with no input at all, the clock waits until they move again.
+Counting seconds while a reader checks email in another window proves nothing about their interest in your writing. On a post longer than the screen, nothing counts until the reader first scrolls. After that, Polite Pop runs its clock only while your tab is visible on screen and your reader has given some input within the last 30 seconds. Scrolling, wheel movement, pointer movement, touch, key presses, focus changes, and text selection all count.
 
 ## docs.how-it-works.tick.heading
 One tick never banks sleeping time
 
 ## docs.how-it-works.tick.text
-Browsers slow down background timers, and laptops go to sleep with tabs still open. A naive timer that subtracts the start timestamp from the current clock can credit ten minutes the instant a laptop wakes up.
-
-Polite Pop avoids that trap by capping every clock tick at one second at most. Even if a device sleeps for an hour or a browser pauses scripts, waking the tab adds no phantom reading time. Every second toward the default 20 second goal has to happen while the page is open and active.
+Browsers slow down background timers, and laptops go to sleep with tabs still open. A naive timer that subtracts the start timestamp from the current clock can credit ten minutes the instant a laptop wakes up. Polite Pop adds at most one second per clock tick, so a sleeping laptop or a paused background tab adds no reading time.
 
 ## docs.how-it-works.writing.heading
 Measured on your writing, not the chrome
 
 ## docs.how-it-works.writing.text
-Many blog pages carry tall footers, related post grids, or long comment threads beneath a short essay. Measuring depth against the whole document punishes readers who finished every word you wrote and stopped before the footer.
-
-Polite Pop measures reading on the writing itself. By default it finds an element marked `[data-polite-content]`, or falls back to `article`, `main`, `[role=main]`, and finally the page. You can also pass your own selector in [options](/docs/options/). The library defaults require 20 seconds of reading time and half of the writing read, and you can change both.
+Many blog pages carry tall footers, related post grids, or long comment threads beneath a short essay. Polite Pop measures reading on your writing element: `[data-polite-content]`, else `article`, `main`, `[role=main]`, or the page, with an option for a custom selector. The small page icon in the meter fills its lines for the parts of the article on screen while reading time counted, and any optional `depth` percentage is measured against that writing alone.
 
 ## docs.how-it-works.slices.heading
-Ten slices stop fast skims from counting
+Slow scrolling counts, fast skims count nothing
 
 ## docs.how-it-works.slices.text
-Reaching the halfway mark of an article in half a second is a skim, not reading. To tell the difference, Polite Pop cuts your writing element into ten equal horizontal slices.
-
-A slice counts as read only after at least half of it stays in view while the reading clock runs, for its share of 4 seconds per screen. When a slice on a long essay is taller than the screen, half of the screen must hold that slice instead. A fast fling to the bottom and back reads zero slices.
+Scrolling slowly at reading pace, up to about a third of a screen height per second measured over 2 seconds, counts as reading the whole time. Sitting still after a scroll counts too, up to 10 seconds per scroll, so leaving a tab open on one screen earns at most 10 seconds. Scrolling faster than reading pace counts nothing. Each second of reading waits 2 seconds before it counts, so when a skim starts, the moment before it is dropped and a skim earns nothing.
 
 ## docs.how-it-works.pause.heading
 Waiting for a quiet pause
@@ -61,9 +53,7 @@ It also checks that nothing on the page is busy. An ask waits while a form field
 Short posts work without scrolling
 
 ## docs.how-it-works.short.text
-Not every piece of writing needs a scrollbar. Short notes, poems, and brief updates often fit inside one screen with room to spare. Waiting for scroll events on a short page would mean never asking at all.
-
-When your writing element is shorter than the viewport, Polite Pop marks its slices as read right away. From there, only the active reading seconds and the pause rules decide when it is polite to show the notice. Readers on short posts get the same calm timing without artificial scrolling.
+Not every piece of writing needs a scrollbar. Short notes, poems, and brief updates often fit inside one screen with room to spare. On a post that fits on one screen, Polite Pop counts reading time from the reader's first input without waiting for a scroll.
 
 ## docs.how-it-works.once.heading
 Asking once and remembering the answer
@@ -340,10 +330,10 @@ Connect a Kit or ConvertKit form to Polite Pop so readers get one quiet corner s
 3. Choose the **HTML** tab and copy the form embed code.
 
 ## docs.connect.kit.differs
-Polite Pop accepts both `app.kit.com` and older `app.convertkit.com` form addresses, posting your reader's email and optional first name straight to Kit with no Polite Pop server or cookies. Instead of interrupting arrivals on a plain timer, it measures active reading across ten slices of your post and waits for a pause. It also spots Kit's `ck_subscriber_id` mark in links from your newsletter, so loyal subscribers clicking through to your blog are never asked to join a list they already read.
+Polite Pop accepts both `app.kit.com` and older `app.convertkit.com` form addresses, posting your reader's email and optional first name straight to Kit with no Polite Pop server or cookies. Instead of interrupting arrivals on a plain timer, it counts 30 seconds of active reading, ignores fast skims, and waits for a pause. It also spots Kit's `ck_subscriber_id` mark in links from your newsletter, so loyal subscribers clicking through to your blog are never asked to join a list they already read.
 
 ## docs.connect.kit.from-substack
-Writers who move their list from Substack to Kit and publish essays on their own site often want a gentle way to turn readers into subscribers without turning their blog into a wall of modal overlays. Polite Pop keeps your site feeling like your own home: one small corner card slides in after 20 seconds of reading and half the article, leaves by itself if ignored, and sends signups straight to Kit.
+Writers who move their list from Substack to Kit and publish essays on their own site often want a gentle way to turn readers into subscribers without turning their blog into a wall of modal overlays. Polite Pop keeps your site feeling like your own home: one small corner card slides in after 30 seconds of reading and a pause, leaves by itself if ignored, and sends signups straight to Kit.
 
 ## docs.nav.label
 Documentation navigation
@@ -374,19 +364,19 @@ Connect your beehiiv subscribe form to Polite Pop and open the beehiiv embed ins
 3. Click the menu next to **Save** and select **Get embed code** to copy the iframe snippet.
 
 ## docs.connect.beehiiv.differs
-Polite Pop recognizes both `embeds.beehiiv.com` and `subscribe-forms.beehiiv.com` addresses. Rather than loading an embedded frame on every page view for visitors who skim and leave, Polite Pop runs in about 25 KB gzipped, waits for 20 seconds of active reading across half your article and a pause, and opens your beehiiv frame inside the corner card only when the reader clicks yes. It sets no cookies and includes a direct link below the frame.
+Polite Pop recognizes both `embeds.beehiiv.com` and `subscribe-forms.beehiiv.com` addresses. Rather than loading an embedded frame on every page view for visitors who skim and leave, Polite Pop runs in about 25 KB gzipped, waits for 30 seconds of active reading and a pause, and opens your beehiiv frame inside the corner card only when the reader clicks yes. It sets no cookies and includes a direct link below the frame.
 
 ## docs.connect.beehiiv.from-substack
 If you moved your newsletter from Substack to beehiiv while publishing articles on your own website, Polite Pop gives your site a calm way to invite subscribers without copying aggressive marketing popups. Your guest reads undisturbed on arrival, gets one quiet notice during a natural pause, and completes their beehiiv signup inside the card on desktop or in a dialog on phones.
 
 ## docs.connect.mailchimp.intro
-Connect your Mailchimp embedded form to Polite Pop to ask for signups after real reading time, article depth, and a pause rather than a blind timer.
+Connect your Mailchimp embedded form to Polite Pop to ask for signups after real reading time and a scroll pause rather than a blind timer.
 
 ## docs.connect.mailchimp.title
 Mailchimp popup form after reading and scroll
 
 ## docs.connect.mailchimp.description
-Replace plain Mailchimp popup timers with real reading time, ten article slices, and pause detection while keeping your tags and consent fields.
+Replace plain Mailchimp popup timers with real reading time, scroll pace checks, and pause detection while keeping your tags and consent fields.
 
 ## docs.connect.mailchimp.find
 1. In Mailchimp, click **Forms** in the left navigation (or open **Audience** and click **Signup forms**).
@@ -394,7 +384,7 @@ Replace plain Mailchimp popup timers with real reading time, ten article slices,
 3. Click **Continue** and copy the generated HTML form code.
 
 ## docs.connect.mailchimp.differs
-Writers often search for a Mailchimp popup delay or scroll setting because ordinary timers count hidden tabs and simple scroll triggers count quick skims. Polite Pop counts time only while the tab is visible and active, checks ten slices of your article, and waits for a pause. It preserves hidden fields from your pasted Mailchimp embed (such as welcome automation tags) and optional GDPR consent checkboxes, sets no cookies, and skips anyone arriving from your newsletter with `mc_eid` in the page address.
+Writers often search for a Mailchimp popup delay or scroll setting because ordinary timers count hidden tabs and simple scroll triggers count quick skims. Polite Pop counts time only while the tab is visible and active, checks scroll pace so skims count nothing, and waits for a pause. It preserves hidden fields from your pasted Mailchimp embed (such as welcome automation tags) and optional GDPR consent checkboxes, sets no cookies, and skips anyone arriving from your newsletter with `mc_eid` in the page address.
 
 ## docs.connect.ghost.find
 1. In **Ghost Admin**, click the **Settings** gear icon and scroll to the **Growth** section.
@@ -440,7 +430,7 @@ Connect current or classic MailerLite embedded forms to Polite Pop for a calm co
 3. Select the **HTML code** tab and copy the raw HTML form snippet.
 
 ## docs.connect.mailerlite.differs
-Polite Pop detects both current MailerLite embedded HTML forms and MailerLite Classic webforms automatically from the code you paste. Instead of loading external form scripts on every page load or covering the screen on arrival, Polite Pop waits for 20 seconds of active reading across half your writing and a 0.7 second scroll pause. Signups post straight from your reader's browser to your MailerLite form address with an optional first name field, no cookies, and no Polite Pop account.
+Polite Pop detects both current MailerLite embedded HTML forms and MailerLite Classic webforms automatically from the code you paste. Instead of loading external form scripts on every page load or covering the screen on arrival, Polite Pop waits for 30 seconds of active reading and a 0.7 second scroll pause. Signups post straight from your reader's browser to your MailerLite form address with an optional first name field, no cookies, and no Polite Pop account.
 
 ## docs.connect.brevo.intro
 Connect your Brevo subscription form to Polite Pop to send signups straight from a corner notice after real reading, with no API key in your page.
@@ -494,7 +484,7 @@ Paste your SendFox embed code into Polite Pop so signups go straight from a calm
 You can avoid Google's script altogether as a backup option. Turn reCAPTCHA off for the form in SendFox, then copy its HTML `<form>` version that posts to `sendfox.com/form/...` instead of the script tag. Setup refuses a pasted HTML form with reCAPTCHA still on, because SendFox drops a signup without the token.
 
 ## docs.connect.sendfox.differs
-Polite Pop waits for real reading time, about half the article read, and a pause before asking. Nothing from Google loads beforehand. When a reader clicks subscribe, Polite Pop asks SendFox for the form settings, loads Google's reCAPTCHA script only if reCAPTCHA is on, and sends its token with the signup. Polite Pop reads the reply to show whether SendFox accepted the address or returned an error, and SendFox sends its confirmation email for double opt in.
+Polite Pop waits for 30 seconds of real reading time and a pause before asking. Nothing from Google loads beforehand. When a reader clicks subscribe, Polite Pop asks SendFox for the form settings, loads Google's reCAPTCHA script only if reCAPTCHA is on, and sends its token with the signup. Polite Pop reads the reply to show whether SendFox accepted the address or returned an error, and SendFox sends its confirmation email for double opt in.
 
 ## docs.connect.loops.intro
 Connect your Loops form endpoint to Polite Pop to capture newsletter signups after real reading and a pause, with no backend proxy to maintain.
@@ -511,7 +501,7 @@ Post newsletter signups straight from Polite Pop to your Loops form endpoint aft
 3. Copy the **Form Endpoint** URL starting with `https://app.loops.so/api/newsletter-form/`.
 
 ## docs.connect.loops.differs
-Loops form endpoints expect a clean browser form submission with no preflight complications and no secret API key exposed in client code. Polite Pop formats `email` and optional `firstName` in the exact simple request shape Loops accepts, reads the JSON response to show a true confirmation or error, and sets zero cookies. Your readers see the corner card only after active reading across ten slices of your post and a quiet pause.
+Loops form endpoints expect a clean browser form submission with no preflight complications and no secret API key exposed in client code. Polite Pop formats `email` and optional `firstName` in the exact simple request shape Loops accepts, reads the JSON response to show a true confirmation or error, and sets zero cookies. Your readers see the corner card only after 30 seconds of active reading and a quiet pause.
 
 ## docs.connect.hubspot.intro
 Connect a HubSpot form to Polite Pop for a 25 KB, cookie free signup notice that waits for real reading instead of loading heavy scripts up front.
@@ -620,7 +610,7 @@ Verify that it works
 ## docs.install.check.text
 Before pasting the snippet, use **Send a test signup** in [Setup](/setup/) with your own email address to confirm your provider connection.
 
-After publishing your site, open any article and add `?politepop=debug` to the end of the page address: if Polite Pop decides at start not to ask, it prints one console line with the reason (for example `Polite Pop: not asking (shown)`), and prints nothing while it waits or when it shows. Read for 20 seconds across half the post and pause to watch the notice arrive naturally, or run `PolitePop.show()` in the console to open it at once.
+After publishing your site, open any article and add `?politepop=debug` to the end of the page address: if Polite Pop decides at start not to ask, it prints one console line with the reason (for example `Polite Pop: not asking (shown)`), and prints nothing while it waits or when it shows. Scroll as you read for 30 seconds and pause to watch the notice arrive naturally, or run `PolitePop.show()` in the console to open it at once.
 
 ## docs.install.wordpress.intro
 Add Polite Pop to WordPress in a couple of minutes by pasting one lightweight `async` script into your site header, with no heavy popup builder plugin.
@@ -788,7 +778,7 @@ Set `show` to `{ event: "your-event" }` when a script builds your popup. Polite 
 Same reading rules and cooldowns
 
 ## docs.own.rules.text
-Custom asks follow the same rules, waiting for 20 active reading seconds, half the article read, a scroll pause, and 3 days between asks. Pass `when` or `waitDays` to change them, and see [options](/docs/options/) for all triggers.
+Custom asks follow the same rules, waiting for 30 active reading seconds, a scroll pause, and 3 days between asks. Pass `when` or `waitDays` to change them, and see [options](/docs/options/) for all triggers.
 
 ## docs.exit-intent.title
 Exit intent alternative for desktop and mobile
@@ -827,7 +817,7 @@ If you're looking to bring people into your newsletter, ask when they've just go
 That's what Polite Pop does by default ([here's the full breakdown on how it works](/how-it-works/)):
 
 - Active reading clock: counts only while the tab is visible and the reader moved within the last 30 seconds.
-- Real article depth: splits your writing into ten slices and requires half of them to stay in view for real reading time (20 seconds by default).
+- Reading pace check: counts slow scrolling and up to 10 seconds stopped after each scroll, with a 2 second wait so fast skims earn nothing.
 - A quiet pause: waits until scrolling stopped at least 0.7 seconds ago and nothing on the page is busy.
 - Zero work to ignore: slides in a small corner card on desktop or a bottom card on phones without taking focus or blocking scrolling, and leaves on its own after resting if ignored.
 
@@ -873,7 +863,7 @@ An arrival interstitial shows up for everyone the second they land on your site.
 
 With Polite Pop, people landing on your site from search can read your content right away:
 
-- Nothing shows on arrival: by default a reader must spend 20 seconds actively reading across half of the writing and come to a 0.7 second pause before anything appears.
+- Nothing shows on arrival: by default a reader must spend 30 seconds actively reading and come to a 0.7 second pause before anything appears.
 - Scrolling and focus stay free: on desktop a small card sits in a bottom corner; on phones (under 640 px) a card at least 76 px tall sits at the bottom of the screen, covering the bottom lines of text until the reader answers or it leaves, and tapping yes on a phone opens the signup form as a dialog over a light dimmed backdrop. It never takes keyboard focus and never blocks scrolling.
 - Silence works as no: if the reader keeps reading and ignores the card, the character rests after 9 seconds and the notice leaves by itself 45 seconds later.
 
@@ -939,7 +929,7 @@ Every release of Polite Pop, starting with version 2.0 going free and open sourc
 
 ## docs.changelog.v2
 - Free for personal and commercial sites under the [MIT license](/license/), with source on GitHub and version 1 installs kept working unchanged.
-- Rewritten [reading engine](/how-it-works/) with an active visible clock, ten article slices, and pause detection while nothing is busy.
+- Rewritten [reading engine](/how-it-works/) with an active visible clock, reading pace scroll checks, and pause detection while nothing is busy.
 - Shadow root notice (desktop corner, phone bottom) that steals no focus, blocks no scrolling, rests after 9 seconds, and leaves 45 seconds later, plus Peek first.
 - Connects to the provider you already use (Kit, Mailchimp, beehiiv, Substack, and others; [guides](/docs/#providers) publish once a real test signup passes), [any HTML form](/docs/connect/any-form/), and [webhooks](/docs/connect/webhook/), with no cookies or server.
 - Animated [characters](/docs/characters/) and a published prompt for making your own single file SVG character.

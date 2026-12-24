@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Popup after reading: how Polite Pop decides | Polite Pop</title>
-  <meta name="description" content="See how Polite Pop measures active reading time, article depth, and a quiet pause before showing one corner newsletter notice, with a live meter.">
+  <meta name="description" content="See how Polite Pop measures active reading time, scroll pace, and a quiet pause before showing one corner newsletter notice, with a live meter.">
   <link rel="canonical" href="https://politepop.com/how-it-works/">
   <meta name="theme-color" content="#3755BD">
   <link rel="icon" type="image/png" sizes="32x32" href="/website-assets/favicon-32x32.png">
@@ -13,7 +13,7 @@
   <meta property="og:type" content="article">
   <meta property="og:url" content="https://politepop.com/how-it-works/">
   <meta property="og:title" content="Popup after reading: how Polite Pop decides | Polite Pop">
-  <meta property="og:description" content="See how Polite Pop measures active reading time, article depth, and a quiet pause before showing one corner newsletter notice, with a live meter.">
+  <meta property="og:description" content="See how Polite Pop measures active reading time, scroll pace, and a quiet pause before showing one corner newsletter notice, with a live meter.">
   <meta property="og:image" content="https://politepop.com/website-assets/social/how-it-works.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
@@ -47,7 +47,7 @@
     {
       "@type": "TechArticle",
       "headline": "How Polite Pop knows it is polite to ask",
-      "description": "See how Polite Pop measures active reading time, article depth, and a quiet pause before showing one corner newsletter notice, with a live meter.",
+      "description": "See how Polite Pop measures active reading time, scroll pace, and a quiet pause before showing one corner newsletter notice, with a live meter.",
       "url": "https://politepop.com/how-it-works/",
       "image": "https://politepop.com/website-assets/social/how-it-works.png",
       "publisher": {
@@ -94,26 +94,22 @@
       </section>
       <div class="stage">
         <article class="ways" id="rules" data-polite-content>
-<div class="way intro"><p>Plain timers count minutes while a tab sits hidden in the background. Simple scroll triggers fire when someone flings the page to the bottom to check its length. Polite Pop replaces both with a small reading engine. Every rule below runs live on this page, and the meter beside this text shows each step as you read.</p></div>
+<div class="way intro"><p>Plain timers count minutes while a tab sits hidden in the background. Simple scroll triggers fire when someone flings the page to the bottom to check its length. Polite Pop replaces both by waiting for 30 seconds of real reading time and a pause. Every rule below runs live on this page: watch the Reading time bar, page icon, and pause light beside this text, or drag the goal to try it yourself.</p></div>
 <section id="clock" class="way">
 <h2>A clock that counts only active reading</h2>
-<p>Counting seconds while a reader checks email in another window proves nothing about their interest in your writing. Polite Pop runs its clock only while your tab is visible on screen, and only while your reader has shown a sign of life within the last 30 seconds. Scrolling, wheel movement, pointer movement, touch, key presses, focus changes, and text selection all count.</p>
-<p>A fresh page earns up to 5 seconds before any input, so someone reading the opening paragraph hands free still gets credit. After 5 seconds with no input at all, the clock waits until they move again.</p>
+<p>Counting seconds while a reader checks email in another window proves nothing about their interest in your writing. On a post longer than the screen, nothing counts until the reader first scrolls. After that, Polite Pop runs its clock only while your tab is visible on screen and your reader has given some input within the last 30 seconds. Scrolling, wheel movement, pointer movement, touch, key presses, focus changes, and text selection all count.</p>
 </section>
 <section id="tick" class="way">
 <h2>One tick never banks sleeping time</h2>
-<p>Browsers slow down background timers, and laptops go to sleep with tabs still open. A naive timer that subtracts the start timestamp from the current clock can credit ten minutes the instant a laptop wakes up.</p>
-<p>Polite Pop avoids that trap by capping every clock tick at one second at most. Even if a device sleeps for an hour or a browser pauses scripts, waking the tab adds no phantom reading time. Every second toward the default 20 second goal has to happen while the page is open and active.</p>
+<p>Browsers slow down background timers, and laptops go to sleep with tabs still open. A naive timer that subtracts the start timestamp from the current clock can credit ten minutes the instant a laptop wakes up. Polite Pop adds at most one second per clock tick, so a sleeping laptop or a paused background tab adds no reading time.</p>
 </section>
 <section id="writing" class="way">
 <h2>Measured on your writing, not the chrome</h2>
-<p>Many blog pages carry tall footers, related post grids, or long comment threads beneath a short essay. Measuring depth against the whole document punishes readers who finished every word you wrote and stopped before the footer.</p>
-<p>Polite Pop measures reading on the writing itself. By default it finds an element marked <code>[data-polite-content]</code>, or falls back to <code>article</code>, <code>main</code>, <code>[role=main]</code>, and finally the page. You can also pass your own selector in <a href="/docs/options/">options</a>. The library defaults require 20 seconds of reading time and half of the writing read, and you can change both.</p>
+<p>Many blog pages carry tall footers, related post grids, or long comment threads beneath a short essay. Polite Pop measures reading on your writing element: <code>[data-polite-content]</code>, else <code>article</code>, <code>main</code>, <code>[role=main]</code>, or the page, with an option for a custom selector. The small page icon in the meter fills its lines for the parts of the article on screen while reading time counted, and any optional <code>depth</code> percentage is measured against that writing alone.</p>
 </section>
 <section id="slices" class="way">
-<h2>Ten slices stop fast skims from counting</h2>
-<p>Reaching the halfway mark of an article in half a second is a skim, not reading. To tell the difference, Polite Pop cuts your writing element into ten equal horizontal slices.</p>
-<p>A slice counts as read only after at least half of it stays in view while the reading clock runs, for its share of 4 seconds per screen. When a slice on a long essay is taller than the screen, half of the screen must hold that slice instead. A fast fling to the bottom and back reads zero slices.</p>
+<h2>Slow scrolling counts, fast skims count nothing</h2>
+<p>Scrolling slowly at reading pace, up to about a third of a screen height per second measured over 2 seconds, counts as reading the whole time. Sitting still after a scroll counts too, up to 10 seconds per scroll, so leaving a tab open on one screen earns at most 10 seconds. Scrolling faster than reading pace counts nothing. Each second of reading waits 2 seconds before it counts, so when a skim starts, the moment before it is dropped and a skim earns nothing.</p>
 </section>
 <section id="pause" class="way">
 <h2>Waiting for a quiet pause</h2>
@@ -122,8 +118,7 @@
 </section>
 <section id="short" class="way">
 <h2>Short posts work without scrolling</h2>
-<p>Not every piece of writing needs a scrollbar. Short notes, poems, and brief updates often fit inside one screen with room to spare. Waiting for scroll events on a short page would mean never asking at all.</p>
-<p>When your writing element is shorter than the viewport, Polite Pop marks its slices as read right away. From there, only the active reading seconds and the pause rules decide when it is polite to show the notice. Readers on short posts get the same calm timing without artificial scrolling.</p>
+<p>Not every piece of writing needs a scrollbar. Short notes, poems, and brief updates often fit inside one screen with room to spare. On a post that fits on one screen, Polite Pop counts reading time from the reader's first input without waiting for a scroll.</p>
 </section>
 <section id="once" class="way">
 <h2>Asking once and remembering the answer</h2>

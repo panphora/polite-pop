@@ -16,7 +16,7 @@ Your website is your home. If you're inviting someone into your home, you should
 
 Most popups block the screen the moment a page opens. Polite Pop waits until your reader has really read and paused. Then it shows a small corner card and asks once. On yes, it can show a newsletter signup form, open a link, or show an element already on your page.
 
-* It waits for real reading, 20 seconds and half the article by default, so skims never count.
+* It waits for real reading, 30 seconds at reading pace by default, so skims never count.
 * It asks only after scrolling and movement stop, so it never breaks your reader's focus.
 * It waits 3 days, 14 after dismissal, and never asks after signup, to respect your reader's answer.
 * It remembers signups and recognizes clicks from your newsletter, so current subscribers read in peace.

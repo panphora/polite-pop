@@ -120,7 +120,7 @@
 <div class="table-wrap"><table>
 <thead><tr><th scope="col">Option</th><th scope="col">Default</th><th scope="col">Type</th><th scope="col">Meaning</th></tr></thead>
 <tbody>
-<tr><td><code>reading</code></td><td><code>{&quot;seconds&quot;:30,&quot;depth&quot;:0}</code></td><td>{ seconds, depth }</td><td>Polite after <code>seconds</code> of reading time and <code>read</code> percent of the writing read, at a pause. <code>depth</code> adds a scroll depth (0 is off).</td></tr>
+<tr><td><code>reading</code></td><td><code>{&quot;seconds&quot;:30,&quot;depth&quot;:0}</code></td><td>{ seconds, depth }</td><td>Polite after <code>seconds</code> of reading time, at a pause. <code>depth</code> adds a scroll depth in percent of the writing (0 is off).</td></tr>
 <tr><td><code>leaving</code></td><td><code>{&quot;seconds&quot;:10}</code></td><td>{ seconds }</td><td>Desktop only. Polite for 1.5 s after the pointer leaves through the top of the window, once <code>seconds</code> of reading time have passed.</td></tr>
 <tr><td><code>reached</code></td><td><code>{&quot;selector&quot;:&quot;&quot;,&quot;visible&quot;:0.5,&quot;seconds&quot;:0}</code></td><td>{ selector, visible, seconds }</td><td>Polite once <code>selector</code> has been on screen (<code>visible</code> is the share in view) for <code>seconds</code> of reading time, at a pause.</td></tr>
 <tr><td><code>event</code></td><td></td><td>{ name }</td><td>Polite once your page dispatches the DOM event <code>name</code> on <code>document</code>.</td></tr>
