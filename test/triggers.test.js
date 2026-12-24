@@ -14,6 +14,16 @@ function ctxFor(win, extra = {}) {
   return ctx;
 }
 
+test('reading is earned by reading time alone, at any depth; an old config that sets read or depth still gets it', () => {
+  const t = triggers.reading();
+  const nowhere = reader({ engagedSeconds: 30, readPct: 0, depthPct: 0 });
+  assert.deepEqual(t.evaluate(nowhere).parts.map(part => part.id), ['time']);
+  assert.equal(t.evaluate(nowhere).polite, true);
+  assert.equal(t.evaluate(reader({ engagedSeconds: 29.9, readPct: 100, depthPct: 100 })).earned, false);
+  assert.equal(triggers.reading({ read: 50 }).evaluate(reader({ engagedSeconds: 30, readPct: 40 })).earned, false);
+  assert.equal(triggers.reading({ depth: 50 }).evaluate(reader({ engagedSeconds: 30, depthPct: 40 })).earned, false);
+});
+
 const leave = (win, clientY = 5) => win.document.dispatchEvent(new win.MouseEvent('mouseout', { clientY, relatedTarget: null }));
 
 test('leaving is polite only at the moment the pointer leaves through the top, after engaged time', () => {

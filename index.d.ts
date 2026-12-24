@@ -31,7 +31,6 @@ export interface AttentionState {
 
 export interface ReadingOptions {
   seconds?: number;
-  read?: number;
   depth?: number;
 }
 

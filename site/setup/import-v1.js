@@ -68,7 +68,6 @@ export function fromV1(options) {
 
   const reading = {};
   if (has('politePopTimeInSecondsRequired')) reading.seconds = number(o.politePopTimeInSecondsRequired, 600);
-  if (has('politePopScrollPercentageRequired')) reading.read = number(o.politePopScrollPercentageRequired, 100);
   const leaving = DROPPED.exit.some(has);
   if (has('politePopHtml')) config.text = htmlToText(o.politePopHtml);
   if (has('politePopYesText')) config.yes = htmlToText(o.politePopYesText);

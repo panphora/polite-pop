@@ -359,11 +359,11 @@ test('a secret key is refused and never reaches the snippet', async () => {
 test('Extra polite tags appear the moment a value crosses its line', async () => {
   const { doc, type } = await open();
   const tag = name => doc.querySelector(`[data-tag="${name}"]`).hasAttribute('data-on');
-  type('seconds', '29');
+  type('seconds', '59');
   assert.equal(tag('seconds'), false);
-  type('seconds', '30');
+  type('seconds', '60');
   assert.equal(tag('seconds'), true);
-  assert.equal(doc.querySelector('[data-out="seconds"]').textContent, '30');
+  assert.equal(doc.querySelector('[data-out="seconds"]').textContent, '60');
   type('reached', '#comments');
   assert.equal(tag('reached'), true);
 });
@@ -375,9 +375,9 @@ test('the preview follows the character and draws the meter from the frame\'s pr
   const before = frame.src;
   fromFrame({ type: 'politepop:preview-ready' });
   assert.equal(previews.at(-1).config.waitDays, false);
-  fromFrame({ type: 'politepop:progress', parts: [{ id: 'time', value: 12.6, required: 20 }, { id: 'read', value: 30, required: 50 }], earned: false, polite: false, paused: true, carry: { seconds: 12.6, slices: [] } });
+  fromFrame({ type: 'politepop:progress', parts: [{ id: 'time', value: 12.6, required: 30 }], earned: false, polite: false, paused: true, carry: { seconds: 12.6 } });
   assert.equal(doc.querySelector('[data-meter-out="time"]').textContent, '12');
-  assert.equal(doc.querySelector('[data-meter-out="read"]').textContent, '30');
+  assert.equal(doc.querySelector('[data-meter-out="time-required"]').textContent, '30');
   assert.equal(doc.querySelector('[data-pause-lamp]').hasAttribute('data-on'), true);
   fromFrame({ type: 'politepop:shown' });
   assert.equal(doc.querySelector('[data-verdict]').dataset.state, 'asked');
@@ -422,13 +422,12 @@ test('the download is a zip of the core, the character and the helper files with
   assert.ok(bytes.includes(`https://politepop.com/setup/${hashFor({ character: 'cat' })}`));
 });
 
-test('a saved wait and read short of the slider steps keep their own numbers through an unrelated edit', async () => {
+test('a saved wait short of the slider steps, and a read share Setup has no field for, keep their own numbers through an unrelated edit', async () => {
   const saved = JSON.stringify({ when: { reading: { seconds: 3, read: 33 } } });
   const { doc, field, type } = await open({ storage: { [STORAGE_KEY]: saved } });
   const snippetConfig = () => JSON.parse(doc.querySelector('[data-snippet]').value.match(/politePopConfig = (.*);<\/script>/)[1]);
   assert.deepEqual(snippetConfig().when, { reading: { seconds: 3, read: 33 } });
   assert.equal(field('seconds').value, '3');
-  assert.equal(field('read').value, '33');
   type('text', 'New words');
   assert.deepEqual(snippetConfig().when, { reading: { seconds: 3, read: 33 } }, 'an edit to the notice kept the numbers');
 });

@@ -14,7 +14,7 @@ export const STORAGE_KEY = 'politepop-setup';
 
 const TEXTS = ['text', 'yes', 'no', 'button', 'success', 'content', 'reached', 'link', 'selector'];
 const CHECKS = ['peek', 'askName', 'credit', 'leaving', 'phones', 'newTab', 'move'];
-const NUMBERS = ['seconds', 'read'];
+const NUMBERS = ['seconds'];
 const LINES = ['include', 'exclude'];
 const DAYS = ['shownDays', 'dismissedDays'];
 const RADIOS = ['side', 'style', 'opens', 'signupIn', 'character'];
@@ -221,11 +221,9 @@ export function startSetup(win, deps = {}) {
     const values = read();
     const p = state.progress;
     const time = p?.parts?.find(part => part.id === 'time') || { value: 0, required: values.seconds };
-    const reading = p?.parts?.find(part => part.id === 'read') || { value: 0, required: values.read };
-    const outputs = { time: Math.floor(time.value), 'time-required': time.required, read: reading.value, 'read-required': reading.required };
+    const outputs = { time: Math.floor(time.value), 'time-required': time.required };
     for (const [name, value] of Object.entries(outputs)) all(`[data-meter-out="${name}"]`).forEach(node => { node.textContent = String(value); });
     find('[data-dial]').setAttribute('stroke-dashoffset', dialOffset(time.value, time.required || 1));
-    find('[data-read-bar]').style.setProperty('--read', `${reading.required ? Math.min(100, (reading.value / reading.required) * 100) : 100}%`);
     find('[data-pause-lamp]').toggleAttribute('data-on', Boolean(p?.paused));
     find('[data-verdict]').dataset.state = verdict({ earned: Boolean(p?.earned), polite: Boolean(p?.polite) }, state.asked);
   }
@@ -233,7 +231,7 @@ export function startSetup(win, deps = {}) {
   function postPreview(extra = {}) {
     if (!state.frameReady) return;
     const values = read();
-    frame.contentWindow.postMessage({ type: 'politepop:preview', config: previewConfig(config, { phone: state.view === 'phone' }), want: { seconds: values.seconds, read: values.read }, carry: state.carry, scheme: state.scheme, ...extra }, '*');
+    frame.contentWindow.postMessage({ type: 'politepop:preview', config: previewConfig(config, { phone: state.view === 'phone' }), want: { seconds: values.seconds }, carry: state.carry, scheme: state.scheme, ...extra }, '*');
   }
 
   function syncPreview() {

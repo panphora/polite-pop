@@ -93,7 +93,7 @@ test('the frame takes setups only from the page that holds it, and never runs th
   fromPage({ type: 'politepop:preview', config, action: 'show' }, {});
   assert.equal(P.calls.length, 0, 'a message from another window is ignored');
   assert.equal(P.shown, 0);
-  fromPage({ type: 'politepop:preview', config, want: { seconds: 20, read: 50 } });
+  fromPage({ type: 'politepop:preview', config, want: { seconds: 30 } });
   assert.equal(P.calls.length, 1);
   const ran = plain(P.calls[0]);
   assert.deepEqual(ran.signup, { provider: 'demo', askName: true, button: 'Join' });
@@ -125,15 +125,14 @@ test('a link or element open becomes a stand-in, so the preview never leaves or 
 test('reading carries across restarts, so changing a setting does not reset the meter', async () => {
   const { win, posts, fromPage } = await openFrame('?folder=%2Fdist%2Fv2%2F');
   const P = win.PolitePop;
-  const slices = n => Array.from({ length: 10 }, (_, i) => i < n);
-  fromPage({ type: 'politepop:preview', config: previewConfig({}), want: { seconds: 20, read: 50 } });
-  const first = P.triggers.preview().evaluate({ engagedSeconds: 12, slices: slices(3), paused: true });
+  fromPage({ type: 'politepop:preview', config: previewConfig({}), want: { seconds: 30 } });
+  const first = P.triggers.preview().evaluate({ engagedSeconds: 12, paused: true });
   assert.equal(first.earned, false);
   P.handlers.progress({ parts: first.parts, earned: first.earned, polite: first.polite, attention: { paused: true } });
-  assert.deepEqual(plain(posts.at(-1).carry), { seconds: 12, slices: slices(3) });
-  fromPage({ type: 'politepop:preview', config: previewConfig({}), want: { seconds: 15, read: 30 } });
-  const second = P.triggers.preview().evaluate({ engagedSeconds: 4, slices: slices(0), paused: true });
-  assert.deepEqual(plain(second.parts.map(p => [p.id, p.value, p.required])), [['time', 15, 15], ['read', 30, 30]]);
+  assert.deepEqual(plain(posts.at(-1).carry), { seconds: 12 });
+  fromPage({ type: 'politepop:preview', config: previewConfig({}), want: { seconds: 15 } });
+  const second = P.triggers.preview().evaluate({ engagedSeconds: 4, paused: true });
+  assert.deepEqual(plain(second.parts.map(p => [p.id, p.value, p.required])), [['time', 15, 15]]);
   assert.equal(second.polite, true);
 });
 
@@ -150,7 +149,7 @@ test('the real library runs the preview setup in a frame with no storage, and sh
       fromPage({ type: 'politepop:preview', action: 'show' });
       for (let i = 0; i < 200 && shown() < count; i++) await tick(10);
     };
-    fromPage({ type: 'politepop:preview', config: previewConfig({ ...KIT, character: 'wave', text: 'Preview words' }), want: { seconds: 20, read: 50 } });
+    fromPage({ type: 'politepop:preview', config: previewConfig({ ...KIT, character: 'wave', text: 'Preview words' }), want: { seconds: 30 } });
     await tick(20);
     await showAndWait(1);    assert.equal(shown(), 1);
     assert.equal(notices().length, 1);

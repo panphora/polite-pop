@@ -43,11 +43,11 @@ test('a broken or hostile page address gives no config instead of throwing', () 
 });
 
 test('the Extra polite tags follow the shared rules, including an element in view on top of reading', () => {
-  assert.deepEqual(Object.values(politeTags({})), [false, false, false, false, false, false]);
-  const tags = politeTags({ when: { all: [{ reading: { seconds: 30, read: 65 } }, { reached: '#end' }] }, notice: { peek: true }, waitDays: { shown: 7, dismissed: 'never' } });
-  assert.deepEqual(tags, { seconds: true, read: true, peek: true, reached: true, shownDays: true, dismissedDays: true });
+  assert.deepEqual(Object.values(politeTags({})), [false, false, false, false, false]);
+  const tags = politeTags({ when: { all: [{ reading: { seconds: 60 } }, { reached: '#end' }] }, notice: { peek: true }, waitDays: { shown: 7, dismissed: 'never' } });
+  assert.deepEqual(tags, { seconds: true, peek: true, reached: true, shownDays: true, dismissedDays: true });
   assert.equal(politeTags({ when: ['leaving', { all: [{ reading: {} }, { reached: '#end' }] }] }).reached, true, 'the leaving switch does not take the tag away');
-  assert.equal(politeTags({ when: { reading: { seconds: 29, read: 64 } }, waitDays: { shown: 6, dismissed: 29 } }).seconds, false);
+  assert.equal(politeTags({ when: { reading: { seconds: 59 } }, waitDays: { shown: 6, dismissed: 29 } }).seconds, false);
 });
 
 test('the preview never remembers, never sends, ignores page rules and shows the desktop notice in a narrow frame', () => {
@@ -147,8 +147,8 @@ test('Setup edits the config in place: every setting it has no control for comes
 
 test('editing a reading field rewrites when, and only when', () => {
   const config = copyOf(WRITER);
-  edit(config, 'seconds', { ...fieldsOf(config), seconds: 30 });
-  assert.deepEqual(config.when, { reading: { seconds: 30 } });
+  edit(config, 'seconds', { ...fieldsOf(config), seconds: 45 });
+  assert.deepEqual(config.when, { reading: { seconds: 45 } });
   assert.deepEqual(config.asks, WRITER.asks);
 });
 
@@ -189,6 +189,7 @@ test('editing a when field keeps the reading and reached options Setup has no fi
   edit(reading, 'seconds', { ...fieldsOf(reading), seconds: 40 });
   assert.equal(reading.when.reading.seconds, 40);
   assert.equal(reading.when.reading.depth, 80, 'depth has no field in Setup and stays');
+  assert.equal(reading.when.reading.read, 50, 'read has no field in Setup and stays');
   const reached = { when: { all: [{ reading: { seconds: 30 } }, { reached: { selector: '#comments', visible: 0.1, seconds: 5 } }] } };
   edit(reached, 'seconds', { ...fieldsOf(reached), seconds: 40 });
   assert.deepEqual(reached.when.all[1], { reached: { selector: '#comments', visible: 0.1, seconds: 5 } }, 'visible and seconds inside reached stay');

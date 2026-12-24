@@ -10,9 +10,9 @@
   });
   var PolitePop = null;
   var latest = null;
-  var want = { seconds: 20, read: 50 };
-  var carried = { seconds: 0, slices: [] };
-  var reading = { seconds: 0, slices: [] };
+  var want = { seconds: 30 };
+  var carried = 0;
+  var seconds = 0;
 
   var part = function (id, value, required) {
     return { id: id, value: Math.min(value, required), required: required, met: value >= required };
@@ -21,13 +21,9 @@
   function trigger() {
     return {
       evaluate: function (state) {
-        var slices = [];
-        for (var i = 0; i < 10; i++) slices.push(Boolean((state.slices && state.slices[i]) || carried.slices[i]));
-        var seconds = carried.seconds + state.engagedSeconds;
-        reading = { seconds: seconds, slices: slices };
-        var parts = [part('time', seconds, want.seconds), part('read', slices.filter(Boolean).length * 10, want.read)];
-        var earned = parts[0].met && parts[1].met;
-        return { parts: parts, earned: earned, polite: earned && Boolean(state.paused) };
+        seconds = carried + state.engagedSeconds;
+        var time = part('time', seconds, want.seconds);
+        return { parts: [time], earned: time.met, polite: time.met && Boolean(state.paused) };
       },
     };
   }
@@ -54,7 +50,7 @@
 
   function restart() {
     if (!PolitePop || !latest) return;
-    carried = { seconds: reading.seconds, slices: reading.slices.slice() };
+    carried = seconds;
     PolitePop(prepare(latest.config));
     post({ type: 'politepop:restarted' });
   }
@@ -63,10 +59,10 @@
     if (event.source !== parent || !event.data || event.data.type !== 'politepop:preview') return;
     var data = event.data;
     if (!latest && data.carry && typeof data.carry === 'object') {
-      reading = { seconds: Number(data.carry.seconds) || 0, slices: Array.isArray(data.carry.slices) ? data.carry.slices.map(Boolean) : [] };
+      seconds = Number(data.carry.seconds) || 0;
     }
     document.documentElement.setAttribute('data-scheme', data.scheme === 'dark' ? 'dark' : 'light');
-    if (data.want && typeof data.want === 'object') want = { seconds: Number(data.want.seconds) || 0, read: Number(data.want.read) || 0 };
+    if (data.want && typeof data.want === 'object') want = { seconds: Number(data.want.seconds) || 0 };
     if (data.config && typeof data.config === 'object') {
       latest = data;
       restart();
@@ -80,7 +76,7 @@
     PolitePop.use({ triggers: { preview: trigger } });
     PolitePop.on('progress', function (detail) {
       var attention = detail.attention || {};
-      post({ type: 'politepop:progress', parts: detail.parts, earned: detail.earned, polite: detail.polite, paused: Boolean(attention.paused), present: attention.present !== false, carry: reading });
+      post({ type: 'politepop:progress', parts: detail.parts, earned: detail.earned, polite: detail.polite, paused: Boolean(attention.paused), present: attention.present !== false, carry: { seconds: seconds } });
     });
     PolitePop.on('shown', function () { post({ type: 'politepop:shown' }); });
     PolitePop.on('error', function (detail) { post({ type: 'politepop:error', where: String(detail.where), message: String(detail.message) }); });

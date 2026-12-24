@@ -32,7 +32,7 @@ const FIELDS = {
   signupIn: ['signup.in', 'auto'],
 };
 const GROUPS = {
-  when: ['seconds', 'read', 'leaving', 'reached'],
+  when: ['seconds', 'leaving', 'reached'],
   open: ['opens', 'link', 'newTab', 'selector', 'move'],
   consent: ['consentOn', 'consent'],
 };
@@ -90,7 +90,7 @@ const plug = spec => {
 };
 
 export function readWhen(when) {
-  const out = { seconds: READING.seconds, read: READING.read, leaving: false, reached: '', custom: false };
+  const out = { seconds: READING.seconds, leaving: false, reached: '', custom: false };
   if (when === undefined) return out;
   const list = Array.isArray(when) ? when : [when];
   const leaving = list.find(item => plug(item).name === 'leaving');
@@ -106,7 +106,6 @@ export function readWhen(when) {
   if (base.name !== 'reading') return { ...out, custom: true };
   out.leaving = Boolean(leaving);
   out.seconds = Number(base.options.seconds ?? READING.seconds);
-  out.read = Number(base.options.read ?? READING.read);
   return out;
 }
 
@@ -129,13 +128,11 @@ function whenShape(when) {
   return out;
 }
 
-export function writeWhen({ seconds, read, leaving, reached }, existing) {
+export function writeWhen({ seconds, leaving, reached }, existing) {
   const shape = whenShape(existing);
   const reading = shape.readable ? { ...shape.reading } : {};
   if (seconds === READING.seconds) delete reading.seconds;
   else reading.seconds = seconds;
-  if (read === READING.read) delete reading.read;
-  else reading.read = read;
   let reachedOut;
   if (reached) {
     const old = shape.reached?.options;
@@ -270,7 +267,6 @@ export function politeTags(config) {
   const when = readWhen(config.when);
   return {
     seconds: extraPolite('when.reading.seconds', when.seconds),
-    read: extraPolite('when.reading.read', when.read),
     peek: extraPolite('notice.peek', getPath(config, 'notice.peek')),
     reached: extraPolite('when', writeWhen({ ...when, leaving: false })),
     shownDays: extraPolite('waitDays.shown', getPath(config, 'waitDays.shown') ?? WAIT_DAYS.shown),

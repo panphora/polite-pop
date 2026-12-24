@@ -44,7 +44,7 @@ export const OPTION_GROUPS = [
     id: 'when',
     heading: 'when: triggers',
     rows: [
-      { name: 'reading', default: READING, type: '{ seconds, read, depth }', text: 'Polite after `seconds` of reading time and `read` percent of the writing read, at a pause. `depth` adds a scroll depth (0 is off).' },
+      { name: 'reading', default: READING, type: '{ seconds, depth }', text: 'Polite after `seconds` of reading time and `read` percent of the writing read, at a pause. `depth` adds a scroll depth (0 is off).' },
       { name: 'leaving', default: LEAVING, type: '{ seconds }', text: 'Desktop only. Polite for 1.5 s after the pointer leaves through the top of the window, once `seconds` of reading time have passed.' },
       { name: 'reached', default: REACHED, type: '{ selector, visible, seconds }', text: 'Polite once `selector` has been on screen (`visible` is the share in view) for `seconds` of reading time, at a pause.' },
       { name: 'event', default: NONE, type: '{ name }', text: 'Polite once your page dispatches the DOM event `name` on `document`.' },

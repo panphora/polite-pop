@@ -135,12 +135,11 @@ test('with script off the sample post still reads in its frame, and every contro
   const post = sample.querySelector('[data-polite-content]');
   assert.equal(post.textContent.trim(), '', 'the sample post is filler bars, not words');
   assert.ok(post.querySelectorAll('.title .bar').length >= 2, 'tall bars stand in for the heading');
-  assert.ok(post.querySelectorAll('.para').length >= 12, 'the sample post is long enough that the read line sits a few paragraphs in');
+  assert.ok(post.querySelectorAll('.para').length >= 12, 'the sample post is long enough to take several scrolls to read');
   assert.ok(post.querySelector('svg.photo'), 'the picture stays');
   const sides = [...post.querySelectorAll('svg.photo.side-right, svg.photo.side-left')];
   assert.deepEqual(sides.map(svg => sample.defaultView.getComputedStyle(svg).float), ['right', 'left'], 'one smaller picture floats right and one left');
   for (const svg of sides) assert.equal(svg.nextElementSibling.className, 'para', 'each sits beside a paragraph');
-  assert.equal(sample.querySelector('[data-threshold]').hidden, true, 'the read line waits for the demo to place it');
 });
 
 test('the character row offers every character in the release build and None, each with a name', () => {
@@ -169,23 +168,23 @@ test('reading done before a restart adds to the new reading, and a part read in 
   const slices = [true, false, true];
   const reading = mergeReading({ engagedSeconds: 3, slices: [true, true], present: false, paused: true }, { seconds: 10, slices });
   assert.equal(reading.engagedSeconds, 13);
-  assert.equal(reading.readPct, 30);
+  assert.deepEqual(reading.slices.slice(0, 4), [true, true, true, false]);
   assert.equal(reading.paused, true);
   assert.equal(reading.present, false);
   assert.deepEqual(slices, [true, false, true], 'the carried reading is not changed');
 });
 
-test('the ask is earned exactly at both lines, polite only once the reader pauses, and the dial never runs past full', () => {
-  const controls = { seconds: 12, read: 40 };
-  const short = judge({ engagedSeconds: 11.9, readPct: 40, paused: true }, controls);
+test('the ask is earned exactly at the reading time line, polite only once the reader pauses, and the meter never runs past full', () => {
+  const controls = { seconds: 30 };
+  const short = judge({ engagedSeconds: 29.9, slices: [], paused: true }, controls);
   assert.equal(short.earned, false);
-  const exact = judge({ engagedSeconds: 12, readPct: 40, paused: false }, controls);
+  const exact = judge({ engagedSeconds: 30, slices: [], paused: false }, controls);
   assert.deepEqual([exact.earned, exact.polite, verdict(exact, false)], [true, false, 'earned']);
-  const paused = judge({ engagedSeconds: 30, readPct: 90, paused: true }, controls);
+  const paused = judge({ engagedSeconds: 45, slices: [], paused: true }, controls);
   assert.deepEqual([paused.polite, verdict(paused, false), verdict(paused, true)], [true, 'polite', 'asked']);
-  assert.deepEqual(paused.parts.map(part => part.value), [12, 40], 'shows 12 of 12, never 30 of 12');
-  assert.equal(dialOffset(30, 12), '0.00');
-  assert.equal(dialOffset(0, 12), '100.53');
+  assert.deepEqual(paused.parts.map(part => [part.id, part.value]), [['time', 30]], 'shows 30 of 30, never 45 of 30, and nothing about how far down');
+  assert.equal(dialOffset(45, 30), '0.00');
+  assert.equal(dialOffset(0, 30), '100.53');
 });
 
 test('the colors pass contrast: body text, small green text, button labels, the settings note and the sample notice', () => {
@@ -206,8 +205,6 @@ test('the colors pass contrast: body text, small green text, button labels, the 
   for (const hex of Object.values(SAMPLE_COLORS).filter(value => value.startsWith('#'))) assert.ok(!/^#(?:FFFFFF|000000)$/i.test(hex), hex);
   const red = read('site/home/page.css').match(/--red:\s*(#[0-9A-Fa-f]{6})/)[1];
   assert.ok(contrast(token('paper'), rgb(red)) >= 4.5, 'the Free tag');
-  const [, lineText, lineBack] = read('site/home/sample.html').match(/\.threshold span \{[^}]*?color: (#[0-9A-Fa-f]{6});[^}]*?background: (#[0-9A-Fa-f]{6})/);
-  assert.ok(contrast(rgb(lineText), rgb(lineBack)) >= 4.5, 'the read line label');
 });
 
 test('two requests for one bundle add one script tag, and a bundle that defines nothing fails', async () => {
@@ -227,31 +224,32 @@ test('two requests for one bundle add one script tag, and a bundle that defines 
   await assert.rejects(empty, /did not define PolitePop/);
 });
 
-test('the article-read parts follow the library: the same parts count as in view, after the same time on screen', () => {
+test('the meter parts follow the library: the same parts count as in view, after the same reading time', () => {
   let now = 0;
-  const env = { now: () => now, visible: () => true, viewport: () => ({ top: 0, height: 500 }), content: () => ({ top: 0, height: 1000 }), busy: () => false };
+  const env = { now: () => now, visible: () => true, viewport: () => ({ top: 0, height: 500 }), content: () => ({ top: 0, height: 5000 }), busy: () => false };
   const engine = createAttention(env);
-  const need = secondsPerPart(1000, 500);
+  const need = secondsPerPart(5000, 500);
+  engine.input('scroll');
   let countedAt = null;
-  for (let step = 1; step <= 20; step++) {
+  for (let step = 1; step <= 40; step++) {
     now = step * 250;
     engine.input('move');
-    if (engine.tick().slices[0] && countedAt === null) countedAt = now / 1000;
+    const state = engine.tick();
+    if (state.slices[0] && countedAt === null) countedAt = state.engagedSeconds;
   }
   assert.ok(countedAt !== null, 'the library counted the first part');
-  assert.ok(Math.abs(countedAt - need) <= 0.25, `library counted after ${countedAt} s, the meter expects ${need} s`);
-  assert.deepEqual(engine.state().slices, partsInView({ top: 0, height: 1000 }, 500));
+  assert.ok(Math.abs(countedAt - need) <= 0.25, `library counted after ${countedAt} s of reading, the meter expects ${need} s`);
+  assert.deepEqual(engine.state().slices, partsInView({ top: 0, height: 5000 }, 500));
   assert.deepEqual(partsInView({ top: -500, height: 1000 }, 500), [false, false, false, false, false, true, true, true, true, true]);
 });
 
-test('a part fills while the reader stays on it, barely moves when they skim past, and shows full only once the library counts it', () => {
+test('a part fills with the reading time it earned, and shows full only once the library counts it', () => {
   const dwell = createDwell();
   const need = secondsPerPart(1000, 500);
   const none = new Array(10).fill(false);
-  dwell.add(partsInView({ top: -500, height: 1000 }, 500), 0.25);
   dwell.add(partsInView({ top: 0, height: 1000 }, 500), 2);
   const fills = dwell.fills(need, none);
-  assert.ok(fills.slice(5).every(fill => fill < 0.5), `a skimmed screen filled to ${fills.slice(5)}`);
+  assert.ok(fills.slice(5).every(fill => fill === 0), `a screen with no reading time filled to ${fills.slice(5)}`);
   assert.ok(fills.slice(0, 5).every(fill => fill === 0.9), 'a part the reader stayed on waits just short of full for the library');
   const counted = dwell.fills(need, [true, ...none.slice(1)]);
   assert.equal(counted[0], 1);
@@ -328,6 +326,7 @@ async function homepage({ fails = false } = {}) {
     done: name => Number(root.querySelector(`[data-progress="${name}"]`).getAttribute('aria-valuenow')),
     fill: name => Number(root.querySelector(`[data-progress="${name}"]`).style.getPropertyValue('--progress')),
     on: name => root.querySelector(`[data-gauge="${name}"]`).hasAttribute('data-on'),
+    move: () => root.dispatchEvent(new win.Event('pointermove', { bubbles: true })),
     slide(name, value) {
       const input = root.querySelector(`[data-control="${name}"]`);
       input.value = String(value);
@@ -346,31 +345,29 @@ test('no reading runs until the visitor reaches the demo, then the meter counts 
   assert.equal(page.starts.count, 0, 'nothing counts while the visitor reads the headline');
   page.root.dispatchEvent(new page.win.Event('pointerover', { bubbles: true }));
   assert.equal(page.starts.count, 1);
+  page.move();
   await until(() => page.core.state()?.asks.main?.parts[0]?.value > 0);
-  await until(() => page.done('time') >= 1, 3000);
+  await until(() => page.done('time') >= 1, 5000);
   assert.equal(page.on('recent'), true);
-  assert.ok(Math.abs(page.fill('time') - page.done('time') / 12) < 0.01, `the time bar is ${page.fill('time')} full`);
+  await until(() => page.demo.state().reading.engagedSeconds % 1 >= 0.5, 3000);
+  const seconds = page.demo.state().reading.engagedSeconds;
+  assert.ok(Math.abs(page.fill('time') - seconds / 30) < 0.005, `the time bar is ${page.fill('time')} full after ${seconds} s: it should rise with every tick, not jump each whole second`);
 });
 
-test('the meter shows what the sliders ask for as "≥ 12 s" and "≥ 40%", with a bar under each that fills as the visitor reads', async () => {
+test('the meter shows what the slider asks for as "≥ 30 s", with a bar under it that fills as the visitor reads', async () => {
   const page = await homepage();
-  const num = name => page.root.querySelector(`[data-progress="${name}"]`).previousElementSibling.textContent.replace(/\s+/g, ' ').trim();
-  assert.equal(num('time'), '≥ 12 s');
-  assert.equal(num('read'), '≥ 40%');
+  const bar = page.root.querySelector('[data-progress="time"]');
+  const num = () => bar.previousElementSibling.textContent.replace(/\s+/g, ' ').trim();
+  assert.equal(num(), '≥ 30 s');
   assert.equal(page.fill('time'), 0);
-  page.slide('seconds', 30);
-  page.slide('read', 70);
-  assert.equal(num('time'), '≥ 30 s');
-  assert.equal(num('read'), '≥ 70%');
-  for (const name of ['time', 'read']) {
-    const bar = page.root.querySelector(`[data-progress="${name}"]`);
-    assert.equal(bar.getAttribute('role'), 'progressbar');
-    assert.ok(page.doc.getElementById(bar.getAttribute('aria-labelledby')).textContent.trim(), `the ${name} bar has a name`);
-  }
-  assert.equal(page.root.querySelector('[data-progress="time"]').getAttribute('aria-valuemax'), '30');
-  assert.equal(page.root.querySelector('[data-progress="read"]').getAttribute('aria-valuemax'), '70');
+  page.slide('seconds', 45);
+  assert.equal(num(), '≥ 45 s');
+  assert.equal(bar.getAttribute('role'), 'progressbar');
+  assert.ok(page.doc.getElementById(bar.getAttribute('aria-labelledby')).textContent.trim(), 'the bar has a name');
+  assert.equal(bar.getAttribute('aria-valuemax'), '45');
   page.demo.begin();
-  await until(() => page.done('time') >= 1, 3000);
+  page.move();
+  await until(() => page.done('time') >= 1, 5000);
   assert.ok(page.fill('time') > 0 && page.fill('time') <= 1);
 });
 
@@ -378,19 +375,18 @@ test('moving a slider re-judges at once and never restarts the reading', async (
   const page = await homepage();
   page.demo.begin();
   await tick(600);
-  page.slide('seconds', 30);
-  assert.equal(page.value('time-required'), 30);
-  page.slide('read', 70);
-  assert.equal(page.value('read-required'), 70);
+  page.slide('seconds', 45);
+  assert.equal(page.value('time-required'), 45);
   await tick(300);
   assert.equal(page.starts.count, 1);
-  assert.equal(page.core.state().asks.main.parts[0].required, 30);
+  assert.equal(page.core.state().asks.main.parts[0].required, 45);
 });
 
 test('the peek switch takes effect at once: mid-read it keeps the reading, and an open notice comes back as a peek', async () => {
   const page = await homepage();
   page.demo.begin();
-  await until(() => page.done('time') >= 1, 3000);
+  page.move();
+  await until(() => page.done('time') >= 1, 5000);
   const toggle = page.doc.querySelector('[data-control="peek"]');
   const flip = on => {
     toggle.checked = on;
@@ -445,7 +441,6 @@ test('closing the notice counts down 3, 2, 1 and then starts over from nothing b
   assert.equal(page.demo.state().asked, false);
   assert.equal(page.on('recent'), true);
   assert.equal(page.done('time'), 0);
-  assert.equal(page.done('read'), 0);
   assert.equal(page.fill('time'), 0);
   assert.equal(page.notice(), null);
 });
@@ -520,17 +515,24 @@ test('Extra polite on phones turns to the phone view, peeks there with "Hello!" 
   assert.equal(page.reset().hasAttribute('data-on'), false);
 });
 
-test('the read line crosses the sample post at the depth the Article read slider asks for, and moves with it', async () => {
+test('skimming past parts of the sample post fills none of them, and the part the visitor stops on fills once the stop counts', async () => {
   const page = await homepage();
   const frameDoc = page.frame.document;
-  frameDoc.querySelector('[data-polite-content]').getBoundingClientRect = () => ({ top: 100, height: 1000, bottom: 1100, left: 0, right: 600, width: 600 });
-  const line = frameDoc.querySelector('[data-threshold]');
-  page.slide('read', 40);
-  assert.equal(line.hidden, false);
-  assert.equal(line.style.top, '500px');
-  page.slide('read', 70);
-  assert.equal(line.style.top, '800px');
-  assert.ok(line.textContent.trim());
+  let top = 0;
+  frameDoc.querySelector('[data-polite-content]').getBoundingClientRect = () => ({ top, height: 4000, bottom: top + 4000, left: 0, right: 600, width: 600 });
+  Object.defineProperty(page.frame, 'innerHeight', { value: 800, configurable: true });
+  page.demo.begin();
+  for (let i = 0; i < 8; i++) {
+    top -= 400;
+    frameDoc.dispatchEvent(new page.frame.Event('scroll'));
+    await tick(300);
+  }
+  assert.equal(page.demo.state().reading.engagedSeconds, 0, 'skimming earned reading time');
+  assert.ok(page.demo.state().fills.every(fill => fill === 0), `skimming filled ${page.demo.state().fills}`);
+  await until(() => page.demo.state().reading.engagedSeconds > 0, 4000);
+  const fills = page.demo.state().fills;
+  assert.ok(fills.slice(0, 8).every(fill => fill === 0), `a part skimmed past filled: ${fills}`);
+  assert.ok(fills[8] > 0 && fills[9] > 0, `the parts on screen at the stop did not fill: ${fills}`);
 });
 
 test('the phone switch gives the sample page a phone-sized screen and shows an open notice again in it', async () => {

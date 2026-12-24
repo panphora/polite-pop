@@ -11,7 +11,6 @@ const required = Object.fromEntries(
 
 const DEFAULTS = {
   'when.reading.seconds': required.time,
-  'when.reading.read': required.read,
   'notice.peek': NOTICE.peek,
   'when': normalize({}).asks[0].when,
   'waitDays.shown': WAIT_DAYS.shown,
@@ -28,8 +27,7 @@ test('the library defaults never carry the tag, and every rule has a default to 
 
 test('the tag appears exactly at each line, not one step before', () => {
   const lines = [
-    ['when.reading.seconds', 29, 30],
-    ['when.reading.read', 64, 65],
+    ['when.reading.seconds', 59, 60],
     ['waitDays.shown', 6, 7],
     ['waitDays.dismissed', 29, 30],
   ];
@@ -40,9 +38,9 @@ test('the tag appears exactly at each line, not one step before', () => {
 });
 
 test('a value that arrives as text from a form field is judged by its number', () => {
-  assert.equal(extraPolite('when.reading.seconds', '45'), true);
+  assert.equal(extraPolite('when.reading.seconds', '75'), true);
   assert.equal(extraPolite('when.reading.seconds', ''), false);
-  assert.equal(extraPolite('when.reading.read', null), false);
+  assert.equal(extraPolite('when.reading.seconds', null), false);
 });
 
 test('"never" is the politest wait after a notice and after a no, and means nothing for seconds', () => {
@@ -65,8 +63,8 @@ test('an extra requirement on top of reading earns the tag; the shorthand, a lon
 });
 
 test('a named ask runs the same rules, and no other path does', () => {
-  assert.equal(extraPolite('when.reading.seconds', 45), true);
-  assert.equal(extraPolite('asks.exit.when.reading.seconds', 45), true);
+  assert.equal(extraPolite('when.reading.seconds', 75), true);
+  assert.equal(extraPolite('asks.exit.when.reading.seconds', 75), true);
   assert.equal(extraPolite('asks.main.notice.peek', true), true);
   assert.equal(extraPolite('asks.exit.when', { all: [{ reading: {} }, { reached: '#comments' }] }), true);
   const wrong = [
@@ -77,5 +75,5 @@ test('a named ask runs the same rules, and no other path does', () => {
     'waitDays.shown.days',
     'colors.button',
   ];
-  for (const path of wrong) assert.equal(extraPolite(path, 45), false, path);
+  for (const path of wrong) assert.equal(extraPolite(path, 75), false, path);
 });

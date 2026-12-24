@@ -6,7 +6,7 @@ import { standIn } from './stand-in.js';
 import { extraPolite } from '../shared/extra-polite.js';
 
 const ASK = 'main';
-const TAGS = { seconds: 'when.reading.seconds', read: 'when.reading.read', peek: 'notice.peek' };
+const TAGS = { seconds: 'when.reading.seconds', peek: 'notice.peek' };
 const NOTHING_YET = { engagedSeconds: 0, slices: [], present: true, paused: false };
 
 export function startHome(win, { load = loadLibrary } = {}) {
@@ -15,12 +15,12 @@ export function startHome(win, { load = loadLibrary } = {}) {
   if (!root) return null;
   const find = selector => root.querySelector(selector);
   const all = selector => [...root.querySelectorAll(selector)];
-  const inputs = { seconds: find('[data-control="seconds"]'), read: find('[data-control="read"]'), peek: find('[data-control="peek"]') };
+  const inputs = { seconds: find('[data-control="seconds"]'), peek: find('[data-control="peek"]') };
   const copy = Object.fromEntries([...doc.getElementById('demo-copy').content.querySelectorAll('[data-copy]')].map(node => [node.dataset.copy, node.textContent.trim()]));
   const open = standIn(doc.getElementById('stand-in'));
   const bar = find('.bar');
   const live = find('[data-verdict-live]');
-  const controls = { seconds: Number(inputs.seconds.value), read: Number(inputs.read.value) };
+  const controls = { seconds: Number(inputs.seconds.value) };
   const carried = { seconds: 0, slices: [] };
   let reading = mergeReading(NOTHING_YET, carried);
   let asked = false;
@@ -44,11 +44,11 @@ export function startHome(win, { load = loadLibrary } = {}) {
 
   function render() {
     const result = judge(reading, controls);
-    const [time, read] = result.parts;
+    const [time] = result.parts;
     const state = verdict(result, asked);
     all('[data-dial]').forEach(dial => dial.setAttribute('stroke-dashoffset', dialOffset(time.value, time.required)));
     all('[data-slices]').forEach(strip => [...strip.children].forEach((slice, i) => slice.classList.toggle('read', reading.slices[i])));
-    const outputs = { time: Math.floor(time.value), 'time-required': time.required, read: read.value, 'read-required': read.required };
+    const outputs = { time: Math.floor(time.value), 'time-required': time.required };
     for (const [name, value] of Object.entries(outputs)) all(`[data-out="${name}"]`).forEach(node => { node.textContent = String(value); });
     find('[data-lamp="pause"]').toggleAttribute('data-on', reading.paused);
     find('[data-pause]').dataset.state = reading.paused ? 'yes' : 'no';
@@ -126,12 +126,10 @@ export function startHome(win, { load = loadLibrary } = {}) {
     bar.setAttribute('aria-expanded', String(open));
   }
 
-  for (const key of ['seconds', 'read']) {
-    inputs[key].addEventListener('input', () => {
-      controls[key] = Number(inputs[key].value);
-      render();
-    });
-  }
+  inputs.seconds.addEventListener('input', () => {
+    controls.seconds = Number(inputs.seconds.value);
+    render();
+  });
   inputs.peek.addEventListener('change', render);
   find('[data-action="again"]').addEventListener('click', restart);
   find('[data-action="now"]').addEventListener('click', showNow);

@@ -244,9 +244,6 @@ details.import summary, details.advanced summary { padding: 12px 0; font-size: 1
 .dial .track { stroke: var(--line); }
 .dial .fill { stroke: var(--green-text); }
 
-.meter .bar { display: block; width: 32px; height: 10px; background: var(--line); border-radius: 2px; }
-.meter .bar i { display: block; width: var(--read, 0%); height: 100%; background: var(--green-text); border-radius: 2px; }
-
 .lamp { width: 12px; height: 12px; justify-self: center; background: var(--line-strong); border-radius: 50%; }
 .lamp[data-on] { background: var(--green-text); }
 

@@ -11,7 +11,10 @@
     secondsPerScreen: 4,
     settle: 0.7,
     presentWithin: 8,
-    maxStep: 1
+    maxStep: 1,
+    skimBelow: 2,
+    secondsPerScroll: 10,
+    readingPace: 1 / 3
   };
   function createAttention(env, options = {}) {
     const o = { ...ATTENTION, ...options };
@@ -23,6 +26,10 @@
     let wasVisible = env.visible();
     let engaged = 0;
     let depth = 0;
+    let still = 0;
+    let held = [];
+    let lastTop = env.viewport().top - env.content().top;
+    let moves = [];
     const present = (now) => {
       if (!env.visible()) return false;
       if (lastInput === null) return (now - t0) / 1e3 <= o.initialGrace;
@@ -38,6 +45,42 @@
       const { v, sliceH } = geometry();
       return Math.max(0.3, sliceH / Math.max(1, v.height) * o.secondsPerScreen);
     };
+    const wholeOnScreen = (v, c) => c.top >= v.top && c.top + c.height <= v.top + v.height;
+    function travel(now, v, c) {
+      const top = v.top - c.top;
+      const moved = Math.abs(top - lastTop);
+      lastTop = top;
+      moves = moves.filter((move2) => now - move2.at < o.skimBelow * 1e3);
+      if (moved) moves.push({ at: now, moved });
+      const skimming = moves.reduce((sum, move2) => sum + move2.moved, 0) > o.readingPace * o.skimBelow * v.height;
+      return { moved: moved > 0, skimming };
+    }
+    function readingSeconds(dt, v, c, { moved, skimming }) {
+      if (wholeOnScreen(v, c)) return lastInput === null ? 0 : dt;
+      if (lastScroll === null) return 0;
+      if (moved) still = 0;
+      if (moved && skimming) {
+        held = [];
+        return 0;
+      }
+      const seconds = Math.min(dt, o.secondsPerScroll - still);
+      still += seconds;
+      return seconds;
+    }
+    const inView = (v, c, sliceH) => Array.from({ length: o.slices }, (_, i) => {
+      const top = c.top + i * sliceH;
+      const overlap = Math.min(top + sliceH, v.top + v.height) - Math.max(top, v.top);
+      return overlap / Math.min(sliceH, v.height) >= 0.5;
+    });
+    function release(now) {
+      while (held.length && now - held[0].at >= o.skimBelow * 1e3) {
+        const { seconds, seen } = held.shift();
+        engaged += seconds;
+        seen.forEach((shown, i) => {
+          if (shown) dwell[i] += seconds;
+        });
+      }
+    }
     function tick() {
       const now = env.now();
       const visible = env.visible();
@@ -49,14 +92,10 @@
       const { v, c, sliceH } = geometry();
       const reached2 = (v.top + v.height - c.top) / c.height;
       depth = Math.max(depth, Math.min(1, Math.max(0, reached2)));
-      if (dt > 0 && present(now)) {
-        engaged += dt;
-        for (let i = 0; i < o.slices; i++) {
-          const top = c.top + i * sliceH;
-          const overlap = Math.min(top + sliceH, v.top + v.height) - Math.max(top, v.top);
-          if (overlap / Math.min(sliceH, v.height) >= 0.5) dwell[i] += dt;
-        }
-      }
+      const pace = travel(now, v, c);
+      const seconds = dt > 0 && present(now) ? readingSeconds(dt, v, c, pace) : 0;
+      if (seconds > 0) held.push({ at: now, seconds, seen: inView(v, c, sliceH) });
+      release(now);
       return state();
     }
     function state() {
@@ -537,12 +576,12 @@
   }
 
   // src/triggers/index.js
-  var READING = { seconds: 20, read: 50, depth: 0 };
+  var READING = { seconds: 30, depth: 0 };
   var LEAVING = { seconds: 10 };
   var REACHED = { selector: "", visible: 0.5, seconds: 0 };
   var part = (id, value, required) => ({ id, value: Math.min(value, required), required, met: value >= required });
   function reading(options = {}) {
-    const want = { ...READING, ...options };
+    const want = { read: 0, ...READING, ...options };
     return {
       evaluate(s) {
         const parts = [

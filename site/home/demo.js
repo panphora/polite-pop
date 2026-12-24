@@ -1,4 +1,4 @@
-import { mergeReading, judge, homeTrigger, dialOffset, SLICES } from './meter.js';
+import { mergeReading, judge, homeTrigger, SLICES } from './meter.js';
 import { libraryFolder } from '../shared/release.js';
 import { loadLibrary } from './load.js';
 import { ATTENTION } from '../../src/core/attention.js';
@@ -55,24 +55,24 @@ export function startDemo(win, { load = loadLibrary, frame = null, step = 1000 }
   const glass = find('.glass');
   const resetLine = find('[data-reset]');
   const parts = [...find('[data-parts]').children];
-  const bars = Object.fromEntries(all('[data-progress]').map(bar => [bar.dataset.progress, bar]));
-  const inputs = { seconds: find('[data-control="seconds"]'), read: find('[data-control="read"]'), peek: find('[data-control="peek"]'), phonePeek: find('[data-control="phone-peek"]') };
+  const bar = find('[data-progress="time"]');
+  const inputs = { seconds: find('[data-control="seconds"]'), peek: find('[data-control="peek"]'), phonePeek: find('[data-control="phone-peek"]') };
   const copy = Object.fromEntries([...doc.getElementById('demo-copy').content.querySelectorAll('[data-copy]')].map(node => [node.dataset.copy, node.textContent.trim()]));
-  const controls = { seconds: Number(inputs.seconds.value), read: Number(inputs.read.value) };
+  const controls = { seconds: Number(inputs.seconds.value) };
   const carried = { seconds: 0, slices: [] };
   const dwell = createDwell();
   let reading = mergeReading(NOTHING_YET, carried);
   let fills = reading.slices.map(() => 0);
+  let views = [];
   let asked = false;
   let character = find('[data-character][aria-pressed="true"]')?.dataset.character || 'cat';
   let look = find('[data-look][aria-pressed="true"]')?.dataset.look || 'card';
   let view = win.matchMedia?.('(max-width: 640px)').matches ? 'phone' : 'desktop';
   let PolitePop = null;
   let frameWin = null;
-  let lastProgress = null;
   let countdown = null;
   let inView = true;
-  let lastPoke = 0;
+  let lastPoke = -Infinity;
   let started = false;
   let latest = 0;
   let queue = Promise.resolve();
@@ -89,45 +89,30 @@ export function startDemo(win, { load = loadLibrary, frame = null, step = 1000 }
     signup: { provider: 'demo', closeAfter: 0 },
   });
 
-  function placeLine() {
-    const frameDoc = frameWin?.document;
-    const line = frameDoc?.querySelector('[data-threshold]');
-    const article = frameDoc?.querySelector('[data-polite-content]');
-    if (!line || !article) return;
-    const box = article.getBoundingClientRect();
-    line.style.top = `${Math.round(box.top + frameWin.scrollY + (box.height * controls.read) / 100)}px`;
-    line.hidden = false;
-  }
-
   function render() {
-    const [time, read] = judge(reading, controls).parts;
-    all('[data-dial]').forEach(dial => dial.setAttribute('stroke-dashoffset', dialOffset(time.value, time.required)));
+    const [time] = judge(reading, controls).parts;
+    const done = Math.floor(time.value);
     parts.forEach((part, i) => {
       part.style.setProperty('--fill', fills[i].toFixed(3));
       part.toggleAttribute('data-read', Boolean(reading.slices[i]));
     });
-    const outputs = { 'time-required': time.required, 'read-required': read.required };
-    for (const [name, value] of Object.entries(outputs)) all(`[data-out="${name}"]`).forEach(node => { node.textContent = String(value); });
-    for (const [name, { value, required }] of Object.entries({ time: { ...time, value: Math.floor(time.value) }, read })) {
-      const bar = bars[name];
-      bar.style.setProperty('--progress', Math.min(1, value / required).toFixed(3));
-      bar.setAttribute('aria-valuenow', String(Math.min(value, required)));
-      bar.setAttribute('aria-valuemax', String(required));
-    }
+    all('[data-out="time-required"]').forEach(node => { node.textContent = String(time.required); });
+    bar.style.setProperty('--progress', Math.min(1, time.value / time.required).toFixed(3));
+    bar.setAttribute('aria-valuenow', String(done));
+    bar.setAttribute('aria-valuemax', String(time.required));
     find('[data-gauge="time"]').toggleAttribute('data-on', time.met);
-    find('[data-gauge="read"]').toggleAttribute('data-on', read.met);
     find('[data-gauge="paused"]').toggleAttribute('data-on', reading.paused);
     find('[data-gauge="recent"]').toggleAttribute('data-on', !asked);
   }
 
   function track(detail) {
-    const now = win.performance.now();
-    const seconds = lastProgress === null ? 0 : Math.min(1, (now - lastProgress) / 1000);
-    lastProgress = now;
-    const frameDoc = frameWin.document;
-    const box = frameDoc.querySelector('[data-polite-content]')?.getBoundingClientRect() ?? { top: 0, height: 1 };
-    if (detail.attention.present && frameDoc.visibilityState === 'visible') dwell.add(partsInView(box, frameWin.innerHeight), seconds);
+    const before = reading.engagedSeconds;
     reading = mergeReading(detail.attention, carried);
+    const box = frameWin.document.querySelector('[data-polite-content]')?.getBoundingClientRect() ?? { top: 0, height: 1 };
+    const now = frameWin.performance.now();
+    views.push({ at: now, parts: partsInView(box, frameWin.innerHeight) });
+    while (views.length > 1 && now - views[1].at >= ATTENTION.skimBelow * 1000) views.shift();
+    dwell.add(views[0].parts, Math.max(0, reading.engagedSeconds - before));
     fills = dwell.fills(secondsPerPart(box.height, frameWin.innerHeight), reading.slices);
     render();
   }
@@ -137,11 +122,11 @@ export function startDemo(win, { load = loadLibrary, frame = null, step = 1000 }
     if (fresh) {
       Object.assign(carried, { seconds: 0, slices: [] });
       dwell.reset();
+      views = [];
     } else {
       Object.assign(carried, { seconds: reading.engagedSeconds, slices: reading.slices });
     }
     asked = false;
-    lastProgress = null;
     reading = mergeReading(NOTHING_YET, carried);
     fills = reading.slices.map(read => (read ? 1 : 0));
     PolitePop(config());
@@ -252,13 +237,10 @@ export function startDemo(win, { load = loadLibrary, frame = null, step = 1000 }
     relaunch();
   }
 
-  for (const key of ['seconds', 'read']) {
-    inputs[key].addEventListener('input', () => {
-      controls[key] = Number(inputs[key].value);
-      render();
-      placeLine();
-    });
-  }
+  inputs.seconds.addEventListener('input', () => {
+    controls.seconds = Number(inputs.seconds.value);
+    render();
+  });
   inputs.peek.addEventListener('change', relaunch);
   inputs.phonePeek.addEventListener('change', () => {
     if (view !== 'phone') setView('phone');
@@ -277,8 +259,6 @@ export function startDemo(win, { load = loadLibrary, frame = null, step = 1000 }
   const ready = (async () => {
     frameWin = frame || await frameLoaded(iframe);
     attach(await load(frameWin, `${libraryFolder(win)}polite-pop.min.js`));
-    placeLine();
-    frameWin.addEventListener('resize', placeLine);
     for (const name of ['scroll', 'pointerdown', 'touchstart', 'keydown']) frameWin.document.addEventListener(name, begin, { passive: true, capture: true });
     if (root.matches(':hover')) begin();
   })().catch(() => root.setAttribute('data-failed', ''));

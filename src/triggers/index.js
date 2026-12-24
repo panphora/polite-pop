@@ -1,11 +1,11 @@
-export const READING = { seconds: 20, read: 50, depth: 0 };
+export const READING = { seconds: 30, depth: 0 };
 export const LEAVING = { seconds: 10 };
 export const REACHED = { selector: '', visible: 0.5, seconds: 0 };
 
 export const part = (id, value, required) => ({ id, value: Math.min(value, required), required, met: value >= required });
 
 export function reading(options = {}) {
-  const want = { ...READING, ...options };
+  const want = { read: 0, ...READING, ...options };
   return {
     evaluate(s) {
       const parts = [

@@ -45,7 +45,7 @@ export function ownPopupExamples(src) {
 <script>
   window.politePopConfig = {
     character: false,
-    when: { reading: { seconds: 40, read: 75 } },
+    when: { reading: { seconds: 40 } },
     waitDays: { dismissed: 30 },
     show: { element: '#archive-tip' },
     open: { link: '/archive/' },

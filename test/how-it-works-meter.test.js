@@ -64,6 +64,7 @@ async function homepage({ width = 1280, fails = false } = {}) {
       input.dispatchEvent(new win.Event('input', { bubbles: true }));
     },
     click: selector => doc.querySelector(selector).click(),
+    move: () => doc.dispatchEvent(new win.Event('pointermove')),
     notice: () => doc.querySelector('polite-pop'),
     asked: () => meter.querySelector('.verdict').dataset.state === 'asked',
   };
@@ -73,21 +74,18 @@ async function homepage({ width = 1280, fails = false } = {}) {
 
 test('moving a slider re-judges and re-tags at once and never restarts the reading', async () => {
   const page = await homepage();
-  await tick(1300);
+  page.move();
+  await until(() => page.PolitePop.state()?.asks.main?.parts[0]?.value > 0, 5000);
   const before = page.PolitePop.state().asks.main.parts[0].value;
   assert.ok(before > 0, 'the reading has started');
-  page.slide('seconds', 29);
-  assert.equal(page.value('time-required'), 29);
+  page.slide('seconds', 59);
+  assert.equal(page.value('time-required'), 59);
   assert.equal(page.tagged('seconds'), false);
-  page.slide('seconds', 30);
+  page.slide('seconds', 60);
   assert.equal(page.tagged('seconds'), true);
-  page.slide('read', 60);
-  assert.equal(page.tagged('read'), false);
-  page.slide('read', 70);
-  assert.equal(page.tagged('read'), true);
   await tick(300);
   assert.equal(page.starts.count, 1);
-  assert.equal(page.PolitePop.state().asks.main.parts[0].required, 30);
+  assert.equal(page.PolitePop.state().asks.main.parts[0].required, 60);
   assert.ok(page.PolitePop.state().asks.main.parts[0].value >= before, 'earned time is kept');
 });
 
@@ -103,8 +101,10 @@ test('when the reader steps away the time row says the clock stopped, and says i
 
 test('Ask me again starts a new ask and keeps the reading already done', async () => {
   const page = await homepage();
-  await tick(1300);
+  page.move();
+  await until(() => page.PolitePop.state()?.asks.main?.parts[0]?.value > 0, 5000);
   const before = page.PolitePop.state().asks.main.parts[0].value;
+  assert.ok(before > 0, 'the reading has started');
   page.click('[data-action="again"]');
   assert.equal(page.starts.count, 2);
   await tick(600);

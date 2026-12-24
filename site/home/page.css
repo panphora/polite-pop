@@ -136,15 +136,10 @@
 
 .num { font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
 
-.gauge .dial, .gauge .parts { grid-row: 1 / span 2; }
+.gauge .parts { grid-row: 1 / span 2; }
 
 .progress { grid-column: 2 / -1; display: block; height: 6px; overflow: hidden; background: var(--line); border-radius: 3px; }
 .progress i { display: block; width: calc(var(--progress, 0) * 100%); height: 100%; background: var(--green-text); border-radius: inherit; transition: width 250ms linear; }
-
-.dial { display: block; width: 40px; height: 40px; }
-.dial circle { fill: none; stroke-width: 6; }
-.dial .track { stroke: var(--line); }
-.dial .fill { stroke: var(--green-text); transition: stroke-dashoffset 250ms linear; }
 
 .parts {
   display: grid;
@@ -248,7 +243,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .toggle-track::after, .parts i::before, .dial .fill, .progress i { transition: none; }
+  .toggle-track::after, .parts i::before, .progress i { transition: none; }
 }
 
 @media (max-width: 1000px) {
