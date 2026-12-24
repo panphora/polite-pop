@@ -27,6 +27,8 @@ export interface AttentionState {
   slices: boolean[];
   present: boolean;
   paused: boolean;
+  /** true while the reader scrolls faster than reading pace, and for a moment after */
+  skimming: boolean;
 }
 
 export interface ReadingOptions {

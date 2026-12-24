@@ -547,6 +547,7 @@ test('flinging past parts of the sample post fills none of them, and the part th
     await tick(150);
   }
   assert.equal(page.demo.state().reading.engagedSeconds, 0, 'flinging earned reading time');
+  assert.ok(page.root.querySelector('[data-gauge="reading"]').hasAttribute('data-skim'), 'the reading lamp turns red while flinging');
   assert.ok(page.demo.state().fills.every(fill => fill === 0), `flinging filled ${page.demo.state().fills}`);
   await until(() => page.demo.state().reading.engagedSeconds > 0, 4000);
   const fills = page.demo.state().fills;

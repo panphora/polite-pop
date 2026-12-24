@@ -72,8 +72,10 @@ test('a fling earns nothing, and the part it lands on earns time only after a re
   const engine = createAttention(env);
   run(engine, p, 0.5, sec => { p.scrollY = Math.min(4200, sec * 8400); engine.input('scroll'); });
   assert.equal(engine.state().engagedSeconds, 0, 'the fling itself');
+  assert.equal(engine.state().skimming, true, 'a fling reads as skimming');
   assert.equal(run(engine, p, 1.5, () => engine.input('move')).engagedSeconds, 0, 'a glance after landing');
   const s = run(engine, p, 30, () => engine.input('move'));
+  assert.equal(s.skimming, false, 'a real stop is no longer skimming');
   assert.equal(s.engagedSeconds, ATTENTION.secondsPerScroll);
   assert.deepEqual(s.slices, [false, false, false, false, false, false, false, false, true, true], 'only the last screen is read');
   assert.equal(wants(s).earned, false);

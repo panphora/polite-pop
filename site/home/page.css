@@ -178,6 +178,7 @@
 
 .lamp { width: 14px; height: 14px; justify-self: center; background: var(--line-strong); border-radius: 50%; }
 .gauge[data-on] .lamp { background: var(--green-text); }
+.gauge[data-skim] .lamp { background: var(--red); }
 
 .customize { display: grid; gap: 14px; padding: 14px 16px 18px; background: var(--tint); border-top: 1px solid var(--line-strong); }
 

@@ -103,6 +103,7 @@ export function startDemo(win, { load = loadLibrary, frame = null, step = 1000 }
     bar.setAttribute('aria-valuemax', String(time.required));
     find('[data-gauge="time"]').toggleAttribute('data-on', time.met);
     find('[data-gauge="paused"]').toggleAttribute('data-on', reading.paused);
+    find('[data-gauge="reading"]').toggleAttribute('data-skim', reading.skimming);
     find('[data-gauge="recent"]').toggleAttribute('data-on', !asked);
   }
 

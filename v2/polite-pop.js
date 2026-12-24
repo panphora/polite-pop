@@ -114,7 +114,8 @@
         readPct: Math.round(slices.filter(Boolean).length / o.slices * 100),
         slices,
         present: present(now),
-        paused: env.visible() && sinceInput <= o.presentWithin && sinceScroll >= o.settle && !env.busy()
+        paused: env.visible() && sinceInput <= o.presentWithin && sinceScroll >= o.settle && !env.busy(),
+        skimming: (now - lastSkim) / 1e3 < o.skimBelow
       };
     }
     function input(kind) {

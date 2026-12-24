@@ -9,6 +9,7 @@ export function mergeReading(state, carried) {
     slices: Array.from({ length: SLICES }, (_, i) => Boolean(state.slices?.[i] || carried.slices?.[i])),
     present: state.present !== false,
     paused: Boolean(state.paused),
+    skimming: Boolean(state.skimming),
   };
 }
 

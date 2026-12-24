@@ -122,6 +122,7 @@ export function createAttention(env, options = {}) {
       slices,
       present: present(now),
       paused: env.visible() && sinceInput <= o.presentWithin && sinceScroll >= o.settle && !env.busy(),
+      skimming: (now - lastSkim) / 1000 < o.skimBelow,
     };
   }
 
