@@ -49,6 +49,21 @@ export function startDemo(win, { load = loadLibrary, frame = null, step = 1000 }
   if (!root) return null;
   const find = selector => root.querySelector(selector);
   const all = selector => [...root.querySelectorAll(selector)];
+  let readoutsFor = null;
+  const sizeReadouts = required => {
+    if (readoutsFor === required) return;
+    readoutsFor = required;
+    all('.num').forEach(num => {
+      const done = num.querySelector('[data-out="time"]');
+      if (!done) return;
+      num.style.minWidth = '';
+      done.textContent = String(required);
+      const width = num.getBoundingClientRect().width;
+      if (width) num.style.minWidth = `${width}px`;
+      else readoutsFor = null;
+    });
+  };
+  root.fonts?.ready.then(() => { readoutsFor = null; });
   const iframe = find('iframe.sample');
   const stage = find('.stage');
   const device = find('.device');
@@ -97,6 +112,7 @@ export function startDemo(win, { load = loadLibrary, frame = null, step = 1000 }
       part.toggleAttribute('data-read', Boolean(reading.slices[i]));
     });
     all('[data-out="time-required"]').forEach(node => { node.textContent = String(time.required); });
+    sizeReadouts(time.required);
     all('[data-out="time"]').forEach(node => { node.textContent = String(Math.min(done, time.required)); });
     bar.style.setProperty('--progress', Math.min(1, time.value / time.required).toFixed(3));
     bar.setAttribute('aria-valuenow', String(done));
