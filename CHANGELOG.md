@@ -1,44 +1,15 @@
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Changelog | Polite Pop</title>
+# Changelog
 
-  <!-- favicon -->
-  <link rel="apple-touch-icon" sizes="180x180" href="/website-assets/apple-touch-icon.png?cache=24">
-  <link rel="icon" type="image/png" sizes="32x32" href="/website-assets/favicon-32x32.png?cache=24">
-  <link rel="icon" type="image/png" sizes="16x16" href="/website-assets/favicon-16x16.png?cache=24">
-  <link rel="manifest" href="/website-assets/site.webmanifest?cache=24">
+## 2.0.0
 
-  <!-- seo -->
-  <meta name="description" content="Polite Pop's Changelog.">
-  <meta name="author" content="David Miranda">
-
-  <!-- social: other -->
-  <meta property="og:url" content="https://politepop.com/">
-  <meta property="og:type" content="website">
-  <meta property="og:title" content="Changelog | Polite Pop">
-  <meta property="og:description" content="Polite Pop's Changelog.">
-  <meta property="og:image" content="https://politepop.com/website-assets/og.png?cache=24">
-
-  <!-- social: twitter -->
-  <meta name="twitter:card" content="summary_large_image">
-  <meta property="twitter:domain" content="politepop.com">
-  <meta property="twitter:url" content="https://politepop.com/">
-  <meta name="twitter:title" content="Changelog | Polite Pop">
-  <meta name="twitter:description" content="Polite Pop's Changelog.">
-  <meta name="twitter:creator" content="@panphora">
-  <meta name="twitter:image" content="https://politepop.com/website-assets/og.png?cache=24">
-
-  <!-- fonts -->
-  <link rel="stylesheet" href="https://fonts.xz.style/serve/inter.css">
-
-  <!-- styles -->
-  <link rel="stylesheet" type="text/css" href="/website-assets/css/new.min.css?cache=24">
-  <link rel="stylesheet" type="text/css" href="/website-assets/css/changelog.css?cache=24">
-</head>
-
-# Polite Pop's Changelog
-
+- Polite Pop is now free and open source under the MIT license at https://github.com/panphora/polite-pop, with no account or member login, and installs from npm with `npm install polite-pop`.
+- Setup at https://politepop.com/setup/ runs with no account and a live preview, where you copy one script tag or download the files.
+- By default Polite Pop waits for 20 seconds of active reading while the tab is visible and the article is on screen, then waits for a pause before asking. Slow scrolling at reading pace counts, and fast skimming past about two screen heights a second counts nothing.
+- Notices wait 3 days after being shown, 14 days after a no, and never appear again after a signup. Readers who arrive from a link marked by your Kit or Mailchimp newsletter count as already subscribed.
+- The notice sits as a small card in a corner on desktop and at the bottom on phones, never covers the article or steals keyboard focus, closes on Escape, and leaves on its own when ignored. It uses no exit intent on phones and weighs about 25 KB gzipped.
+- Signups go straight from the reader's browser with no cookies and no Polite Pop server to Kit, Mailchimp, beehiiv, Substack, Ghost, Buttondown, MailerLite, Brevo, EmailOctopus, SendFox, Loops, HubSpot, any HTML form, or webhooks. On "Yes" the notice can also open a link, your own popup, or any element on the page.
+- A character animated from real video can sit on the notice (a waving hand by default, a cat, a dog, a hedgehog, a robin, or a slug), and a published prompt lets you draw your own.
+- The small Polite Pop credit link appears only in the signup step, on by default, and anyone can switch it off in Setup. Every v1 file on cdn.politepop.com stays byte for byte as it is, checked before every release, and v1 download links keep working.
 
 ## v1.4.17
 
@@ -123,25 +94,3 @@
   - copyable code
   - synax highlighting code
 - CDN setup
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-

@@ -42,7 +42,7 @@ export function parseFragment(text, name) {
 
 export function renderChangelog(markdown) {
   const text = markdown.replace(/&mdash;/g, '—');
-  const lines = text.slice(text.indexOf('\n## ')).split('\n');
+  const lines = text.slice(text.indexOf('\n## v1')).split('\n');
   const tags = { 2: 'h3', 3: 'h4', 4: 'h4' };
   let html = '';
   let depth = 0;

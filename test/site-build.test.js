@@ -331,7 +331,10 @@ test('a competitor page is refused when it holds a script, a style or an unknown
 test('the v1 changelog keeps every entry with balanced lists', () => {
   const html = renderChangelog(inputs.changelog);
   assert.equal((html.match(/<ul>/g) || []).length, (html.match(/<\/ul>/g) || []).length);
-  assert.equal((html.match(/<li>/g) || []).length, (inputs.changelog.match(/^\s*- /gm) || []).length);
+  const v1 = inputs.changelog.slice(inputs.changelog.indexOf('\n## v1'));
+  assert.equal((html.match(/<li>/g) || []).length, (v1.match(/^\s*- /gm) || []).length);
+  assert.match(inputs.changelog, /^## 2\.0\.0$/m);
+  assert.doesNotMatch(html, /2\.0\.0/, 'version 2 has its own section on the page');
   for (const version of ['v1.4.17', 'v1.2.4-beta', 'v1.0.0-beta']) assert.match(html, new RegExp(`<h3>${version.replace(/\./g, '\\.')}</h3>`));
   assert.match(html, /<code>loadWhenPageIs<\/code>/);
 });

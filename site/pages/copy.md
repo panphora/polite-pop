@@ -933,7 +933,7 @@ Every release of Polite Pop, starting with version 2.0 going free and open sourc
 - Shadow root notice (desktop corner, phone bottom) that steals no focus, blocks no scrolling, rests after 9 seconds, and leaves 45 seconds later, plus Peek first.
 - Connects to the provider you already use (Kit, Mailchimp, beehiiv, Substack, and others; [guides](/docs/#providers) publish once a real test signup passes), [any HTML form](/docs/connect/any-form/), and [webhooks](/docs/connect/webhook/), with no cookies or server.
 - Animated [characters](/docs/characters/) and a published prompt for making your own single file SVG character.
-- Login free [Setup](/setup/) with version 1 import, test signups, integrity hashes, zip downloads, and [platform embedding](/docs/platforms/).
+- Login free [Setup](/setup/) with live preview, test signups, integrity hashes, zip downloads, and [platform embedding](/docs/platforms/).
 - About 25 KB gzipped `async` default bundle.
 
 ## docs.changelog.v1.heading
