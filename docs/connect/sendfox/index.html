@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SendFox popup form after real reading | Polite Pop</title>
+  <meta name="description" content="Paste your SendFox embed code into Polite Pop so signups go straight from a calm corner card to SendFox after real reading time and a pause.">
+  <link rel="canonical" href="https://politepop.com/docs/connect/sendfox/">
+  <meta name="theme-color" content="#3755BD">
+  <link rel="icon" type="image/png" sizes="32x32" href="/website-assets/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/website-assets/favicon-16x16.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/website-assets/apple-touch-icon.png">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://politepop.com/docs/connect/sendfox/">
+  <meta property="og:title" content="SendFox popup form after real reading | Polite Pop">
+  <meta property="og:description" content="Paste your SendFox embed code into Polite Pop so signups go straight from a calm corner card to SendFox after real reading time and a pause.">
+  <meta property="og:image" content="https://politepop.com/website-assets/social/docs-connect-sendfox.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:creator" content="@panphora">
+  <link rel="preload" href="/website-assets/fonts/dm-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/site/shared/site.css">
+  <link rel="stylesheet" href="/site/docs/docs.css">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Polite Pop",
+          "item": "https://politepop.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Docs",
+          "item": "https://politepop.com/docs/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Connect",
+          "item": "https://politepop.com/docs/connect/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 4,
+          "name": "Connect SendFox to Polite Pop",
+          "item": "https://politepop.com/docs/connect/sendfox/"
+        }
+      ]
+    },
+    {
+      "@type": "TechArticle",
+      "headline": "Connect SendFox to Polite Pop",
+      "description": "Paste your SendFox embed code into Polite Pop so signups go straight from a calm corner card to SendFox after real reading time and a pause.",
+      "url": "https://politepop.com/docs/connect/sendfox/",
+      "image": "https://politepop.com/website-assets/social/docs-connect-sendfox.png",
+      "publisher": {
+        "@type": "Organization",
+        "name": "Polite Pop",
+        "url": "https://politepop.com/"
+      }
+    }
+  ]
+}
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#content">Skip to content</a>
+  <div class="page">
+    <header class="site-header">
+      <a class="brand" href="/"><img src="/website-assets/images/logo.png" alt="Polite Pop" width="1115" height="270"></a>
+      <nav class="site-nav">
+        <a href="/how-it-works/">How it works</a>
+        <a href="/docs/">Docs</a>
+        <a class="button button--small" href="/setup/">Set it up</a>
+      </nav>
+    </header>
+    <main id="content">
+      <article class="doc">
+        <h1>Connect SendFox to Polite Pop</h1>
+        <p class="lede">Connect your SendFox form to Polite Pop so visitors who really read your writing can subscribe from a calm corner card. Polite Pop sets no cookies, though Google's reCAPTCHA may set cookies when a reader clicks subscribe.</p>
+<section id="steps">
+<h2>Find your form and connect it</h2>
+<ol><li>In SendFox, open <strong>Grow</strong> (or <strong>Forms</strong>) and click <strong>All forms</strong>.</li><li>Open your signup form, or click the menu next to it and choose <strong>Get embed code</strong>.</li><li>Copy the script tag SendFox shows: <code>&lt;script src=&quot;https://sendfox.com/js/embed.js&quot; data-form=&quot;your-form-name&quot; async&gt;&lt;/script&gt;</code>.</li><li>Paste that embed code into <a href="/setup/">Setup</a> as it is. Polite Pop reads your form's name from it.</li></ol>
+<p>You can avoid Google's script altogether as a backup option. Turn reCAPTCHA off for the form in SendFox, then copy its HTML <code>&lt;form&gt;</code> version that posts to <code>sendfox.com/form/...</code> instead of the script tag. Setup refuses a pasted HTML form with reCAPTCHA still on, because SendFox drops a signup without the token.</p>
+<ol class="steps"><li>Paste that code or address into <a href="/setup/">Setup</a> and send a test signup, or put it in <code>signup</code> as shown below.</li><li>Copy the generated script tag into your website using your <a href="/docs/install/">site builder guide</a>.</li></ol>
+<pre><code>&lt;script&gt;
+window.politePopConfig = {
+  &quot;signup&quot;: &quot;https://sendfox.com/form/abc123/def456&quot;
+};
+&lt;/script&gt;
+&lt;script async src=&quot;https://cdn.politepop.com/v2/polite-pop.min.js&quot;&gt;&lt;/script&gt;</code></pre>
+</section>
+<section id="facts">
+<h2>How SendFox signups behave</h2>
+<div class="table-wrap"><table>
+<thead><tr><th scope="col">What</th><th scope="col">Answer</th></tr></thead>
+<tbody>
+<tr><td>What your reader sees</td><td>Polite Pop's email form inside the notice on desktop, or in a dialog on phones.</td></tr>
+<tr><td>After submitting</td><td>Polite Pop reads the reply to tell your reader the address was accepted or show any error, and your provider settings control confirmation emails.</td></tr>
+<tr><td>Outcome readable in browser</td><td>Yes</td></tr>
+<tr><td>Checked against SendFox's published embed code</td><td><time datetime="2026-12-16">2026-12-16</time></td></tr>
+</tbody>
+</table></div>
+</section>
+<section id="unknown">
+<h2>What Polite Pop can and cannot see</h2>
+<p>Your reader's browser sends the signup straight to SendFox and reads back its JSON response when SendFox replies. When that response arrives, Polite Pop sees whether SendFox accepted or rejected the email address, shows the matching confirmation or error message, and remembers locally never to ask again once accepted, though inbox confirmation still happens in email. If SendFox does not answer within 8 seconds, Polite Pop shows the reader an honest message and, where SendFox has its own signup page, offers a link to it.</p>
+</section>
+<section id="differs">
+<h2>Why use Polite Pop with SendFox</h2>
+<p>Polite Pop waits for real reading time, about half the article read, and a pause before asking. Nothing from Google loads beforehand. When a reader clicks subscribe, Polite Pop asks SendFox for the form settings, loads Google's reCAPTCHA script only if reCAPTCHA is on, and sends its token with the signup. Polite Pop reads the reply to show whether SendFox accepted the address or returned an error, and SendFox sends its confirmation email for double opt in.</p>
+</section>
+<nav class="doc-nav" aria-label="Documentation navigation"><a href="/docs/">All docs</a> <a href="/docs/connect/">Connect your newsletter provider</a></nav>
+      </article>
+    </main>
+    <footer class="site-footer">
+      <p>Polite Pop by @panphora. Free under the MIT license.</p>
+      <nav>
+        <a href="/license/">License</a>
+        <a href="/changelog/">Changelog</a>
+        <a href="/privacy/">Privacy</a>
+        <a href="https://github.com/panphora/polite-pop" data-clay-goal="github">GitHub</a>
+      </nav>
+    </footer>
+  </div>
+
+</body>
+</html>

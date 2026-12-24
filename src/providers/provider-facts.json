@@ -183,6 +183,20 @@
       }
     ]
   },
+  "sendfox": {
+    "provider": "sendfox",
+    "proof": "docs",
+    "date": "2026-12-16",
+    "ok": true,
+    "transport": "json",
+    "confirmed": "unknown",
+    "message": null,
+    "readableInBrowser": true,
+    "sources": [
+      "https://sendfox.com/js/embed.js",
+      "https://help.sendfox.com/article/117-how-do-i-create-and-embed-a-sendfox-signup-form"
+    ]
+  },
   "substack": {
     "provider": "substack",
     "proof": "docs",

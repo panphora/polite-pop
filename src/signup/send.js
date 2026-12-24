@@ -104,6 +104,7 @@ export async function send({ win, adapter, config, person, timeout = TIMEOUT }) 
   if (adapter.transport === 'demo') return { ok: true, transport: 'demo', demo: true, hosted: null, already: false, next: null, confirmed: 'unknown' };
   let shape;
   try {
+    if (adapter.prepare) config = { ...config, ...(await adapter.prepare(config, { win, timeout, get: url => timed(win, url, { method: 'GET', mode: 'cors' }, timeout) })) };
     shape = adapter.build(config, person);
   } catch (error) {
     return { ok: false, transport: adapter.transport, hosted, message: undefined };

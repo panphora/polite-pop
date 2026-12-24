@@ -76,7 +76,7 @@
 <section id="library">
 <h2>The script on your website</h2>
 <p>Polite Pop sets no cookies and sends us nothing, with no server, account, or database. In your reader's browser, localStorage under politepop saves shown, opened, closed, and signup times, waiting 3 days after showing, 14 after closing, and never asking after signup. Default settings also write POLITE_POP_LAST_SEEN_DATE so version 1 setups agree.</p>
-<p>It checks the page address for newsletter marks like Kit's ck_subscriber_id or Mailchimp's mc_eid to skip subscribers, sending it nowhere. On signup, your reader's browser sends email, plus name or consent &quot;yes&quot; if asked, straight to your email provider under its terms and privacy policy. HubSpot, webhooks, and form endpoints also receive the page address.</p>
+<p>It checks the page address for newsletter marks like Kit's ck_subscriber_id or Mailchimp's mc_eid to skip subscribers, sending it nowhere. On signup, your reader's browser sends email, plus name or consent &quot;yes&quot; if asked, straight to your email provider under its terms and privacy policy. HubSpot, webhooks, and form endpoints also receive the page address. For a SendFox form with reCAPTCHA on, Polite Pop loads Google's reCAPTCHA script only when the reader clicks subscribe, under Google's privacy policy and terms. Google may set its own cookies then, and nothing from Google loads before that click or when reCAPTCHA is off.</p>
 <p>Cloudflare Pages serves cdn.politepop.com like any web host. Host the file yourself or use npm and nothing loads from politepop.com.</p>
 </section>
 <section id="site">

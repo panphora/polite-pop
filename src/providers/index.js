@@ -1,4 +1,5 @@
 import { readForm } from '../signup/detect.js';
+import { recaptchaToken } from '../signup/recaptcha.js';
 
 const plain = text => String(text ?? '').replace(/<[^>]*>/g, '').replace(/^\d+ - /, '').trim();
 
@@ -21,6 +22,11 @@ const sameOrigin = (address, win) => {
 const beehiivLoader = text => {
   const form = /src\s*=\s*["']https:\/\/subscribe-forms\.beehiiv\.com\/v\d+\/loader\.js["']/i.test(text) && /data-beehiiv-form\s*=\s*["']([0-9a-f-]{36})["']/i.exec(text);
   return form ? [form[0], 'subscribe-forms.beehiiv.com', form[1]] : null;
+};
+
+const sendfoxLoader = text => {
+  const form = /src\s*=\s*["']https:\/\/sendfox\.com\/js\/embed\.js["']/i.test(text) && /data-form\s*=\s*["']([\w-]+)["']/i.exec(text);
+  return form ? [form[0], null, null, form[1]] : null;
 };
 
 const hubspotForm = text => {
@@ -225,15 +231,23 @@ export const PROVIDERS = [
     name: 'SendFox',
     transport: 'json',
     confirms: true,
-    match: u => /^https:\/\/sendfox\.com\/form\/([a-z0-9]+)\/([a-z0-9]+)/i.exec(u),
-    config: m => ({ account: m[1], formId: m[2] }),
+    match: (u, text = '') => /^https:\/\/sendfox\.com\/form\/([a-z0-9]+)\/([a-z0-9]+)/i.exec(u) || sendfoxLoader(text),
+    config: m => (m[3] ? { slug: m[3] } : { account: m[1], formId: m[2] }),
+    async prepare(c, { win, get, timeout }) {
+      if (!c.slug) return {};
+      const answer = await get(`https://sendfox.com/embed/forms/${encodeURIComponent(c.slug)}`);
+      const form = answer.ok ? await answer.json() : null;
+      if (!/^https:\/\/sendfox\.com\//.test(String(form?.action))) throw new Error('no SendFox form with that name');
+      const token = form.recaptcha?.enabled ? await recaptchaToken(win, form.recaptcha.siteKey, 'embedded_form', timeout) : undefined;
+      return { action: form.action, token, gdpr: Boolean(form.gdpr?.required) };
+    },
     build: (c, p) => ({
-      url: `https://sendfox.com/form/${c.account}/${c.formId}`,
+      url: c.slug ? c.action || `https://sendfox.com/embed/forms/${c.slug}` : `https://sendfox.com/form/${c.account}/${c.formId}`,
       headers: { 'X-Requested-With': 'XMLHttpRequest' },
-      form: [['email', p.email], ['first_name', p.name], ['a_password', '']],
+      form: [['email', p.email], ['first_name', p.name], ['gdpr', c.gdpr && p.consent ? '1' : undefined], ['a_password', ''], ['g-recaptcha-response', c.token]],
     }),
     read: readOk,
-    hosted: c => `https://sendfox.com/form/${c.account}/${c.formId}`,
+    hosted: c => (c.slug ? null : `https://sendfox.com/form/${c.account}/${c.formId}`),
   },
   {
     id: 'loops',

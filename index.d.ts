@@ -284,9 +284,10 @@ export interface ProviderAdapter {
   confirms?: boolean;
   match?(address: string, text?: string): RegExpExecArray | null;
   config?(match: RegExpExecArray, text?: string): Record<string, unknown>;
+  prepare?(config: Record<string, any>, context: { win: Window; timeout: number; get(url: string): Promise<Response> }): Promise<Record<string, unknown>>;
   build(config: Record<string, any>, person: { email: string; name?: string; consent?: boolean; pageUrl?: string; pageTitle?: string }): Record<string, unknown>;
   read?(answer: { ok: boolean; status?: number; data: any; text?: string }): { ok: boolean; message?: string; next?: string; already?: boolean; confirmed?: 'pending' | 'done' };
-  hosted?(config: Record<string, any>, person?: Record<string, unknown>): string | undefined;
+  hosted?(config: Record<string, any>, person?: Record<string, unknown>): string | null | undefined;
   handOff?(config: Record<string, any>, win: Window): boolean;
   frameMessage?(data: Record<string, any>): { reply?: unknown; height?: number; done?: boolean } | null;
 }

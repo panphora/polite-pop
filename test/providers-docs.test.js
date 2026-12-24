@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { PROVIDERS, readOk } from '../src/providers/index.js';
 import { detect, resolveSignup } from '../src/signup/detect.js';
-import { request } from '../src/signup/send.js';
+import { request, send } from '../src/signup/send.js';
 
 const person = { email: 'reader@example.com', name: 'Ada', consent: true, pageUrl: 'https://blog.example/post', pageTitle: 'Post' };
 const adapter = id => PROVIDERS.find(p => p.id === id);
@@ -35,12 +35,66 @@ test('Brevo: the request keeps the embed\'s own hidden fields and reads success 
   assert.deepEqual(adapter('brevo').read({ ok: false, data: { success: false, message: 'Invalid email', errors: { EMAIL: 'Invalid' } } }), { ok: false, message: 'Invalid email' });
 });
 
-test('SendFox: a form with reCAPTCHA on and the one-line loader are refused, a form with it off still sends', () => {
+test('SendFox: a pasted form with reCAPTCHA on is refused, a form with it off still sends', () => {
   assert.equal(detect(PROVIDERS, fixture('sendfox-legacy.html')).refused, 'captcha');
-  assert.equal(detect(PROVIDERS, fixture('sendfox-loader.html')).refused, 'captcha');
-  assert.throws(() => resolveSignup({ form: fixture('sendfox-loader.html') }, PROVIDERS), /captcha/);
   const off = fixture('sendfox-legacy.html').replace('data-recaptcha="true"', 'data-recaptcha="false"');
   assert.equal(built(off).shape.url, 'https://sendfox.com/form/10dleq/1gk8zx');
+});
+
+// The form settings and the request below follow SendFox's own embed script, https://sendfox.com/js/embed.js (read 2026-12-16).
+function sendfoxWin({ recaptcha }) {
+  const calls = [];
+  const scripts = [];
+  const win = {
+    AbortController,
+    setTimeout,
+    clearTimeout,
+    location: { href: 'https://blog.example/post', origin: 'https://blog.example' },
+    calls,
+    scripts,
+    async fetch(url, init = {}) {
+      calls.push({ url, ...init });
+      if (url === 'https://sendfox.com/embed/forms/weekly-notes') return new Response(JSON.stringify({ slug: 'weekly-notes', action: 'https://sendfox.com/form/10dleq/1gk8zx', fields: [{ name: 'first_name', label: 'First name', type: 'text', required: false }], gdpr: { required: false }, recaptcha }), { status: 200 });
+      return new Response(JSON.stringify({}), { status: 200 });
+    },
+  };
+  win.document = {
+    createElement: () => ({ remove() {} }),
+    head: {
+      append(script) {
+        scripts.push(script.src);
+        win.grecaptcha = { ready: fn => fn(), execute: async (key, { action }) => `token-for-${key}-${action}` };
+        queueMicrotask(() => script.onload());
+      },
+    },
+  };
+  return win;
+}
+
+test('SendFox: the one-line embed code is read as the form\'s name, and a signup carries the reCAPTCHA token the embed would send', async () => {
+  const pasted = fixture('sendfox-loader.html').replace('your-form-slug', 'weekly-notes');
+  const { adapter: found, config } = resolveSignup({ form: pasted }, PROVIDERS);
+  assert.equal(found.id, 'sendfox');
+  assert.deepEqual(config, { form: pasted, slug: 'weekly-notes' });
+  const win = sendfoxWin({ recaptcha: { enabled: true, siteKey: 'site-key-1' } });
+  const result = await send({ win, adapter: found, config, person });
+  assert.equal(result.ok, true);
+  assert.deepEqual(win.scripts, ['https://www.google.com/recaptcha/api.js?render=site-key-1']);
+  const post = win.calls.at(-1);
+  assert.equal(post.url, 'https://sendfox.com/form/10dleq/1gk8zx');
+  assert.equal(post.headers['X-Requested-With'], 'XMLHttpRequest');
+  const body = new URLSearchParams(post.body);
+  assert.equal(body.get('email'), 'reader@example.com');
+  assert.equal(body.get('g-recaptcha-response'), 'token-for-site-key-1-embedded_form');
+});
+
+test('SendFox: with reCAPTCHA off in SendFox, the embed code sends without loading Google\'s script', async () => {
+  const pasted = fixture('sendfox-loader.html').replace('your-form-slug', 'weekly-notes');
+  const { adapter: found, config } = resolveSignup({ form: pasted }, PROVIDERS);
+  const win = sendfoxWin({ recaptcha: { enabled: false } });
+  assert.equal((await send({ win, adapter: found, config, person })).ok, true);
+  assert.deepEqual(win.scripts, []);
+  assert.equal(new URLSearchParams(win.calls.at(-1).body).get('g-recaptcha-response'), null);
 });
 
 test('SendFox: its 422 answer lists plain strings, and the first one becomes the message', () => {

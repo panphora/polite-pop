@@ -1241,7 +1241,7 @@ svg.shelf{position:absolute;left:-1px;bottom:100%;display:block;overflow:visible
   }
 
   // src/signup/detect.js
-  var CAPTCHA = /class\s*=\s*["'][^"']*\b(?:g-recaptcha|h-captcha|cf-turnstile)\b|data-sitekey\s*=|data-recaptcha\s*=\s*["']true["']|sendfox\.com\/js\/embed\.js|(?:recaptcha|hcaptcha\.com|turnstile)\/[^"'\s]*\.js/i;
+  var CAPTCHA = /class\s*=\s*["'][^"']*\b(?:g-recaptcha|h-captcha|cf-turnstile)\b|data-sitekey\s*=|data-recaptcha\s*=\s*["']true["']|(?:recaptcha|hcaptcha\.com|turnstile)\/[^"'\s]*\.js/i;
   var hasCaptcha = (html) => CAPTCHA.test(String(html).replace(/<style\b[\s\S]*?<\/style>|<!--[\s\S]*?-->/gi, ""));
   var SECRET = /xkeysib-|^[a-f0-9]{32}-us\d{1,2}$/i;
   var looksSecret = (text) => SECRET.test(text) || !/[/.<\s@:]/.test(text) && /^[\w-]{24,}$/.test(text);
@@ -1336,6 +1336,31 @@ svg.shelf{position:absolute;left:-1px;bottom:100%;display:block;overflow:visible
     return { adapter, config };
   }
 
+  // src/signup/recaptcha.js
+  var loads = /* @__PURE__ */ new Map();
+  function load(win, siteKey) {
+    if (!loads.has(siteKey)) {
+      loads.set(siteKey, new Promise((resolve, reject) => {
+        const script = win.document.createElement("script");
+        script.src = `https://www.google.com/recaptcha/api.js?render=${encodeURIComponent(siteKey)}`;
+        script.onload = () => resolve(win.grecaptcha);
+        script.onerror = () => {
+          loads.delete(siteKey);
+          script.remove();
+          reject(new Error("reCAPTCHA did not load"));
+        };
+        (win.document.head || win.document.documentElement).append(script);
+      }));
+    }
+    return loads.get(siteKey);
+  }
+  function recaptchaToken(win, siteKey, action, timeout) {
+    return new Promise((resolve, reject) => {
+      const timer = win.setTimeout(() => reject(new Error("reCAPTCHA timed out")), timeout);
+      load(win, siteKey).then((grecaptcha) => new Promise((ready, fail) => grecaptcha.ready(() => grecaptcha.execute(siteKey, { action }).then(ready, fail)))).then(resolve, reject).finally(() => win.clearTimeout(timer));
+    });
+  }
+
   // src/providers/index.js
   var plain = (text) => String(text ?? "").replace(/<[^>]*>/g, "").replace(/^\d+ - /, "").trim();
   function readOk({ ok, data, text = "" }) {
@@ -1355,6 +1380,10 @@ svg.shelf{position:absolute;left:-1px;bottom:100%;display:block;overflow:visible
   var beehiivLoader = (text) => {
     const form = /src\s*=\s*["']https:\/\/subscribe-forms\.beehiiv\.com\/v\d+\/loader\.js["']/i.test(text) && /data-beehiiv-form\s*=\s*["']([0-9a-f-]{36})["']/i.exec(text);
     return form ? [form[0], "subscribe-forms.beehiiv.com", form[1]] : null;
+  };
+  var sendfoxLoader = (text) => {
+    const form = /src\s*=\s*["']https:\/\/sendfox\.com\/js\/embed\.js["']/i.test(text) && /data-form\s*=\s*["']([\w-]+)["']/i.exec(text);
+    return form ? [form[0], null, null, form[1]] : null;
   };
   var hubspotForm = (text) => {
     const portal = /(?:portalId["']?\s*:\s*["']?|data-portal-id\s*=\s*["'])(\d+)/i.exec(text);
@@ -1552,15 +1581,23 @@ svg.shelf{position:absolute;left:-1px;bottom:100%;display:block;overflow:visible
       name: "SendFox",
       transport: "json",
       confirms: true,
-      match: (u) => /^https:\/\/sendfox\.com\/form\/([a-z0-9]+)\/([a-z0-9]+)/i.exec(u),
-      config: (m) => ({ account: m[1], formId: m[2] }),
+      match: (u, text = "") => /^https:\/\/sendfox\.com\/form\/([a-z0-9]+)\/([a-z0-9]+)/i.exec(u) || sendfoxLoader(text),
+      config: (m) => m[3] ? { slug: m[3] } : { account: m[1], formId: m[2] },
+      async prepare(c, { win, get, timeout }) {
+        if (!c.slug) return {};
+        const answer = await get(`https://sendfox.com/embed/forms/${encodeURIComponent(c.slug)}`);
+        const form = answer.ok ? await answer.json() : null;
+        if (!/^https:\/\/sendfox\.com\//.test(String(form?.action))) throw new Error("no SendFox form with that name");
+        const token2 = form.recaptcha?.enabled ? await recaptchaToken(win, form.recaptcha.siteKey, "embedded_form", timeout) : void 0;
+        return { action: form.action, token: token2, gdpr: Boolean(form.gdpr?.required) };
+      },
       build: (c, p) => ({
-        url: `https://sendfox.com/form/${c.account}/${c.formId}`,
+        url: c.slug ? c.action || `https://sendfox.com/embed/forms/${c.slug}` : `https://sendfox.com/form/${c.account}/${c.formId}`,
         headers: { "X-Requested-With": "XMLHttpRequest" },
-        form: [["email", p.email], ["first_name", p.name], ["a_password", ""]]
+        form: [["email", p.email], ["first_name", p.name], ["gdpr", c.gdpr && p.consent ? "1" : void 0], ["a_password", ""], ["g-recaptcha-response", c.token]]
       }),
       read: readOk,
-      hosted: (c) => `https://sendfox.com/form/${c.account}/${c.formId}`
+      hosted: (c) => c.slug ? null : `https://sendfox.com/form/${c.account}/${c.formId}`
     },
     {
       id: "loops",
@@ -1731,6 +1768,7 @@ svg.shelf{position:absolute;left:-1px;bottom:100%;display:block;overflow:visible
     if (adapter.transport === "demo") return { ok: true, transport: "demo", demo: true, hosted: null, already: false, next: null, confirmed: "unknown" };
     let shape;
     try {
+      if (adapter.prepare) config = { ...config, ...await adapter.prepare(config, { win, timeout, get: (url) => timed(win, url, { method: "GET", mode: "cors" }, timeout) }) };
       shape = adapter.build(config, person);
     } catch (error) {
       return { ok: false, transport: adapter.transport, hosted, message: void 0 };

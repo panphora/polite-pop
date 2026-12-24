@@ -227,5 +227,7 @@ test('a guide checked against the provider\'s published embed code says so, and 
   assert.ok(!brevo.includes('{name}'));
   const kit = built.pages.find(page => page.path === '/docs/connect/kit/').html;
   assert.match(kit, /Last live signup check/);
-  assert.ok(!built.pages.some(page => page.path === '/docs/connect/sendfox/'), 'SendFox has no guide until its captcha question is settled');
+  const sendfox = built.pages.find(page => page.path === '/docs/connect/sendfox/').html;
+  assert.match(sendfox, /Checked against SendFox's published embed code/);
+  assert.match(sendfox, /reCAPTCHA/);
 });

@@ -510,21 +510,24 @@ Paste your EmailOctopus form snippet into Polite Pop to send signups straight fr
 When you paste your EmailOctopus script snippet into [Setup](/setup/), Polite Pop extracts your form identifier and sends signups (email and optional first name) straight to your EmailOctopus form endpoint without loading external widget scripts on every visit. It measures active reading time on your article, waits for a quiet pause, never blocks scrolling or steals keyboard focus, and stays away for 3 days if ignored or forever after a signup, using only `localStorage`.
 
 ## docs.connect.sendfox.intro
-Connect your SendFox form to Polite Pop so visitors who actually read your writing can subscribe from a calm corner card with no cookies.
+Connect your SendFox form to Polite Pop so visitors who really read your writing can subscribe from a calm corner card. Polite Pop sets no cookies, though Google's reCAPTCHA may set cookies when a reader clicks subscribe.
 
 ## docs.connect.sendfox.title
 SendFox popup form after real reading
 
 ## docs.connect.sendfox.description
-Connect your SendFox form to Polite Pop so signups go straight from a corner card to SendFox only after active reading time and a natural pause.
+Paste your SendFox embed code into Polite Pop so signups go straight from a calm corner card to SendFox after real reading time and a pause.
 
 ## docs.connect.sendfox.find
 1. In SendFox, open **Grow** (or **Forms**) and click **All forms**.
 2. Open your signup form, or click the menu next to it and choose **Get embed code**.
-3. Copy the HTML embed snippet (or the `sendfox.com/form/...` address inside it).
+3. Copy the script tag SendFox shows: `<script src="https://sendfox.com/js/embed.js" data-form="your-form-name" async></script>`.
+4. Paste that embed code into [Setup](/setup/) as it is. Polite Pop reads your form's name from it.
+
+You can avoid Google's script altogether as a backup option. Turn reCAPTCHA off for the form in SendFox, then copy its HTML `<form>` version that posts to `sendfox.com/form/...` instead of the script tag. Setup refuses a pasted HTML form with reCAPTCHA still on, because SendFox drops a signup without the token.
 
 ## docs.connect.sendfox.differs
-Polite Pop posts your reader's email address and optional first name straight to your SendFox form endpoint from the browser, and carries a direct fallback link to your hosted SendFox form if a slow mobile connection ever times out after 8 seconds. Instead of interrupting readers on arrival or guessing exit intent when someone scrolls up on a phone, Polite Pop waits for real reading time, half the article read, and a natural pause.
+Polite Pop waits for real reading time, about half the article read, and a pause before asking. Nothing from Google loads beforehand. When a reader clicks subscribe, Polite Pop asks SendFox for the form settings, loads Google's reCAPTCHA script only if reCAPTCHA is on, and sends its token with the signup. Polite Pop reads the reply to show whether SendFox accepted the address or returned an error, and SendFox sends its confirmation email for double opt in.
 
 ## docs.connect.loops.intro
 Connect your Loops form endpoint to Polite Pop to capture newsletter signups after real reading and a pause, with no backend proxy to maintain.
@@ -995,7 +998,7 @@ The script on your website
 ## docs.privacy.library.text
 Polite Pop sets no cookies and sends us nothing, with no server, account, or database. In your reader's browser, localStorage under politepop saves shown, opened, closed, and signup times, waiting 3 days after showing, 14 after closing, and never asking after signup. Default settings also write POLITE_POP_LAST_SEEN_DATE so version 1 setups agree.
 
-It checks the page address for newsletter marks like Kit's ck_subscriber_id or Mailchimp's mc_eid to skip subscribers, sending it nowhere. On signup, your reader's browser sends email, plus name or consent "yes" if asked, straight to your email provider under its terms and privacy policy. HubSpot, webhooks, and form endpoints also receive the page address.
+It checks the page address for newsletter marks like Kit's ck_subscriber_id or Mailchimp's mc_eid to skip subscribers, sending it nowhere. On signup, your reader's browser sends email, plus name or consent "yes" if asked, straight to your email provider under its terms and privacy policy. HubSpot, webhooks, and form endpoints also receive the page address. For a SendFox form with reCAPTCHA on, Polite Pop loads Google's reCAPTCHA script only when the reader clicks subscribe, under Google's privacy policy and terms. Google may set its own cookies then, and nothing from Google loads before that click or when reCAPTCHA is off.
 
 Cloudflare Pages serves cdn.politepop.com like any web host. Host the file yourself or use npm and nothing loads from politepop.com.
 

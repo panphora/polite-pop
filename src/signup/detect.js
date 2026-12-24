@@ -1,4 +1,4 @@
-const CAPTCHA = /class\s*=\s*["'][^"']*\b(?:g-recaptcha|h-captcha|cf-turnstile)\b|data-sitekey\s*=|data-recaptcha\s*=\s*["']true["']|sendfox\.com\/js\/embed\.js|(?:recaptcha|hcaptcha\.com|turnstile)\/[^"'\s]*\.js/i;
+const CAPTCHA = /class\s*=\s*["'][^"']*\b(?:g-recaptcha|h-captcha|cf-turnstile)\b|data-sitekey\s*=|data-recaptcha\s*=\s*["']true["']|(?:recaptcha|hcaptcha\.com|turnstile)\/[^"'\s]*\.js/i;
 const hasCaptcha = html => CAPTCHA.test(String(html).replace(/<style\b[\s\S]*?<\/style>|<!--[\s\S]*?-->/gi, ''));
 const SECRET = /xkeysib-|^[a-f0-9]{32}-us\d{1,2}$/i;
 
