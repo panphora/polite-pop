@@ -1,6 +1,8 @@
 # Runs the full `npm test` suite on a small throwaway box: `testbox run --small`.
-# php-cli runs the WordPress plugin tests and librsvg2-bin draws the share images.
+# The box has no php and no root, so the WordPress plugin tests skip there: run `node --test test/wordpress.test.js` in the checkout.
+# The box gets files without history, so setup commits them to a fresh `main` for the tests that ask git.
+# The real frozen v1 check is `node scripts/check-frozen.mjs main`, run in the checkout.
 TESTBOX_REPO=polite-pop
-TESTBOX_SETUP='sudo apt-get update -qq && sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq php-cli librsvg2-bin unzip >/dev/null && npm ci --no-audit --no-fund'
+TESTBOX_SETUP='npm ci --no-audit --no-fund && { [ -d .git ] || { git init -q -b main && git add -A && git -c user.name=box -c user.email=box@localhost commit -qm box; }; }'
 TESTBOX_COMMAND='npm test'
 TESTBOX_TIMEOUT=15m

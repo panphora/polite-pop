@@ -45,7 +45,19 @@ If you configure a SendFox loader form, submitting the form fetches that form's 
 
 * Polite Pop terms and license: https://politepop.com/license/
 * Polite Pop privacy policy: https://politepop.com/privacy/
-* SendFox terms and privacy policy: https://sendfox.com/terms and https://sendfox.com/privacy
+* Kit terms and privacy policy: https://kit.com/terms and https://kit.com/privacy
+* Substack terms and privacy policy: https://substack.com/tos and https://substack.com/privacy
+* beehiiv terms and privacy policy: https://www.beehiiv.com/tou and https://www.beehiiv.com/privacy
+* Mailchimp terms and privacy policy: https://mailchimp.com/legal/terms/ and https://www.intuit.com/privacy/statement/
+* Ghost terms and privacy policy: https://ghost.org/terms/ and https://ghost.org/privacy/
+* Buttondown terms and privacy policy: https://buttondown.com/legal/terms and https://buttondown.com/legal/privacy
+* MailerLite terms and privacy policy: https://www.mailerlite.com/legal/terms-of-service and https://www.mailerlite.com/legal/privacy-policy
+* Brevo terms and privacy policy: https://www.brevo.com/legal/termsofuse/ and https://www.brevo.com/legal/privacypolicy/
+* EmailOctopus terms and privacy policy: https://emailoctopus.com/legal/terms and https://emailoctopus.com/legal/privacy
+* SendFox terms and privacy policy: https://sendfox.com/tos and https://sendfox.com/privacy
+* Loops terms and privacy policy: https://loops.so/terms and https://loops.so/privacy
+* HubSpot terms and privacy policy: https://legal.hubspot.com/terms-of-service and https://legal.hubspot.com/privacy-policy
+* Formspree terms and privacy policy: https://formspree.io/legal/terms-of-service/ and https://formspree.io/legal/privacy-policy/
 * Google reCAPTCHA terms and privacy policy: https://policies.google.com/terms and https://policies.google.com/privacy
 
 == Installation ==
