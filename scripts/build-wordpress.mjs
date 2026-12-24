@@ -3,7 +3,7 @@ import { basename, dirname, join, relative } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import * as csstree from 'css-tree';
 import { JSDOM } from 'jsdom';
-import { buildLibrary } from './build.mjs';
+import { WORKER_SOURCE, buildLibrary, characterIds } from './build.mjs';
 import { zip } from '../site/setup/zip.js';
 
 export const PLUGIN = 'wordpress/polite-pop';
@@ -157,10 +157,22 @@ export function buildPreviewHtml(html) {
   return out;
 }
 
+export function copyScriptSource(outdir) {
+  const entries = ['/src/auto.js', '/src/video/worker.js', ...characterIds().map(id => `/src/characters/${id}.js`)];
+  const modules = new Set(entries.flatMap(entry => reachableModules('.', entry)));
+  modules.delete(`/${WORKER_SOURCE}`);
+  for (const mod of modules) {
+    const dest = join(outdir, relative('/src', mod));
+    mkdirSync(dirname(dest), { recursive: true });
+    copyFileSync(mod.slice(1), dest);
+  }
+}
+
 export async function buildPluginScripts(outdir = join(PLUGIN, 'js')) {
   rmSync(outdir, { recursive: true, force: true });
   const core = await buildLibrary(outdir);
   for (const file of readdirSync(outdir)) if (!SHIPPED.test(file)) rmSync(join(outdir, file), { recursive: true });
+  copyScriptSource(join(outdir, 'source'));
   return { core, characters: core.characters, files: walk(outdir).map(file => relative(outdir, file)).sort() };
 }
 

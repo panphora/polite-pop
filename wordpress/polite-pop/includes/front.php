@@ -14,7 +14,7 @@ function polite_pop_enqueue() {
 
 function polite_pop_shortcode() {
 	$placement = polite_pop_get_placement();
-	if ( ! empty( $placement['enabled'] ) ) {
+	if ( ! empty( $placement['enabled'] ) && is_singular() ) {
 		polite_pop_enqueue_assets();
 	}
 	return '';

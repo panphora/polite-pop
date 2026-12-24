@@ -143,11 +143,16 @@ test('a release without the cat falls back to the wave, and the preview never pi
   assert.equal(doc.querySelector('[data-field="character"][value="wave"]').checked, true);
   assert.match(frame.src, /preview\.html\?folder=/);
   assert.doesNotMatch(frame.src, /bundle=/, 'the frame loads the core, whatever character is chosen');
+  const peek = field('peek');
+  peek.checked = true;
+  fire(peek, 'change');
+  assert.equal(app.config().notice?.peek, true);
   const none = doc.querySelector('[data-field="character"][value="none"]');
   none.checked = true;
   fire(none, 'change');
   assert.deepEqual(JSON.parse(doc.querySelector('[data-snippet]').value.match(/politePopConfig = (.*);<\/script>/)[1]), { character: false });
-  assert.equal(field('peek').disabled, true, 'peek needs a character');
+  assert.equal(peek.checked, false, 'picking None clears peek so a disabled switch is never stuck on');
+  assert.equal(peek.disabled, true, 'peek needs a character');
 });
 
 test('a shared link opens without its signup unless this browser saved that same signup; embeds keep theirs', async () => {

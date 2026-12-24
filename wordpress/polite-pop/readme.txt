@@ -31,7 +31,7 @@ Polite Pop works with Kit, Substack, beehiiv, Mailchimp, Ghost, Buttondown, Mail
 
 = Source code and fonts =
 
-This plugin ships readable copies of its scripts (`js/polite-pop.js` and `setup/`), and the full source and build tools are public: https://github.com/panphora/polite-pop
+This plugin ships the readable source of its scripts in `js/polite-pop.js`, `js/source/` and `setup/`. The minified files in `js/` are built from `js/source/` with esbuild. The project is developed at https://github.com/panphora/polite-pop
 
 The settings screen uses the DM Sans font bundled locally in `setup/fonts/` under the SIL Open Font License 1.1 (`setup/fonts/OFL.txt`).
 

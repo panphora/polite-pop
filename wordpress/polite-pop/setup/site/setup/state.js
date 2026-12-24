@@ -198,8 +198,10 @@ export function edit(config, name, values, { embed = false } = {}) {
     setPath(config, 'signup.consent', values.consentOn ? values.consent : undefined);
     tidySignup(config);
   } else if (name === 'content') setPath(config, 'content', values.content || 'auto', 'auto');
-  else if (name === 'character') setPath(config, 'character', values.character === 'none' ? false : values.character, 'wave');
-  else if (name === 'credit') setPath(config, 'credit', values.credit, embed ? undefined : true);
+  else if (name === 'character') {
+    setPath(config, 'character', values.character === 'none' ? false : values.character, 'wave');
+    if (values.character === 'none') setPath(config, 'notice.peek', false, NOTICE.peek);
+  } else if (name === 'credit') setPath(config, 'credit', values.credit, embed ? undefined : true);
   else if (FIELDS[name]) {
     const [path, fallback] = FIELDS[name];
     if (path.startsWith('signup.')) {

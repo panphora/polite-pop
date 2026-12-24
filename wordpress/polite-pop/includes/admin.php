@@ -7,7 +7,7 @@ const POLITE_POP_LINKS = 'https://politepop.com';
 add_action( 'admin_init', 'polite_pop_register_setting' );
 add_action( 'admin_menu', 'polite_pop_admin_menu' );
 add_action( 'admin_enqueue_scripts', 'polite_pop_admin_assets' );
-add_filter( 'script_loader_tag', 'polite_pop_admin_script_tag', 10, 3 );
+add_filter( 'script_loader_tag', 'polite_pop_admin_script_tag', 10, 2 );
 add_filter( 'plugin_action_links_' . plugin_basename( POLITE_POP_FILE ), 'polite_pop_action_links' );
 
 function polite_pop_register_setting() {
@@ -87,11 +87,12 @@ function polite_pop_admin_assets( $hook_suffix ) {
 	wp_enqueue_script( 'polite-pop-admin', plugins_url( 'admin/settings.js', POLITE_POP_FILE ), array(), POLITE_POP_VERSION, true );
 }
 
-function polite_pop_admin_script_tag( $tag, $handle, $src ) {
+function polite_pop_admin_script_tag( $tag, $handle ) {
 	if ( 'polite-pop-admin' !== $handle ) {
 		return $tag;
 	}
-	return sprintf( '<script type="module" src="%s" id="polite-pop-admin-js"></script>' . "\n", esc_url( $src ) );
+	$tag = preg_replace( '/ type=(["\']).*?\1/', '', $tag );
+	return str_replace( '<script ', '<script type="module" ', $tag );
 }
 
 function polite_pop_action_links( $links ) {

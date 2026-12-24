@@ -190,7 +190,7 @@ foreach ( $input['cases'] as $case ) {
 		$out[] = ob_get_clean();
 	} elseif ( 'admin_assets' === $case['kind'] ) {
 		polite_pop_admin_assets( $case['hook'] );
-		$tag   = polite_pop_admin_script_tag( '<script src="x"></script>', $case['handle'], $case['src'] );
+		$tag   = polite_pop_admin_script_tag( $case['tag'], $case['handle'] );
 		$out[] = array(
 			'calls' => $calls,
 			'tag'   => $tag,

@@ -201,9 +201,11 @@ test('the settings screen renders Setup inline, tucks Setup JSON under Advanced,
 });
 
 test('admin assets enqueue only on the Polite Pop settings screen and print the admin script as a module', { skip: noPhp }, () => {
-  const [other, own] = runPhp([
-    { kind: 'admin_assets', hook: 'edit.php', handle: 'jquery', src: 'https://example.com/jquery.js' },
-    { kind: 'admin_assets', hook: 'settings_page_polite-pop', handle: 'polite-pop-admin', src: 'https://example.com/wp-content/plugins/polite-pop/admin/settings.js?ver=2.0.0' },
+  const src = 'https://example.com/wp-content/plugins/polite-pop/admin/settings.js?ver=2.0.0';
+  const [other, own, typed] = runPhp([
+    { kind: 'admin_assets', hook: 'edit.php', handle: 'jquery', tag: '<script src="x"></script>' },
+    { kind: 'admin_assets', hook: 'settings_page_polite-pop', handle: 'polite-pop-admin', tag: `<script src="${src}" id="polite-pop-admin-js"></script>\n` },
+    { kind: 'admin_assets', hook: 'settings_page_polite-pop', handle: 'polite-pop-admin', tag: `<script type='text/javascript' src='${src}' id='polite-pop-admin-js'></script>\n` },
   ]);
   assert.deepEqual(other.calls, []);
   assert.equal(other.tag, '<script src="x"></script>');
@@ -212,7 +214,9 @@ test('admin assets enqueue only on the Polite Pop settings screen and print the 
     ['style', 'polite-pop-admin'],
     ['enqueue', 'polite-pop-admin'],
   ]);
-  assert.equal(own.tag, '<script type="module" src="https://example.com/wp-content/plugins/polite-pop/admin/settings.js?ver=2.0.0" id="polite-pop-admin-js"></script>\n');
+  assert.equal(own.tag, `<script type="module" src="${src}" id="polite-pop-admin-js"></script>\n`);
+  assert.equal(typed.tag, `<script type="module" src='${src}' id='polite-pop-admin-js'></script>\n`, 'a type WordPress already printed is replaced, not doubled');
+  assert.doesNotMatch(readFileSync(join(PLUGIN, 'includes/admin.php'), 'utf8'), /<script\b[^>]*\bsrc=/, 'Plugin Check refuses a hand-printed script tag');
 });
 
 test('uninstalling deletes polite_pop_config and polite_pop_placement on a single site and across every site on a multisite network', { skip: noPhp }, () => {
@@ -280,8 +284,8 @@ test('front.php prints nothing when off, matches posts and pages switches separa
     { kind: 'enqueue', option, placement: { enabled: true, posts: false, pages: false }, view: 'post', content: '<p>Post</p>' },
     // 7: both posts and pages off -> enqueued once on post with [polite_pop]
     { kind: 'enqueue', option, placement: { enabled: true, posts: false, pages: false }, view: 'post', content: '<p>Post [polite_pop]</p>', run_shortcode: true },
-    // 8: archive loop whose first post contains [polite_pop] -> nothing on archive
-    { kind: 'enqueue', option, placement: { enabled: true, posts: true, pages: true }, view: 'archive', content: '<p>Loop post [polite_pop]</p>' },
+    // 8: archive loop whose first post contains [polite_pop] -> nothing on archive, even when the loop runs do_shortcode()
+    { kind: 'enqueue', option, placement: { enabled: true, posts: true, pages: true }, view: 'archive', content: '<p>Loop post [polite_pop]</p>', run_shortcode: true },
     // 9: post with posts switch on AND [polite_pop] shortcode -> still enqueued and inlined only once
     { kind: 'enqueue', option, placement: { enabled: true, posts: true, pages: false }, view: 'post', content: '[polite_pop]', run_shortcode: true },
   ]);
@@ -296,7 +300,7 @@ test('front.php prints nothing when off, matches posts and pages switches separa
   assert.deepEqual(results[6], []);
   assert.deepEqual(results[7].calls.map(([k]) => k), ['enqueue', 'inline']);
   assert.equal(results[7].shortcode, '');
-  assert.deepEqual(results[8], []);
+  assert.deepEqual(results[8], { calls: [], shortcode: '' });
   assert.deepEqual(results[9].calls.map(([k]) => k), ['enqueue', 'inline'], 'never prints config or script twice');
   assert.equal(results[9].shortcode, '');
 });
@@ -594,6 +598,11 @@ test('the plugin build ships the classic scripts and Setup, and the zip refuses 
     assert.ok(files.includes('polite-pop/LICENSE.txt'));
     assert.ok(files.includes('polite-pop/js/polite-pop.min.js'));
     assert.ok(files.includes('polite-pop/js/polite-pop.js'));
+    for (const id of files.map(name => /^polite-pop\/js\/characters\/([\w-]+)\.min\.js$/.exec(name)?.[1]).filter(Boolean)) {
+      assert.ok(files.includes(`polite-pop/js/source/characters/${id}.js`), `${id}.min.js ships its readable source, as guideline 4 asks`);
+    }
+    for (const source of ['auto.js', 'index.js', 'characters/sprite.js', 'characters/cat.sheet.json', 'video/worker.js']) assert.ok(files.includes(`polite-pop/js/source/${source}`), source);
+    assert.equal(files.includes('polite-pop/js/source/video/worker-source.js'), false, 'the generated worker string is not source');
     assert.ok(files.includes('polite-pop/setup/setup.css'));
     assert.ok(files.includes('polite-pop/setup/markup.php'));
     assert.ok(files.includes('polite-pop/setup/preview.html'));

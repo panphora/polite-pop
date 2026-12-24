@@ -382,6 +382,7 @@ export function startSetup(win, deps = {}) {
     gate(values);
     showFound(state.found);
     find('[data-consent-label]').hidden = !values.consentOn;
+    if (values.character === 'none') control('peek').checked = false;
     control('peek').disabled = values.character === 'none';
     find('[data-test-signup]').hidden = !canTest();
     const tags = politeTags(config);
