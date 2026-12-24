@@ -354,14 +354,14 @@ test('no reading runs until the visitor reaches the demo, then the meter counts 
   assert.ok(Math.abs(page.fill('time') - seconds / 20) < 0.005, `the time bar is ${page.fill('time')} full after ${seconds} s: it should rise with every tick, not jump each whole second`);
 });
 
-test('the meter shows what the slider asks for as "≥ 20 s", with a bar under it that fills as the visitor reads', async () => {
+test('the meter shows the seconds read out of what the slider asks for, as "0 / 20 s", with a bar under it that fills as the visitor reads', async () => {
   const page = await homepage();
   const bar = page.root.querySelector('[data-progress="time"]');
   const num = () => bar.previousElementSibling.textContent.replace(/\s+/g, ' ').trim();
-  assert.equal(num(), '≥ 20 s');
+  assert.equal(num(), '0 / 20 s');
   assert.equal(page.fill('time'), 0);
   page.slide('seconds', 45);
-  assert.equal(num(), '≥ 45 s');
+  assert.equal(num(), '0 / 45 s');
   assert.equal(bar.getAttribute('role'), 'progressbar');
   assert.ok(page.doc.getElementById(bar.getAttribute('aria-labelledby')).textContent.trim(), 'the bar has a name');
   assert.equal(bar.getAttribute('aria-valuemax'), '45');
@@ -369,6 +369,8 @@ test('the meter shows what the slider asks for as "≥ 20 s", with a bar under i
   page.move();
   await until(() => page.done('time') >= 1, 5000);
   assert.ok(page.fill('time') > 0 && page.fill('time') <= 1);
+  await until(() => Number(num().split(' ')[0]) >= 1, 5000);
+  assert.match(num(), /^\d+ \/ 45 s$/);
 });
 
 test('Skip fills the reading time to the slider goal, fills every page line, and shows the notice at once', async () => {

@@ -97,6 +97,7 @@ export function startDemo(win, { load = loadLibrary, frame = null, step = 1000 }
       part.toggleAttribute('data-read', Boolean(reading.slices[i]));
     });
     all('[data-out="time-required"]').forEach(node => { node.textContent = String(time.required); });
+    all('[data-out="time"]').forEach(node => { node.textContent = String(Math.min(done, time.required)); });
     bar.style.setProperty('--progress', Math.min(1, time.value / time.required).toFixed(3));
     bar.setAttribute('aria-valuenow', String(done));
     bar.setAttribute('aria-valuemax', String(time.required));

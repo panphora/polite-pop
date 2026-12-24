@@ -134,7 +134,12 @@
 .gauge-name { font-weight: 700; }
 .gauge-note { font-size: 13px; color: var(--ink-soft); text-wrap: pretty; }
 
-.num { font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.num { font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; display: flex; align-items: baseline; }
+.num { gap: 4px; padding: 4px 10px; border: 1px solid var(--line); border-radius: 999px; background: color-mix(in srgb, var(--green-text) 8%, transparent); }
+.num-done { font-size: 15px; line-height: 1; color: var(--green-text); }
+.num-of { font-size: 13px; font-weight: 600; color: var(--ink-soft); }
+.num-sep { display: none; }
+.num-of::before { content: "of "; }
 
 .gauge .parts { grid-row: 1 / span 2; }
 
