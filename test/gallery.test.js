@@ -28,7 +28,7 @@ test('cards list the cat first, show idle and rest stills, and escape names', ()
 
 test('the gallery takes its animals from the release folder list, since the page itself ships with no cards', () => {
   const release = JSON.parse(readFileSync(new URL('../polite-pop-v2.0.0/integrity.json', import.meta.url), 'utf8'));
-  assert.deepEqual(sortCharacters(characterIds(release).map(id => ({ id }))).map(c => c.id), ['cat', 'dog', 'robin', 'hedgehog', 'slug']);
+  assert.deepEqual(sortCharacters(characterIds(release).map(id => ({ id }))).map(c => c.id), ['cat', 'dog', 'robin', 'hedgehog', 'slug', 'wave']);
   assert.deepEqual(characterIds({ 'polite-pop.min.js': 'x', 'characters/cat.avif': 'x', 'characters/cat.min.js': 'x' }), ['cat'], 'pictures and the main script are not characters');
   assert.doesNotMatch(PAGE, /class="character"/, 'the page has no cards of its own');
 });

@@ -1,7 +1,7 @@
 {
-  "polite-pop.min.js": "sha384-fSyDzq0SLs4nKukCr/SqgV4QTxDsQtEvC11QnsI4FmA3VXnl0d4BOqq/jwlcvine",
-  "polite-pop.js": "sha384-8Mfbno3YVcF8Sj8ZaLSLBKdnZRK97oQWS5yWUCM4/SErB+InqdU/bwu5A6Sh7r89",
-  "polite-pop.esm.js": "sha384-vfyRpfPdFaVDwquKMJvvT6mEy32RHWA0v7ZxAOdZnyHZIUNlTquzkRM9jII6u4Bi",
+  "polite-pop.min.js": "sha384-RW/wW3pWxNUK5o2wypqKdNHPDGr5M7RLSqWneAjqbEFtTidDUsOCLmhc+hMkUnBH",
+  "polite-pop.js": "sha384-Ng4OjNM6MgUrMtWIQ8zIoiAxuaR/QXVKcjPrJ6KFCHrKgkUueLfz3U0Vlr8hWCbs",
+  "polite-pop.esm.js": "sha384-Pd3dumejOWmNZox9/PCMZwnATxTU7bxQTv4MTZWfU6z1F06oFy0ONtEfkmkefjPj",
   "characters/cat.min.js": "sha384-cleLTLscskihIUUSgfDkUB6+Dg3AwLZQgtjpV0hBGsTFOwNQZad1ysh8DoJv5BDx",
   "characters/cat.avif": "sha384-SbI2K9bAk5E9lahdir9NQAa8fmrxbtE7xjzXfgqJw1c3g4Qpn4ZErZn2xPe3jNYS",
   "characters/cat.avc": "sha384-P5uVz4gTuNxWSx7rjjehwg5oiT98c8Y5uDRnNRxpXmPFE5TkgLl89siU6euCGuTD",
@@ -17,7 +17,7 @@
   "characters/slug.min.js": "sha384-vTrUq6YOjxAxzTGqet670mcRfZMES9w+xUl4SAgjKbijZnNsgk0F+GVCMbLgBZtA",
   "characters/slug.avif": "sha384-M+fotj4KcW+CNGSSlUZ8F3q6OHAKXcVmFSpyqtLHEyDdAyqVNKFQSOLs3EguCwMt",
   "characters/slug.avc": "sha384-vQtX5QyoWX15W/8KwrZM4eH/BMTepdDaYJ5onr7cc+39C8i985sqL4TsfNdEC7XA",
-  "characters/wave.min.js": "sha384-dZVz13IuIWk2boJgrgCr3FjLV2AbNIlQpIhYNAlyS/HIpk5Abfp6A+LCzR01n8WS",
-  "characters/wave.avif": "sha384-sPYierjcj7zbE/ioMaNQ3I1hqN/gkIYPadrYt3BS7XqzTPZAC2p03Yf+sYWExRmL",
-  "characters/wave.avc": "sha384-Z7beks6ygrtO6ngLKNQTLSQcSTh2BjtUzaV+sbG+3NvVc2n0FmbFihKJb7lXuO4i"
+  "characters/wave.min.js": "sha384-VnlJMdPOzLZNe2owguVD9gMRmY0GgC43JrRLBBCRUDCkTTRR+SmLhwKNKmEIqlFv",
+  "characters/wave.avif": "sha384-gU5sQSaNY7lGIK6euZxKIEP3XD4Fs6pqRt2Zbt+SBaF/NIaIRHE3IfaV/ZMzkn1s",
+  "characters/wave.avc": "sha384-bRyBgMDhzdykqtfOdr49Ermu2I/pSgNeP1UGnzYHdeDftEuVmCxirxHhE/0pH/C5"
 }

@@ -6,7 +6,7 @@
   "speed": 0,
   "enter": "below",
   "at": "corner",
-  "tallest": 40,
+  "tallest": 52,
   "leave": true,
   "stops": {
     "corner": { "at": 1, "inset": 36, "side": 1
